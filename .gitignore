@@ -1,0 +1,34 @@
+# --- Documentos de contexto/planificación de Claude (no se publican) ---
+CLAUDE.md
+COMMIT_PLAN.md
+docs/
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Entorno y secretos ---
+.env
+.env*.local
+
+# --- Logs y caches ---
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.eslintcache
+coverage/
+
+# --- SO / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# --- Vercel ---
+.vercel
