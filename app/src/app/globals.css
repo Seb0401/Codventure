@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b0e14;
+  --foreground: #e6e1d5;
+  --gold: #d4a437;
+  --gold-bright: #f0c75e;
+  --ember: #c2503a;
+  --arcane: #7c5cbf;
+  --forest: #3f7d4e;
+  --panel: #141926;
+  --panel-border: #2a3145;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-ember: var(--ember);
+  --color-arcane: var(--arcane);
+  --color-forest: var(--forest);
+  --color-panel: var(--panel);
+  --color-panel-border: var(--panel-border);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
