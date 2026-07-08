@@ -55,6 +55,7 @@ export interface Mission extends StepBase {
   /** Pistas escalonadas: Susurro, Consejo, Estrategia, Pergamino. */
   hints: [string, string, string, string];
   refSolution: Partial<Record<Language, string>>;
+  starterCode?: Partial<Record<Language, string>>;
   /** Misión de contrato: se juega en modo entrevista (35 min, explicar antes de codear). */
   contract?: { company: string };
   optional?: boolean;

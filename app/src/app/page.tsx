@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const features = [
   {
     icon: "🔨",
@@ -53,11 +55,16 @@ export default function Home() {
         ))}
       </div>
 
-      <div
-        className="inline-block rounded-md border border-gold/40 bg-gold/10 px-8 py-3 font-semibold text-gold cursor-not-allowed select-none"
-        title="El mundo de Codventure está en construcción"
-      >
-        🚧 La aventura comienza pronto
+      <div className="flex flex-col items-center gap-2">
+        <Link
+          href="/arena"
+          className="inline-block rounded-md border border-gold/50 bg-gold/15 px-8 py-3 font-semibold text-gold transition hover:bg-gold/25"
+        >
+          🏟️ Entrar a la Arena de Entrenamiento
+        </Link>
+        <p className="text-xs text-foreground/45">
+          🚧 El mapa del mundo está en construcción — la Arena ya tiene juez real.
+        </p>
       </div>
     </main>
   );
