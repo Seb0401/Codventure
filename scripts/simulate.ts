@@ -17,7 +17,7 @@ const MAX_TIME = 180;
 function kit(level: number): string[] {
   const cards = ['chispa', 'empujon', 'secuencia'];
   if (level >= 2) cards.push('idea_brillante');
-  if (level >= 3) cards.push('repaso');
+  if (level >= 3) cards.push('repaso', 'si_entonces');
   return cards.flatMap((c) => [c, c]).slice(0, 10);
 }
 
@@ -46,7 +46,7 @@ function bot(sim: Sim, skill: number, memo: { dodgeT: number; lx: number; lz: nu
   // Curarse con poca vida
   const heal = slot('repaso');
   if (heal >= 0 && p.hp < p.maxHp * 0.4) return { mx: 0, mz: 0, skill: heal };
-  for (const id of ['idea_brillante', 'chispa']) {
+  for (const id of ['si_entonces', 'idea_brillante', 'chispa']) {
     const k = slot(id);
     if (k >= 0 && d > 2 && d < 4.5) return { mx: 0, mz: 0, skill: k, aim: dir };
   }

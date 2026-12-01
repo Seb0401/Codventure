@@ -35,7 +35,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] QTE al lanzar especiales (ritmo, secuencia, ligado al concepto), cómodos en celular
 - [x] La Entropía: su aspecto, sus monstruos y cómo corrompe cada época
 - [x] La caverna (el plan): la Pintora, tres pinturas para ordenar, Revoltijos y Polvo del olvido, jefe Revoltijo Mayor
-- [ ] Grecia con Aristóteles (condicional): mapa corto, misión, maestro y jefe
+- [x] Grecia con Aristóteles (condicional): el Liceo, tres argumentos para enderezar, Falacias y Contradicciones, jefa Esfinge revuelta
 - [ ] Bagdad con Al-Juarismi (bucle): mapa corto, misión, maestro y jefe
 - [ ] Lovelace (bloques): mapa corto, misión, maestra y jefe
 - [ ] Tutorial integrado (el Archivo como punto de partida del viaje) y llegada a la universidad

@@ -36,7 +36,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia';
+  monster?: 'pergamino' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -126,6 +126,8 @@ export interface AbilityDef {
   fx?: 'beam' | 'blast' | 'slash' | 'heal' | 'aura' | 'bolt';
   color?: string;
   qte?: QteKind;
+  /** Condicional: SI hay un enemigo a `near` casillas o menos, sale la habilidad `then`; SI NO, `else`. */
+  branch?: { near: number; then: string; else: string };
   /** Concepto que enseña (id de la Enciclopedia). */
   concept?: string;
 }

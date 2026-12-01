@@ -624,10 +624,18 @@ export class Sim {
   }
 
   /** La carta sale: la forma de la habilidad decide cómo se juega en tiempo real. */
-  private cast(id: string, aim: number, mult: number) {
+  private cast(id: string, aim: number, mult: number): void {
     const p = this.player;
     const a = getAbility(id);
     p.face = aim;
+    // Carta condicional: SI hay alguien cerca sale una rama, SI NO la otra
+    if (a.branch) {
+      const near = this.enemies().some((e) => dist(e, p) <= a.branch!.near + e.r);
+      const next = near ? a.branch.then : a.branch.else;
+      this.events.push({ type: 'status', id: p.id, text: near ? 'SI cerca → ENTONCES' : 'SI NO →', color: a.color ?? '#5ec8ff' });
+      this.cast(next, near ? aim : this.autoAim(getAbility(next).range + 1), mult);
+      return;
+    }
     const color = a.color ?? '#5ec8ff';
     this.events.push({ type: 'cast', id: p.id, name: a.name, color });
     if (a.kind === 'heal' || a.kind === 'buff') {

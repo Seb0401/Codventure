@@ -1,11 +1,8 @@
-// Prólogo «La Chispa»: el estudiante viaja en el tiempo desde El Archivo para salvar las primeras ideas antes de que
-// la Entropía las borre. Cuatro escenas: la caverna, Grecia, Bagdad y Lovelace. Aquí va la primera.
-//
-// La caverna (concepto: el PLAN, el algoritmo más antiguo). Una tribu andina pintó en la roca el plan de su cacería
+// Prólogo, escena 1: la caverna (concepto: el PLAN, el algoritmo más antiguo). Una tribu andina pintó en la roca el plan de su cacería
 // (el chaku de guanacos, como en las cuevas de Toquepala). La Entropía mezcló los pasos de las pinturas: nadie sabe ya
 // qué va primero. Hay que ordenar las tres pinturas, despejar la cueva de revoltijos y polvo del olvido, y vencer al
 // Revoltijo Mayor, la pintura del guanaco que se despegó de la pared. Al final, la Entropía se muestra por primera vez.
-import type { AbilityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../types';
+import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../../types';
 
 const abilities: AbilityDef[] = [
   // Carta del jugador: la enseña la Pintora
@@ -317,11 +314,4 @@ const quests: QuestDef[] = [
   },
 ];
 
-export const PROLOGO: FieldDef = {
-  id: 'prologo', name: 'La Chispa', subtitle: 'Las primeras ideas, antes de que se borren', color: '#d8703a',
-  ui: { accent: '#d8703a', accent2: '#f0d0a0', font: 'Cinzel Decorative' },
-  energyName: 'Concentración', coinName: 'Monedas',
-  units, abilities, items, maps: [caverna, camara],
-  concepts, challenges, landmarks, quests,
-  topics: [{ id: 'la_chispa', name: 'La Chispa' }],
-};
+export const CAVERNA = { units, abilities, items, maps: [caverna, camara], concepts, challenges, celebrities: [] as CelebrityDef[], landmarks, quests };

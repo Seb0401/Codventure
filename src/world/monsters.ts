@@ -5,6 +5,8 @@
 //  - Revoltijo: tres piedras-paso apiladas fuera de orden (3, 1, 2). Polvo del olvido: una nube con huecos por ojos.
 //  - Guanaco pintado (Revoltijo Mayor): la pintura de la cacería despegada de la pared, con el cuerpo corrido de lugar.
 //  - La Entropía: esfera oscura agrietada con un solo ojo, rodeada de pedazos de ideas robadas.
+//  - Grecia: Falacia (máscara de teatro partida, ríe y llora), Contradicción (columna rota que mira a dos lados) y la
+//    Esfinge revuelta (león con cabeza humana y alas, con signos de pregunta que giran).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -233,7 +235,117 @@ function entropia(spec: ModelSpec) {
   return { body, spin, height: 1.6 };
 }
 
-const BUILDERS = { pergamino, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia };
+/** Falacia: una máscara de teatro griego partida en dos. Una mitad ríe y la otra llora: dice una cosa y concluye otra. */
+function mascara(spec: ModelSpec) {
+  const v = new Vox();
+  const joy = spec.body || '#f0e6c8', sad = spec.skin || '#5a6aa8', ink = '#2a1a20';
+  // Cara ovalada un poco curva (más gruesa al centro)
+  for (let x = -7; x <= 7; x++) for (let y = 4; y <= 22; y++) {
+    if ((x / 7.5) ** 2 + ((y - 13) / 9.5) ** 2 > 1) continue;
+    const zz = Math.abs(x) < 4 ? 2 : 1;
+    v.box(x, y, 0, 1, 1, zz, x < 0 ? joy : sad);
+  }
+  // Grieta vertical de estática entre las dos mitades
+  for (let y = 4; y <= 22; y++) if (y % 3 !== 0) v.set(0, y, 2, '#c23cff', true);
+  // Ojos huecos: la mitad alegre con ojo en arco, la triste con ojo caído
+  for (let x = -5; x <= -2; x++) v.del(x, 16 + (x === -5 || x === -2 ? 0 : 1), 1);
+  for (let x = 2; x <= 5; x++) v.del(x, 16 - (x === 2 || x === 5 ? 0 : 1), 1);
+  // Boca: sonrisa a la izquierda, mueca a la derecha
+  for (let x = -5; x <= -1; x++) v.set(x, x === -5 || x === -1 ? 9 : 8, 2, ink);
+  for (let x = 1; x <= 5; x++) v.set(x, x === 1 || x === 5 ? 8 : 9, 2, ink);
+  // Lágrima y mejilla
+  v.box(4, 12, 2, 1, 2, 1, '#9fd8ff', true);
+  v.box(-5, 11, 2, 2, 1, 1, '#e8a0a0');
+  // Cintas que cuelgan a los lados
+  for (const s of [-1, 1]) for (let y = 2; y <= 13; y++) v.set(s * 8, y - (y % 2), -1, s < 0 ? '#e8c070' : '#3a4a8a');
+  const body = v.mesh(S, [0, 0, 0]);
+  body.position.y = 4 * S;
+  // Un «≠» de estática gira delante de la frente
+  const g = new Vox();
+  for (let x = -3; x <= 3; x++) { g.set(x, 2, 0, '#c23cff', true); g.set(x, -1, 0, '#c23cff', true); }
+  for (let k = -3; k <= 4; k++) g.set(Math.round(k * 0.5), k, 0, '#e8e0ff', true);
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 30 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
+/** Contradicción: una columna griega rota que dice «sí» y «no» a la vez. Arriba mira para un lado y abajo, para el otro. */
+function columna(spec: ModelSpec) {
+  const v = new Vox();
+  const marble = spec.body || '#ece6d8', shade = '#c8c0b0';
+  // Basa y capitel
+  v.box(-5, 0, -5, 10, 2, 10, shade);
+  // Fuste acanalado en dos mitades: la de arriba corrida y girada (la contradicción)
+  const shaft = (y0: number, y1: number, ox: number, oz: number) => {
+    for (let y = y0; y <= y1; y++) for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) {
+      if (x * x + z * z > 11) continue;
+      const flute = (x + z + 10) % 2 === 0 && x * x + z * z > 6;
+      v.set(x + ox, y, z + oz, flute ? shade : marble);
+    }
+  };
+  shaft(2, 11, 0, 0);
+  shaft(14, 22, 2, -1);
+  v.box(-3, 23, -6, 10, 2, 10, shade);
+  // La grieta: estática entre las dos mitades
+  for (let x = -3; x <= 5; x++) for (let z = -4; z <= 3; z++) if ((x + z) % 2 === 0 && x * x + z * z < 18) v.set(x, 12 + ((x + 9) % 2), z, '#c23cff', true);
+  // Ojos: arriba miran al frente, abajo miran atrás
+  for (const s of [-1, 1]) { v.box(2 + s * 2 - (s > 0 ? 0 : 1), 19, 3, 1, 2, 1, '#c23cff', true); v.box(s * 2 - (s > 0 ? 0 : 1), 7, -4, 1, 2, 1, '#c23cff', true); }
+  // Brazos de piedra rota
+  for (const s of [-1, 1]) v.box(s > 0 ? 4 : -7, 8 + (s > 0 ? 3 : 0), -1, 3, 5, 3, shade);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 8), Math.round(Math.sin(k * 1.9) * 3), Math.round(Math.sin(a) * 8), 2, 2, 2, STATIC[k % 4], true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 14 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
+/** La Esfinge revuelta: cuerpo de león, cabeza humana con tocado y alas. La Entropía le mezcló los enigmas. */
+function esfinge(spec: ModelSpec) {
+  const v = new Vox();
+  const fur = spec.body || '#d8a85a', dark = '#a8783a', head = spec.skin || '#c89060', cloth = spec.accent ?? '#3a5aa8', gold = '#e8c070';
+  // Cuerpo de león echado hacia adelante (+z)
+  for (let x = -5; x <= 5; x++) for (let y = 8; y <= 17; y++) for (let z = -12; z <= 7; z++) {
+    if (Math.abs(x) === 5 && (y === 8 || y === 17)) continue;
+    v.set(x, y, z, y < 10 ? '#e8c88a' : fur);
+  }
+  // Patas con garras
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { v.box(sx * 3 - 1, 0, sz * 8 - 1 + (sz > 0 ? 2 : 0), 3, 9, 3, dark); v.box(sx * 3 - 1, 0, sz * 8 + 2 + (sz > 0 ? 2 : 0), 3, 1, 1, '#f0ece0'); }
+  // Pecho y cabeza humana
+  v.box(-4, 14, 6, 8, 8, 4, fur);
+  v.box(-3, 21, 6, 6, 7, 6, head);
+  // Tocado a rayas que cae a los hombros
+  for (let y = 20; y <= 29; y++) for (let x = -4; x <= 3; x++) for (let z = 5; z <= 10; z++) {
+    const inside = x >= -3 && x <= 2 && z >= 6 && y >= 21 && y <= 27;
+    const side = x === -4 || x === 3 || y === 29 || z === 5;
+    if (inside || !side) continue;
+    if (y < 23 && z > 7 && Math.abs(x + 0.5) < 3) continue;
+    v.set(x, y, z, y % 2 ? cloth : gold);
+  }
+  // Ojos de estática y boca seria
+  for (const s of [-1, 1]) v.box(s * 2 - (s > 0 ? 1 : 0), 25, 12, 1, 1, 1, '#c23cff', true);
+  v.box(-1, 22, 12, 2, 1, 1, '#6a3a2a');
+  // Alas que suben desde el lomo
+  for (const s of [-1, 1]) for (let k = 0; k < 14; k++) for (let z = -8; z <= 2 - Math.floor(k / 3); z++) {
+    v.set(s * (6 + Math.floor(k / 2)), 16 + k, z, k > 10 ? '#f0ece0' : (z + k) % 3 === 0 ? dark : '#e8d0a0');
+  }
+  // Cola con borla
+  for (let k = 0; k < 6; k++) v.set(0, 14 - k, -13 - k, dark);
+  v.box(-1, 7, -20, 2, 2, 2, '#6a4a2a');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Signos de pregunta mezclados que giran sobre la cabeza
+  const g = new Vox();
+  const q = ['.##.', '#..#', '..#.', '.#..', '....', '.#..'];
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2, cx = Math.round(Math.cos(a) * 9), cz = Math.round(Math.sin(a) * 9);
+    q.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === '#') g.set(cx + c - 2, 5 - r, cz, k === 1 ? '#e8e0ff' : '#c23cff', true); }));
+  }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 36 * S, 0);
+  return { body, spin, height: 2.1 };
+}
+
+const BUILDERS = { pergamino, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

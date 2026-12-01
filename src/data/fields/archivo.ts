@@ -166,10 +166,16 @@ const vestibulo: MapDef = {
           { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar. Toma: tu primer concepto, la Secuencia. Pasos en orden, uno tras otro.' },
           { who: 'custodia', text: 'Empieza por el patio del este. Y cuando quieras practicar, la terminal de aquí al lado te espera.' },
         ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { toast: 'Nueva carta: Secuencia (va a tu mano)' }] },
-        { if: { flag: 'escena_caverna' }, lines: [
-          { who: 'custodia', text: 'Pusiste en orden la primera idea. Siento el Archivo más firme bajo los pies.' },
-          { who: 'custodia', text: 'Pero la Entropía ya sabe quién eres. La próxima luz lleva a Grecia, donde alguien empezó a pensar con «si… entonces». Todavía no se abre.' },
+        { if: { flag: 'escena_grecia' }, lines: [
+          { who: 'custodia', text: 'El plan y la condición, a salvo. Ya tienes con qué pensar.' },
+          { who: 'custodia', text: 'La Entropía habló de cuentas que se repiten sin fin… Eso es Bagdad. Esa luz todavía no se abre.' },
         ], actions: [{ heal: true }] },
+        { if: { all: [{ flag: 'escena_caverna' }, { notFlag: 'custodia_grecia' }] }, lines: [
+          { who: 'custodia', text: 'Pusiste en orden la primera idea. Siento el Archivo más firme bajo los pies.' },
+          { who: 'custodia', text: 'Pero la Entropía no descansa: ahora tuerce la segunda. En Atenas, Aristóteles intenta escribir las reglas para pensar bien, y sus argumentos ya no se sostienen.' },
+          { who: 'custodia', text: 'Abrí otra luz aquí en el atrio, del otro lado. Ve a Grecia.' },
+        ], actions: [{ flag: 'custodia_grecia' }, { heal: true }, { toast: 'Se abrió una luz hacia Grecia' }] },
+        { if: { flag: 'custodia_grecia' }, lines: [{ who: 'custodia', text: 'La luz hacia Grecia sigue abierta, en el atrio. Aristóteles te espera en el Liceo.' }], actions: [{ heal: true }] },
         { if: { all: [{ flag: 'bucle_roto' }, { notFlag: 'custodia_entropia' }] }, lines: [
           { who: 'custodia', text: 'Rompiste el Bucle. Pero no nació aquí: alguien lo dejó suelto.' },
           { who: 'custodia', text: 'Se llama la Entropía. No es un error ni un monstruo: es el desorden mismo. Donde hay una idea, deja olvido.' },
@@ -223,6 +229,10 @@ const vestibulo: MapDef = {
     {
       kind: 'exit', id: 'portal_caverna', x: 13, z: 11, field: 'prologo', zone: 'caverna', to: [5, 22], label: 'Luz hacia la caverna',
       if: { flag: 'custodia_entropia' },
+    },
+    {
+      kind: 'exit', id: 'portal_grecia', x: 9, z: 11, field: 'prologo', zone: 'liceo', to: [5, 25], label: 'Luz hacia Grecia',
+      if: { flag: 'custodia_grecia' },
     },
     {
       kind: 'exit', id: 'puerta_bucle', x: 7, z: 28, zone: 'arena_bucle', to: [10, 17], label: 'Puerta del Bucle',
