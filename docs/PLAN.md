@@ -33,8 +33,11 @@ Detalle en [MOTOR.md](MOTOR.md).
 ## Etapa 3: Prólogo «La Chispa»
 - [x] Combate híbrido: mazo armado fuera de combate, mano de 3 cartas que se recarga
 - [x] QTE al lanzar especiales (ritmo, secuencia, ligado al concepto), cómodos en celular
-- [ ] La Entropía: su aspecto, sus monstruos y cómo corrompe cada época
-- [ ] La caverna (secuencia), Grecia con Aristóteles (condicional), Bagdad (bucle), Lovelace (bloques): mapa corto, misión, maestro histórico y jefe cada una
+- [x] La Entropía: su aspecto, sus monstruos y cómo corrompe cada época
+- [x] La caverna (el plan): la Pintora, tres pinturas para ordenar, Revoltijos y Polvo del olvido, jefe Revoltijo Mayor
+- [ ] Grecia con Aristóteles (condicional): mapa corto, misión, maestro y jefe
+- [ ] Bagdad con Al-Juarismi (bucle): mapa corto, misión, maestro y jefe
+- [ ] Lovelace (bloques): mapa corto, misión, maestra y jefe
 - [ ] Tutorial integrado (el Archivo como punto de partida del viaje) y llegada a la universidad
 
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)

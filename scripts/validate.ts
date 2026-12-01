@@ -135,7 +135,7 @@ function checkEntity(fieldId: string, e: EntityDef, where: string) {
       checkActions(e.onWin, where, fieldId);
       break;
     case 'exit':
-      if (!mapById.has(`${fieldId}/${e.zone}`)) err(`${where}: lleva a la zona «${e.zone}», que no existe`);
+      if (!mapById.has(`${e.field ?? fieldId}/${e.zone}`)) err(`${where}: lleva a la zona «${e.field ?? fieldId}/${e.zone}», que no existe`);
       checkCond(e.lockedUnless, where);
       break;
     case 'portal':
@@ -178,8 +178,10 @@ for (const f of FIELDS) {
     for (const st of q.steps) {
       checkCond(st.done, `misión ${q.id}`);
       if (st.target) {
-        const zone = st.zone ? f.maps.find((m) => m.id === st.zone) : undefined;
-        const found = (zone ? [zone] : f.maps).some((m) => m.entities.some((e) => e.id === st.target));
+        // El objetivo puede estar en otro campo (el prólogo empieza en El Archivo)
+        const all = FIELDS.flatMap((g) => g.maps);
+        const zone = st.zone ? all.find((m) => m.id === st.zone) : undefined;
+        const found = (zone ? [zone] : all).some((m) => m.entities.some((e) => e.id === st.target));
         if (!found) err(`misión ${q.id}: el objetivo «${st.target}» no está en ningún mapa${st.zone ? ` de la zona ${st.zone}` : ''}`);
       }
     }

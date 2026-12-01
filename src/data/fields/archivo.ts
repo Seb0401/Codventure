@@ -165,14 +165,25 @@ const vestibulo: MapDef = {
           { who: 'yo', text: '¿Y yo qué puedo hacer?' },
           { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar. Toma: tu primer concepto, la Secuencia. Pasos en orden, uno tras otro.' },
           { who: 'custodia', text: 'Empieza por el patio del este. Y cuando quieras practicar, la terminal de aquí al lado te espera.' },
-        ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { toast: 'Aprendiste: Secuencia (botón 1)' }] },
-        { if: { flag: 'bucle_roto' }, lines: [{ who: 'custodia', text: 'Rompiste el Bucle. El Archivo respira de nuevo… por ahora. La amenaza viene de más lejos.' }] },
+        ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { toast: 'Nueva carta: Secuencia (va a tu mano)' }] },
+        { if: { flag: 'escena_caverna' }, lines: [
+          { who: 'custodia', text: 'Pusiste en orden la primera idea. Siento el Archivo más firme bajo los pies.' },
+          { who: 'custodia', text: 'Pero la Entropía ya sabe quién eres. La próxima luz lleva a Grecia, donde alguien empezó a pensar con «si… entonces». Todavía no se abre.' },
+        ], actions: [{ heal: true }] },
+        { if: { all: [{ flag: 'bucle_roto' }, { notFlag: 'custodia_entropia' }] }, lines: [
+          { who: 'custodia', text: 'Rompiste el Bucle. Pero no nació aquí: alguien lo dejó suelto.' },
+          { who: 'custodia', text: 'Se llama la Entropía. No es un error ni un monstruo: es el desorden mismo. Donde hay una idea, deja olvido.' },
+          { who: 'custodia', text: 'Ahora va hacia atrás en el tiempo, a las primeras ideas, cuando todavía eran frágiles. Si borra la primera, todas las demás se caen.' },
+          { who: 'yo', text: '¿Cuál es la primera?' },
+          { who: 'custodia', text: 'Un plan: pasos en orden. Una tribu lo pintó en una cueva hace miles de años. Abrí una luz aquí en el atrio. Crúzala.' },
+        ], actions: [{ flag: 'custodia_entropia' }, { codex: 'bestia:entropia' }, { toast: 'Se abrió una luz hacia la caverna' }] },
+        { if: { flag: 'custodia_entropia' }, lines: [{ who: 'custodia', text: 'La luz hacia la caverna sigue abierta, en el atrio. La Pintora necesita ayuda.' }], actions: [{ heal: true }] },
         { lines: [{ who: 'custodia', text: 'Si te pierdes, mira la misión arriba: la flecha dorada te guía. Ven cuando quieras que te cure.' }], actions: [{ heal: true }, { toast: 'La Custodia te cura' }] },
       ],
     },
     {
       kind: 'sign', id: 'cartel_controles', x: 12, z: 15, model: 'sign',
-      talks: [{ lines: [{ who: 'narrador', text: 'PC: WASD para moverte, J o clic para atacar, Espacio para esquivar, 1-3 habilidades, F Definitiva, E para hablar. Celular: joystick a la izquierda y botones a la derecha.' }] }],
+      talks: [{ lines: [{ who: 'narrador', text: 'PC: WASD para moverte, J o clic para atacar, Espacio para esquivar, 1-3 para jugar las cartas de tu mano, F Definitiva, E para hablar. Celular: joystick a la izquierda y botones a la derecha. Las cartas con ✦ lanzan un QTE: clávalo y pegan más. El mazo se arma en el menú.' }] }],
     },
     {
       kind: 'sign', id: 'terminal_practica', x: 16, z: 8, model: 'terminal',
@@ -209,6 +220,10 @@ const vestibulo: MapDef = {
     { kind: 'enemy', id: 'bugs_patio', x: 35, z: 12, group: ['bug_sintaxis', 'bug_sintaxis', 'bug_sintaxis', 'bug_sintaxis'], level: 1, spread: 3 },
     { kind: 'enemy', id: 'nulls_jardin', x: 31, z: 25, group: ['null_drone', 'null_drone', 'bug_sintaxis'], level: 2, spread: 3 },
     { kind: 'enemy', id: 'nulls_fondo', x: 37, z: 30, group: ['null_drone', 'null_drone', 'bug_sintaxis'], level: 2, spread: 3 },
+    {
+      kind: 'exit', id: 'portal_caverna', x: 13, z: 11, field: 'prologo', zone: 'caverna', to: [5, 22], label: 'Luz hacia la caverna',
+      if: { flag: 'custodia_entropia' },
+    },
     {
       kind: 'exit', id: 'puerta_bucle', x: 7, z: 28, zone: 'arena_bucle', to: [10, 17], label: 'Puerta del Bucle',
       lockedUnless: { kills: 'null_drone', min: 3 }, locked: 'La puerta gira sin parar. La Custodia dijo que primero limpiaras el jardín de los nulos.',

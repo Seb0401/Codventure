@@ -12,6 +12,7 @@ import type { AbilityDef, QteKind } from '../data/types';
 import { codeBlock } from './challenge';
 import { h, mount } from './dom';
 import { audio } from '../audio/audio';
+import { conceptById } from '../data/registry';
 
 type Dir = 'up' | 'right' | 'down' | 'left';
 const DIRS: Dir[] = ['up', 'right', 'down', 'left'];
@@ -22,6 +23,9 @@ const TAP_KEYS = new Set([' ', 'j', 'enter', 'k', 'l', 'i', '1', '2', '3']);
 /** Qué QTE de concepto toca según el concepto de la carta. */
 export function conceptQte(concept?: string): 'orden' | 'repetir' | 'elegir' | null {
   if (!concept) return null;
+  // Primero lo que dicen los datos del concepto; si no dicen, se deduce de los conceptos conocidos
+  const own = conceptById.get(concept)?.qte;
+  if (own) return own;
   if (concept === 'secuencia' || concept === 'algoritmo') return 'orden';
   if (concept.startsWith('bucle') || concept === 'recursion') return 'repetir';
   if (concept === 'condicional' || concept === 'switch' || concept === 'logicos') return 'elegir';

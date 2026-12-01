@@ -16,13 +16,15 @@ Un RPG táctico por turnos (grilla, como NewVoid, en estilo vóxel) en el que **
 
 ## 3. Historia (propuesta)
 
-**Prólogo, «La Chispa»** (tutorial histórico, antes de la U). Juegas momentos en los que nació el pensamiento:
-1. **La caverna**: un cavernícola descubre el fuego y la primera herramienta, la primera «receta» de pasos (el algoritmo antes de que tuviera nombre). Enseña moverse, atacar y la secuencia.
-2. **Grecia**: un filósofo (Aristóteles y la lógica, o Euclides y su algoritmo). Enseña el condicional: «si… entonces…».
+**Prólogo, «La Chispa»** (tutorial histórico). Empieza en El Archivo: tras romper el Bucle Infinito, la Custodia revela a la Entropía y abre una luz hacia cada época. El estudiante viaja para salvar cada primera idea antes de que se borre:
+1. **La caverna** (hecha, campo `prologo`): una tribu andina pintó en la roca el plan de su cacería de guanacos (como en las cuevas de Toquepala). La Entropía mezcló los pasos. La **Pintora** enseña el **plan** (el primer algoritmo) y da la carta *Plan de caza*. Hay que ordenar tres pinturas (retos de ordenar pasos), despejar la cueva de **Revoltijos** (piedras-paso apiladas 3, 1, 2) y **Polvo del olvido**, y vencer al **Revoltijo Mayor** (el guanaco de la pintura, despegado y con el cuerpo corrido de lugar) en la Cámara de las pinturas. Al final la Entropía se muestra por primera vez. Recompensa: la reliquia *Mano pintada*.
+2. **Grecia**: Aristóteles y la lógica. Enseña el condicional: «si… entonces…».
 3. **Bagdad**: Al-Juarismi, de cuyo nombre sale la palabra «algoritmo». Enseña la repetición, el bucle.
 4. **Londres, 1843**: Ada Lovelace y la Máquina Analítica de Babbage, el primer programa. Enseña los bloques de personalización y te «envía» al presente.
 
-**Trama principal.** Una amenaza (provisional: **el Bug Primordial** / la Entropía) corrompe el conocimiento: borra descubrimientos, invierte teorías y convierte ideas en monstruos (la paradoja, el *null*, el bucle infinito, el dogma). Empieza en tu universidad y se extiende por la historia.
+**La Entropía** (decidido). El desorden que todo lo deshace: no odia, mezcla. Donde hay un orden deja ruido y donde hay una idea deja olvido; se alimenta de lo que nadie recuerda. Aspecto: una esfera oscura agrietada de violeta, con un solo ojo, rodeada de pedazos de ideas que se llevó (de todos los colores de los campos). Sus criaturas son ideas desordenadas y todas llevan **cubos de estática violeta**. En cada época corrompe la idea que está naciendo (los pasos de un plan, la lógica de un argumento, las cuentas de un bucle…), así que sirve para cualquier campo.
+
+**Trama principal.** La Entropía corrompe el conocimiento: borra descubrimientos, invierte teorías y convierte ideas en monstruos (la paradoja, el *null*, el bucle infinito, el dogma). Empieza en tu universidad y se extiende por la historia.
 
 **Vida universitaria.** Cada semestre es un capítulo: cursos (regiones) con su profesor (maestro y jefe del examen final), compañeros (reclutables, rivales, equipo de proyecto), prácticas, exámenes parciales y finales. Los campos culturales se abren como «electivos» cuando la amenaza llega a ellos.
 

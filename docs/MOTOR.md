@@ -10,7 +10,7 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 | `src/world` | Mapa ASCII → vóxel (`map.ts`), modelos vóxel (`models.ts`, `voxel.ts`), **monstruos de saber** (`monsters.ts`), ambiente vivo |
 | `src/action` | **Modo acción**: simulación pura (`sim.ts`), su dibujo (`view.ts`), controles de teclado/ratón/táctiles (`controls.ts`) y la aventura que lo une todo (`adventure.ts`) |
 | `src/game` | Estado y guardado, guion (condiciones y acciones), motor de retos (`challenges.ts`), reloj, azar |
-| `src/data` | Tipos genéricos, registro, elementos, clases y rarezas, un archivo o carpeta por campo en `fields/` |
+| `src/data` | Tipos genéricos, registro, elementos, clases y rarezas, un archivo o carpeta por campo en `fields/` (`prologo.ts` = «La Chispa», las escenas históricas) |
 | `src/ui` | DOM mínimo, diálogo, íconos, logo, título y menú, **retos** (`challenge.ts`), **Enciclopedia** |
 | `scripts` | `validate`, `simulate`, `gen-icon` |
 
@@ -23,6 +23,7 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - **Enemigos:** **anuncian cada golpe** con una marca roja en el suelo que se llena; los de distancia avisan la línea del disparo. Los comunes se interrumpen si les pegas fuerte.
 - **Jefes:** arena temática propia. Al cambiar de fase quedan con escudo y piden un **examen** (se repite hasta acertar; cada fallo cuesta vida, y a la tercera el escudo cae igual). **Trazado en vivo:** el jefe muestra el código C++ de su ataque y las casillas se encienden en el orden en que el código las golpea; al terminar, explotan todas.
 - **Controles:** PC con WASD, J o clic, Espacio, 1-3 (cartas de la mano), F y E. Celular con joystick (aparece donde apoyas el pulgar) y botones grandes; el botón de hablar aparece solo cerca de algo.
+- **Viajes:** una salida puede llevar a otro campo (`field` en la salida): así El Archivo abre las luces hacia cada época del prólogo. Una misión puede apuntar a objetivos de otro campo.
 - **Mundo:** misiones con indicador (baliza dorada y flecha en el borde), estudiantes que pasean y comentan, estantes y cofres secretos, nombres de lugares, vida que se recupera fuera de pelea, desmayo sin castigo (vuelves a la entrada).
 
 ## Conocimiento

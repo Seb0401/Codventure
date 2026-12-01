@@ -495,7 +495,7 @@ export class Adventure {
       if (e.def.kind === 'exit') {
         if (!check(e.def.lockedUnless)) { if (performance.now() - this.lockedMsg > 4000) { this.lockedMsg = performance.now(); toast(e.def.locked ?? 'Está cerrado.'); } return; }
         this.saveMember();
-        this.load(game.s.field, e.def.zone, e.def.to);
+        this.load(e.def.field ?? game.s.field, e.def.zone, e.def.to);
         return;
       }
       if (performance.now() - this.lockedMsg > 4000) { this.lockedMsg = performance.now(); toast(`${e.def.label}: todavía no se abre.`); }

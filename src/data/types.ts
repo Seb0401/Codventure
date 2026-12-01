@@ -36,7 +36,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'fantasma_null' | 'ouroboros';
+  monster?: 'pergamino' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -255,6 +255,8 @@ export interface ConceptDef {
   example?: string[];
   /** Habilidad que lo pone en juego. */
   ability?: string;
+  /** QTE de concepto que imita esta idea (ui/qte.ts): pasos en orden, repetir, elegir una rama. */
+  qte?: 'orden' | 'repetir' | 'elegir';
 }
 
 export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime';
@@ -375,8 +377,8 @@ export type EntityDef =
   /** Grupo de enemigos que ronda por (x, z). Los comunes vuelven a aparecer al volver a la zona; los jefes, no. */
   | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[]; spread?: number }
   | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower'; if?: Condition }
-  /** Salida a otra zona del mismo campo. */
-  | { kind: 'exit'; id: string; x: number; z: number; zone: string; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string }
+  /** Salida a otra zona: del mismo campo, o de `field` (los viajes del prólogo cruzan de campo). */
+  | { kind: 'exit'; id: string; x: number; z: number; zone: string; field?: FieldId; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string }
   /** Portal a otro campo (en El Archivo). */
   | { kind: 'portal'; id: string; x: number; z: number; field: FieldId; label: string; color: string; sealedUnless?: Condition; sealed?: string };
 

@@ -2,7 +2,10 @@
 //  - Pergamino (Error de sintaxis): una hoja mal escrita con garabatos, un «;» rojo que le falta y cara de enojo.
 //  - Fantasma nulo (Null): una cáscara pálida y hueca (se ve el agujero de lado a lado) con el símbolo Ø encima.
 //  - Ouroboros (Bucle Infinito): una serpiente en rueda que se muerde la cola y gira sin parar.
-// La pieza que gira o flota se llama 'spin' (la vista la anima).
+//  - Revoltijo: tres piedras-paso apiladas fuera de orden (3, 1, 2). Polvo del olvido: una nube con huecos por ojos.
+//  - Guanaco pintado (Revoltijo Mayor): la pintura de la cacería despegada de la pared, con el cuerpo corrido de lugar.
+//  - La Entropía: esfera oscura agrietada con un solo ojo, rodeada de pedazos de ideas robadas.
+// Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
 import type { ModelSpec } from '../data/types';
@@ -110,12 +113,134 @@ function ouroboros(spec: ModelSpec) {
   return { body, spin, height: 2 };
 }
 
+// ----- La Entropía y sus monstruos (prólogo «La Chispa») -----
+// La Entropía no odia: mezcla. Sus criaturas son ideas desordenadas, y todas llevan cubos de estática violeta.
+const STATIC = ['#7a3cff', '#c23cff', '#e8e0ff', '#3a1a6a'];
+const hashN = (a: number, b: number, c: number) => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return s - Math.floor(s); };
+
+/** Dígitos de 3×5 para tallar números en la piedra. */
+const DIGITS: Record<string, string[]> = {
+  '1': ['.#.', '##.', '.#.', '.#.', '###'],
+  '2': ['##.', '..#', '.#.', '#..', '###'],
+  '3': ['##.', '..#', '.#.', '..#', '##.'],
+};
+function digit(v: Vox, d: string, x0: number, y0: number, z: number, c: string) {
+  DIGITS[d].forEach((row, r) => [...row].forEach((ch, k) => { if (ch === '#') v.set(x0 + k, y0 + 4 - r, z, c, true); }));
+}
+
+/** Revoltijo: un montón de piedras-paso apiladas fuera de orden (3, 1, 2) que camina. */
+function revoltijo(spec: ModelSpec) {
+  const v = new Vox();
+  const stone = spec.body || '#8a7a68', dark = '#5a4a3a', ochre = spec.accent ?? '#d8703a';
+  // Tres bloques torcidos, cada uno con su número: abajo el 3, en medio el 1, arriba el 2
+  const blocks: [number, number, number, string][] = [[-6, 3, 0, '3'], [-4, 11, 2, '1'], [-7, 19, -1, '2']];
+  blocks.forEach(([x, y, dz, d], i) => {
+    const w = i === 2 ? 11 : 12;
+    for (let bx = 0; bx < w; bx++) for (let by = 0; by < 8; by++) for (let bz = -4; bz <= 4; bz++) {
+      // Bordes mordidos al azar: piedra, no caja
+      const edge = bx === 0 || bx === w - 1 || by === 0 || by === 7 || bz === -4 || bz === 4;
+      if (edge && hashN(bx + i * 13, by, bz) < 0.18) continue;
+      v.set(x + bx, y + by, bz + dz, hashN(bx, by + i * 7, bz) < 0.25 ? dark : stone);
+    }
+    digit(v, d, x + Math.floor(w / 2) - 1, y + 1, 5 + dz, ochre);
+  });
+  // Ojos de estática en el bloque de arriba (la Entropía lo mueve)
+  for (const s of [-1, 1]) v.box(-2 + s * 3, 24, 4, 2, 2, 1, '#c23cff', true);
+  // Brazos: piedras sueltas
+  for (const s of [-1, 1]) v.box(s > 0 ? 8 : -10, 12, -1, 3, 6, 3, dark);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Cubos de estática que flotan alrededor
+  const g = new Vox();
+  for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 9), Math.round(hashN(k, 1, 2) * 6), Math.round(Math.sin(a) * 9), 2, 2, 2, STATIC[k % 4], true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 18 * S, 0);
+  return { body, spin, height: 1.5 };
+}
+
+/** Polvo del olvido: una nube de polvo gris-violeta con dos huecos por ojos. Lo que toca, se olvida. */
+function polvo(spec: ModelSpec) {
+  const v = new Vox();
+  const dust = spec.body || '#a89cb8', deep = '#6a5a82';
+  for (let x = -8; x <= 8; x++) for (let y = 0; y <= 16; y++) for (let z = -8; z <= 8; z++) {
+    const d = Math.hypot(x, (y - 9) * 1.15, z);
+    if (d > 8 || hashN(x, y, z) < 0.12 + Math.max(0, d - 5) * 0.2) continue;
+    v.set(x, y, z, hashN(z, x, y) < 0.3 ? deep : dust);
+  }
+  // Huecos de los ojos y una boca abierta: vacío por dentro
+  for (const s of [-1, 1]) for (let y = 10; y <= 12; y++) for (let x = 0; x < 2; x++) { v.del(s * 3 + x - (s > 0 ? 0 : 1), y, 8); v.del(s * 3 + x - (s > 0 ? 0 : 1), y, 7); v.set(s * 3 + x - (s > 0 ? 0 : 1), y, 6, '#1a1024'); }
+  for (let x = -1; x <= 1; x++) { v.del(x, 6, 8); v.del(x, 6, 7); v.set(x, 6, 6, '#1a1024'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Motas que giran alrededor
+  const g = new Vox();
+  for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; g.set(Math.round(Math.cos(a) * 11), Math.round(Math.sin(k * 2.1) * 4), Math.round(Math.sin(a) * 11), k % 3 ? dust : STATIC[k % 4], k % 3 === 0); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 9 * S, 0);
+  return { body, spin, height: 1.3 };
+}
+
+/** Guanaco pintado (el Revoltijo Mayor): la pintura de la cacería, despegada de la pared y mezclada por la Entropía. */
+function guanaco(spec: ModelSpec) {
+  const v = new Vox();
+  const ochre = spec.body || '#b8502a', dark = spec.skin || '#7a2a1a', light = '#e8a060';
+  // Cuerpo: largo hacia adelante (+z)
+  for (let x = -5; x <= 5; x++) for (let y = 14; y <= 23; y++) for (let z = -11; z <= 10; z++) {
+    if (Math.abs(x) === 5 && (y === 14 || y === 23)) continue;
+    v.set(x, y, z, y < 16 ? light : ochre);
+  }
+  // Un tajo del cuerpo corrido de lugar (el desorden): se ve el corte y la estática adentro
+  for (let x = -5; x <= 5; x++) for (let y = 14; y <= 23; y++) for (let z = -3; z <= 0; z++) { v.del(x, y, z); v.set(x + 3, y + 1, z, x === 5 ? '#c23cff' : dark, x === 5); }
+  // Cuello largo y cabeza pequeña con orejas
+  for (let y = 22; y <= 38; y++) v.box(-2, y, 8 + Math.floor((y - 22) / 5), 4, 1, 4, ochre);
+  v.box(-3, 37, 10, 6, 5, 7, ochre);
+  v.box(-2, 37, 17, 4, 3, 2, dark);
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 42, 11, 1, 3, 1, dark); v.box(s * 3 - (s > 0 ? 1 : 0), 39, 15, 1, 1, 1, '#c23cff', true); }
+  // Patas (rayas como en la pintura) y cola
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0; y < 14; y++) v.box(sx * 3 - 1, y, sz * 8 - 1, 2, 1, 2, y % 4 === 0 ? dark : ochre);
+  v.box(-1, 19, -14, 2, 3, 3, dark);
+  // Manos pintadas en el costado, como en las cuevas
+  for (const [z, y] of [[5, 18], [-8, 19]] as const) { v.box(5, y, z, 1, 3, 3, light); v.set(5, y + 3, z, light); v.set(5, y + 3, z + 2, light); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Pedazos de pintura y estática que giran sobre el lomo
+  const g = new Vox();
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 14), Math.round(hashN(k, 3, 1) * 5), Math.round(Math.sin(a) * 14), 3, 1, 3, k % 2 ? light : STATIC[k % 4], k % 2 === 0); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 30 * S, 0);
+  return { body, spin, height: 2.3 };
+}
+
+/** La Entropía: una esfera oscura agrietada con un solo ojo, rodeada de pedazos de ideas que se llevó. */
+function entropia(spec: ModelSpec) {
+  const v = new Vox();
+  const shell = spec.body || '#1a1024', crack = spec.accent ?? '#c23cff';
+  for (let x = -9; x <= 9; x++) for (let y = -9; y <= 9; y++) for (let z = -9; z <= 9; z++) {
+    const d = Math.hypot(x, y, z);
+    if (d > 9 || d < 7.5) continue;
+    // Grietas violetas que brillan
+    const c = hashN(Math.round(x / 2), Math.round(y / 2), Math.round(z / 2)) < 0.14;
+    v.set(x, y + 14, z, c ? crack : shell, c);
+  }
+  // El ojo: blanco, iris violeta, pupila negra (mira hacia +z)
+  for (let x = -4; x <= 4; x++) for (let y = -3; y <= 3; y++) if (x * x / 16 + y * y / 9 <= 1) v.set(x, y + 14, 9, '#f0eaff', true);
+  for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (x * x + y * y <= 4) v.set(x, y + 14, 10, '#7a3cff', true);
+  v.box(0, 14, 11, 1, 1, 1, '#000000');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Pedazos de ideas robadas: colores de todos los campos, orbitando
+  const g = new Vox();
+  const loot = ['#d8703a', '#5ec8ff', '#3ec88a', '#ffd23d', '#e8e0ff', '#c23cff'];
+  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 15), Math.round(Math.sin(k * 1.7) * 6), Math.round(Math.sin(a) * 15), 2, 2, 2, loot[k % loot.length], true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 14 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
+const BUILDERS = { pergamino, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia };
+
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
   const key = `${spec.monster}:${spec.body}:${spec.skin}:${spec.accent}:${spec.eyes}`;
   let m = cache.get(key);
   if (!m) {
-    m = spec.monster === 'pergamino' ? pergamino(spec) : spec.monster === 'fantasma_null' ? fantasma(spec) : ouroboros(spec);
+    m = BUILDERS[spec.monster ?? 'pergamino'](spec);
     cache.set(key, m);
   }
   parts.body.add(m.body.clone());
