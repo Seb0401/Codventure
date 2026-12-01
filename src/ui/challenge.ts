@@ -60,7 +60,8 @@ export function askChallenge(c: ChallengeDef, opts: { title?: string; stakes?: s
         h('button', { class: 'btn primary big', onclick: () => close(ok) }, 'Continuar'));
       setTimeout(() => (foot.querySelector('button') as HTMLButtonElement | null)?.focus(), 30);
     };
-    const close = (ok: boolean) => { window.removeEventListener('keydown', onKey); el.remove(); resolve(ok); };
+    // Se quita con el mismo «capture» con que se puso: si no, el listener queda vivo y se traga las teclas del juego
+    const close = (ok: boolean) => { window.removeEventListener('keydown', onKey, true); el.remove(); resolve(ok); };
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
       if (answered) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(box.classList.contains('ok')); } return; }
@@ -127,11 +128,16 @@ export async function challengeRound(list: ChallengeDef[], title: string, pass: 
     if (await askChallenge(c, { title: `${title} · ${i + 1}/${list.length}`, stakes: `Aprueba con ${pass} de ${list.length}. Llevas ${ok}.` })) ok++;
   }
   const passed = ok >= pass;
+  // Con un solo reto, el veredicto ya se vio: no hace falta otra pantalla
+  if (list.length <= 1) return { ok, passed };
   await new Promise<void>((res) => {
+    const done = () => { window.removeEventListener('keydown', onKey, true); el.remove(); res(); };
+    const onKey = (e: KeyboardEvent) => { e.stopPropagation(); if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); done(); } };
     const el = mount(h('div', { class: 'modal ch-modal' }, h('div', { class: `panel challenge ${passed ? 'ok' : 'bad'}` },
       h('div', { class: 'ch-verdict big' }, passed ? '¡Aprobado!' : 'Desaprobado'),
       h('div', { class: 'ch-explain' }, `${ok} de ${list.length} correctas.${passed ? '' : ' Puedes volver a intentarlo cuando quieras.'}`),
-      h('button', { class: 'btn primary big', onclick: () => { el.remove(); res(); } }, 'Continuar'))));
+      h('button', { class: 'btn primary big', onclick: done }, 'Continuar'))));
+    window.addEventListener('keydown', onKey, true);
   });
   return { ok, passed };
 }

@@ -189,7 +189,7 @@ const vestibulo: MapDef = {
     },
     {
       kind: 'sign', id: 'cartel_controles', x: 12, z: 15, model: 'sign',
-      talks: [{ lines: [{ who: 'narrador', text: 'PC: WASD para moverte, J o clic para atacar, Espacio para esquivar, 1-3 para jugar las cartas de tu mano, F Definitiva, E para hablar. Celular: joystick a la izquierda y botones a la derecha. Las cartas con ✦ lanzan un QTE: clávalo y pegan más. El mazo se arma en el menú.' }] }],
+      talks: [{ lines: [{ who: 'narrador', text: 'PC: WASD para moverte, J o clic para atacar, Espacio para esquivar, 1-3 para jugar las cartas de tu mano, F Definitiva, E para hablar, V para cambiar a primera persona. Celular: joystick a la izquierda y botones a la derecha. Las cartas con ✦ lanzan un QTE: clávalo y pegan más. El mazo se arma en el menú.' }] }],
     },
     {
       kind: 'sign', id: 'terminal_practica', x: 16, z: 8, model: 'terminal',

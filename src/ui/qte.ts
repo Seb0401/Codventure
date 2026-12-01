@@ -13,6 +13,7 @@ import { codeBlock } from './challenge';
 import { h, mount } from './dom';
 import { audio } from '../audio/audio';
 import { conceptById } from '../data/registry';
+import { glyph } from './glyph';
 
 type Dir = 'up' | 'right' | 'down' | 'left';
 const DIRS: Dir[] = ['up', 'right', 'down', 'left'];
@@ -42,7 +43,7 @@ interface Input { tap?: () => void; dir?: (d: Dir) => void }
 export function runQte(a: AbilityDef, kind: QteKind): Promise<number> {
   const mode = kind === 'concepto' ? (conceptQte(a.concept) ?? 'ritmo') : kind;
   const color = a.color ?? '#5ec8ff';
-  const title = h('div', { class: 'qte-title' }, h('b', null, a.name));
+  const title = h('div', { class: 'qte-title' }, glyph(a, 28), h('b', null, a.name));
   const hint = h('div', { class: 'qte-hint' });
   const stage = h('div', { class: 'qte-stage' });
   const timer = h('div', { class: 'qte-timer' }, h('div'));

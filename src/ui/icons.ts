@@ -2,6 +2,13 @@
 // Uso: icon('fuego') devuelve un <span class="ico"> con el SVG inline; hereda color de currentColor.
 
 const P: Record<string, string> = {
+  // ----- Formas de ataque (las cartas muestran cómo pegan) -----
+  proyectil: '<circle cx="16" cy="8" r="4"/><path d="M13 11 4 20M10.5 8.5 4 14M15.5 13.5 10 20"/>',
+  estallido: '<path d="m12 2 2 6 6-3-3 6 5 2-6 2 3 6-6-3-1 6-2-6-6 3 3-6-6-2 6-2-3-6 6 3z"/>',
+  onda: '<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.5 6.5 0 0 0 0 9M16.5 7.5a6.5 6.5 0 0 1 0 9M4.5 4.5a11 11 0 0 0 0 15M19.5 4.5a11 11 0 0 1 0 15"/>',
+  lanza: '<path d="M4 20 16 8"/><path d="m13 5 7-1-1 7-3-3z"/><path d="m5 15 4 4"/>',
+  triple: '<path d="M4 17 13 4M8 20 17 7M12 21 20 10"/>',
+  rama: '<path d="M12 22v-8M12 14 6 7M12 14l6-7"/><path d="M3 8l3-1 1-3M21 8l-3-1-1-3"/>',
   // ----- Elementos -----
   fisico: '<path d="M7 11V7.5a1.5 1.5 0 0 1 3 0V11M10 10V6a1.5 1.5 0 0 1 3 0v4M13 10V7a1.5 1.5 0 0 1 3 0v4M16 11V9a1.5 1.5 0 0 1 3 0v5c0 4-3 7-7 7h-1c-3 0-5-2-6-4l-1.5-3a1.5 1.5 0 0 1 2.6-1.5L7 15"/>',
   viento: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',

@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import type { Engine } from '../engine/engine';
 import type { GameMap } from '../world/map';
 import { animateCharacter, buildCharacter, mat } from '../world/models';
-import { getUnit } from '../data/registry';
+import { getAbility, getUnit } from '../data/registry';
+import { glyph } from '../ui/glyph';
 import type { ModelSpec } from '../data/types';
 import { h } from '../ui/dom';
 import type { Body, Sim, SimEvent, Strike } from './sim';
 
-interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; dying: number; last: THREE.Vector3; walk: number }
+interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; warn?: HTMLElement; warnFor?: string; dying: number; last: THREE.Vector3; walk: number }
 
 const RED = '#ff3b4e';
 
@@ -22,6 +23,9 @@ export class ActionView {
   private traceGroup = new THREE.Group();
   private fx: { obj: THREE.Object3D; t: number; life: number; tick: (k: number) => void }[] = [];
   ui = h('div', { class: 'passthrough action-ui' });
+  /** Primera persona: el protagonista no se dibuja (la cámara está en sus ojos). */
+  hidePlayer = false;
+  private trailT = 0;
 
   constructor(private engine: Engine, private map: GameMap, private modelOf: (b: Body) => ModelSpec) {
     this.root.add(this.traceGroup);
@@ -59,6 +63,7 @@ export class ActionView {
         obj.scale.setScalar(Math.max(0.01, (1 - v.dying) * (this.modelOf(b).scale ?? 1)));
         obj.rotation.z = v.dying * 1.2;
         if (v.bar) v.bar.style.display = 'none';
+        if (v.warn) v.warn.style.display = 'none';
         continue;
       }
       const target = new THREE.Vector3(b.x, this.y(b.x, b.z), b.z);
@@ -75,7 +80,7 @@ export class ActionView {
       const base = this.modelOf(b).scale ?? 1;
       const pop = b.flash > 0 ? 1 + b.flash * 1.2 : 1;
       obj.scale.set(base * pop, base * (2 - pop), base * pop);
-      obj.visible = !(b.team === 'player' && b.inv > 0.05 && Math.floor(t * 30) % 2 === 0);
+      obj.visible = !(b.team === 'player' && (this.hidePlayer || (b.inv > 0.05 && Math.floor(t * 30) % 2 === 0)));
       // Preparando un golpe: tiembla
       if (parts) parts.body.position.x = b.act?.kind === 'windup' ? Math.sin(t * 60) * 0.04 : 0;
       const spin = obj.getObjectByName('spin');
@@ -91,7 +96,8 @@ export class ActionView {
         if (show) { v.bar.style.left = `${p.x}px`; v.bar.style.top = `${p.y}px`; v.fill.style.width = `${(b.hp / b.maxHp) * 100}%`; }
       }
     }
-    for (const [id, v] of this.bodies) if (!live.has(id)) { this.root.remove(v.obj); v.bar?.remove(); this.bodies.delete(id); }
+    for (const [id, v] of this.bodies) if (!live.has(id)) { this.root.remove(v.obj); v.bar?.remove(); v.warn?.remove(); this.bodies.delete(id); }
+    this.syncWarnings(sim);
     this.syncStrikes(sim, t);
     this.syncShots(sim, t);
     this.syncLoot(sim, t);
@@ -144,9 +150,40 @@ export class ActionView {
     for (const [id, o] of this.strikes) if (!live.has(id)) { this.root.remove(o); this.strikes.delete(id); }
   }
 
+  /** «¡!» sobre el enemigo que prepara un golpe, con el símbolo del ataque (proyectil, onda, rayo…). */
+  private syncWarnings(sim: Sim) {
+    for (const b of sim.bodies) {
+      if (b.team !== 'enemy' || b.dead) continue;
+      const v = this.bodies.get(b.id);
+      if (!v) continue;
+      const id = b.act?.kind === 'windup' ? b.act.ability : b.act?.kind === 'trace' ? 'trace' : undefined;
+      if (!id) { if (v.warn) v.warn.style.display = 'none'; continue; }
+      if (!v.warn) { v.warn = h('div', { class: 'warn' }); this.ui.append(v.warn); }
+      if (v.warnFor !== id) {
+        v.warnFor = id;
+        const a = id === 'trace' ? null : getAbility(id);
+        v.warn.style.setProperty('--c', a?.color ?? '#c23cff');
+        v.warn.replaceChildren(h('b', null, '!'), ...(a ? [glyph(a, 16)] : []));
+      }
+      const base = this.modelOf(b).scale ?? 1;
+      const p = this.engine.toScreen(v.obj.position.clone().add(new THREE.Vector3(0, (b.boss ? 2.6 : 1.9) * base, 0)));
+      v.warn.style.display = p.visible ? 'flex' : 'none';
+      v.warn.style.left = `${p.x}px`;
+      v.warn.style.top = `${p.y}px`;
+    }
+  }
+
   private syncShots(sim: Sim, t: number) {
     const live = new Set<number>();
+    // Estela: cubitos que se apagan detrás de cada proyectil
+    this.trailT += 1;
+    const trail = this.trailT % 2 === 0;
     for (const p of sim.projectiles) {
+      if (trail) {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(p.r * 0.9, p.r * 0.9, p.r * 0.9), new THREE.MeshBasicMaterial({ color: p.color, transparent: true, depthWrite: false }));
+        c.position.set(p.x, this.y(p.x, p.z) + 0.6, p.z);
+        this.addFx(c, 0.3, (k) => { c.scale.setScalar(1 - k); (c.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - k); });
+      }
       live.add(p.id);
       let m = this.shots.get(p.id);
       if (!m) {
@@ -203,6 +240,21 @@ export class ActionView {
     this.addFx(m, 0.4, (k) => { m.scale.setScalar(1 + k * size * 2.4); (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k); });
   }
 
+  /** Rayo: una franja brillante a lo largo del golpe que se apaga rápido. */
+  beam(x: number, z: number, dir: number, len: number, w: number, color: string) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w * 1.2, 0.25, len).translate(0, 0, len / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }));
+    m.position.set(x, this.y(x, z) + 0.5, z);
+    m.rotation.y = dir;
+    const core = new THREE.Mesh(new THREE.BoxGeometry(w * 0.35, 0.3, len).translate(0, 0, len / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }));
+    m.add(core);
+    this.addFx(m, 0.28, (k) => {
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k);
+      (core.material as THREE.MeshBasicMaterial).opacity = 1 - k;
+      m.scale.set(1 + k * 0.6, 1 - k * 0.5, 1);
+    });
+    for (let i = 1; i <= 3; i++) this.debris(x + Math.sin(dir) * len * (i / 3), z + Math.cos(dir) * len * (i / 3), color, 2);
+  }
+
   slash(x: number, z: number, dir: number, color: string, big: boolean) {
     const m = new THREE.Mesh(new THREE.TorusGeometry(big ? 1.1 : 0.9, 0.06, 3, 14, Math.PI * 0.7), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
     m.position.set(x, this.y(x, z) + 0.55, z);
@@ -254,8 +306,15 @@ export class ActionView {
       case 'death': { const b = body(ev.id); if (b) { this.debris(b.x, b.z, getUnit(b.defId).model.body, b.boss ? 40 : 18); this.ring(b.x, b.z, '#ffffff', b.boss ? 2.5 : 1); } break; }
       case 'swing': { const b = body(ev.id); if (b) this.slash(b.x, b.z, ev.dir, ev.color, ev.step === 2); break; }
       case 'boom': this.ring(ev.x, ev.z, ev.color, ev.r); this.debris(ev.x, ev.z, ev.color, 8); break;
+      case 'beam': this.beam(ev.x, ev.z, ev.dir, ev.len, ev.w, ev.color); break;
       case 'status': { const b = body(ev.id); if (b) this.popup(b.x, b.z, ev.text, 'small', ev.color); break; }
-      case 'cast': { const b = body(ev.id); if (b && b.team === 'enemy') this.popup(b.x, b.z, ev.name, 'small nameplate', ev.color); break; }
+      case 'cast': {
+        const b = body(ev.id);
+        if (!b) break;
+        this.popup(b.x, b.z, ev.name, `small nameplate ${b.team === 'player' ? 'mine' : ''}`, ev.color);
+        if (b.team === 'player') this.ring(b.x, b.z, ev.color, 0.8);
+        break;
+      }
       default: break;
     }
   }
@@ -263,6 +322,6 @@ export class ActionView {
   dispose() {
     this.engine.scene.remove(this.root);
     this.ui.remove();
-    for (const v of this.bodies.values()) v.bar?.remove();
+    for (const v of this.bodies.values()) { v.bar?.remove(); v.warn?.remove(); }
   }
 }

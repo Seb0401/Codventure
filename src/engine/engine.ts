@@ -21,21 +21,40 @@ export class CameraRig {
   private shakeAmt = 0;
   shake(a: number) { this.shakeAmt = Math.min(0.6, this.shakeAmt + a); }
   zoom(delta: number) { this.distGoal = THREE.MathUtils.clamp(this.distGoal + delta, 6, 26); }
-  focus(x: number, z: number, instant = false) {
-    this.goal.set(x, 0, z);
+  focus(x: number, z: number, instant = false, y = 0) {
+    this.goal.set(x, y, z);
     if (instant) this.target.copy(this.goal);
   }
 
   /** Si es falso, la cámara la controla otra cosa (cinemáticas). */
   enabled = true;
+  /** Primera persona: la cámara va en los ojos del protagonista y mira hacia donde apunta `yaw`. */
+  fp = false;
+  eye = 1.3;
 
   update(dt: number) {
     if (!this.enabled) return;
     const k = 1 - Math.exp(-dt * 6);
+    const c = this.camera;
+    if (this.fp) {
+      // Sigue rápido (en primera persona el retraso marea)
+      const kf = 1 - Math.exp(-dt * 20);
+      this.target.lerp(this.goal, kf);
+      this.yaw += (this.yawGoal - this.yaw) * kf;
+      const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
+      c.position.set(this.target.x - fx * 0.15, this.target.y + this.eye, this.target.z - fz * 0.15);
+      c.lookAt(c.position.x + fx * 6, c.position.y - 0.9, c.position.z + fz * 6);
+      camView.cam.copy(c.position); camView.target.copy(this.target);
+      if (this.shakeAmt > 0.002) {
+        c.position.x += (Math.random() - 0.5) * this.shakeAmt * 0.4;
+        c.position.y += (Math.random() - 0.5) * this.shakeAmt * 0.3;
+        this.shakeAmt *= Math.exp(-dt * 9);
+      }
+      return;
+    }
     this.target.lerp(this.goal, k);
     this.yaw += (this.yawGoal - this.yaw) * k;
     this.dist += (this.distGoal - this.dist) * k;
-    const c = this.camera;
     c.position.set(
       this.target.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist,
       this.target.y + Math.sin(this.pitch) * this.dist,
@@ -124,7 +143,8 @@ export class Engine {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     // En vertical (celular) se abre el campo de visión para no perder los costados del tablero.
-    this.camera.fov = w < h ? 58 : 40;
+    // En primera persona, un campo amplio (se ve más de lo que hay alrededor).
+    this.camera.fov = this.rig?.fp ? (w < h ? 85 : 72) : w < h ? 58 : 40;
     this.camera.updateProjectionMatrix();
   }
 

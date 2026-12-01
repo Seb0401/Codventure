@@ -124,6 +124,8 @@ export type SimEvent =
   | { type: 'cast'; id: number; name: string; color: string }
   | { type: 'swing'; id: number; dir: number; color: string; step: number }
   | { type: 'boom'; x: number; z: number; r: number; color: string }
+  /** Un golpe en línea que sale (rayo, lanza, embestida). */
+  | { type: 'beam'; x: number; z: number; dir: number; len: number; w: number; color: string }
   | { type: 'status'; id: number; text: string; color: string }
   | { type: 'pickup'; kind: Pickup['kind']; value: number; item?: string }
   | { type: 'phase'; id: number; name: string; text: string; arena?: { sky: string; fog: string; light: string } }
@@ -656,6 +658,7 @@ export class Sim {
     }
     if (a.shape === 'line') {
       this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'line', x: p.x, z: p.z, r: 0.6, dir: p.face, len: a.range + 1, power: a.power * (a.hits ?? 1), mult, t: 0.05, total: 0.05, color, ability: a.id, quiet: true });
+      this.events.push({ type: 'beam', x: p.x, z: p.z, dir: p.face, len: a.range + 1, w: 0.6, color });
       return;
     }
     // Golpes seguidos (Secuencia): ráfaga de cortes con un avance
@@ -724,6 +727,7 @@ export class Sim {
       const owner = this.bodies.find((b) => b.id === s.owner);
       if (!owner || (owner.dead && s.team === 'enemy') || (owner.stun > 0 && s.team === 'enemy' && s.shape !== 'tiles')) continue;
       if (s.team === 'enemy' && s.shape !== 'tiles') { s.x = owner.x; s.z = owner.z; }
+      if (s.team === 'enemy' && s.shape === 'line' && s.power > 0) this.events.push({ type: 'beam', x: s.x, z: s.z, dir: s.dir ?? 0, len: s.len ?? 1, w: s.r, color: s.color });
       for (const b of this.bodies) {
         if (b.dead || b.team === s.team || !this.hits(s, b)) continue;
         this.damage(b, owner, s.power, s.mult ?? 1, s.ability);

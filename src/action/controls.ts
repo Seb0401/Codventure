@@ -1,5 +1,5 @@
 // Controles del modo acción. PC: WASD o flechas, J o clic para atacar, Espacio para esquivar, 1-3 cartas de la mano,
-// F Definitiva, E interactuar. Celular: joystick que aparece donde apoyas el pulgar izquierdo y botones grandes a la
+// F Definitiva, E interactuar, V primera persona (ahí ← → giran la cámara; también arrastrando). Celular: joystick que aparece donde apoyas el pulgar izquierdo y botones grandes a la
 // derecha. Todo termina en un `Intent` por cuadro (action/sim.ts).
 import { isTouch, type Engine } from '../engine/engine';
 import { h, mount } from '../ui/dom';
@@ -16,6 +16,8 @@ export interface ControlState {
   interact: boolean;
   /** Punto del suelo al que apunta el ratón (PC). */
   aim?: [number, number];
+  /** Girar la cámara (izquierda = +1, derecha = -1). En primera persona, las flechas ← → giran en vez de moverse de lado. */
+  turn: number;
 }
 
 const KEYS_MOVE: Record<string, [number, number]> = {
@@ -37,6 +39,8 @@ export class Controls {
   nextEl = h('div', { class: 't-next' });
   interactBtn!: HTMLButtonElement;
   enabled = true;
+  /** Primera persona (cambia qué hacen las flechas ← →). */
+  fp = false;
 
   constructor(private engine: Engine) {
     const down = (e: KeyboardEvent) => {
@@ -113,12 +117,14 @@ export class Controls {
   /** Lee y vacía lo pedido en este cuadro. */
   read(): ControlState {
     let sx = this.stick.x, sy = this.stick.y;
-    for (const k of this.held) { const m = KEYS_MOVE[k]; if (m) { sx += m[0]; sy += m[1]; } }
+    const turnKeys = this.fp ? ['arrowleft', 'arrowright'] : [];
+    for (const k of this.held) { const m = KEYS_MOVE[k]; if (m && !turnKeys.includes(k)) { sx += m[0]; sy += m[1]; } }
     const len = Math.hypot(sx, sy);
     if (len > 1) { sx /= len; sy /= len; }
     const q = this.queued;
     this.queued = {};
-    return { sx, sy, attack: !!q.attack || this.attackHeld, dash: !!q.dash, skill: q.skill, ult: !!q.ult, interact: !!q.interact, aim: q.aim };
+    const turn = this.fp ? (this.held.has('arrowleft') ? 1 : 0) - (this.held.has('arrowright') ? 1 : 0) : 0;
+    return { sx, sy, attack: !!q.attack || this.attackHeld, dash: !!q.dash, skill: q.skill, ult: !!q.ult, interact: !!q.interact, aim: q.aim, turn };
   }
 
   /** Pasa el movimiento de pantalla al suelo según hacia dónde mira la cámara. */

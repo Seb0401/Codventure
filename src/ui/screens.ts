@@ -6,6 +6,7 @@ import { getAbility, getField, getItem, getUnit } from '../data/registry';
 import { elementInfo } from '../data/elements';
 import { audio } from '../audio/audio';
 import { logo } from './logo';
+import { glyph } from './glyph';
 
 /** Pantalla de título. Devuelve 'nueva' o 'continuar'. */
 export function titleScreen(): Promise<'nueva' | 'continuar'> {
@@ -119,7 +120,7 @@ function deckPanel() {
       h('div', { class: 'deck-list' }, ...own.map((id) => {
         const a = getAbility(id);
         return h('div', { class: `deck-card ${count(id) ? '' : 'out'}`, style: { '--cc': a.color ?? elementInfo(a.element).color } },
-          h('div', { class: 'dc-head' }, h('b', null, a.name), h('span', { class: 'dc-cost', title: 'Costo de energía' }, '◆'.repeat(a.cost) || '0')),
+          h('div', { class: 'dc-head' }, h('span', { class: 'dc-glyph' }, glyph(a, 22)), h('b', null, a.name), h('span', { class: 'dc-cost', title: 'Costo de energía' }, '◆'.repeat(a.cost) || '0')),
           h('div', { class: 'small muted' }, a.description),
           h('div', { class: 'dc-foot' }, a.qte ? h('span', { class: 'chip' }, `✦ ${QTE_LABEL[a.qte]}`) : h('span'),
             h('div', { class: 'dc-count' },

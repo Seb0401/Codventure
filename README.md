@@ -28,4 +28,4 @@ npm run validate   # revisa el contenido de src/data
 npm run simulate   # balance: cada pelea 200 veces con la IA
 ```
 
-Controles (PC): WASD o flechas para moverte; J o clic para atacar; Espacio o Shift para esquivar; 1-3 para jugar las cartas de la mano; F para la Definitiva; E para hablar o abrir; Tab o M para el menú (ahí se arma el mazo); C para la Enciclopedia. En el celular: joystick donde apoyes el pulgar izquierdo y botones grandes a la derecha. En los QTE: Espacio/toque a ritmo, flechas o deslizar.
+Controles (PC): WASD o flechas para moverte; J o clic para atacar; Espacio o Shift para esquivar; 1-3 para jugar las cartas de la mano; F para la Definitiva; E para hablar o abrir; V para alternar la primera persona (ahí ← → o arrastrar giran la vista); Tab o M para el menú (ahí se arma el mazo); C para la Enciclopedia. En el celular: joystick donde apoyes el pulgar izquierdo y botones grandes a la derecha. En los QTE: Espacio/toque a ritmo, flechas o deslizar.

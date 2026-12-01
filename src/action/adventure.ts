@@ -12,6 +12,7 @@ import { check, pickTalk, run, type ScriptHost } from '../game/script';
 import { pickChallenges, levelCap } from '../game/challenges';
 import { askChallenge, challengeRound, codeBlock } from '../ui/challenge';
 import { runQte } from '../ui/qte';
+import { glyph } from '../ui/glyph';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -48,7 +49,12 @@ export class Adventure {
     hp: h('div'), hpTxt: h('span'), en: h('div'), xp: h('div'), lvl: h('span'), name: h('b'),
     quests: h('div', { class: 'quest-box' }), boss: h('div', { class: 'boss-bar' }), place: h('div', { class: 'place-name' }),
     arrow: h('div', { class: 'quest-arrow' }, '➤'), trace: h('div', { class: 'trace-panel' }), coins: h('span'),
+    combo: h('div', { class: 'combo' }), cross: h('div', { class: 'crosshair' }),
   };
+  /** Golpes seguidos sin dejar pasar más de 2 s. */
+  private combo = { n: 0, t: 0 };
+  /** Primera persona. */
+  private fp = false;
   private marker: THREE.Object3D | null = null;
   private busy = false;
   private placeId: string | null = null;
@@ -73,15 +79,18 @@ export class Adventure {
     const right = h('div', { class: 'hud-right' },
       h('div', { class: 'row' },
         h('span', { class: 'coins' }, icon('cristal', { size: 14 }), this.els.coins),
+        h('button', { class: 'btn hud-btn', onclick: () => this.toggleCamera(), title: 'Cambiar cámara: primera persona (V)' }, icon('camara')),
         h('button', { class: 'btn hud-btn', onclick: () => this.host.encyclopedia(), title: 'Enciclopedia (C)' }, icon('grimorio')),
         h('button', { class: 'btn hud-btn', onclick: () => this.host.menu(), title: 'Menú (Tab)' }, icon('menu'))),
       this.els.quests);
-    this.hud.append(top, right, this.els.boss, this.els.place, this.els.arrow, this.els.trace);
+    this.hud.append(top, right, this.els.boss, this.els.place, this.els.arrow, this.els.trace, this.els.combo, this.els.cross);
+    try { this.fp = localStorage.getItem('codventure.camara') === 'fp'; } catch { /* sin almacenamiento */ }
     const onKey = (e: KeyboardEvent) => {
       if (this.busy || dialogOpen) return;
       const k = e.key.toLowerCase();
       if (k === 'tab' || k === 'm') { e.preventDefault(); this.host.menu(); }
       if (k === 'c') this.host.encyclopedia();
+      if (k === 'v') this.toggleCamera();
     };
     window.addEventListener('keydown', onKey);
     this.dispose.push(() => window.removeEventListener('keydown', onKey), this.engine.add((dt, t) => this.update(dt, t)));
@@ -117,6 +126,7 @@ export class Adventure {
     this.view = new ActionView(this.engine, this.map, (b) => (b.team === 'player' ? game.model('yo') : getUnit(b.defId).model));
     this.engine.scene.add(this.view.root);
     mount(this.view.ui);
+    this.applyCamera();
     this.spawnWanderers();
     this.engine.rig.focus(pos[0], pos[1], true);
     this.placeId = null;
@@ -138,6 +148,9 @@ export class Adventure {
   }
 
   destroy() {
+    // La cámara vuelve a la vista de siempre (el título no es en primera persona)
+    this.engine.rig.fp = false;
+    this.engine.resize();
     this.saveMember();
     this.unloadZone();
     for (const d of this.dispose) d();
@@ -217,15 +230,21 @@ export class Adventure {
     } else if (!this.busy && !dialogOpen) {
       if (c.interact) void this.interact();
       if (c.ult && this.sim.ult >= 100) void this.ultimate();
+      // Girar la cámara: en primera persona con ← → (arrastrar también gira)
+      if (c.turn) this.engine.rig.yawGoal += c.turn * dt * 2.6;
       const [mx, mz] = this.controls.toWorld(c.sx, c.sy);
-      const aim = c.aim ? Math.atan2(c.aim[0] - this.sim.player.x, c.aim[1] - this.sim.player.z) : undefined;
+      // En primera persona se apunta hacia donde mira la cámara; si no, al ratón (o al enemigo más cercano)
+      const { fwd } = this.engine.rig.screenDirs();
+      const aim = this.fp ? Math.atan2(fwd.x, fwd.y) : c.aim ? Math.atan2(c.aim[0] - this.sim.player.x, c.aim[1] - this.sim.player.z) : undefined;
       this.sim.paused = false;
       this.sim.step(Math.min(dt, 0.05), { mx, mz, aim, attack: c.attack, dash: c.dash, skill: c.skill });
     }
     for (const ev of this.sim.drain()) this.onEvent(ev);
     this.view.sync(this.sim, dt, t);
     const p = this.sim.player;
-    this.engine.rig.focus(p.x, p.z);
+    this.engine.rig.focus(p.x, p.z, false, this.fp ? this.map.heightAt(Math.round(p.x), Math.round(p.z)) : 0);
+    // Combo: se apaga si pasan 2 s sin pegar
+    if (this.combo.n && (this.combo.t -= dt) <= 0) { this.combo.n = 0; this.els.combo.classList.remove('on'); }
     game.s.pos = [Math.round(p.x), Math.round(p.z)];
     // Fuera de pelea la vida vuelve sola (el mundo es amable)
     this.regenT += dt;
@@ -304,7 +323,8 @@ export class Adventure {
       if (b.boss && ent) void this.bossDown(ent);
     } else if (ev.type === 'damage') {
       const b = this.sim.bodies.find((x) => x.id === ev.id);
-      if (b?.team === 'enemy') game.discover(`bestia:${b.defId}`);
+      if (b?.team === 'enemy') { game.discover(`bestia:${b.defId}`); this.bumpCombo(); }
+      if (b?.team === 'player') { this.combo.n = 0; this.els.combo.classList.remove('on'); }
       audio.play('hit');
     } else if (ev.type === 'pickup') {
       if (ev.kind === 'xp') this.gainXp(ev.value);
@@ -349,6 +369,37 @@ export class Adventure {
     this.refreshSkills();
   }
 
+  /** Cuenta golpes seguidos (si te pegan, se corta). */
+  private bumpCombo() {
+    this.combo.n++;
+    this.combo.t = 2;
+    if (this.combo.n < 3) return;
+    const n = this.combo.n;
+    this.els.combo.className = `combo on ${n >= 20 ? 'gold' : n >= 10 ? 'hot' : ''}`;
+    this.els.combo.replaceChildren(h('b', null, String(n)), h('small', null, n >= 20 ? '¡IMPARABLE!' : n >= 10 ? '¡COMBO!' : 'golpes'));
+    void this.els.combo.offsetWidth;
+    this.els.combo.classList.add('bump');
+  }
+
+  /** Alterna la cámara entre la vista desde arriba y la primera persona. */
+  toggleCamera() {
+    this.fp = !this.fp;
+    try { localStorage.setItem('codventure.camara', this.fp ? 'fp' : 'iso'); } catch { /* sin almacenamiento */ }
+    this.applyCamera();
+    toast(this.fp ? 'Primera persona: arrastra (o ← →) para mirar' : 'Vista desde arriba', { label: 'Cámara' });
+  }
+
+  private applyCamera() {
+    const rig = this.engine.rig;
+    rig.fp = this.fp;
+    this.controls.fp = this.fp;
+    if (this.view) this.view.hidePlayer = this.fp;
+    this.els.cross.classList.toggle('on', this.fp);
+    this.engine.resize();
+    // Al entrar, la cámara mira hacia donde mira el protagonista
+    if (this.fp && this.sim?.player) { const f = this.sim.player.face; rig.yaw = rig.yawGoal = Math.atan2(-Math.sin(f), -Math.cos(f)); }
+  }
+
   /** Cartas nuevas (aprendidas o por nivel) entran al mazo; la HUD se redibuja. */
   private refreshSkills() {
     const own = game.cards();
@@ -380,11 +431,11 @@ export class Adventure {
       const a = getAbility(id);
       b.style.setProperty('--cc', a.color ?? '#5ec8ff');
       b.replaceChildren(h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-cost' }, '◆'.repeat(a.cost)),
-        h('span', { class: 'tb-name' }, a.name), ...(a.qte ? [h('span', { class: 'tb-qte', title: 'Lanza un QTE' }, '✦')] : []));
+        h('span', { class: 'tb-glyph' }, glyph(a, 22)), h('span', { class: 'tb-name' }, a.name), ...(a.qte ? [h('span', { class: 'tb-qte', title: 'Lanza un QTE' }, '✦')] : []));
       b.classList.remove('drawn'); void b.offsetWidth; b.classList.add('drawn');
     });
     const next = this.sim.nextCard();
-    this.controls.nextEl.replaceChildren(h('small', null, 'Sigue'), h('b', null, next ? getAbility(next).name : '—'));
+    this.controls.nextEl.replaceChildren(h('small', null, 'Sigue'), ...(next ? [glyph(getAbility(next), 14)] : []), h('b', null, next ? getAbility(next).name : '—'));
     if (next) this.controls.nextEl.style.setProperty('--cc', getAbility(next).color ?? '#5ec8ff');
   }
 
