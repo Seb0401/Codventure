@@ -44,6 +44,22 @@ export class ActionView {
     obj.position.set(b.x, this.y(b.x, b.z), b.z);
     this.root.add(obj);
     v = { obj, dying: 0, last: obj.position.clone(), walk: 0 };
+    if (b.boss) {
+      // Aura del jefe: anillo que gira en el suelo y motas que suben
+      const c = this.modelOf(b).accent ?? '#c23cff';
+      const aura = new THREE.Group();
+      aura.name = 'aura';
+      const add = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.3, 6, 1), add);
+      ring.rotation.x = -Math.PI / 2;
+      const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.52, 40), add.clone());
+      ring2.rotation.x = -Math.PI / 2;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
+      disc.rotation.x = -Math.PI / 2;
+      aura.add(ring, ring2, disc);
+      aura.position.y = 0.05;
+      obj.add(aura);
+    }
     if (b.team === 'enemy' && !b.boss) {
       const fill = h('div');
       if (b.guardMax) v.guard = h('div', { class: 'eguard' });
@@ -86,6 +102,8 @@ export class ActionView {
       obj.visible = !(b.team === 'player' && (this.hidePlayer || (b.inv > 0.05 && !sim.paused && Math.floor(t * 30) % 2 === 0)));
       // Preparando un golpe: tiembla
       if (parts) parts.body.position.x = b.act?.kind === 'windup' ? Math.sin(t * 60) * 0.04 : 0;
+      const aura = obj.getObjectByName('aura');
+      if (aura) { aura.rotation.y = -obj.rotation.y + t * 0.8; aura.scale.setScalar(1 + Math.sin(t * 4) * 0.04 + (b.inv > 100 ? 0.25 : 0)); }
       const spin = obj.getObjectByName('spin');
       if (spin) {
         if (this.modelOf(b).monster === 'ouroboros') spin.rotation.z += dt * (b.act ? 6 : 1.6);

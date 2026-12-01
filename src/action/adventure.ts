@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { Engine } from '../engine/engine';
 import { GameMap } from '../world/map';
-import { animateCharacter, buildBeacon, buildCharacter, buildChest, buildExit, buildPortal, buildSign } from '../world/models';
+import { animateCharacter, buildBeacon, buildCharacter, buildChest, buildPortal, buildSign } from '../world/models';
 import { FIELDS, getAbility, getField, getItem, getMap, getUnit } from '../data/registry';
 import type { Action, EntityDef, MapDef, QteKind, QuestDef } from '../data/types';
 import { game, xpToNext } from '../game/state';
@@ -16,6 +16,7 @@ import { glyph } from '../ui/glyph';
 import { portrait } from '../ui/portrait';
 import { teach, LESSONS } from '../ui/tutorial';
 import { FORMS, formOf } from '../data/forms';
+import { animatePortal, buildEpicPortal } from '../world/portal';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -67,6 +68,8 @@ export class Adventure {
   private regenT = 0;
   /** Hay un QTE en pantalla (el mundo va en cámara lenta y no se lee el movimiento). */
   private qteOn = false;
+  /** Cinemática en curso (la cámara la maneja la presentación del jefe). */
+  private cine = false;
   private deckVer = -1;
   private handKey = '';
   /** Cartas que ya conocía (para meter las nuevas al mazo). */
@@ -194,7 +197,13 @@ export class Adventure {
         case 'npc': obj = buildCharacter(getUnit(def.unit).model); obj.rotation.y = def.facing ?? 0; break;
         case 'chest': obj = buildChest(); if (def.hidden) obj.scale.setScalar(0.6); break;
         case 'sign': obj = buildSign(def.model ?? 'sign'); break;
-        case 'exit': obj = buildExit('#ffd23d', !check(def.lockedUnless)); break;
+        case 'exit': {
+          // Portal épico: del color del campo al que lleva (o violeta si lleva a una arena de jefe)
+          const to = getMap(def.field ?? game.s.field, def.zone);
+          const color = to.music === 'combate' ? '#c23cff' : def.field ? getField(def.field).color : '#ffd23d';
+          obj = buildEpicPortal(color, !check(def.lockedUnless), this.def.theme.props?.rock ?? '#8a7a68');
+          break;
+        }
         case 'portal': obj = buildPortal(def.color, !check(def.sealedUnless)); break;
       }
       obj.position.set(def.x, this.map.heightAt(def.x, def.z), def.z);
@@ -257,7 +266,7 @@ export class Adventure {
     for (const ev of this.sim.drain()) this.onEvent(ev);
     this.view.sync(this.sim, dt, t);
     const p = this.sim.player;
-    this.engine.rig.focus(p.x, p.z, false, this.fp ? this.map.heightAt(Math.round(p.x), Math.round(p.z)) : 0);
+    if (!this.cine) this.engine.rig.focus(p.x, p.z, false, this.fp ? this.map.heightAt(Math.round(p.x), Math.round(p.z)) : 0);
     // Combo: se apaga si pasan 2 s sin pegar
     if (this.combo.n && (this.combo.t -= dt) <= 0) { this.combo.n = 0; this.els.combo.classList.remove('on'); }
     game.s.pos = [Math.round(p.x), Math.round(p.z)];
@@ -281,6 +290,7 @@ export class Adventure {
       }
       const spin = e.obj.getObjectByName('spin');
       if (spin) spin.rotation.y = t;
+      if (e.def.kind === 'exit') animatePortal(e.obj, t);
     }
     // Estudiantes que pasean y hablan si pasas cerca
     for (const w of this.wanderers) {
@@ -501,6 +511,11 @@ export class Adventure {
       this.engine.hemi.color.set(arena.light);
     }
     audio.play('power');
+    // Destello y onda expansiva
+    const flash = mount(h('div', { class: 'screen-flash' }));
+    setTimeout(() => flash.remove(), 600);
+    if (b) { this.view.ring(b.x, b.z, '#c23cff', 4.5); this.view.ring(b.x, b.z, '#ffffff', 2.5); }
+    this.engine.rig.shake(0.6);
     const el = mount(h('div', { class: 'boss-phase' }, h('small', null, b?.name ?? 'Jefe'), h('b', null, name), h('p', null, text)));
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 2000);
   }
@@ -705,7 +720,11 @@ export class Adventure {
     if (boss) {
       if (!this.bossIntro) void this.introBoss(boss);
       this.els.boss.classList.add('on');
-      this.els.boss.replaceChildren(h('b', null, boss.name, boss.inv > 100 ? ' · ESCUDO' : ''), h('div', { class: 'bar boss' }, h('div', { style: { width: `${(boss.hp / boss.maxHp) * 100}%` } })));
+      const bd = getUnit(boss.defId);
+      const phases = bd.phases ?? [];
+      this.els.boss.replaceChildren(
+        h('div', { class: 'boss-head' }, icon('calavera', { size: 16 }), h('b', null, boss.name), h('small', null, bd.title), boss.inv > 100 ? h('span', { class: 'boss-shield' }, icon('def', { size: 12 }), 'ESCUDO') : null),
+        h('div', { class: 'bar boss' }, h('div', { style: { width: `${(boss.hp / boss.maxHp) * 100}%` } }), ...phases.map((ph) => h('i', { class: 'boss-mark', style: { left: `${ph.atHp * 100}%` } }))));
     } else this.els.boss.classList.remove('on');
     if (!this.sim.trace) this.els.trace.classList.remove('on');
     // Lugar
@@ -728,10 +747,42 @@ export class Adventure {
   private async introBoss(boss: Body) {
     this.bossIntro = true;
     const ent = this.spawnOf.get(boss.id);
-    if (!ent?.intro?.length) return;
     this.setBusy(true);
-    await showDialogue(ent.intro);
+    await this.bossCinematic(boss);
+    if (ent?.intro?.length) await showDialogue(ent.intro);
     this.setBusy(false);
+  }
+
+  /** Presentación del jefe: franjas de cine, la cámara se acerca y sale su nombre en grande. */
+  private async bossCinematic(boss: Body) {
+    const rig = this.engine.rig;
+    const d = getUnit(boss.defId);
+    const color = d.model.accent ?? '#c23cff';
+    const keep = { dist: rig.distGoal, pitch: rig.pitch, fp: rig.fp };
+    this.cine = true;
+    rig.fp = false;
+    this.view.hidePlayer = false;
+    this.engine.resize();
+    rig.focus(boss.x, boss.z);
+    rig.distGoal = 6.5;
+    rig.pitch = 0.55;
+    this.els.place.classList.remove('show');
+    const bars = mount(h('div', { class: 'cine' }, h('div', { class: 'cine-top' }), h('div', { class: 'cine-bot' })));
+    await new Promise((r) => setTimeout(r, 650));
+    audio.play('power');
+    rig.shake(0.5);
+    this.view.ring(boss.x, boss.z, color, 3.5);
+    const card = mount(h('div', { class: 'boss-card', style: { '--c': color } }, h('small', null, 'Jefe'), h('b', null, d.name), h('span', null, d.title)));
+    await new Promise((r) => setTimeout(r, 2200));
+    card.classList.add('out');
+    bars.classList.add('out');
+    rig.distGoal = keep.dist;
+    rig.pitch = keep.pitch;
+    rig.fp = keep.fp;
+    this.view.hidePlayer = keep.fp;
+    this.engine.resize();
+    this.cine = false;
+    setTimeout(() => { card.remove(); bars.remove(); }, 400);
   }
 
   private currentTarget(): { x: number; z: number } | null {
