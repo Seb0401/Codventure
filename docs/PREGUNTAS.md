@@ -2,10 +2,6 @@
 
 Se responden antes de empezar cada etapa. Al responder, la decisión pasa a [DECISIONES.md](DECISIONES.md).
 
-## Antes de la etapa 1 (motor)
-1. ¿Se mantiene el co-op local 1-4 de NewVoid o se quita para simplificar?
-2. Nombre del hub: «El Archivo», «La Biblioteca», ¿otro?
-
 ## Antes de la etapa 3 (prólogo)
 4. ¿Te gustan las cuatro escenas (caverna, Grecia, Bagdad, Lovelace)? ¿Qué filósofo: Aristóteles (lógica), Euclides (primer algoritmo), Leibniz (binario)?
 5. Nombre de la amenaza: «Bug Primordial», «la Entropía», ¿otro?

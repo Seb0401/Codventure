@@ -4,11 +4,11 @@ Es un borrador. Lo que está en [DECISIONES.md](DECISIONES.md) es firme; lo dem�
 
 ## 1. La idea
 
-Un RPG táctico por turnos (grilla, como NewVoid) en el que **el conocimiento es poder**: cada concepto que aprendes es una habilidad, cada curso es una región, cada examen es un jefe. Empieza en tu universidad y termina recorriendo la historia del saber humano.
+Un RPG táctico por turnos (grilla, como NewVoid, en estilo vóxel) en el que **el conocimiento es poder**: cada concepto que aprendes es una habilidad, cada curso es una región, cada examen es un jefe. Empieza en tu universidad y termina recorriendo la historia del saber humano.
 
 ## 2. Estructura del mundo
 
-- **El Archivo** (hub, nombre provisional): una biblioteca imposible (mezcla de Alejandría, la biblioteca de Babel y el laboratorio de la U), con un portal por **Campo**.
+- **El Archivo** (hub): una biblioteca imposible (mezcla de Alejandría, la biblioteca de Babel y el laboratorio de la U), con un portal por **Campo**.
 - **Campos** (como los universos de NewVoid), cada uno con mapa, historia, célebres, reliquias y mecánicas propias:
   1. **Programación**: la universidad. Primero el semestre de Fundamentos, luego POO y diseño. Después, otros cursos.
   2. **Ciencia**: física, química, biología (Newton, Curie, Tesla, Einstein, Darwin...).
@@ -70,6 +70,15 @@ Pequeños **bloques de personalización** al estilo de los *gambits*: `SI [condi
 
 ### 4.6 Profesores y compañeros
 Personajes **con apodo** inspirados en ellos. Profesores: maestros y jefes de su curso. Compañeros: reclutables, rivales, equipo de proyecto, con vínculos. Hace falta la lista (ver PREGUNTAS).
+
+### 4.7 Mecánicas nuevas (propuestas, se eligen en la etapa 2 o 6)
+Se conservan los QTE de NewVoid. Ideas para sumar, todas pensadas para cualquier campo:
+- **Depurar al enemigo:** algunos enemigos traen un «error» visible en su ficha (un bloque de pseudocódigo, una fórmula o una fecha equivocada); encontrarlo y corregirlo los aturde o los vuelve aliados por un turno.
+- **Trazado en vivo:** el jefe ejecuta su patrón como un programa paso a paso; si predices qué casilla golpea («¿qué imprime?» en la grilla), puedes esquivar o contraatacar.
+- **Combo de conceptos:** encadenar habilidades en un orden con sentido (variable → bucle → función; hipótesis → experimento → conclusión) da un bonus de sinergia.
+- **Apuntes:** al acertar retos se escriben fichas que luego se gastan como cartas de apoyo en combate (repaso espaciado disfrazado: las fichas falladas vuelven antes).
+- **Duelo de ideas:** algunos rivales se vencen en un debate por turnos de argumento y contraargumento, en lugar de pelear.
+- **Terreno conceptual:** casillas que cambian las reglas mientras estás encima (en el «bucle» una acción se repite; en la «pila» solo atacas al último que llegó).
 
 ## 5. Sistemas de NewVoid que se reutilizan (a revisar)
 Combate en grilla y terreno, exploración, reclutamiento y vínculos, maestros, tiendas, grimorio (aquí la Enciclopedia), escaleras de jefes, mundo vivo, minijuegos, guardado. Lo que es de franquicias (formas, Stands, etc.) se elimina al copiar el motor.
