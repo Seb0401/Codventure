@@ -149,6 +149,8 @@ export interface Intent {
   dash?: boolean;
   /** Hueco de la mano (0-2) cuya carta se juega. */
   skill?: number;
+  /** Hacia dónde mira aunque camine hacia otro lado (el ratón apunta). */
+  look?: number;
 }
 
 // ----- Constantes de ritmo -----
@@ -570,6 +572,7 @@ export class Sim {
       p.face = Math.atan2(i.mx, i.mz);
       this.move(p, (i.mx / len) * k, (i.mz / len) * k);
     }
+    if (i.look !== undefined && this.combo.t <= 0.35) p.face = i.look;
   }
 
   /** Golpe básico en combo de tres: el tercero pega más y empuja. */

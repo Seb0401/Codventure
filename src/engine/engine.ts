@@ -31,6 +31,8 @@ export class CameraRig {
   /** Primera persona: la cámara va en los ojos del protagonista y mira hacia donde apunta `yaw`. */
   fp = false;
   eye = 1.3;
+  /** Mirar arriba (+) o abajo (-) en primera persona. */
+  fpPitch = -0.12;
 
   update(dt: number) {
     if (!this.enabled) return;
@@ -43,7 +45,7 @@ export class CameraRig {
       this.yaw += (this.yawGoal - this.yaw) * kf;
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       c.position.set(this.target.x - fx * 0.15, this.target.y + this.eye, this.target.z - fz * 0.15);
-      c.lookAt(c.position.x + fx * 6, c.position.y - 0.9, c.position.z + fz * 6);
+      c.lookAt(c.position.x + fx * 6 * Math.cos(this.fpPitch), c.position.y + Math.sin(this.fpPitch) * 6, c.position.z + fz * 6 * Math.cos(this.fpPitch));
       camView.cam.copy(c.position); camView.target.copy(this.target);
       if (this.shakeAmt > 0.002) {
         c.position.x += (Math.random() - 0.5) * this.shakeAmt * 0.4;
@@ -148,6 +150,9 @@ export class Engine {
     this.camera.updateProjectionMatrix();
   }
 
+  /** En la aventura, el botón izquierdo del ratón ataca: arrastrar con él ya no gira la cámara. */
+  mouseAim = false;
+
   /** Toque/clic corto sobre el mundo (sin arrastre). */
   onTap(fn: TapHandler) { this.taps.add(fn); return () => this.taps.delete(fn); }
 
@@ -172,7 +177,8 @@ export class Engine {
         return;
       }
       if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 10) this.dragged = true;
-      if (this.dragged && (e.pointerType !== 'mouse' || e.buttons & 1)) {
+      // Con ratón, la cámara se gira con el botón del medio (el izquierdo ataca); con el dedo, arrastrando
+      if (this.dragged && (e.pointerType !== 'mouse' || e.buttons & 4 || (e.buttons & 1 && !this.mouseAim))) {
         this.rig.yawGoal -= dx * 0.008;
         this.rig.pitch = THREE.MathUtils.clamp(this.rig.pitch + dy * 0.004, 0.55, 1.35);
       }
@@ -209,6 +215,15 @@ export class Engine {
     this.sun.position.set(t.x + 10, 18, t.z + 6);
     this.sun.target.position.copy(t);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Punto exacto del suelo bajo el puntero (para apuntar con el ratón). */
+  pickGround(clientX: number, clientY: number): [number, number] | null {
+    const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const p = new THREE.Vector3();
+    if (!this.raycaster.ray.intersectPlane(this.plane, p)) return null;
+    return [p.x, p.z];
   }
 
   /** Casilla bajo el puntero (intersección con el plano del suelo). */

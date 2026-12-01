@@ -13,6 +13,7 @@ import { pickChallenges, levelCap } from '../game/challenges';
 import { askChallenge, challengeRound, codeBlock } from '../ui/challenge';
 import { runQte } from '../ui/qte';
 import { glyph } from '../ui/glyph';
+import { portrait } from '../ui/portrait';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -49,7 +50,7 @@ export class Adventure {
     hp: h('div'), hpTxt: h('span'), en: h('div'), xp: h('div'), lvl: h('span'), name: h('b'),
     quests: h('div', { class: 'quest-box' }), boss: h('div', { class: 'boss-bar' }), place: h('div', { class: 'place-name' }),
     arrow: h('div', { class: 'quest-arrow' }, '➤'), trace: h('div', { class: 'trace-panel' }), coins: h('span'),
-    combo: h('div', { class: 'combo' }), cross: h('div', { class: 'crosshair' }),
+    combo: h('div', { class: 'combo' }), cross: h('div', { class: 'crosshair' }), face: h('img', { class: 'hud-face', alt: '' }),
   };
   /** Golpes seguidos sin dejar pasar más de 2 s. */
   private combo = { n: 0, t: 0 };
@@ -72,10 +73,12 @@ export class Adventure {
   constructor(private engine: Engine, private host: AdventureHost) {
     this.controls = new Controls(engine);
     mount(this.hud);
-    const top = h('div', { class: 'hud-me panel' },
-      h('div', { class: 'hud-name' }, this.els.name, h('span', { class: 'muted' }, ' Nv.'), this.els.lvl),
-      h('div', { class: 'bar hp' }, this.els.hp), h('div', { class: 'hud-hp' }, this.els.hpTxt),
-      h('div', { class: 'bar en' }, this.els.en), h('div', { class: 'bar xp thin' }, this.els.xp));
+    const top = h('div', { class: 'hud-me panel' }, this.els.face,
+      h('div', { class: 'hud-info' },
+        h('div', { class: 'hud-name' }, this.els.name, h('span', { class: 'muted' }, ' Nv.'), this.els.lvl),
+        h('div', { class: 'hud-bar hp' }, icon('hp', { size: 13 }), h('div', { class: 'bar hp' }, this.els.hp), h('span', { class: 'hud-hp' }, this.els.hpTxt)),
+        h('div', { class: 'hud-bar en' }, icon('energia', { size: 13 }), h('div', { class: 'bar en' }, this.els.en)),
+        h('div', { class: 'bar xp thin' }, this.els.xp)));
     const right = h('div', { class: 'hud-right' },
       h('div', { class: 'row' },
         h('span', { class: 'coins' }, icon('cristal', { size: 14 }), this.els.coins),
@@ -97,7 +100,7 @@ export class Adventure {
   }
 
   /** Pausa (menús, diálogos, retos). */
-  setBusy(on: boolean) { this.busy = on; if (this.sim) this.sim.paused = on; this.controls.enabled = !on; }
+  setBusy(on: boolean) { this.busy = on; if (this.sim) this.sim.paused = on; this.controls.enabled = !on; if (on) this.controls.releaseMouse(); }
 
   // ----- Zonas -----
 
@@ -127,6 +130,7 @@ export class Adventure {
     this.engine.scene.add(this.view.root);
     mount(this.view.ui);
     this.applyCamera();
+    this.els.face.src = portrait(`yo:${JSON.stringify(game.s.look)}`, game.model('yo'));
     this.spawnWanderers();
     this.engine.rig.focus(pos[0], pos[1], true);
     this.placeId = null;
@@ -230,14 +234,22 @@ export class Adventure {
     } else if (!this.busy && !dialogOpen) {
       if (c.interact) void this.interact();
       if (c.ult && this.sim.ult >= 100) void this.ultimate();
-      // Girar la cámara: en primera persona con ← → (arrastrar también gira)
-      if (c.turn) this.engine.rig.yawGoal += c.turn * dt * 2.6;
+      // Girar la cámara: Q/Z (y en primera persona ← →); el ratón capturado mueve la vista
+      const rig = this.engine.rig;
+      if (c.turn) rig.yawGoal += c.turn * dt * 2.6;
+      if (this.fp && (c.look[0] || c.look[1])) {
+        rig.yawGoal -= c.look[0] * 0.0028;
+        rig.yaw = rig.yawGoal;
+        rig.fpPitch = Math.max(-0.9, Math.min(0.5, rig.fpPitch - c.look[1] * 0.0024));
+      }
       const [mx, mz] = this.controls.toWorld(c.sx, c.sy);
-      // En primera persona se apunta hacia donde mira la cámara; si no, al ratón (o al enemigo más cercano)
-      const { fwd } = this.engine.rig.screenDirs();
-      const aim = this.fp ? Math.atan2(fwd.x, fwd.y) : c.aim ? Math.atan2(c.aim[0] - this.sim.player.x, c.aim[1] - this.sim.player.z) : undefined;
+      // Apuntar: en primera persona, hacia donde mira la cámara; en tercera con ratón, al cursor; si no, solo
+      const p0 = this.sim.player;
+      const { fwd } = rig.screenDirs();
+      const look = this.fp ? Math.atan2(fwd.x, fwd.y) : c.cursor ? Math.atan2(c.cursor[0] - p0.x, c.cursor[1] - p0.z) : undefined;
+      const aim = look ?? (c.aim ? Math.atan2(c.aim[0] - p0.x, c.aim[1] - p0.z) : undefined);
       this.sim.paused = false;
-      this.sim.step(Math.min(dt, 0.05), { mx, mz, aim, attack: c.attack, dash: c.dash, skill: c.skill });
+      this.sim.step(Math.min(dt, 0.05), { mx, mz, aim, attack: c.attack, dash: c.dash, skill: c.skill, look });
     }
     for (const ev of this.sim.drain()) this.onEvent(ev);
     this.view.sync(this.sim, dt, t);
@@ -386,7 +398,8 @@ export class Adventure {
     this.fp = !this.fp;
     try { localStorage.setItem('codventure.camara', this.fp ? 'fp' : 'iso'); } catch { /* sin almacenamiento */ }
     this.applyCamera();
-    toast(this.fp ? 'Primera persona: arrastra (o ← →) para mirar' : 'Vista desde arriba', { label: 'Cámara' });
+    toast(this.fp ? 'Primera persona: haz clic para capturar el ratón (Esc lo suelta)' : 'Vista desde arriba', { label: 'Cámara' });
+    if (!this.fp) this.controls.releaseMouse();
   }
 
   private applyCamera() {
@@ -416,6 +429,7 @@ export class Adventure {
   private async qte(id: string, kind: QteKind) {
     this.qteOn = true;
     this.controls.enabled = false;
+    this.controls.releaseMouse();
     const score = await runQte(getAbility(id), kind);
     this.sim.resolveQte(score);
     this.qteOn = false;

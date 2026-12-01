@@ -2,13 +2,16 @@ import { h, mount } from './dom';
 import { unitById, fieldById } from '../data/registry';
 import type { DialogueLine } from '../data/types';
 import { game } from '../game/state';
+import { portrait } from './portrait';
+import { icon } from './icons';
 
-function speaker(who: string): { name: string; title?: string; color: string } {
-  if (who === 'narrador') return { name: '· · ·', color: 'var(--muted)' };
-  if (who === 'yo') return { name: game.s.name, color: 'var(--accent)' };
+/** Quién habla: nombre, título, color y retrato (sacado de su modelo vóxel). */
+function speaker(who: string): { name: string; title?: string; color: string; face?: string; right?: boolean } {
+  if (who === 'narrador') return { name: '', color: '#8a7a5a' };
+  if (who === 'yo') return { name: game.s.name, color: '#5ec8ff', face: portrait(`yo:${JSON.stringify(game.s.look)}`, game.model('yo')), right: true };
   const u = unitById.get(who);
   if (!u) return { name: who, color: 'var(--accent)' };
-  return { name: u.name, title: u.title, color: fieldById.get(u.field)?.color ?? 'var(--accent)' };
+  return { name: u.name, title: u.title, color: fieldById.get(u.field)?.color ?? 'var(--accent)', face: portrait(u.id, u.model) };
 }
 
 export let dialogOpen = false;
@@ -24,7 +27,8 @@ export function showDialogue(lines: DialogueLine[], choices?: string[]): Promise
     const txt = h('div', { class: 'txt' });
     const more = h('div', { class: 'more' }, '▼');
     const choiceBox = h('div', { class: 'choices' });
-    const box = mount(h('div', { class: 'dialog panel' }, who, txt, choiceBox, more));
+    const face = h('div', { class: 'face' });
+    const box = mount(h('div', { class: 'dialog' }, face, h('div', { class: 'dlg-body' }, who, txt, choiceBox), more));
 
     const finish = (r: number | null) => {
       dialogOpen = false;
@@ -37,7 +41,12 @@ export function showDialogue(lines: DialogueLine[], choices?: string[]): Promise
       const line = lines[i];
       const sp = speaker(line.who);
       box.style.setProperty('--c', sp.color);
+      box.classList.toggle('narr', !sp.name);
+      box.classList.toggle('me', !!sp.right);
       who.replaceChildren(sp.name, sp.title ? h('small', null, sp.title) : '');
+      // Retrato: la cara de quien habla (el narrador, un libro)
+      face.replaceChildren(sp.face ? h('img', { src: sp.face, alt: '' }) : icon('diario', { size: 40 }));
+      face.classList.remove('pop'); void face.offsetWidth; face.classList.add('pop');
       full = line.text;
       let n = 0;
       clearInterval(typing);

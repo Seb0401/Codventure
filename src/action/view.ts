@@ -80,7 +80,7 @@ export class ActionView {
       const base = this.modelOf(b).scale ?? 1;
       const pop = b.flash > 0 ? 1 + b.flash * 1.2 : 1;
       obj.scale.set(base * pop, base * (2 - pop), base * pop);
-      obj.visible = !(b.team === 'player' && (this.hidePlayer || (b.inv > 0.05 && Math.floor(t * 30) % 2 === 0)));
+      obj.visible = !(b.team === 'player' && (this.hidePlayer || (b.inv > 0.05 && !sim.paused && Math.floor(t * 30) % 2 === 0)));
       // Preparando un golpe: tiembla
       if (parts) parts.body.position.x = b.act?.kind === 'windup' ? Math.sin(t * 60) * 0.04 : 0;
       const spin = obj.getObjectByName('spin');

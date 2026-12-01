@@ -1,9 +1,12 @@
-// Controles del modo acción. PC: WASD o flechas, J o clic para atacar, Espacio para esquivar, 1-3 cartas de la mano,
-// F Definitiva, E interactuar, V primera persona (ahí ← → giran la cámara; también arrastrando). Celular: joystick que aparece donde apoyas el pulgar izquierdo y botones grandes a la
-// derecha. Todo termina en un `Intent` por cuadro (action/sim.ts).
+// Controles del modo acción. Todo termina en un `Intent` por cuadro (action/sim.ts).
+// PC: el RATÓN APUNTA (el personaje mira al cursor): clic izquierdo ataca (mantener sigue), clic derecho esquiva,
+// 1-3 lanzan las cartas hacia el cursor, WASD mueve, F Definitiva, E interactúa, Q/Z giran la cámara (o el botón del
+// medio), V primera persona. En primera persona el ratón queda capturado (como un shooter) y mueve la vista; Esc lo suelta.
+// Celular: joystick donde apoyas el pulgar izquierdo, botones grandes a la derecha y arrastrar para girar.
 import { isTouch, type Engine } from '../engine/engine';
 import { h, mount } from '../ui/dom';
 import { icon } from '../ui/icons';
+import { dialogOpen } from '../ui/dialog';
 
 export interface ControlState {
   /** Movimiento en coordenadas de pantalla (x derecha, y arriba), largo 0..1. */
@@ -16,8 +19,12 @@ export interface ControlState {
   interact: boolean;
   /** Punto del suelo al que apunta el ratón (PC). */
   aim?: [number, number];
-  /** Girar la cámara (izquierda = +1, derecha = -1). En primera persona, las flechas ← → giran en vez de moverse de lado. */
+  /** Girar la cámara (izquierda = +1, derecha = -1). */
   turn: number;
+  /** Punto del suelo bajo el cursor (PC, tercera persona): hacia ahí mira y apunta el personaje. */
+  cursor?: [number, number];
+  /** Movimiento del ratón capturado (primera persona), en píxeles. */
+  look: [number, number];
 }
 
 const KEYS_MOVE: Record<string, [number, number]> = {
@@ -41,12 +48,16 @@ export class Controls {
   enabled = true;
   /** Primera persona (cambia qué hacen las flechas ← →). */
   fp = false;
+  private mouse = { x: -1, y: -1, in: false };
+  private lookAcc: [number, number] = [0, 0];
+  private canvas: HTMLElement;
 
   constructor(private engine: Engine) {
     const down = (e: KeyboardEvent) => {
-      if (!this.enabled || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      // Con un diálogo abierto, Espacio/Enter son para el diálogo (no esquivan ni hablan)
+      if (!this.enabled || dialogOpen || (e.target as HTMLElement)?.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
-      if (KEYS_MOVE[k]) { this.held.add(k); e.preventDefault(); }
+      if (KEYS_MOVE[k] || k === 'q' || k === 'z') { this.held.add(k); if (KEYS_MOVE[k]) e.preventDefault(); }
       if (e.repeat) return;
       if (k === 'j') this.queued.attack = true;
       if (k === ' ' || k === 'shift') { this.queued.dash = true; e.preventDefault(); }
@@ -61,9 +72,31 @@ export class Controls {
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
-    // Clic izquierdo en el mundo: ataca hacia el ratón (PC)
-    const offTap = engine.onTap((x, y, b) => { if (b === 0 && this.enabled && !isTouch()) { this.queued.attack = true; this.queued.aim = engine.pickTile(x, y) ?? undefined; } });
-    this.dispose.push(() => window.removeEventListener('keydown', down), () => window.removeEventListener('keyup', up), () => window.removeEventListener('blur', blur), offTap);
+    // Ratón sobre el mundo: apunta siempre; izquierdo ataca (mantener sigue), derecho esquiva
+    this.canvas = engine.renderer.domElement;
+    engine.mouseAim = true;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      this.mouse = { x: e.clientX, y: e.clientY, in: true };
+      if (document.pointerLockElement === this.canvas) { this.lookAcc[0] += e.movementX; this.lookAcc[1] += e.movementY; }
+    };
+    const press = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || !this.enabled) return;
+      // En primera persona, el primer clic captura el ratón (sin atacar)
+      if (this.fp && document.pointerLockElement !== this.canvas) { void this.canvas.requestPointerLock?.(); return; }
+      if (e.button === 0) { this.queued.attack = true; this.attackHeld = true; }
+      if (e.button === 2) this.queued.dash = true;
+    };
+    const release = (e: PointerEvent) => { if (e.button === 0) this.attackHeld = false; };
+    const leave = () => { this.mouse.in = false; };
+    this.canvas.addEventListener('pointermove', move);
+    this.canvas.addEventListener('pointerdown', press);
+    window.addEventListener('pointerup', release);
+    this.canvas.addEventListener('pointerleave', leave);
+    this.dispose.push(() => window.removeEventListener('keydown', down), () => window.removeEventListener('keyup', up), () => window.removeEventListener('blur', blur),
+      () => this.canvas.removeEventListener('pointermove', move), () => this.canvas.removeEventListener('pointerdown', press),
+      () => window.removeEventListener('pointerup', release), () => this.canvas.removeEventListener('pointerleave', leave),
+      () => { engine.mouseAim = false; this.releaseMouse(); });
     this.buildTouch();
   }
 
@@ -114,6 +147,10 @@ export class Controls {
     mount(this.el);
   }
 
+  /** Suelta el ratón capturado (menús, diálogos, retos). */
+  releaseMouse() { if (document.pointerLockElement === this.canvas) document.exitPointerLock(); }
+  get mouseLocked() { return document.pointerLockElement === this.canvas; }
+
   /** Lee y vacía lo pedido en este cuadro. */
   read(): ControlState {
     let sx = this.stick.x, sy = this.stick.y;
@@ -123,8 +160,11 @@ export class Controls {
     if (len > 1) { sx /= len; sy /= len; }
     const q = this.queued;
     this.queued = {};
-    const turn = this.fp ? (this.held.has('arrowleft') ? 1 : 0) - (this.held.has('arrowright') ? 1 : 0) : 0;
-    return { sx, sy, attack: !!q.attack || this.attackHeld, dash: !!q.dash, skill: q.skill, ult: !!q.ult, interact: !!q.interact, aim: q.aim, turn };
+    const turn = (this.fp ? (this.held.has('arrowleft') ? 1 : 0) - (this.held.has('arrowright') ? 1 : 0) : 0) + (this.held.has('q') ? 1 : 0) - (this.held.has('z') ? 1 : 0);
+    const look = this.lookAcc;
+    this.lookAcc = [0, 0];
+    const cursor = !this.fp && this.mouse.in && !isTouch() ? this.engine.pickGround(this.mouse.x, this.mouse.y) ?? undefined : undefined;
+    return { sx, sy, attack: !!q.attack || (this.attackHeld && this.enabled), dash: !!q.dash, skill: q.skill, ult: !!q.ult, interact: !!q.interact, aim: q.aim, turn, cursor, look };
   }
 
   /** Pasa el movimiento de pantalla al suelo según hacia dónde mira la cámara. */

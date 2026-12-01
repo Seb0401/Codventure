@@ -66,3 +66,21 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Quién lo vive:** el estudiante, **viajando en el tiempo**: cae al Archivo y la Custodia lo manda a cada época a salvar la idea antes de que se borre.
 - **La amenaza:** **la Entropía**, el desorden que borra el conocimiento (sirve para cualquier campo).
 - **Campus ULS:** **lo más fiel posible** (sin olvidar que no es lo único del juego). Por ahora con referencias de internet; la web oficial casi no describe el campus, así que harán falta fotos.
+
+## Pulido tras probar el prólogo (2026-12-01)
+
+- **Controles en PC:** el **ratón apunta**. El personaje mira al cursor, el clic izquierdo ataca (manteniendo, sigue), el clic derecho esquiva y 1-3 lanzan las cartas hacia el cursor. WASD mueve. La cámara se gira con el botón del medio o Q/Z.
+- **Primera persona con el ratón capturado**, como un shooter: el ratón mueve la vista, el clic izquierdo ataca, el derecho esquiva y WASD camina según la vista. Esc suelta el ratón. En el celular se arrastra a la derecha para mirar.
+- **La caverna se queda, pero rediseñada:** los colores y el diseño no convencieron, así que cambian (antorchas, pinturas en las paredes, paleta más viva).
+- **Tutorial repartido entre las primeras dimensiones**, con **desbloqueo poco a poco**:
+  - al inicio solo moverse, atacar y esquivar;
+  - las cartas y su QTE llegan con la primera;
+  - después, la mano de 3 y el mazo;
+  - la Definitiva, al vencer al primer jefe.
+  - Cada cosa nueva se presenta con un cartel corto.
+- **Profundidad:** **escudos y debilidades** (hay guardias que solo rompe cierto tipo de ataque), **tipos de enemigo** y **clases de jugador** que pesen en etapas futuras. Todo pensado para cualquier campo, no solo programación.
+- **Nombres de los ataques:** **chistes del campo** (por ejemplo «¿Y si…?», «Ctrl+Z», «if (cerca) ¡pum!»). Cada carta tiene un toque propio.
+- **Minijuegos de ataque nuevos:** trazar una figura, cargar y soltar, memoria (Simón dice) y blancos al vuelo, sumados a los de ritmo, flechas y concepto.
+- **Diálogos con retrato** sacado del mismo modelo vóxel (sirve para todos los personajes), una fuente más atractiva y más íconos.
+- **Portales y jefes más épicos:** presentación de jefe con cámara y cartel, y portales con remolino y luz.
+- **Techos:** las construcciones tienen techo. En tercera persona se vuelve transparente cuando el jugador está adentro; en primera persona da igual.
