@@ -99,4 +99,6 @@ window.addEventListener('beforeunload', () => { if (adventure) { adventure.saveM
 // Acceso de depuración desde la consola del navegador
 (globalThis as unknown as Record<string, unknown>).codventure = { game, engine, THREE };
 
-void toTitle();
+// ?galeria abre la galería de modelos en vez del juego
+if (new URLSearchParams(location.search).has('galeria')) void import('./gallery').then((m) => m.openGallery(engine));
+else void toTitle();

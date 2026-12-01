@@ -354,7 +354,7 @@ export class GameMap {
   /** Desde arriba, el techo de donde estás se vuelve casi transparente (en primera persona da igual). */
   updateRoofs(x: number, z: number, thirdPerson: boolean, dt: number) {
     for (const rf of this.roofs) {
-      const inside = thirdPerson && x >= rf.r.x0 - 0.4 && x <= rf.r.x1 + 0.4 && z >= rf.r.z0 - 0.4 && z <= rf.r.z1 + 0.4;
+      const inside = thirdPerson && x >= rf.r.x0 - 1 && x <= rf.r.x1 + 1 && z >= rf.r.z0 - 1 && z <= rf.r.z1 + 1;
       const want = inside ? 0.12 : 1;
       rf.opacity += (want - rf.opacity) * Math.min(1, dt * 8);
       for (const m of rf.mats) { m.opacity = rf.opacity; m.depthWrite = rf.opacity > 0.95; }

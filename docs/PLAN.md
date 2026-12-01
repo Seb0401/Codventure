@@ -38,7 +38,16 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Grecia con Aristóteles (condicional): el Liceo, tres argumentos para enderezar, Falacias y Contradicciones, jefa Esfinge revuelta
 - [ ] Bagdad con Al-Juarismi (bucle): mapa corto, misión, maestro y jefe
 - [ ] Lovelace (bloques): mapa corto, misión, maestra y jefe
-- [ ] Tutorial integrado (el Archivo como punto de partida del viaje) y llegada a la universidad
+- [ ] Tutorial integrado en las primeras épocas
+
+## Etapa 3b: La ULS primero (primer día) y modelos
+- [ ] Galería de modelos (`?galeria`): personajes, monstruos, jefes y objetos
+- [ ] Estilo vóxel con contorno; personajes, monstruos y edificios más reconocibles
+- [ ] Elegir carrera al empezar (carreras = razas; solo Software con contenido)
+- [ ] Malla de Software como datos, con el ataque principal de cada curso de carrera
+- [ ] Primer día en la ULS: ingreso y plaza, patio con graderías, aula y laboratorio
+- [ ] Compañeros inventados (con ataque y personalidad) y profesores de primer ciclo con apodo provisional
+- [ ] El laboratorio abre el Archivo: el prólogo histórico empieza desde la ULS
 
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)
 - [ ] Mapa del campus (con apodos para el lugar si hace falta)

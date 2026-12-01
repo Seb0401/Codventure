@@ -84,3 +84,14 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Diálogos con retrato** sacado del mismo modelo vóxel (sirve para todos los personajes), una fuente más atractiva y más íconos.
 - **Portales y jefes más épicos:** presentación de jefe con cámara y cartel, y portales con remolino y luz.
 - **Techos:** las construcciones tienen techo. En tercera persona se vuelve transparente cuando el jugador está adentro; en primera persona da igual.
+
+## La ULS primero, modelos y galería (2026-12-01)
+
+- **El juego empieza en la ULS**, no en el Archivo. El primer día de clases sirve de presentación del campus, los compañeros y los profesores. Desde el laboratorio (una computadora vieja que no debería estar ahí) se abre el Archivo, y de ahí se viaja a las épocas del prólogo. Lo aprendido allá vuelve a servir en clase.
+- **Lugares del primer día:** ingreso y plaza (fachada de sillar con lamas, columnas en V, terrazas hacia la capilla), patio con graderías (césped, gradería de madera, espejo de agua, escultura del anillo) y aula + laboratorio.
+- **Personajes de la universidad:** profesores y compañeros, siempre con apodos.
+  - **Profesores:** por ahora no hay apodos reales. Su **ataque principal sale del curso que dictan**, tomado de la malla de Ingeniería de Software (`data/fields/programacion/malla.ts`), y se priorizan los cursos de carrera.
+  - **Compañeros:** inventados por ahora, con personalidades llamativas (uno anda con una IA de mascota, otro hace ejercicio todo el tiempo…), y cada uno con su ataque.
+- **Carreras = razas; especialización = clase.** Al empezar se elige carrera (solo Software tiene contenido por ahora; las demás aparecen como «próximamente»). La carrera da rasgos de base. La especialización es la clase del GDD y se elige más adelante (etapa 5).
+- **Estilo de los modelos: vóxel con contorno** negro, estilo caricatura, para que personajes, monstruos y jefes se reconozcan de lejos.
+- **Galería de modelos dentro del juego** (`?galeria`): todos los personajes, monstruos, jefes y objetos, para girarlos, acercarlos y verlos animados. Se actualiza sola con cada modelo nuevo.

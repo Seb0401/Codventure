@@ -26,8 +26,9 @@ export class Vox {
   /** Pinta solo cubos que ya existen. */
   paint(x: number, y: number, z: number, c: string, e = false) { if (this.has(x, y, z)) this.set(x, y, z, c, e); }
 
-  mesh(size = V, off: [number, number, number] = [0, 0, 0]): THREE.Group {
+  mesh(size = V, off: [number, number, number] = [0, 0, 0], outline = true): THREE.Group {
     const g = new THREE.Group();
+    if (outline && OUTLINE_ON) { const o = this.outline(size, off); if (o) g.add(o); }
     for (const glow of [false, true]) {
       const pos: number[] = [], nor: number[] = [], col: number[] = [];
       const c = new THREE.Color();
@@ -58,7 +59,51 @@ export class Vox {
     }
     return g;
   }
+
+  /**
+   * Contorno de caricatura (casco invertido): las caras de afuera, infladas un poco a lo largo de la normal
+   * promediada de cada esquina, dibujadas por detrás en negro. Las esquinas compartidas se mueven juntas, así que
+   * el casco queda cerrado (sin rajaduras en los bordes).
+   */
+  private outline(size: number, off: [number, number, number]): THREE.Mesh | null {
+    const keys: string[] = [], base: number[] = [], acc = new Map<string, [number, number, number]>();
+    for (const v of this.cells.values()) {
+      for (const [dx, dy, dz, quad] of FACES) {
+        if (this.has(v.x + dx, v.y + dy, v.z + dz)) continue;
+        for (const [qx, qy, qz] of quad) {
+          const x = v.x + qx, y = v.y + qy, z = v.z + qz, k = `${x},${y},${z}`;
+          keys.push(k);
+          base.push(x, y, z);
+          const n = acc.get(k);
+          if (n) { n[0] += dx; n[1] += dy; n[2] += dz; } else acc.set(k, [dx, dy, dz]);
+        }
+      }
+    }
+    if (!keys.length) return null;
+    const t = Math.min(0.03, Math.max(0.013, size * 0.5));
+    const pos = new Float32Array(base.length);
+    for (let i = 0; i < keys.length; i++) {
+      const n = acc.get(keys[i])!;
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      pos[i * 3] = (base[i * 3] - off[0]) * size + (n[0] / l) * t;
+      pos[i * 3 + 1] = (base[i * 3 + 1] - off[1]) * size + (n[1] / l) * t;
+      pos[i * 3 + 2] = (base[i * 3 + 2] - off[2]) * size + (n[2] / l) * t;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.computeBoundingSphere();
+    const m = new THREE.Mesh(geo, OUTLINE);
+    m.name = 'outline';
+    m.castShadow = false;
+    m.receiveShadow = false;
+    return m;
+  }
 }
+
+/** Contorno negro de caricatura (se puede apagar para comparar en la galería). */
+export let OUTLINE_ON = true;
+export function setOutline(on: boolean) { OUTLINE_ON = on; }
+export const OUTLINE = new THREE.MeshBasicMaterial({ color: '#17121e', side: THREE.BackSide });
 
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
 const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
