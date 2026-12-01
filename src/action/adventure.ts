@@ -15,6 +15,7 @@ import { runQte } from '../ui/qte';
 import { glyph } from '../ui/glyph';
 import { portrait } from '../ui/portrait';
 import { teach, LESSONS } from '../ui/tutorial';
+import { FORMS, formOf } from '../data/forms';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -400,6 +401,7 @@ export class Adventure {
     if (game.flag('u_cartas') && distinct && !game.flag('tut:cartas')) { void this.lesson('cartas'); return; }
     if (game.flag('u_definitiva') && !game.flag('tut:definitiva')) { void this.lesson('definitiva'); return; }
     if (this.sim.enemies().some((e) => e.act?.kind === 'windup') && !game.flag('tut:avisos')) { void this.lesson('avisos'); return; }
+    if (this.sim.enemies().some((e) => e.guardMax && e.aggro) && !game.flag('tut:escudo')) { void this.lesson('escudo'); return; }
   }
 
   /** Cuenta golpes seguidos (si te pegan, se corta). */
@@ -471,7 +473,8 @@ export class Adventure {
       const a = getAbility(id);
       b.style.setProperty('--cc', a.color ?? '#5ec8ff');
       b.replaceChildren(h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-cost' }, '◆'.repeat(a.cost)),
-        h('span', { class: 'tb-glyph' }, glyph(a, 22)), h('span', { class: 'tb-name' }, a.name), ...(a.qte ? [h('span', { class: 'tb-qte', title: 'Lanza un QTE' }, '✦')] : []));
+        h('span', { class: 'tb-glyph' }, glyph(a, 22)), h('span', { class: 'tb-name' }, a.name),
+        h('span', { class: 'tb-form', title: `Forma: ${a.branch ? 'onda o proyectil' : FORMS[formOf(a)].name}` }, ...(a.branch ? [icon('onda', { size: 11 }), icon('proyectil', { size: 11 })] : [icon(FORMS[formOf(a)].icon, { size: 11 })])), ...(a.qte ? [h('span', { class: 'tb-qte', title: 'Lanza un QTE' }, '✦')] : []));
       b.classList.remove('drawn'); void b.offsetWidth; b.classList.add('drawn');
     });
     const next = this.sim.nextCard();

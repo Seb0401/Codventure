@@ -84,3 +84,24 @@ Se conservan los QTE de NewVoid. Ideas para sumar, todas pensadas para cualquier
 
 ## 5. Sistemas de NewVoid que se reutilizan (a revisar)
 Combate en grilla y terreno, exploración, reclutamiento y vínculos, maestros, tiendas, grimorio (aquí la Enciclopedia), escaleras de jefes, mundo vivo, minijuegos, guardado. Lo que es de franquicias (formas, Stands, etc.) se elimina al copiar el motor.
+
+## Profundidad del combate (pulido, 2026-12-01)
+
+- **Formas de ataque** (sirven en todos los campos): golpe, ráfaga, proyectil, estallido, onda y rayo. Cada carta muestra su forma con un símbolo chico.
+- **Guardias:** algunos enemigos (tipo *acorazado*) tienen guardia. Solo la desgastan ciertas formas (por ejemplo, el Revoltijo cae con onda o rayo y la Contradicción con onda o proyectil); las demás formas hacen un cuarto del daño. Rota, el enemigo queda aturdido y **expuesto** (+50 % de daño) unos segundos y después se rearma. La Definitiva rompe cualquier guardia.
+- **Tipos de enemigo:** común, acorazado, tirador, veloz, invocador y jefe. Salen en el bestiario con un consejo.
+- **Clases del jugador (diseño, se implementan en la etapa 5 con la herencia):** cada clase de `data/classes.ts` cambia tres cosas. Ninguna está atada a la programación:
+  - una **pasiva** (por ejemplo, más robo de cartas o minijuegos más fáciles);
+  - **afinidad** con dos formas de ataque (+20 % de daño);
+  - el **mazo inicial** de esa rama.
+
+  Ideas por clase:
+
+  | Clase | Afinidad | Pasiva |
+  |---|---|---|
+  | Estudiante | ninguna | equilibrada |
+  | Programador | rayo y ráfaga | — |
+  | Científico | estallido y proyectil | — |
+  | Artista | onda | los minijuegos de trazar puntúan más |
+  | Historiador | proyectil | la memoria da tiempo extra |
+  | Filósofo | ninguna | las cartas condicionales eligen la mejor rama |

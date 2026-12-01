@@ -451,3 +451,12 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .qte-blanco.hit { background: #6fdc8c; transform: scale(1.4) !important; opacity: 0; transition: all .2s; }
 .qte-blanco.miss { opacity: 0; transition: opacity .2s; }
 .qte-canvas { width: min(240px, 70vw); height: min(240px, 70vw); border-radius: 16px; background: rgba(10, 8, 5, .55); border: 2px solid rgba(255, 255, 255, .3); touch-action: none; cursor: crosshair; }
+
+/* ----- Guardias y formas ----- */
+.ebar { flex-direction: column; align-items: center; gap: 2px; }
+.ebar-row { display: flex; align-items: center; gap: 3px; }
+.eguard { display: flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 999px; background: rgba(20, 40, 60, .85); border: 1px solid #8fd0ff; color: #cfeaff; font: 700 10px var(--font-ui); }
+.eguard .pips { color: #8fd0ff; letter-spacing: -1px; margin-left: 2px; }
+.eguard.broken { background: rgba(120, 30, 20, .9); border-color: #ffb347; color: #ffd23d; animation: warn-pulse .3s infinite alternate; }
+.tb-form { position: absolute; bottom: 3px; left: 4px; display: flex; gap: 1px; color: #cfeaff; opacity: .9; }
+.dc-form { display: flex; align-items: center; gap: 4px; font: 600 12px var(--font-ui); color: #8fd0ff; }

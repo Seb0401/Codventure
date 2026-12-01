@@ -7,6 +7,7 @@ import { elementInfo } from '../data/elements';
 import { audio } from '../audio/audio';
 import { logo } from './logo';
 import { glyph } from './glyph';
+import { FORMS, formOf } from '../data/forms';
 
 /** Pantalla de título. Devuelve 'nueva' o 'continuar'. */
 export function titleScreen(): Promise<'nueva' | 'continuar'> {
@@ -122,6 +123,7 @@ function deckPanel() {
         return h('div', { class: `deck-card ${count(id) ? '' : 'out'}`, style: { '--cc': a.color ?? elementInfo(a.element).color } },
           h('div', { class: 'dc-head' }, h('span', { class: 'dc-glyph' }, glyph(a, 22)), h('b', null, a.name), h('span', { class: 'dc-cost', title: 'Costo de energía' }, '◆'.repeat(a.cost) || '0')),
           h('div', { class: 'small muted' }, a.description),
+          h('div', { class: 'dc-form' }, icon(FORMS[formOf(a)].icon, { size: 14 }), a.branch ? 'Forma: onda o proyectil' : `Forma: ${FORMS[formOf(a)].name}`),
           h('div', { class: 'dc-foot' }, a.qte ? h('span', { class: 'chip' }, `✦ ${QTE_LABEL[a.qte]}`) : h('span'),
             h('div', { class: 'dc-count' },
               h('button', { class: 'btn small', onclick: () => change(id, -1), title: 'Quitar una' }, '−'),

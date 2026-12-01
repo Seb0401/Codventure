@@ -1,5 +1,6 @@
 // La Enciclopedia: todo lo que vas descubriendo. Conceptos (por tema, con ejemplo y cómo te va en sus retos),
 // célebres, reliquias y lugares, y el bestiario (los monstruos también enseñan).
+import { ENEMY_KINDS, FORMS } from '../data/forms';
 import { h, mount } from './dom';
 import { icon } from './icons';
 import { codeBlock } from './challenge';
@@ -83,6 +84,7 @@ function bestiary(): HTMLElement[] {
     if (!game.known(`bestia:${u.id}`)) return locked('Un monstruo que todavía no viste.');
     const weak = Object.entries(u.resist ?? {}).filter(([, v]) => (v ?? 1) > 1).map(([k]) => elementInfo(k).name);
     return h('div', { class: 'enc-card' }, h('b', null, u.name), h('div', { class: 'muted small' }, `${u.title} · vencidos: ${game.s.kills[u.id] ?? 0}`),
+      u.kind || u.guard ? h('div', { class: 'small', style: { color: '#8fd0ff' } }, [u.kind ? `${ENEMY_KINDS[u.kind].name}: ${ENEMY_KINDS[u.kind].tip}` : '', u.guard ? ` Guardia: la rompe ${u.guard.breakBy.map((f) => FORMS[f].name).join(' o ')}.` : ''].join('')) : null,
       h('p', null, u.lesson!), weak.length ? h('div', { class: 'small', style: { color: '#ffb347' } }, `Débil a: ${weak.join(', ')}`) : null);
   }))];
 }

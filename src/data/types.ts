@@ -161,6 +161,18 @@ export interface BossPhase {
   arena?: { sky: string; fog: string; light: string };
 }
 
+/**
+ * Forma de un ataque: cómo pega, sin importar el campo. Las guardias de los enemigos se rompen con ciertas formas.
+ * golpe (cuerpo a cuerpo), ráfaga (varios golpes), proyectil, estallido (área), onda (alrededor), rayo (línea).
+ */
+export type AttackForm = 'golpe' | 'rafaga' | 'proyectil' | 'estallido' | 'onda' | 'rayo';
+
+/** Guardia de un enemigo: casi no recibe daño hasta que la rompen `breakBy`. Rota, queda expuesto y después se rearma. */
+export interface GuardDef { points: number; breakBy: AttackForm[] }
+
+/** Tipo de enemigo (sirve en todos los campos): define cómo pelea y qué conviene usar contra él. */
+export type EnemyKind = 'comun' | 'acorazado' | 'tirador' | 'veloz' | 'invocador' | 'jefe';
+
 export interface UnitDef {
   id: string;
   name: string;
@@ -173,6 +185,10 @@ export interface UnitDef {
   element: ElementId;
   /** Multiplicador de daño recibido (0,5 = resiste, 1,5 = débil). */
   resist?: Partial<Record<ElementId, number>>;
+  /** Guardia que solo rompen ciertas formas de ataque. */
+  guard?: GuardDef;
+  /** Tipo de enemigo (se muestra en el bestiario). */
+  kind?: EnemyKind;
   traits?: string[];
   /** Ataque básico (por defecto 'golpe'). */
   basic?: string;

@@ -6,11 +6,13 @@ import type { GameMap } from '../world/map';
 import { animateCharacter, buildCharacter, mat } from '../world/models';
 import { getAbility, getUnit } from '../data/registry';
 import { glyph } from '../ui/glyph';
+import { icon } from '../ui/icons';
+import { FORMS } from '../data/forms';
 import type { ModelSpec } from '../data/types';
 import { h } from '../ui/dom';
 import type { Body, Sim, SimEvent, Strike } from './sim';
 
-interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; warn?: HTMLElement; warnFor?: string; dying: number; last: THREE.Vector3; walk: number }
+interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; warn?: HTMLElement; warnFor?: string; guard?: HTMLElement; guardKey?: string; dying: number; last: THREE.Vector3; walk: number }
 
 const RED = '#ff3b4e';
 
@@ -44,7 +46,8 @@ export class ActionView {
     v = { obj, dying: 0, last: obj.position.clone(), walk: 0 };
     if (b.team === 'enemy' && !b.boss) {
       const fill = h('div');
-      v.bar = h('div', { class: 'ebar' }, h('div', { class: 'lvl' }, String(b.level)), h('div', { class: 'ebar-track' }, fill));
+      if (b.guardMax) v.guard = h('div', { class: 'eguard' });
+      v.bar = h('div', { class: 'ebar' }, ...(v.guard ? [v.guard] : []), h('div', { class: 'ebar-row' }, h('div', { class: 'lvl' }, String(b.level)), h('div', { class: 'ebar-track' }, fill)));
       v.fill = fill;
       this.ui.append(v.bar);
     }
@@ -91,7 +94,18 @@ export class ActionView {
       // Barra de vida de los enemigos comunes (solo si ya los golpeaste)
       if (v.bar && v.fill) {
         const p = this.engine.toScreen(obj.position.clone().add(new THREE.Vector3(0, 1.5 * base, 0)));
-        const show = p.visible && (b.hp < b.maxHp || b.aggro);
+        const show = p.visible && (b.hp < b.maxHp || b.aggro || !!b.guardMax);
+        // Guardia: escudo con los símbolos de lo que la rompe y sus puntos
+        if (v.guard) {
+          const key = `${b.guard}|${(b.exposed ?? 0) > 0}`;
+          if (key !== v.guardKey) {
+            v.guardKey = key;
+            const up = (b.guard ?? 0) > 0;
+            v.guard.className = `eguard ${up ? '' : 'broken'}`;
+            v.guard.replaceChildren(icon('def', { size: 13 }), ...(up ? (b.guardBy ?? []).map((f) => icon(FORMS[f].icon, { size: 13 })) : [h('b', null, '¡Expuesto!')]),
+              ...(up ? [h('span', { class: 'pips' }, '●'.repeat(b.guard ?? 0) + '○'.repeat((b.guardMax ?? 0) - (b.guard ?? 0)))] : []));
+          }
+        }
         v.bar.style.display = show ? 'flex' : 'none';
         if (show) { v.bar.style.left = `${p.x}px`; v.bar.style.top = `${p.y}px`; v.fill.style.width = `${(b.hp / b.maxHp) * 100}%`; }
       }
@@ -307,6 +321,14 @@ export class ActionView {
       case 'swing': { const b = body(ev.id); if (b) this.slash(b.x, b.z, ev.dir, ev.color, ev.step === 2); break; }
       case 'boom': this.ring(ev.x, ev.z, ev.color, ev.r); this.debris(ev.x, ev.z, ev.color, 8); break;
       case 'beam': this.beam(ev.x, ev.z, ev.dir, ev.len, ev.w, ev.color); break;
+      case 'guard': {
+        const b = body(ev.id);
+        if (!b) break;
+        this.ring(b.x, b.z, '#8fd0ff', ev.broke ? 1.8 : 0.6);
+        this.debris(b.x, b.z, '#8fd0ff', ev.broke ? 24 : 6);
+        if (ev.broke) this.engine.rig.shake(0.3);
+        break;
+      }
       case 'status': { const b = body(ev.id); if (b) this.popup(b.x, b.z, ev.text, 'small', ev.color); break; }
       case 'cast': {
         const b = body(ev.id);

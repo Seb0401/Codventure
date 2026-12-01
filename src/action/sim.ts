@@ -9,7 +9,8 @@
 // Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
 // (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, QteKind, TraceDef } from '../data/types';
+import type { AbilityDef, AttackForm, QteKind, TraceDef } from '../data/types';
+import { formOf } from '../data/forms';
 import { rand } from '../game/rng';
 
 export interface Grid { walkable(x: number, z: number): boolean }
@@ -63,6 +64,12 @@ export interface Body {
   coins: number;
   drops: { item: string; chance: number }[];
   wander?: { x: number; z: number; t: number };
+  /** Guardia: puntos que quedan, máximo, formas que la rompen, tiempo expuesto y tiempo para rearmarse. */
+  guard?: number;
+  guardMax?: number;
+  guardBy?: AttackForm[];
+  exposed?: number;
+  guardBack?: number;
 }
 
 /** Golpe pendiente: se ve en el suelo mientras `t` > 0 y pega al llegar a 0. */
@@ -91,6 +98,8 @@ export interface Strike {
   status?: AbilityDef['status'];
   /** Multiplicador del golpe (combo, Definitiva). */
   mult?: number;
+  /** Rompe cualquier guardia (la Definitiva). */
+  pierce?: boolean;
 }
 
 export interface Projectile {
@@ -135,6 +144,8 @@ export type SimEvent =
   | { type: 'traceStep'; line: number }
   | { type: 'summon'; id: number }
   | { type: 'ultReady' }
+  /** Golpe a una guardia (`broke`: se rompió). */
+  | { type: 'guard'; id: number; broke: boolean }
   /** Una carta especial pide su QTE: la aventura lo muestra y llama a resolveQte. */
   | { type: 'qte'; ability: string; kind: QteKind }
   | { type: 'qteResult'; ability: string; score: number };
@@ -255,6 +266,7 @@ export class Sim {
     };
     // Que no empiecen todos atacando a la vez
     for (const a of d.abilities) b.cd[a] = 0.5 + rand() * 1.5;
+    if (d.guard) { b.guard = b.guardMax = d.guard.points; b.guardBy = d.guard.breakBy; b.exposed = 0; b.guardBack = 0; }
     this.bodies.push(b);
     return b;
   }
@@ -329,10 +341,28 @@ export class Sim {
 
   // ----- Daño -----
 
-  private damage(target: Body, from: Body | null, power: number, mult = 1, ability?: string) {
+  private damage(target: Body, from: Body | null, power: number, mult = 1, ability?: string, pierce = false) {
     if (target.dead) return;
     if (target.inv > 0) { if (target.team === 'player') this.events.push({ type: 'dodge', id: target.id }); return; }
     const a = ability ? getAbility(ability) : null;
+    // Guardia: la forma correcta la desgasta; las demás apenas hacen daño. Rota, el enemigo queda expuesto.
+    if (target.team === 'enemy' && target.guardMax) {
+      if ((target.guard ?? 0) > 0) {
+        const form = a ? formOf(a) : 'golpe';
+        if (pierce || target.guardBy?.includes(form)) {
+          target.guard = Math.max(0, (target.guard ?? 0) - (pierce || mult > 1.3 ? 2 : 1));
+          this.events.push({ type: 'guard', id: target.id, broke: target.guard === 0 });
+          if (target.guard === 0) {
+            target.exposed = 5; target.guardBack = 9; target.stun = Math.max(target.stun, 1.6); target.act = undefined;
+            this.hitstop = 0.1; this.ult = Math.min(100, this.ult + 6);
+            this.events.push({ type: 'status', id: target.id, text: '¡Guardia rota!', color: '#8fd0ff' });
+          }
+        } else {
+          mult *= 0.25;
+          if (rand() < 0.35) this.events.push({ type: 'status', id: target.id, text: 'Bloqueado', color: '#8fd0ff' });
+        }
+      } else if ((target.exposed ?? 0) > 0) mult *= 1.5;
+    }
     const resist = a ? (getUnit(target.defId).resist?.[a.element] ?? 1) : 1;
     const crit = rand() < (a?.critChance ?? 0.06);
     const atk = from ? from.atk : 6;
@@ -683,7 +713,7 @@ export class Sim {
     this.ult = 0;
     const best = [this.basic, ...this.deck].map((id) => getAbility(id)).filter((a) => a.kind === 'attack').reduce((x, y) => (y.power * (y.hits ?? 1) > x.power * (x.hits ?? 1) ? y : x));
     const power = Math.round(best.power * (best.hits ?? 1) * 2.4 + 14);
-    this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: 3.6, power, mult, t: 0.05, total: 0.05, color: '#ffd23d', ability: best.id, quiet: true, push: 3 });
+    this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: 3.6, power, mult, t: 0.05, total: 0.05, color: '#ffd23d', ability: best.id, quiet: true, push: 3, pierce: true });
     this.events.push({ type: 'boom', x: p.x, z: p.z, r: 3.6, color: '#ffd23d' });
     p.inv = Math.max(p.inv, 0.8);
     this.hitstop = 0.12;
@@ -715,6 +745,12 @@ export class Sim {
       b.flash = Math.max(0, b.flash - dt);
       b.slow = Math.max(0, b.slow - dt);
       for (const k of Object.keys(b.cd)) b.cd[k] -= dt;
+      // Guardia rota: expuesto un rato y después se rearma
+      if (b.guardMax && (b.guard ?? 0) <= 0) {
+        b.exposed = Math.max(0, (b.exposed ?? 0) - dt);
+        b.guardBack = (b.guardBack ?? 0) - dt;
+        if (b.guardBack <= 0) { b.guard = b.guardMax; this.events.push({ type: 'status', id: b.id, text: 'Guardia arriba', color: '#8fd0ff' }); }
+      }
       if (b.burn > 0) { b.burn -= dt; if (Math.floor(b.burn * 1.5) !== Math.floor((b.burn + dt) * 1.5)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(b.maxHp * 0.02))); } }
       // Empuje que se frena
       if (Math.abs(b.kx) + Math.abs(b.kz) > 0.01) { this.move(b, b.kx * dt, b.kz * dt); b.kx *= Math.exp(-dt * 10); b.kz *= Math.exp(-dt * 10); }
@@ -735,7 +771,7 @@ export class Sim {
       if (s.team === 'enemy' && s.shape === 'line' && s.power > 0) this.events.push({ type: 'beam', x: s.x, z: s.z, dir: s.dir ?? 0, len: s.len ?? 1, w: s.r, color: s.color });
       for (const b of this.bodies) {
         if (b.dead || b.team === s.team || !this.hits(s, b)) continue;
-        this.damage(b, owner, s.power, s.mult ?? 1, s.ability);
+        this.damage(b, owner, s.power, s.mult ?? 1, s.ability, s.pierce);
         if (!b.dead && b.inv <= 0) for (const st of s.status ?? []) this.applyStatus(b, st);
       }
     }
