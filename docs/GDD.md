@@ -1,0 +1,75 @@
+# Codventure: diseño del juego (borrador de la etapa 0)
+
+Es un borrador. Lo que está en [DECISIONES.md](DECISIONES.md) es firme; lo demás es propuesta y se confirma en cada etapa (ver [PREGUNTAS.md](PREGUNTAS.md)).
+
+## 1. La idea
+
+Un RPG táctico por turnos (grilla, como NewVoid) en el que **el conocimiento es poder**: cada concepto que aprendes es una habilidad, cada curso es una región, cada examen es un jefe. Empieza en tu universidad y termina recorriendo la historia del saber humano.
+
+## 2. Estructura del mundo
+
+- **El Archivo** (hub, nombre provisional): una biblioteca imposible (mezcla de Alejandría, la biblioteca de Babel y el laboratorio de la U), con un portal por **Campo**.
+- **Campos** (como los universos de NewVoid), cada uno con mapa, historia, célebres, reliquias y mecánicas propias:
+  1. **Programación**: la universidad. Primero el semestre de Fundamentos, luego POO y diseño. Después, otros cursos.
+  2. **Ciencia**: física, química, biología (Newton, Curie, Tesla, Einstein, Darwin...).
+  3. **Matemáticas**, 4. **Arte**, 5. **Historia**, 6. **Filosofía**... El orden se decide después.
+
+## 3. Historia (propuesta)
+
+**Prólogo, «La Chispa»** (tutorial histórico, antes de la U). Juegas momentos en los que nació el pensamiento:
+1. **La caverna**: un cavernícola descubre el fuego y la primera herramienta, la primera «receta» de pasos (el algoritmo antes de que tuviera nombre). Enseña moverse, atacar y la secuencia.
+2. **Grecia**: un filósofo (Aristóteles y la lógica, o Euclides y su algoritmo). Enseña el condicional: «si… entonces…».
+3. **Bagdad**: Al-Juarismi, de cuyo nombre sale la palabra «algoritmo». Enseña la repetición, el bucle.
+4. **Londres, 1843**: Ada Lovelace y la Máquina Analítica de Babbage, el primer programa. Enseña los bloques de personalización y te «envía» al presente.
+
+**Trama principal.** Una amenaza (provisional: **el Bug Primordial** / la Entropía) corrompe el conocimiento: borra descubrimientos, invierte teorías y convierte ideas en monstruos (la paradoja, el *null*, el bucle infinito, el dogma). Empieza en tu universidad y se extiende por la historia.
+
+**Vida universitaria.** Cada semestre es un capítulo: cursos (regiones) con su profesor (maestro y jefe del examen final), compañeros (reclutables, rivales, equipo de proyecto), prácticas, exámenes parciales y finales. Los campos culturales se abren como «electivos» cuando la amenaza llega a ellos.
+
+## 4. Mecánicas
+
+### 4.1 Habilidades = conceptos
+Cada concepto tiene un efecto que lo «explica» jugando:
+
+| Concepto | Habilidad (propuesta) |
+|---|---|
+| Secuencia | combo de pasos en orden; si se rompe el orden, falla |
+| Variable | guarda un valor (daño, escudo) y lo usa después |
+| Condicional | efecto distinto según una condición (`si HP < 50 %…`) |
+| Bucle | repite un golpe N veces; el `while` repite mientras se cumpla algo |
+| Bucle infinito | estado negativo de los enemigos (se quedan atrapados) |
+| Función | guarda un combo y lo «llama» luego por menos energía |
+| Recursión | golpe que se repite a la mitad de potencia hasta llegar al caso base |
+| Arreglo | ataque en línea sobre casillas contiguas |
+| Clase / objeto | invocar una «instancia» (aliado) desde un molde |
+| Herencia | una subclase recibe las habilidades de la clase padre y añade una |
+| Polimorfismo | la misma habilidad hace cosas distintas según quién la use |
+| Encapsulamiento | escudo: lo de adentro no se puede tocar desde afuera |
+| Patrones de diseño | técnicas avanzadas (Singleton, Observer, Strategy...) |
+
+**Escalabilidad:** el modelo es genérico, `Concepto → efecto en combate`. Ciencia: inercia, palanca, reacción química, evolución. Arte: perspectiva, claroscuro, ritmo. Historia: alianza, revolución, imprenta. Lo que no tenga sentido fuera de programación se queda como mecánica exclusiva de ese campo.
+
+### 4.2 Retos de teoría
+- Preguntas cortas (opción múltiple, ordenar pasos, completar código o fórmula, verdadero/falso, «¿qué imprime?»).
+- **En combate:** algunas acciones (críticos, ultimates, contraataques) piden responder bien. Acertar potencia, fallar no castiga fuerte.
+- **Exámenes = jefes:** el jefe tiene fases y cada fase se debilita con preguntas del curso.
+- **Fuera de combate:** desbloquean puertas, diálogos, rarezas y la «Enciclopedia».
+- **Escala a cualquier campo:** es la mecánica universal. Cada campo aporta su banco de preguntas.
+
+### 4.3 Programar al personaje (bloques)
+Pequeños **bloques de personalización** al estilo de los *gambits*: `SI [condición] ENTONCES [acción]`, con ranuras limitadas que se ganan. Ejemplo: `SI aliado.hp < 30 % ENTONCES curar`. Sirven para la IA de los reclutas, para automatizar turnos y para personalizar la habilidad «Función». En otros campos se reinterpretan (ciencia: «experimento» = hipótesis → resultado; arte: «composición»).
+
+### 4.4 Clases y rarezas
+- **Clases** (doble sentido: clase de RPG y clase de POO): Programador, Científico, Artista, Historiador, Filósofo, Ingeniero... con **herencia** (Programador → Backend / Frontend / Datos / IA).
+- **Rarezas:** común → poco común → raro → épico → legendario → «histórico» (objetos únicos del pasado).
+
+### 4.5 Objetos y lugares históricos
+- **Reliquias**: la Máquina Analítica, el ábaco, la manzana de Newton, la bobina de Tesla, la piedra Rosetta, la Enigma, el primer *bug* (la polilla de Grace Hopper), la imprenta de Gutenberg, la pizarra de Einstein...
+- **Lugares**: la biblioteca de Alejandría, la Academia de Platón, la Casa de la Sabiduría de Bagdad, Bletchley Park, el laboratorio de Tesla en Colorado Springs, el CERN, el taller de Da Vinci...
+- **Célebres**: maestros (enseñan técnicas), reclutables y jefes corrompidos (la Entropía los convierte en su versión oscura).
+
+### 4.6 Profesores y compañeros
+Personajes **con apodo** inspirados en ellos. Profesores: maestros y jefes de su curso. Compañeros: reclutables, rivales, equipo de proyecto, con vínculos. Hace falta la lista (ver PREGUNTAS).
+
+## 5. Sistemas de NewVoid que se reutilizan (a revisar)
+Combate en grilla y terreno, exploración, reclutamiento y vínculos, maestros, tiendas, grimorio (aquí la Enciclopedia), escaleras de jefes, mundo vivo, minijuegos, guardado. Lo que es de franquicias (formas, Stands, etc.) se elimina al copiar el motor.

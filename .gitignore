@@ -1,16 +1,11 @@
-# --- Documentos de contexto/planificación de Claude (no se publican) ---
-CLAUDE.md
-COMMIT_PLAN.md
-docs/
+# --- Codventure anterior (RPG de algoritmos), solo local ---
+# El código está en la rama legacy-dsa / tag v0-legacy-dsa.
+_legacy/
 
-# --- Node / Next.js ---
+# --- Node / Vite ---
 node_modules/
-.next/
-out/
-build/
 dist/
 *.tsbuildinfo
-next-env.d.ts
 
 # --- Entorno y secretos ---
 .env
@@ -18,8 +13,6 @@ next-env.d.ts
 
 # --- Logs y caches ---
 npm-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
 .eslintcache
 coverage/
 
