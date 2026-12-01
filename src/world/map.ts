@@ -4,7 +4,7 @@ import type { MapDef } from '../data/types';
 export type TileEffect = 'lava' | 'heal' | null;
 import { mat, shade } from './models';
 import { Ambient } from './ambient';
-import { flowers, glassTower, house, leafy, mountain, pebble, pine, ruin, screenTower, tuft, wall, type PropModel } from './voxprops';
+import { caveRock, flowers, glassTower, house, leafy, mountain, pebble, pine, ruin, screenTower, torch, tuft, wall, type PropModel } from './voxprops';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 interface TileInfo {
@@ -42,6 +42,8 @@ const TILES: Record<string, TileInfo> = {
   Q: { walk: false, cost: 99, h: 0.04, block: 'building', base: '#a9a9a9' },
   X: { walk: false, cost: 99, h: 0.02, block: 'rock', base: '#8a8278' },
   x: { walk: false, cost: 99, h: -5, none: true, base: '#000' },
+  // Roca de cueva (muro macizo o estalagmita suelta)
+  K: { walk: false, cost: 99, h: 0, block: 'wall', base: '#4a4568' },
 };
 
 /** Datos de un símbolo del mapa (sin render: lo usan validate y simulate). */
@@ -139,6 +141,7 @@ export class GameMap {
 
   private build() {
     this.buildRoofs();
+    this.buildTorches();
     const theme = this.def.theme;
     const props = theme.props ?? {};
     const tileGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -256,6 +259,13 @@ export class GameMap {
     } else if (info.block === 'mountain') {
       const snowy = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => this.ch(x + dx, z + dz) === 'g');
       place(mountain(rockC, 1.4 + Math.round(r * 4) * 0.4, seed, snowy), x, 0, z, ry);
+    } else if (ch === 'K') {
+      // Roca de cueva: solo se arma la que toca el piso (la de adentro no se ve); suelta, es estalagmita
+      const open = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].filter(([dx, dz]) => this.walkable(x + dx, z + dz)).length;
+      const stone = theme.tiles.K ?? '#4a4568';
+      if (open >= 6) place(caveRock(stone, 1 + r * 0.6, seed, 'pillar'), x, 0, z);
+      else if (open) place(caveRock(stone, 1.7 + Math.round(r * 3) * 0.25, seed, 'wall'), x, 0, z);
+      else cube(1, 0.6, 1, shade(stone, -0.12), x, 0.3, z);
     } else if (info.block === 'wall') {
       place(wall(theme.tiles['#'] ?? rockC, 0.9 + Math.round(r * 2) * 0.25), x, 0, z);
     } else if (ch === 'U') {
@@ -296,6 +306,22 @@ export class GameMap {
   update(t: number) {
     this.waterTime.value = t;
     this.ambient?.update(t);
+    // Las antorchas titilan
+    this.torches.forEach((l, i) => { l.intensity = 2.3 + Math.sin(t * 9 + i * 2) * 0.35 + Math.sin(t * 23 + i) * 0.2; });
+  }
+
+  private torches: THREE.PointLight[] = [];
+  private buildTorches() {
+    for (const [x, z] of this.def.torches ?? []) {
+      const tm = torch();
+      const g = new THREE.Group();
+      for (const m of tm.meshes) g.add(new THREE.Mesh(m.geometry, m.material));
+      g.position.set(x, this.heightAt(x, z), z);
+      const light = new THREE.PointLight('#ff9a40', 2.4, 7, 1.6);
+      light.position.set(x, this.heightAt(x, z) + 1.5, z);
+      this.group.add(g, light);
+      this.torches.push(light);
+    }
   }
 
   /** Techos: tejado escalonado con alero sobre cada construcción. */

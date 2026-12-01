@@ -221,3 +221,62 @@ export function pebble(rock: string, seed: number): PropModel {
     return done(v);
   });
 }
+
+/**
+ * Roca de cueva. 'wall': bloque macizo con vetas, borde irregular, a veces cristales que brillan arriba y marcas de
+ * ocre pintadas en los costados (manos, rayas). 'pillar': estalagmita suelta, angosta y en punta.
+ */
+export function caveRock(stone: string, h: number, seed: number, kind: 'wall' | 'pillar', ochre = '#d8703a', crystal = '#5ee8e0'): PropModel {
+  return cached(`cave:${stone}:${h}:${seed % 7}:${kind}`, () => {
+    const v = new Vox(); const r = rnd(seed % 7 + 301);
+    const H = Math.round(h * 12);
+    const band = (y: number) => (Math.floor(y / 3) % 3 === 0 ? shadeC(stone, -0.06) : Math.floor(y / 3) % 3 === 1 ? stone : shadeC(stone, 0.05));
+    if (kind === 'pillar') {
+      for (let y = 0; y < H; y++) {
+        const rad = 4.6 * (1 - y / (H + 1)) + 0.6;
+        for (let x = -6; x < 6; x++) for (let z = -6; z < 6; z++) if (Math.hypot(x + 0.5, z + 0.5) <= rad + (r() - 0.5) * 0.6) v.set(x, y, z, band(y));
+      }
+      if (r() > 0.5) v.box(-1, H, -1, 2, 2, 2, crystal, true);
+      return done(v);
+    }
+    // Macizo con tope irregular
+    const top: number[] = [];
+    for (let i = 0; i < 16; i++) top.push(H - Math.floor(r() * 4));
+    for (let x = -6; x < 6; x++) for (let z = -6; z < 6; z++) {
+      const th = top[((x + 6) >> 2) * 4 + ((z + 6) >> 2)];
+      for (let y = 0; y < th; y++) v.set(x, y, z, r() < 0.04 ? shadeC(stone, 0.08) : band(y));
+    }
+    // Cristales arriba
+    if (r() > 0.62) {
+      const cx = Math.floor(r() * 8) - 4, cz = Math.floor(r() * 8) - 4;
+      for (let k = 0; k < 3; k++) { const hh = 3 + Math.floor(r() * 4); v.box(cx + k - 1, H - 2, cz + (k % 2), 1, hh, 1, k === 1 ? '#ffffff' : crystal, true); }
+    }
+    // Marcas de ocre en un costado: una mano o rayas de cuenta
+    if (r() > 0.55) {
+      const side = Math.floor(r() * 4), y0 = Math.floor(H * 0.35) + Math.floor(r() * 4);
+      const put = (a: number, y: number) => {
+        const [x, z] = side === 0 ? [a, 6] : side === 1 ? [a, -7] : side === 2 ? [6, a] : [-7, a];
+        v.set(x, y, z, ochre);
+      };
+      if (r() > 0.5) {
+        // Mano: palma y cinco dedos
+        for (let a = -2; a <= 1; a++) for (let y = y0; y < y0 + 3; y++) put(a, y);
+        for (const [a, hh] of [[-3, 2], [-2, 4], [-1, 5], [0, 4], [1, 3]] as const) for (let y = y0 + 3; y < y0 + 3 + hh - 1; y++) put(a, y);
+      } else for (let k = 0; k < 4; k++) for (let y = y0; y < y0 + 4; y++) put(-3 + k * 2, y);
+    }
+    return done(v);
+  });
+}
+
+/** Antorcha: palo, brasero y llama (la llama brilla; la luz de verdad la pone el mapa). */
+export function torch(): PropModel {
+  return cached('torch', () => {
+    const v = new Vox();
+    v.box(-1, 0, -1, 2, 10, 2, '#5a3a22');
+    v.box(-2, 10, -2, 4, 2, 4, '#3a2a1a');
+    v.box(-1, 12, -1, 3, 3, 3, '#ffb347', true);
+    v.box(-1, 15, -1, 2, 2, 2, '#ffe680', true);
+    v.set(0, 17, 0, '#fff4c0', true);
+    return done(v);
+  });
+}

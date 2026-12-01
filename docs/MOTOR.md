@@ -7,11 +7,11 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 | Carpeta | Qué hay |
 |---|---|
 | `src/engine` | Renderizador, cámara orbital que sigue, gestos, elegir casilla u objeto bajo el puntero |
-| `src/world` | Mapa ASCII → vóxel (`map.ts`), modelos vóxel (`models.ts`, `voxel.ts`), **monstruos de saber** (`monsters.ts`), ambiente vivo |
+| `src/world` | Mapa ASCII → vóxel (`map.ts`, con techos que se aclaran al entrar, antorchas y roca de cueva `K`), modelos vóxel (`models.ts`, `voxel.ts`), **monstruos de saber** (`monsters.ts`), **portales épicos** (`portal.ts`), pinturas rupestres (`cave.ts`), ambiente vivo |
 | `src/action` | **Modo acción**: simulación pura (`sim.ts`), su dibujo (`view.ts`), controles de teclado/ratón/táctiles (`controls.ts`) y la aventura que lo une todo (`adventure.ts`) |
 | `src/game` | Estado y guardado, guion (condiciones y acciones), motor de retos (`challenges.ts`), reloj, azar |
 | `src/data` | Tipos genéricos, registro, elementos, clases y rarezas, un archivo o carpeta por campo en `fields/` (`prologo/` = «La Chispa», una escena histórica por archivo) |
-| `src/ui` | DOM mínimo, diálogo, íconos, logo, título y menú, **retos** (`challenge.ts`), **Enciclopedia** |
+| `src/ui` | DOM mínimo, **diálogo con retrato** (`portrait.ts` saca la cara del modelo vóxel), íconos y símbolos de carta (`glyph.ts`), **carteles de tutorial** (`tutorial.ts`), minijuegos (`qte.ts`), logo, título y menú, **retos** (`challenge.ts`), **Enciclopedia** |
 | `scripts` | `validate`, `simulate`, `gen-icon` |
 
 ## Modo acción
@@ -23,7 +23,10 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - **QTE al lanzar especiales** (`ui/qte.ts`, cartas con ✦): el mundo pasa a cámara lenta y aparece un desafío corto; el puntaje (0-1) multiplica la carta hasta ×1,6, y fallarlo la deja normal. Tipos: **ritmo** (círculos que se cierran), **secuencia** (flechas en orden: teclas, deslizar o tocar) y **concepto**, que imita la idea de la carta: *orden* (pasos 1-2-3 en distintas direcciones), *repetir* (tocar exactamente las veces que corre el bucle; pasarse también falla) y *elegir* (qué rama ejecuta un `if`). El de concepto se elige por el concepto de la carta, así que sirve para cualquier campo.
 - **Enemigos:** **anuncian cada golpe** con una marca roja en el suelo que se llena; los de distancia avisan la línea del disparo. Los comunes se interrumpen si les pegas fuerte.
 - **Jefes:** arena temática propia. Al cambiar de fase quedan con escudo y piden un **examen** (se repite hasta acertar; cada fallo cuesta vida, y a la tercera el escudo cae igual). **Trazado en vivo:** el jefe muestra el código C++ de su ataque y las casillas se encienden en el orden en que el código las golpea; al terminar, explotan todas.
-- **Controles:** PC con WASD, J o clic, Espacio, 1-3 (cartas de la mano), F y E. **V alterna la cámara**: desde arriba o en **primera persona** (la cámara en los ojos, mira con arrastrar o ← →, se apunta al centro con una mira).
+- **Controles:** en PC **el ratón apunta** (el personaje mira al cursor); clic izquierdo ataca y mantenido sigue, clic derecho o Espacio esquiva, 1-3 juegan las cartas hacia el cursor, F la Definitiva, E habla, Q/Z o el botón del medio giran la cámara. **V alterna la primera persona**: el ratón queda capturado y mueve la vista (Esc lo suelta).
+- **Ritmo de aprendizaje:** al inicio solo golpe y esquiva; las cartas llegan de a una (la mano crece de 1 a 3 huecos), el mazo se abre con 3 cartas distintas y la Definitiva al romper el primer jefe. Cada cosa nueva se presenta con un cartel (`tut:*`).
+- **Minijuegos de las cartas:** ritmo, flechas, concepto (orden, repetir, elegir), cargar y soltar, memoria, blancos al vuelo y trazar una figura.
+- **Jefes:** presentación de cine con su nombre, aura, destello al cambiar de fase y barra con marcas de fase.
 - **Lectura del combate:** cada carta muestra el símbolo de cómo pega (proyectil, onda, rayo, ráfaga, estallido, curación, rama); los enemigos que preparan un golpe llevan un «¡!» con el símbolo de su ataque; los golpes en línea dejan un rayo, los proyectiles una estela, y un contador cuenta los golpes seguidos (combo). Celular con joystick (aparece donde apoyas el pulgar) y botones grandes; el botón de hablar aparece solo cerca de algo.
 - **Viajes:** una salida puede llevar a otro campo (`field` en la salida): así El Archivo abre las luces hacia cada época del prólogo. Una misión puede apuntar a objetivos de otro campo.
 - **Mundo:** misiones con indicador (baliza dorada y flecha en el borde), estudiantes que pasean y comentan, estantes y cofres secretos, nombres de lugares, vida que se recupera fuera de pelea, desmayo sin castigo (vuelves a la entrada).

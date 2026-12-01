@@ -400,7 +400,7 @@ export type EntityDef =
   | { kind: 'chest'; id: string; x: number; z: number; items?: { id: string; qty?: number }[]; coins?: number; if?: Condition; hidden?: boolean; flag?: string }
   /** Grupo de enemigos que ronda por (x, z). Los comunes vuelven a aparecer al volver a la zona; los jefes, no. */
   | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[]; spread?: number }
-  | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower'; if?: Condition }
+  | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower' | 'pintura'; if?: Condition }
   /** Salida a otra zona: del mismo campo, o de `field` (los viajes del prólogo cruzan de campo). */
   | { kind: 'exit'; id: string; x: number; z: number; zone: string; field?: FieldId; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string }
   /** Portal a otro campo (en El Archivo). */
@@ -442,6 +442,8 @@ export interface MapDef {
   music?: 'archivo' | 'combate';
   /** Techos de las construcciones (rectángulo de casillas). Desde arriba, se vuelven transparentes si entras. */
   roofs?: { x0: number; z0: number; x1: number; z1: number; color?: string; height?: number }[];
+  /** Antorchas con luz que titila (casillas de piso). */
+  torches?: [number, number][];
 }
 
 /** Misión: pasos en orden, cada uno con su condición y lo que marca el indicador. */
