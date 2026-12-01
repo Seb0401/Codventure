@@ -1,4 +1,4 @@
-// Controles del modo acción. PC: WASD o flechas, J o clic para atacar, Espacio para esquivar, 1-3 habilidades,
+// Controles del modo acción. PC: WASD o flechas, J o clic para atacar, Espacio para esquivar, 1-3 cartas de la mano,
 // F Definitiva, E interactuar. Celular: joystick que aparece donde apoyas el pulgar izquierdo y botones grandes a la
 // derecha. Todo termina en un `Intent` por cuadro (action/sim.ts).
 import { isTouch, type Engine } from '../engine/engine';
@@ -33,6 +33,8 @@ export class Controls {
   /** Botones de habilidad (la HUD les pone nombre, color y recarga). */
   skillBtns: HTMLButtonElement[] = [];
   ultBtn!: HTMLButtonElement;
+  /** La próxima carta del mazo. */
+  nextEl = h('div', { class: 't-next' });
   interactBtn!: HTMLButtonElement;
   enabled = true;
 
@@ -103,7 +105,7 @@ export class Controls {
     this.skillBtns = [0, 1, 2].map((i) => btn(`t-skill s${i}`, [], () => { this.queued.skill = i; }));
     this.ultBtn = btn('t-ult', ['★'], () => { this.queued.ult = true; });
     this.interactBtn = btn('t-interact', ['Hablar'], () => { this.queued.interact = true; });
-    this.el.append(zone, this.stickEl, h('div', { class: 'tbtns' }, attack, dash, ...this.skillBtns, this.ultBtn), this.interactBtn);
+    this.el.append(zone, this.stickEl, h('div', { class: 'tbtns' }, attack, dash, ...this.skillBtns, this.nextEl, this.ultBtn), this.interactBtn);
     this.el.classList.toggle('touch', isTouch());
     mount(this.el);
   }

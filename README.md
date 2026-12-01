@@ -2,7 +2,7 @@
 
 **Un RPG táctico para aprender cualquier campo del saber.** Empieza en la universidad, con la programación, y se abre a la ciencia, el arte, la historia y la filosofía. Los conceptos son tus habilidades, los exámenes son jefes, y los grandes nombres de la historia (Ada Lovelace, Turing, Tesla, Einstein...) son tus maestros y aliados.
 
-> Estado: 🚧 **Etapa 1 terminada: el motor**. Se puede jugar el mapa de prueba de El Archivo (exploración, una pelea y un jefe con fases). Ver [docs/PLAN.md](docs/PLAN.md).
+> Estado: 🚧 **Etapa 3 en curso: el prólogo**. Ya está el combate en tiempo real con cartas y QTE, el Vestíbulo de El Archivo con misiones y la Arena del Bucle. Ver [docs/PLAN.md](docs/PLAN.md).
 >
 > El Codventure anterior (RPG web de estructuras de datos y algoritmos con juez en el navegador) está en la rama `legacy-dsa` y el tag `v0-legacy-dsa`. Sus ideas se reutilizan cuando sirvan.
 
@@ -18,7 +18,7 @@
 
 ## Stack
 
-Motor de NewVoid adaptado: TypeScript + Three.js + Vite, modelos vóxel procedurales, combate táctico por turnos en grilla, contenido como datos (`src/data`). Un jugador y guardado local; online con cuentas más adelante.
+Motor de NewVoid adaptado: TypeScript + Three.js + Vite, modelos vóxel procedurales, combate de acción en tiempo real con mano de cartas y QTE, contenido como datos (`src/data`). Un jugador y guardado local; online con cuentas más adelante.
 
 ```bash
 npm install
@@ -28,4 +28,4 @@ npm run validate   # revisa el contenido de src/data
 npm run simulate   # balance: cada pelea 200 veces con la IA
 ```
 
-Controles: clic o toque para moverte e interactuar; WASD/flechas para caminar; Espacio/Enter para hablar; Q/E o arrastrar para girar la cámara; Tab para el menú. En combate: 1-9 elige carta, C concentra, Enter pasa el turno, Esc cancela.
+Controles (PC): WASD o flechas para moverte; J o clic para atacar; Espacio o Shift para esquivar; 1-3 para jugar las cartas de la mano; F para la Definitiva; E para hablar o abrir; Tab o M para el menú (ahí se arma el mazo); C para la Enciclopedia. En el celular: joystick donde apoyes el pulgar izquierdo y botones grandes a la derecha. En los QTE: Espacio/toque a ritmo, flechas o deslizar.

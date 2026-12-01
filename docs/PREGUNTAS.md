@@ -5,7 +5,7 @@ Se responden antes de empezar cada etapa. Al responder, la decisión pasa a [DEC
 ## Antes de la etapa 4 (universidad)
 6. **Profesores:** por cada uno, apodo, curso que dicta, 2-3 rasgos o frases típicas, y si es amable, exigente o temido (define si es maestro, jefe o ambos).
 7. **Compañeros:** por cada uno, apodo, personalidad, en qué es bueno, y relación contigo (amigo, rival, equipo).
-8. ~~Nombre~~: sale como **ULS**, lo más fiel posible. La web oficial solo muestra cuatro fotos (fachada nueva, plaza-capilla aterrazada, patio interior y atrio) y no describe pabellones. Falta: fotos o un croquis del campus (planta y pisos), ¿qué lugares reales del campus van (pabellones, cafetería, laboratorio, biblioteca, canchas)? ¿Cuál es el recorrido de un día normal?
+8. ~~Nombre~~: sale como **ULS**, lo más fiel posible. La web oficial solo muestra cuatro imágenes (fachada nueva, plaza-capilla aterrazada, patio interior y atrio), guardadas en `referencias/uls/` (solo local). Son **renders del proyecto de la nueva fachada**, no fotos: piedra clara tipo sillar, lamas verticales, columnas en V, vidrio, plaza en terrazas con jardineras que sube a la capilla (campanario oscuro con cruz), patio con césped, gradería de madera, espejo de agua y una escultura de anillo. Hay que confirmar si ya está construido así. Falta: fotos o un croquis del campus (planta y pisos), ¿qué lugares reales del campus van (pabellones, cafetería, laboratorio, biblioteca, canchas)? ¿Cuál es el recorrido de un día normal?
 9. ~~Lenguaje~~: **C++**. Falta: el sílabo o los temas exactos del curso, para ajustar los retos.
 
 ## Antes de la etapa 5 (POO)

@@ -91,7 +91,12 @@ export interface StatusApply {
 }
 
 /** Cómo se juega el QTE de la técnica (si falta, sale de los golpes: combo con 3 o más, golpe a tiempo si no). */
-export type QteKind = 'golpe' | 'combo' | 'carga' | 'punteria';
+/**
+ * QTE al lanzar una carta especial (clavarlo la potencia; fallarlo la deja normal):
+ * 'ritmo' = tocar cuando el círculo se cierra; 'secuencia' = flechas en orden (deslizar en el celular);
+ * 'concepto' = el QTE imita la idea de la habilidad (orden, repetición, condición...; ver ui/qte.ts).
+ */
+export type QteKind = 'ritmo' | 'secuencia' | 'concepto';
 
 /**
  * Habilidad. En Codventure una habilidad es un **concepto** puesto en juego: el bucle repite, la condición elige, la

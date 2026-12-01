@@ -42,10 +42,16 @@ export interface SaveData {
   kills: Record<string, number>;
   /** Misiones: paso actual (igual al largo = terminada). */
   quests: Record<string, number>;
+  /** Mazo del protagonista (ids de habilidad, con repetidas). Sin él, se arma solo. */
+  deck?: string[];
   playMs: number;
 }
 
 export const MAX_ACTIVE = 4;
+/** Límites del mazo: con menos de MIN_DECK la mano se quedaría vacía seguido. */
+export const MIN_DECK = 4;
+export const MAX_DECK = 10;
+export const MAX_COPIES = 3;
 export const MAX_LEVEL = 60;
 const KEY = 'codventure.save.v1';
 
@@ -141,6 +147,41 @@ class Game {
     return ups;
   }
   healAll() { for (const m of this.s.members) { const st = this.stats(m); m.hp = st.hp; m.energy = st.energy; } }
+
+  // ----- Mazo -----
+  /** Cartas que el protagonista puede poner en su mazo (sus habilidades, sin el golpe básico). */
+  cards(): string[] {
+    const m = this.member('yo');
+    if (!m) return [];
+    const basic = getUnit('yo').basic ?? 'golpe';
+    return this.abilities(m).filter((id) => id !== basic);
+  }
+  /** Mazo armado solo: cada carta dos veces, y repetidas hasta llegar al mínimo. */
+  autoDeck(): string[] {
+    const own = this.cards();
+    const out: string[] = [];
+    for (const id of own) out.push(id, id);
+    for (let i = 0; own.length && out.length < MIN_DECK; i++) out.push(own[i % own.length]);
+    return out.slice(0, MAX_DECK);
+  }
+  /** El mazo con el que se pelea (si el guardado no sirve, se arma solo). */
+  deck(): string[] {
+    const own = this.cards();
+    const d = (this.s.deck ?? []).filter((id) => own.includes(id));
+    return d.length >= Math.min(MIN_DECK, own.length * MAX_COPIES) && d.length ? d : this.autoDeck();
+  }
+  setDeck(d: string[]) { this.s.deck = [...d]; this.deckVersion++; }
+  /** Sube cuando cambia el mazo (la aventura reparte de nuevo). */
+  deckVersion = 0;
+  /** Cartas nuevas: entran al mazo (dos copias si caben). */
+  addToDeck(id: string) {
+    // Sin mazo propio, el automático ya la incluye
+    if (!this.s.deck) { this.deckVersion++; return; }
+    const d = this.deck();
+    if (d.includes(id)) return;
+    for (let k = 0; k < 2 && d.length < MAX_DECK; k++) d.push(id);
+    this.setDeck(d);
+  }
 
   // ----- Inventario -----
   count(id: string) { return this.s.inventory[id] ?? 0; }

@@ -25,3 +25,6 @@ Thumbs.db
 
 # --- Vercel ---
 .vercel
+
+# --- Fotos de referencia (campus ULS), solo local ---
+referencias/

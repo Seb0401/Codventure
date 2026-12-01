@@ -3,8 +3,13 @@
 //
 // Ritmo: los enemigos ANUNCIAN cada golpe (marca roja en el suelo) antes de darlo, y el jugador puede esquivar con
 // invulnerabilidad breve. Así el combate se juega mirando y moviéndose, también en el celular.
+//
+// Combate híbrido: las habilidades son CARTAS. El jugador arma un mazo fuera de combate; en pelea tiene una mano de 3
+// cartas a la vista y, al jugar una, ese hueco roba la siguiente del mazo tras un instante (sin pausar la acción).
+// Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
+// (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, TraceDef } from '../data/types';
+import type { AbilityDef, QteKind, TraceDef } from '../data/types';
 import { rand } from '../game/rng';
 
 export interface Grid { walkable(x: number, z: number): boolean }
@@ -103,6 +108,7 @@ export interface Projectile {
   /** Al chocar, explota en un área de este radio. */
   blast?: number;
   ability?: string;
+  mult?: number;
 }
 
 export interface Pickup { id: number; x: number; z: number; kind: 'xp' | 'coin' | 'item'; value: number; item?: string; t: number }
@@ -126,7 +132,10 @@ export type SimEvent =
   | { type: 'trace'; id: number; def: TraceDef }
   | { type: 'traceStep'; line: number }
   | { type: 'summon'; id: number }
-  | { type: 'ultReady' };
+  | { type: 'ultReady' }
+  /** Una carta especial pide su QTE: la aventura lo muestra y llama a resolveQte. */
+  | { type: 'qte'; ability: string; kind: QteKind }
+  | { type: 'qteResult'; ability: string; score: number };
 
 /** Lo que el jugador quiere hacer en este cuadro. */
 export interface Intent {
@@ -136,6 +145,7 @@ export interface Intent {
   aim?: number;
   attack?: boolean;
   dash?: boolean;
+  /** Hueco de la mano (0-2) cuya carta se juega. */
   skill?: number;
 }
 
@@ -154,14 +164,26 @@ const HURT_PLAYER = 0.55;
 /** Los enemigos aguantan más (se les pega seguido). */
 const ENEMY_HP = 3;
 const BOSS_HP = 14;
+/** Cartas a la vista. */
+export const HAND_SIZE = 3;
+/** Cámara lenta mientras dura un QTE. */
+const QTE_SLOWMO = 0.12;
+/** Lo más que potencia un QTE perfecto. */
+export const QTE_BONUS = 0.6;
 
 export const speedOf = (spd: number, enemy: boolean) => (3.1 + spd * 0.12) * (enemy ? 0.72 : 1);
 /** Enfriamiento en segundos de una habilidad (los datos lo dan en rondas). */
 export const cooldownOf = (a: AbilityDef) => 1.2 + a.cooldown * 1.6;
+/** Segundos que tarda un hueco de la mano en robar otra carta después de jugar `a`. */
+export const refillOf = (a: AbilityDef) => 1.1 + a.cooldown * 0.8;
 
 let nextId = 1;
 const uid = () => nextId++;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+function shuffle<T>(arr: T[]): T[] {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Sim {
@@ -172,9 +194,19 @@ export class Sim {
   trace: TraceRun | null = null;
   events: SimEvent[] = [];
   player!: Body;
-  /** Habilidades del jugador por botón (sin el golpe básico). */
-  skills: string[] = [];
   basic = 'golpe';
+  /** Mazo completo, la mano (huecos que pueden estar robando), y las pilas de robo y descarte. */
+  deck: string[] = [];
+  hand: (string | null)[] = [];
+  /** Tiempo que le falta a cada hueco vacío para robar (y el total, para la barra). */
+  refill: number[] = [];
+  refillMax: number[] = [];
+  drawPile: string[] = [];
+  discard: string[] = [];
+  /** Carta especial esperando su QTE (el mundo va en cámara lenta). */
+  pending: { ability: string; aim: number } | null = null;
+  /** Si es false, las cartas salen sin QTE. */
+  qteEnabled = true;
   /** Barra de Definitiva (0-100). */
   ult = 0;
   combo = { step: 0, t: 0, cd: 0 };
@@ -189,10 +221,10 @@ export class Sim {
 
   // ----- Cuerpos -----
 
-  addPlayer(defId: string, x: number, z: number, st: { hp: number; maxHp: number; atk: number; def: number; spd: number; energy: number; maxEnergy: number; level: number }, abilities: string[]) {
+  addPlayer(defId: string, x: number, z: number, st: { hp: number; maxHp: number; atk: number; def: number; spd: number; energy: number; maxEnergy: number; level: number }, deck: string[]) {
     const d = getUnit(defId);
     this.basic = d.basic ?? 'golpe';
-    this.skills = abilities.filter((a) => a !== this.basic).slice(0, 3);
+    this.setDeck(deck);
     this.player = {
       id: uid(), defId, team: 'player', name: d.name, x, z, r: 0.32, face: 0, hp: st.hp, maxHp: st.maxHp, atk: st.atk, def: st.def,
       speed: speedOf(st.spd, false), level: st.level, boss: false, energy: st.energy, maxEnergy: st.maxEnergy, cd: {},
@@ -221,6 +253,38 @@ export class Sim {
     for (const a of d.abilities) b.cd[a] = 0.5 + rand() * 1.5;
     this.bodies.push(b);
     return b;
+  }
+
+  // ----- Mazo y mano -----
+
+  /** Cambia el mazo: baraja todo y reparte la mano de nuevo. */
+  setDeck(deck: string[]) {
+    this.deck = deck.filter((id) => id !== this.basic);
+    this.drawPile = shuffle([...this.deck]);
+    this.discard = [];
+    this.hand = [];
+    this.refill = [];
+    this.refillMax = [];
+    for (let i = 0; i < HAND_SIZE; i++) { this.hand.push(this.drawCard()); this.refill.push(0); this.refillMax.push(1); }
+  }
+
+  /** Próxima carta que se robará (la HUD la muestra). */
+  nextCard(): string | null {
+    if (!this.drawPile.length && this.discard.length) { this.drawPile = shuffle(this.discard); this.discard = []; }
+    return this.drawPile[0] ?? null;
+  }
+
+  private drawCard(): string | null {
+    this.nextCard();
+    return this.drawPile.shift() ?? null;
+  }
+
+  private tickHand(dt: number) {
+    for (let i = 0; i < this.hand.length; i++) {
+      if (this.hand[i] !== null) continue;
+      this.refill[i] -= dt;
+      if (this.refill[i] <= 0) this.hand[i] = this.drawCard();
+    }
   }
 
   enemies() { return this.bodies.filter((b) => b.team === 'enemy' && !b.dead); }
@@ -480,6 +544,8 @@ export class Sim {
     this.combo.cd -= dt; this.combo.t -= dt; this.dash.cd -= dt;
     if (this.combo.t <= 0) this.combo.step = 0;
     p.energy = Math.min(p.maxEnergy, p.energy + dt / ENERGY_REGEN);
+    this.tickHand(dt);
+    if (this.pending) return;
     if (p.stun > 0) return;
     // Esquiva: un salto corto con invulnerabilidad
     if (this.dash.t > 0) {
@@ -496,7 +562,7 @@ export class Sim {
       return;
     }
     if (i.attack && this.combo.cd <= 0) return this.basicAttack(i.aim);
-    if (i.skill !== undefined) { const id = this.skills[i.skill]; if (id) this.useSkill(id, i.aim); }
+    if (i.skill !== undefined) this.playCard(i.skill, i.aim);
     if (len > 0.1) {
       const k = Math.min(1, len) * p.speed * (p.slow > 0 ? 0.6 : 1) * dt * (this.combo.t > 0.35 ? 0.4 : 1);
       p.face = Math.atan2(i.mx, i.mz);
@@ -518,40 +584,70 @@ export class Sim {
     this.combo = { step: (step + 1) % 3, t: COMBO_WINDOW, cd: last ? ATTACK_CD * 1.6 : ATTACK_CD };
   }
 
-  /** ¿Se puede usar la habilidad? (enfriamiento y energía) */
-  canUse(id: string) {
-    const a = getAbility(id);
-    return (this.player.cd[id] ?? 0) <= 0 && this.player.energy >= a.cost && !this.player.dead;
+  /** ¿Se puede jugar la carta de ese hueco? (que haya carta, energía y nada pendiente) */
+  canPlay(slot: number) {
+    const id = this.hand[slot];
+    return !!id && !this.pending && this.player.energy >= getAbility(id).cost && !this.player.dead;
   }
 
-  /** Habilidades del jugador: la forma de la habilidad decide cómo se juega en tiempo real. */
-  useSkill(id: string, aim?: number) {
-    if (!this.canUse(id)) return;
+  /** Juega la carta de un hueco: gasta energía, el hueco empieza a robar, y la carta sale (o pide su QTE). */
+  playCard(slot: number, aim?: number) {
+    if (!this.canPlay(slot)) return;
+    const id = this.hand[slot]!;
+    const a = getAbility(id);
+    const p = this.player;
+    p.energy -= a.cost;
+    this.hand[slot] = null;
+    this.refill[slot] = this.refillMax[slot] = refillOf(a);
+    this.discard.push(id);
+    const dir = aim ?? this.autoAim(a.range >= 3 ? a.range + 1 : 2.6);
+    p.face = dir;
+    if (a.qte && this.qteEnabled) {
+      this.pending = { ability: id, aim: dir };
+      this.events.push({ type: 'qte', ability: id, kind: a.qte });
+      return;
+    }
+    this.cast(id, dir, 1);
+  }
+
+  /** Resultado del QTE (0 = fallado, 1 = perfecto): la carta pendiente sale con esa potencia. */
+  resolveQte(score: number) {
+    const pd = this.pending;
+    if (!pd) return;
+    this.pending = null;
+    const s = Math.max(0, Math.min(1, score));
+    this.events.push({ type: 'qteResult', ability: pd.ability, score: s });
+    // Vuelve a apuntar (en cámara lenta los enemigos pudieron moverse un poco)
+    const a = getAbility(pd.ability);
+    this.player.face = pd.aim;
+    this.cast(pd.ability, this.autoAim(a.range >= 3 ? a.range + 1 : 2.6), 1 + QTE_BONUS * s);
+  }
+
+  /** La carta sale: la forma de la habilidad decide cómo se juega en tiempo real. */
+  private cast(id: string, aim: number, mult: number) {
     const p = this.player;
     const a = getAbility(id);
-    p.energy -= a.cost;
-    p.cd[id] = cooldownOf(a);
-    p.face = aim ?? this.autoAim(a.range >= 3 ? a.range + 1 : 2.6);
+    p.face = aim;
     const color = a.color ?? '#5ec8ff';
     this.events.push({ type: 'cast', id: p.id, name: a.name, color });
     if (a.kind === 'heal' || a.kind === 'buff') {
-      const amount = Math.min(p.maxHp - p.hp, Math.round(a.power + p.atk * 0.5));
+      const amount = Math.min(p.maxHp - p.hp, Math.round((a.power + p.atk * 0.5) * mult));
       if (amount > 0) { p.hp += amount; this.events.push({ type: 'heal', id: p.id, amount }); }
       for (const st of a.status ?? []) if (st.id === 'protegido') p.inv = Math.max(p.inv, 0.6);
       return;
     }
     if (a.shape === 'area' || (a.shape === 'single' && a.range >= 2)) {
       const v = 9;
-      this.projectiles.push({ id: uid(), team: 'player', owner: p.id, x: p.x, z: p.z, vx: Math.sin(p.face) * v, vz: Math.cos(p.face) * v, r: 0.3, life: (a.range + 1) / v, power: a.power, color, blast: a.shape === 'area' ? (a.area ?? 1) + 0.7 : undefined, ability: a.id });
+      this.projectiles.push({ id: uid(), team: 'player', owner: p.id, x: p.x, z: p.z, vx: Math.sin(p.face) * v, vz: Math.cos(p.face) * v, r: 0.3, life: (a.range + 1) / v, power: a.power, mult, color, blast: a.shape === 'area' ? (a.area ?? 1) + 0.7 : undefined, ability: a.id });
       return;
     }
     if (a.shape === 'around') {
-      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: (a.area ?? 1) + 0.8, power: a.power * (a.hits ?? 1), t: 0.05, total: 0.05, color, ability: a.id, quiet: true, push: 1.4 });
+      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: (a.area ?? 1) + 0.8 + (mult > 1.3 ? 0.4 : 0), power: a.power * (a.hits ?? 1), mult, t: 0.05, total: 0.05, color, ability: a.id, quiet: true, push: 1.4 * mult });
       this.events.push({ type: 'boom', x: p.x, z: p.z, r: (a.area ?? 1) + 0.8, color });
       return;
     }
     if (a.shape === 'line') {
-      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'line', x: p.x, z: p.z, r: 0.6, dir: p.face, len: a.range + 1, power: a.power * (a.hits ?? 1), t: 0.05, total: 0.05, color, ability: a.id, quiet: true });
+      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'line', x: p.x, z: p.z, r: 0.6, dir: p.face, len: a.range + 1, power: a.power * (a.hits ?? 1), mult, t: 0.05, total: 0.05, color, ability: a.id, quiet: true });
       return;
     }
     // Golpes seguidos (Secuencia): ráfaga de cortes con un avance
@@ -559,7 +655,7 @@ export class Sim {
     for (let k = 0; k < n; k++) this.later(k * 0.11, () => {
       if (p.dead) return;
       this.move(p, Math.sin(p.face) * 0.18, Math.cos(p.face) * 0.18);
-      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'arc', x: p.x, z: p.z, r: 1.6, dir: p.face, arc: 2.1, power: a.power, mult: k === n - 1 ? 1.3 : 1, t: 0.03, total: 0.03, color, ability: a.id, quiet: true, push: k === n - 1 ? 1.3 : 0.3 });
+      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'arc', x: p.x, z: p.z, r: 1.6, dir: p.face, arc: 2.1, power: a.power, mult: mult * (k === n - 1 ? 1.3 : 1), t: 0.03, total: 0.03, color, ability: a.id, quiet: true, push: k === n - 1 ? 1.3 : 0.3 });
       this.events.push({ type: 'swing', id: p.id, dir: p.face, color, step: k });
     });
   }
@@ -569,7 +665,7 @@ export class Sim {
     const p = this.player;
     if (this.ult < 100 || p.dead) return;
     this.ult = 0;
-    const best = [this.basic, ...this.skills].map((id) => getAbility(id)).filter((a) => a.kind === 'attack').reduce((x, y) => (y.power * (y.hits ?? 1) > x.power * (x.hits ?? 1) ? y : x));
+    const best = [this.basic, ...this.deck].map((id) => getAbility(id)).filter((a) => a.kind === 'attack').reduce((x, y) => (y.power * (y.hits ?? 1) > x.power * (x.hits ?? 1) ? y : x));
     const power = Math.round(best.power * (best.hits ?? 1) * 2.4 + 14);
     this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: 3.6, power, mult, t: 0.05, total: 0.05, color: '#ffd23d', ability: best.id, quiet: true, push: 3 });
     this.events.push({ type: 'boom', x: p.x, z: p.z, r: 3.6, color: '#ffd23d' });
@@ -594,6 +690,7 @@ export class Sim {
   step(dt: number, intent: Intent) {
     if (this.paused) return;
     if (this.hitstop > 0) { this.hitstop -= dt; return; }
+    if (this.pending) dt *= QTE_SLOWMO;
     this.time += dt;
     for (const t of [...this.timers]) { t.t -= dt; if (t.t <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } }
     for (const b of this.bodies) {
@@ -635,8 +732,8 @@ export class Sim {
       const owner = this.bodies.find((b) => b.id === pr.owner) ?? null;
       if (pr.blast) {
         this.events.push({ type: 'boom', x: pr.x, z: pr.z, r: pr.blast, color: pr.color });
-        for (const b of this.bodies) if (!b.dead && b.team !== pr.team && Math.hypot(b.x - pr.x, b.z - pr.z) <= pr.blast + b.r) this.damage(b, owner, pr.power, 1, pr.ability);
-      } else if (hit) this.damage(hit, owner, pr.power, 1, pr.ability);
+        for (const b of this.bodies) if (!b.dead && b.team !== pr.team && Math.hypot(b.x - pr.x, b.z - pr.z) <= pr.blast + b.r) this.damage(b, owner, pr.power, pr.mult ?? 1, pr.ability);
+      } else if (hit) this.damage(hit, owner, pr.power, pr.mult ?? 1, pr.ability);
     }
     // Botín: vuela hacia el jugador
     const p = this.player;

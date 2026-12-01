@@ -1,6 +1,7 @@
 // Balance del combate en tiempo real: un bot juega cada grupo de enemigos de los mapas muchas veces y se mide si
-// gana, cuánto tarda y con cuánta vida queda. El bot se acerca, ataca en combo, usa habilidades y esquiva los avisos
-// con cierta probabilidad (`skill`): así se ve cómo le va a alguien que recién empieza y a alguien hábil.
+// gana, cuánto tarda y con cuánta vida queda. El bot se acerca, ataca en combo, juega las cartas de su mano, esquiva
+// los avisos y resuelve los QTE con cierta probabilidad (`skill`): así se ve cómo le va a alguien que recién empieza
+// y a alguien hábil.
 // Uso: npm run simulate [-- veces]
 import { FIELDS } from '../src/data/registry';
 import { Sim, type Intent } from '../src/action/sim';
@@ -12,12 +13,12 @@ const RUNS = Number(process.argv[2]) || 60;
 const DT = 1 / 30;
 const MAX_TIME = 180;
 
-/** Nivel con el que el jugador llega a cada pelea, y lo que ya sabe para entonces. */
+/** Mazo con el que el jugador llega a cada pelea según su nivel (cada carta dos veces, como el mazo automático). */
 function kit(level: number): string[] {
-  const out = ['secuencia'];
-  if (level >= 2) out.push('idea_brillante');
-  if (level >= 3) out.push('repaso');
-  return out;
+  const cards = ['chispa', 'empujon', 'secuencia'];
+  if (level >= 2) cards.push('idea_brillante');
+  if (level >= 3) cards.push('repaso');
+  return cards.flatMap((c) => [c, c]).slice(0, 10);
 }
 
 function bot(sim: Sim, skill: number, memo: { dodgeT: number; lx: number; lz: number; stuck: number; side: number }): Intent {
@@ -40,11 +41,17 @@ function bot(sim: Sim, skill: number, memo: { dodgeT: number; lx: number; lz: nu
   const d = Math.hypot(target.x - p.x, target.z - p.z);
   const dir = Math.atan2(target.x - p.x, target.z - p.z);
   if (sim.ult >= 100) sim.ultimate(Math.random() < 0.7 ? 1.6 : 0.7);
+  // Cartas: en qué hueco está cada una (y si se puede jugar)
+  const slot = (id: string) => sim.hand.findIndex((c, i) => c === id && sim.canPlay(i));
   // Curarse con poca vida
-  const heal = sim.skills.indexOf('repaso');
-  if (heal >= 0 && p.hp < p.maxHp * 0.4 && sim.canUse('repaso')) return { mx: 0, mz: 0, skill: heal };
-  const ranged = sim.skills.indexOf('idea_brillante');
-  if (ranged >= 0 && d > 2 && d < 4 && sim.canUse('idea_brillante')) return { mx: 0, mz: 0, skill: ranged, aim: dir };
+  const heal = slot('repaso');
+  if (heal >= 0 && p.hp < p.maxHp * 0.4) return { mx: 0, mz: 0, skill: heal };
+  for (const id of ['idea_brillante', 'chispa']) {
+    const k = slot(id);
+    if (k >= 0 && d > 2 && d < 4.5) return { mx: 0, mz: 0, skill: k, aim: dir };
+  }
+  const push = slot('empujon');
+  if (push >= 0 && foes.filter((f) => Math.hypot(f.x - p.x, f.z - p.z) < 1.9).length >= 2) return { mx: 0, mz: 0, skill: push };
   if (d > 1.3) {
     // Si no avanza (un árbol, el agua), rodea el obstáculo por un costado un rato
     memo.stuck = Math.hypot(p.x - memo.lx, p.z - memo.lz) < 0.02 ? memo.stuck + DT : Math.max(0, memo.stuck - DT * 0.5);
@@ -53,8 +60,8 @@ function bot(sim: Sim, skill: number, memo: { dodgeT: number; lx: number; lz: nu
     if (memo.stuck > 1.2) { memo.stuck = 0; memo.side *= -1; }
     return { mx: Math.sin(a), mz: Math.cos(a) };
   }
-  const seq = sim.skills.indexOf('secuencia');
-  if (seq >= 0 && sim.canUse('secuencia') && Math.random() < 0.3) return { mx: 0, mz: 0, skill: seq, aim: dir };
+  const seq = slot('secuencia');
+  if (seq >= 0 && Math.random() < 0.3) return { mx: 0, mz: 0, skill: seq, aim: dir };
   return { mx: 0, mz: 0, attack: true, aim: dir };
 }
 
@@ -80,6 +87,8 @@ function fight(map: MapDef, e: Extract<EntityDef, { kind: 'enemy' }>, skill: num
     sim.step(DT, bot(sim, skill, memo));
     for (const ev of sim.drain()) {
       if (ev.type === 'damage' && ev.id === sim.player.id) hits++;
+      // QTE de las cartas: el novato lo clava poco, el hábil casi siempre
+      if (ev.type === 'qte') sim.resolveQte(Math.random() < 0.3 + skill * 0.6 ? 1 : Math.random() * 0.5);
       // El examen del jefe: acierta con la misma probabilidad que la habilidad del jugador
       if (ev.type === 'exam') {
         // Como en el juego: se repite hasta acertar (a la tercera, el escudo cae igual)

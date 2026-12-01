@@ -31,8 +31,8 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] La Enciclopedia (registro de conceptos, célebres, reliquias y lugares)
 
 ## Etapa 3: Prólogo «La Chispa»
-- [ ] Combate híbrido: mazo armado fuera de combate, mano de 3 cartas que se recarga
-- [ ] QTE al lanzar especiales (ritmo, secuencia, ligado al concepto), cómodos en celular
+- [x] Combate híbrido: mazo armado fuera de combate, mano de 3 cartas que se recarga
+- [x] QTE al lanzar especiales (ritmo, secuencia, ligado al concepto), cómodos en celular
 - [ ] La Entropía: su aspecto, sus monstruos y cómo corrompe cada época
 - [ ] La caverna (secuencia), Grecia con Aristóteles (condicional), Bagdad (bucle), Lovelace (bloques): mapa corto, misión, maestro histórico y jefe cada una
 - [ ] Tutorial integrado (el Archivo como punto de partida del viaje) y llegada a la universidad

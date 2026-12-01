@@ -1,7 +1,7 @@
-// Pantallas fuera del mundo: título, nueva partida y el menú (grupo, inventario, opciones).
+// Pantallas fuera del mundo: título, nueva partida y el menú (grupo, mazo, inventario, opciones).
 import { h, mount, bar, toast } from './dom';
 import { icon } from './icons';
-import { game, MAX_ACTIVE, xpToNext } from '../game/state';
+import { game, MAX_ACTIVE, MAX_COPIES, MAX_DECK, MIN_DECK, xpToNext } from '../game/state';
 import { getAbility, getField, getItem, getUnit } from '../data/registry';
 import { elementInfo } from '../data/elements';
 import { audio } from '../audio/audio';
@@ -42,15 +42,16 @@ export function newGameScreen(): Promise<string> {
 
 /** Menú del juego (Tab): grupo, inventario y opciones. */
 export function openMenu(onQuit: () => void, onClose?: () => void) {
-  let tab: 'grupo' | 'objetos' | 'opciones' = 'grupo';
+  let tab: 'grupo' | 'mazo' | 'objetos' | 'opciones' = 'grupo';
   const body = h('div', { class: 'menu-body' });
   const tabs = h('div', { class: 'menu-tabs' });
   const close = () => { el.remove(); window.removeEventListener('keydown', onKey, true); onClose?.(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); } };
   const render = () => {
-    tabs.replaceChildren(...(['grupo', 'objetos', 'opciones'] as const).map((t) =>
-      h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'objetos' ? 'Objetos' : 'Opciones')));
+    tabs.replaceChildren(...(['grupo', 'mazo', 'objetos', 'opciones'] as const).map((t) =>
+      h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'mazo' ? 'Mazo' : t === 'objetos' ? 'Objetos' : 'Opciones')));
     if (tab === 'grupo') body.replaceChildren(...game.s.members.map(memberCard));
+    else if (tab === 'mazo') body.replaceChildren(deckPanel());
     else if (tab === 'objetos') body.replaceChildren(itemsPanel());
     else body.replaceChildren(optionsPanel(close, onQuit));
   };
@@ -86,6 +87,50 @@ export function openMenu(onQuit: () => void, onClose?: () => void) {
     tabs, body)));
   window.addEventListener('keydown', onKey, true);
   render();
+}
+
+const QTE_LABEL = { ritmo: 'QTE: ritmo', secuencia: 'QTE: flechas', concepto: 'QTE: concepto' } as const;
+
+/** Armar el mazo: cuántas copias de cada carta. En pelea se ven 3 y se roba al jugar. */
+function deckPanel() {
+  const wrap = h('div', { class: 'deck-panel' });
+  const render = () => {
+    const own = game.cards();
+    const d = game.deck();
+    const count = (id: string) => d.filter((x) => x === id).length;
+    const change = (id: string, delta: number) => {
+      const nd = [...d];
+      if (delta > 0) {
+        if (nd.length >= MAX_DECK) return toast(`El mazo lleva hasta ${MAX_DECK} cartas.`);
+        if (count(id) >= MAX_COPIES) return toast(`Hasta ${MAX_COPIES} copias de cada carta.`);
+        nd.push(id);
+      } else {
+        const i = nd.lastIndexOf(id);
+        if (i < 0) return;
+        if (nd.length <= MIN_DECK) return toast(`El mazo necesita al menos ${MIN_DECK} cartas.`);
+        nd.splice(i, 1);
+      }
+      game.setDeck(nd);
+      game.save();
+      render();
+    };
+    wrap.replaceChildren(
+      h('p', { class: 'muted small' }, `Mazo: ${d.length}/${MAX_DECK} cartas (mínimo ${MIN_DECK}, hasta ${MAX_COPIES} copias de cada una). En pelea tienes 3 a la vista; al jugar una, robas la siguiente. Las que tienen ✦ lanzan un QTE: clávalo y salen más fuertes.`),
+      h('div', { class: 'deck-list' }, ...own.map((id) => {
+        const a = getAbility(id);
+        return h('div', { class: `deck-card ${count(id) ? '' : 'out'}`, style: { '--cc': a.color ?? elementInfo(a.element).color } },
+          h('div', { class: 'dc-head' }, h('b', null, a.name), h('span', { class: 'dc-cost', title: 'Costo de energía' }, '◆'.repeat(a.cost) || '0')),
+          h('div', { class: 'small muted' }, a.description),
+          h('div', { class: 'dc-foot' }, a.qte ? h('span', { class: 'chip' }, `✦ ${QTE_LABEL[a.qte]}`) : h('span'),
+            h('div', { class: 'dc-count' },
+              h('button', { class: 'btn small', onclick: () => change(id, -1), title: 'Quitar una' }, '−'),
+              h('b', null, `×${count(id)}`),
+              h('button', { class: 'btn small', onclick: () => change(id, 1), title: 'Agregar una' }, '+'))));
+      })),
+      h('button', { class: 'btn', onclick: () => { game.setDeck(game.autoDeck()); game.save(); render(); } }, 'Armar solo'));
+  };
+  render();
+  return wrap;
 }
 
 function itemsPanel() {

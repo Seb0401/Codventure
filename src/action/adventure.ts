@@ -1,15 +1,17 @@
 // La aventura en tiempo real: explorar y pelear en el mismo mapa. Une la simulación (action/sim.ts), su dibujo
 // (action/view.ts), los controles, la HUD, las misiones, los PNJ, los cofres, las salidas y los retos.
+// Las habilidades son cartas: la mano de 3 va en los botones y las cartas especiales lanzan su QTE (ui/qte.ts).
 import * as THREE from 'three';
 import type { Engine } from '../engine/engine';
 import { GameMap } from '../world/map';
 import { animateCharacter, buildBeacon, buildCharacter, buildChest, buildExit, buildPortal, buildSign } from '../world/models';
 import { FIELDS, getAbility, getField, getItem, getMap, getUnit } from '../data/registry';
-import type { Action, EntityDef, MapDef, QuestDef } from '../data/types';
+import type { Action, EntityDef, MapDef, QteKind, QuestDef } from '../data/types';
 import { game, xpToNext } from '../game/state';
 import { check, pickTalk, run, type ScriptHost } from '../game/script';
 import { pickChallenges, levelCap } from '../game/challenges';
 import { askChallenge, challengeRound, codeBlock } from '../ui/challenge';
+import { runQte } from '../ui/qte';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -54,6 +56,12 @@ export class Adventure {
   private dispose: (() => void)[] = [];
   private bossIntro = false;
   private regenT = 0;
+  /** Hay un QTE en pantalla (el mundo va en cámara lenta y no se lee el movimiento). */
+  private qteOn = false;
+  private deckVer = -1;
+  private handKey = '';
+  /** Cartas que ya conocía (para meter las nuevas al mazo). */
+  private knownCards: string[] = [];
 
   constructor(private engine: Engine, private host: AdventureHost) {
     this.controls = new Controls(engine);
@@ -101,7 +109,9 @@ export class Adventure {
     this.sim = new Sim({ walkable: (x, z) => this.map.walkable(x, z) && !solid.has(`${x},${z}`) });
     const me = game.member('yo')!;
     const st = game.stats(me);
-    const p = this.sim.addPlayer('yo', pos[0], pos[1], { hp: Math.max(1, me.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd, energy: me.energy, maxEnergy: st.energy, level: me.level }, game.abilities(me));
+    const p = this.sim.addPlayer('yo', pos[0], pos[1], { hp: Math.max(1, me.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd, energy: me.energy, maxEnergy: st.energy, level: me.level }, game.deck());
+    this.deckVer = game.deckVersion;
+    this.handKey = '';
     p.face = Math.PI;
     this.spawnEnemies();
     this.view = new ActionView(this.engine, this.map, (b) => (b.team === 'player' ? game.model('yo') : getUnit(b.defId).model));
@@ -199,7 +209,12 @@ export class Adventure {
     if (!this.sim) return;
     this.map.update(t);
     const c = this.controls.read();
-    if (!this.busy && !dialogOpen) {
+    if (game.deckVersion !== this.deckVer) { this.deckVer = game.deckVersion; this.sim.setDeck(game.deck()); }
+    if (this.qteOn && !this.busy && !dialogOpen) {
+      // Durante el QTE el mundo sigue, lento (la simulación aplica la cámara lenta)
+      this.sim.paused = false;
+      this.sim.step(Math.min(dt, 0.05), { mx: 0, mz: 0 });
+    } else if (!this.busy && !dialogOpen) {
       if (c.interact) void this.interact();
       if (c.ult && this.sim.ult >= 100) void this.ultimate();
       const [mx, mz] = this.controls.toWorld(c.sx, c.sy);
@@ -309,6 +324,13 @@ export class Adventure {
       lines.forEach((l, i) => l.classList.toggle('active', /golpear/.test(l.textContent ?? '') && i >= 0));
     } else if (ev.type === 'cast') {
       if (ev.id === this.sim.player.id) audio.play('card');
+    } else if (ev.type === 'qte') {
+      void this.qte(ev.ability, ev.kind);
+    } else if (ev.type === 'qteResult') {
+      const p = this.sim.player;
+      const mult = 1 + 0.6 * ev.score;
+      if (ev.score >= 0.5) this.view.popup(p.x, p.z, `${getAbility(ev.ability).name} ×${mult.toFixed(1)}`, 'small', ev.score >= 0.95 ? '#ffd23d' : '#9fe8b0');
+      if (ev.score >= 0.95) { this.engine.rig.shake(0.25); this.view.ring(p.x, p.z, '#ffd23d', 1.6); }
     }
   }
 
@@ -327,18 +349,43 @@ export class Adventure {
     this.refreshSkills();
   }
 
-  /** Pasa al jugador las habilidades aprendidas (botones 1-3). */
+  /** Cartas nuevas (aprendidas o por nivel) entran al mazo; la HUD se redibuja. */
   private refreshSkills() {
-    const m = game.member('yo')!;
-    this.sim.skills = game.abilities(m).filter((a) => a !== this.sim.basic).slice(0, 3);
+    const own = game.cards();
+    const fresh = this.knownCards.length ? own.filter((id) => !this.knownCards.includes(id)) : [];
+    this.knownCards = own;
+    for (const id of fresh) {
+      game.addToDeck(id);
+      toast(`${getAbility(id).name} entra a tu mazo. Ajústalo en el menú (Mazo).`, { label: 'Nueva carta', color: '#5ec8ff' });
+    }
+    this.handKey = '';
+  }
+
+  /** QTE de una carta especial: el mundo sigue en cámara lenta hasta resolverlo. */
+  private async qte(id: string, kind: QteKind) {
+    this.qteOn = true;
+    this.controls.enabled = false;
+    const score = await runQte(getAbility(id), kind);
+    this.sim.resolveQte(score);
+    this.qteOn = false;
+    if (!this.busy) this.controls.enabled = true;
+  }
+
+  /** Dibuja las cartas de la mano en los botones (nombre, costo, si tiene QTE, tecla). */
+  private renderHand() {
     this.controls.skillBtns.forEach((b, i) => {
-      const id = this.sim.skills[i];
-      b.style.display = id ? '' : 'none';
-      if (!id) return;
+      const id = this.sim.hand[i];
+      b.classList.toggle('empty', !id);
+      if (!id) { b.replaceChildren(h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-name muted' }, 'robando…')); return; }
       const a = getAbility(id);
       b.style.setProperty('--cc', a.color ?? '#5ec8ff');
-      b.replaceChildren(h('span', { class: 'tb-name' }, a.name), h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-cd' }));
+      b.replaceChildren(h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-cost' }, '◆'.repeat(a.cost)),
+        h('span', { class: 'tb-name' }, a.name), ...(a.qte ? [h('span', { class: 'tb-qte', title: 'Lanza un QTE' }, '✦')] : []));
+      b.classList.remove('drawn'); void b.offsetWidth; b.classList.add('drawn');
     });
+    const next = this.sim.nextCard();
+    this.controls.nextEl.replaceChildren(h('small', null, 'Sigue'), h('b', null, next ? getAbility(next).name : '—'));
+    if (next) this.controls.nextEl.style.setProperty('--cc', getAbility(next).color ?? '#5ec8ff');
   }
 
   /** Guarda en la partida la vida y la energía con que va el protagonista. */
@@ -545,14 +592,13 @@ export class Adventure {
     this.els.en.style.width = `${(p.energy / p.maxEnergy) * 100}%`;
     this.els.xp.style.width = `${(m.xp / xpToNext(m.level)) * 100}%`;
     this.els.coins.textContent = String(game.s.coins);
-    // Botones: recarga y energía
+    // Mano de cartas: se redibuja al cambiar; los huecos vacíos muestran cuánto falta para robar
+    const key = `${this.sim.hand.join('|')}>${this.sim.drawPile[0] ?? ''}`;
+    if (key !== this.handKey) { this.handKey = key; this.renderHand(); }
     this.controls.skillBtns.forEach((b, i) => {
-      const id = this.sim.skills[i];
-      if (!id) return;
-      const cd = Math.max(0, p.cd[id] ?? 0);
-      const cdEl = b.querySelector('.tb-cd') as HTMLElement | null;
-      if (cdEl) cdEl.textContent = cd > 0 ? cd.toFixed(1) : '';
-      b.classList.toggle('off', !this.sim.canUse(id));
+      const id = this.sim.hand[i];
+      b.style.setProperty('--fill', id ? '100%' : `${(1 - Math.max(0, this.sim.refill[i]) / this.sim.refillMax[i]) * 100}%`);
+      b.classList.toggle('off', !!id && !this.sim.canPlay(i));
     });
     this.controls.ultBtn.style.setProperty('--fill', `${this.sim.ult}%`);
     this.controls.ultBtn.classList.toggle('ready', this.sim.ult >= 100);
