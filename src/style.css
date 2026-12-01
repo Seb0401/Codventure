@@ -285,7 +285,7 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .qte-ov { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px; touch-action: none; user-select: none; -webkit-user-select: none;
   background: radial-gradient(circle, transparent 30%, rgba(8, 6, 4, .6)); animation: qte-in .15s ease-out; }
 .qte-box { width: min(420px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.qte-title b { font: 700 22px var(--font-title, var(--font-ui)); color: var(--c); text-shadow: 0 0 12px var(--c), 0 2px 0 #000; }
+.qte-title b { font: 600 24px var(--font-ui); color: var(--c); text-shadow: 0 0 12px var(--c), 0 2px 0 #000; }
 .qte-hint { font-size: 13px; color: #fff; text-shadow: 0 1px 2px #000; }
 .qte-timer { width: 70%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .2); overflow: hidden; }
 .qte-timer > div { height: 100%; background: var(--c); }
@@ -434,3 +434,20 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .tut-new { font: 700 12px var(--font-ui); letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 70%, #000); }
 .tut-card h3 { font: 600 24px var(--font-ui); margin: 2px 0 8px; }
 .tut-card p { font: 600 16px/1.5 var(--font-body); margin: 0 0 16px; color: #4a3a2a; }
+
+/* ----- Minijuegos nuevos ----- */
+.qte-charge { position: relative; width: min(320px, 80vw); height: 30px; border-radius: 15px; background: rgba(20, 16, 10, .8); border: 2px solid rgba(255, 255, 255, .5); overflow: hidden; }
+.qte-charge-zone { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, #ffd23d, #ffd23d 6px, #f0b020 6px, #f0b020 12px); opacity: .85; }
+.qte-charge-fill { position: absolute; left: 0; top: 6px; bottom: 6px; width: 0; background: linear-gradient(90deg, #fff, var(--c)); border-radius: 0 6px 6px 0; box-shadow: 0 0 10px var(--c); }
+.qte-charge.in { border-color: #ffd23d; box-shadow: 0 0 16px #ffd23d; }
+.qte-charge.burn .qte-charge-fill { background: linear-gradient(90deg, #ff8a3d, #ff3b4e); }
+.qte-cross.memo .memo-btn { width: 62px; height: 62px; color: var(--mc); border-color: color-mix(in srgb, var(--mc) 60%, #fff); cursor: pointer; transition: transform .1s, box-shadow .1s; }
+.qte-cross.memo .memo-btn.lit { background: var(--mc); color: #fff; transform: scale(1.15); box-shadow: 0 0 24px var(--mc); }
+.qte-cross.memo .at-up { left: 74px; } .qte-cross.memo .at-down { left: 74px; }
+.qte-cross.memo .at-left { top: 74px; } .qte-cross.memo .at-right { top: 74px; }
+.qte-field { position: relative; width: min(360px, 86vw); height: 240px; border-radius: 14px; border: 2px dashed rgba(255, 255, 255, .3); background: rgba(10, 8, 5, .35); }
+.qte-blanco { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 3px solid #fff; cursor: crosshair;
+  background: radial-gradient(circle, #fff 0 18%, var(--c) 19% 45%, #fff 46% 55%, #ff3b4e 56%); box-shadow: 0 0 16px var(--c); }
+.qte-blanco.hit { background: #6fdc8c; transform: scale(1.4) !important; opacity: 0; transition: all .2s; }
+.qte-blanco.miss { opacity: 0; transition: opacity .2s; }
+.qte-canvas { width: min(240px, 70vw); height: min(240px, 70vw); border-radius: 16px; background: rgba(10, 8, 5, .55); border: 2px solid rgba(255, 255, 255, .3); touch-action: none; cursor: crosshair; }

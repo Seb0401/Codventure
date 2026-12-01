@@ -90,7 +90,7 @@ export function openMenu(onQuit: () => void, onClose?: () => void) {
   render();
 }
 
-const QTE_LABEL = { ritmo: 'QTE: ritmo', secuencia: 'QTE: flechas', concepto: 'QTE: concepto' } as const;
+const QTE_LABEL = { ritmo: 'Ritmo', secuencia: 'Flechas', concepto: 'Concepto', cargar: 'Cargar y soltar', memoria: 'Memoria', blancos: 'Blancos al vuelo', trazar: 'Trazar' } as const;
 
 /** Armar el mazo: cuántas copias de cada carta. En pelea se ven 3 y se roba al jugar. */
 function deckPanel() {

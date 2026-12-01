@@ -94,9 +94,11 @@ export interface StatusApply {
 /**
  * QTE al lanzar una carta especial (clavarlo la potencia; fallarlo la deja normal):
  * 'ritmo' = tocar cuando el círculo se cierra; 'secuencia' = flechas en orden (deslizar en el celular);
- * 'concepto' = el QTE imita la idea de la habilidad (orden, repetición, condición...; ver ui/qte.ts).
+ * 'concepto' = el QTE imita la idea de la habilidad (orden, repetición, condición...; ver ui/qte.ts);
+ * 'cargar' = mantener y soltar en la zona; 'memoria' = repetir un orden; 'blancos' = tocar puntos que se mueven;
+ * 'trazar' = dibujar una figura (`qteFigura`).
  */
-export type QteKind = 'ritmo' | 'secuencia' | 'concepto';
+export type QteKind = 'ritmo' | 'secuencia' | 'concepto' | 'cargar' | 'memoria' | 'blancos' | 'trazar';
 
 /**
  * Habilidad. En Codventure una habilidad es un **concepto** puesto en juego: el bucle repite, la condición elige, la
@@ -126,6 +128,8 @@ export interface AbilityDef {
   fx?: 'beam' | 'blast' | 'slash' | 'heal' | 'aura' | 'bolt';
   color?: string;
   qte?: QteKind;
+  /** Figura que se traza en el QTE 'trazar'. */
+  qteFigura?: 'circulo' | 'zigzag' | 'v';
   /** Ícono propio de la carta (ui/icons.ts). Si falta, se usa el de su forma de ataque. */
   icon?: string;
   /** Condicional: SI hay un enemigo a `near` casillas o menos, sale la habilidad `then`; SI NO, `else`. */
