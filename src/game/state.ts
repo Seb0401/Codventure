@@ -111,6 +111,10 @@ class Game {
       d.kills ??= {};
       d.quests ??= {};
       this.s = d;
+      // Desbloqueos (partidas de antes del ritmo poco a poco): lo que ya se tenía, sigue
+      if (this.cards().length) d.flags.u_cartas = true;
+      if (new Set(this.cards()).size >= 3) d.flags.u_mazo = true;
+      if (d.flags.bucle_roto) d.flags.u_definitiva = true;
       return true;
     } catch { return false; }
   }

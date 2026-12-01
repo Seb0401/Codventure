@@ -9,6 +9,9 @@ const P: Record<string, string> = {
   lanza: '<path d="M4 20 16 8"/><path d="m13 5 7-1-1 7-3-3z"/><path d="m5 15 4 4"/>',
   triple: '<path d="M4 17 13 4M8 20 17 7M12 21 20 10"/>',
   rama: '<path d="M12 22v-8M12 14 6 7M12 14l6-7"/><path d="M3 8l3-1 1-3M21 8l-3-1-1-3"/>',
+  interrogacion: '<path d="M8 8a4 4 0 1 1 6 3.5c-1.2.7-2 1.5-2 3V16"/><path d="M12 20h.01"/><path d="m18 3 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',
+  pasos: '<path d="M4 18h4v-4h4v-4h4V6h4"/><path d="M5 21v-3M9 21v-7M13 21v-11M17 21V6"/>',
+  teclas: '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h1M10 11h1M14 11h1M18 11h1M7 14h10"/>',
   // ----- Elementos -----
   fisico: '<path d="M7 11V7.5a1.5 1.5 0 0 1 3 0V11M10 10V6a1.5 1.5 0 0 1 3 0v4M13 10V7a1.5 1.5 0 0 1 3 0v4M16 11V9a1.5 1.5 0 0 1 3 0v5c0 4-3 7-7 7h-1c-3 0-5-2-6-4l-1.5-3a1.5 1.5 0 0 1 2.6-1.5L7 15"/>',
   viento: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',

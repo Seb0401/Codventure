@@ -54,6 +54,7 @@ async function startWorld() {
       { who: 'narrador', text: 'Alguien te espera en el atrio. La flecha dorada te muestra el camino.' },
     ]);
     adventure.setBusy(false);
+    await adventure.lesson('mover');
     game.save();
   }
 }

@@ -269,7 +269,9 @@ export class Sim {
     this.hand = [];
     this.refill = [];
     this.refillMax = [];
-    for (let i = 0; i < HAND_SIZE; i++) { this.hand.push(this.drawCard()); this.refill.push(0); this.refillMax.push(1); }
+    // La mano crece con lo aprendido: con una sola carta distinta hay un hueco, con dos hay dos, y después tres
+    const slots = Math.min(HAND_SIZE, new Set(this.deck).size);
+    for (let i = 0; i < slots; i++) { this.hand.push(this.drawCard()); this.refill.push(0); this.refillMax.push(1); }
   }
 
   /** Próxima carta que se robará (la HUD la muestra). */

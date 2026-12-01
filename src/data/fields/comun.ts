@@ -1,15 +1,15 @@
 // Lo común a todos los campos: el protagonista, el golpe básico y las primeras habilidades.
-// El protagonista empieza con el golpe y dos cartas (Chispa y Empujón): la Custodia le enseña la Secuencia y el resto
-// llega subiendo de nivel. Las habilidades son cartas: el jugador arma su mazo con ellas (ver action/sim.ts).
+// El protagonista empieza solo con el golpe (y la esquiva). La Custodia le enseña su primera carta, la terminal de
+// práctica le da «¿Y si…?» y el resto llega subiendo de nivel: así se aprende de a poco. Nombres con chiste del campo.
 import type { AbilityDef, FieldDef, UnitDef } from '../types';
 
 const abilities: AbilityDef[] = [
   { id: 'golpe', name: 'Golpe', field: 'comun', description: 'Un golpe sencillo a una casilla de distancia.', element: 'fisico', kind: 'attack', shape: 'single', range: 1, power: 4, cost: 0, cooldown: 0, fx: 'slash' },
-  { id: 'chispa', name: 'Chispa', field: 'comun', description: 'Una pregunta lanzada con fuerza: un proyectil a distancia. Toca a ritmo para afinarla.', element: 'ingenio', kind: 'attack', shape: 'single', range: 4, power: 4, cost: 1, cooldown: 0, fx: 'bolt', qte: 'ritmo', color: '#ffb347' },
-  { id: 'empujon', name: 'Empujón', field: 'comun', description: 'Una onda alrededor que aparta a todos. Marca las flechas en orden para que empuje más fuerte.', element: 'fisico', kind: 'attack', shape: 'around', range: 0, area: 1, power: 3, cost: 2, cooldown: 1, fx: 'blast', qte: 'secuencia', color: '#e8c070' },
-  { id: 'secuencia', name: 'Secuencia', field: 'comun', description: 'Tres golpes en orden. Sigue el orden de los pasos en el QTE y pegan con todo.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 3, cost: 2, cooldown: 1, fx: 'slash', qte: 'concepto', color: '#5ec8ff', concept: 'secuencia' },
-  { id: 'idea_brillante', name: 'Idea brillante', field: 'comun', description: 'Una idea que estalla en un área pequeña.', element: 'ingenio', kind: 'attack', shape: 'area', range: 3, area: 1, power: 7, cost: 3, cooldown: 2, fx: 'blast', qte: 'ritmo' },
-  { id: 'repaso', name: 'Repaso', field: 'comun', description: 'Repasar lo aprendido: recupera vida y queda protegido un turno.', element: 'ingenio', kind: 'heal', shape: 'self', range: 0, power: 10, cost: 2, cooldown: 2, fx: 'heal', color: '#6fdc8c', status: [{ id: 'protegido', turns: 2, value: 4, target: 'self' }] },
+  { id: 'chispa', name: '¿Y si…?', icon: 'interrogacion', field: 'comun', description: 'Una pregunta lanzada con fuerza: un proyectil a distancia. Toca a ritmo para afinarla.', element: 'ingenio', kind: 'attack', shape: 'single', range: 4, power: 4, cost: 1, cooldown: 0, fx: 'bolt', qte: 'ritmo', color: '#ffb347' },
+  { id: 'empujon', name: 'Ctrl+Espacio', icon: 'teclas', field: 'comun', description: 'Abre espacio a la fuerza: una onda alrededor que aparta a todos. Marca las flechas en orden para que empuje más.', element: 'fisico', kind: 'attack', shape: 'around', range: 0, area: 1, power: 3, cost: 2, cooldown: 1, fx: 'blast', qte: 'secuencia', color: '#e8c070' },
+  { id: 'secuencia', name: 'Paso a Paso a Paso', icon: 'pasos', field: 'comun', description: 'Tres golpes en orden. Sigue el orden de los pasos en el QTE y pegan con todo.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 3, cost: 2, cooldown: 1, fx: 'slash', qte: 'concepto', color: '#5ec8ff', concept: 'secuencia' },
+  { id: 'idea_brillante', name: '¡Eureka.exe!', icon: 'ingenio', field: 'comun', description: 'Una idea que estalla en un área pequeña.', element: 'ingenio', kind: 'attack', shape: 'area', range: 3, area: 1, power: 7, cost: 3, cooldown: 2, fx: 'blast', qte: 'ritmo' },
+  { id: 'repaso', name: 'Ctrl+Z', icon: 'deshacer', field: 'comun', description: 'Deshace un poco el daño: recupera vida y te protege un instante.', element: 'ingenio', kind: 'heal', shape: 'self', range: 0, power: 10, cost: 2, cooldown: 2, fx: 'heal', color: '#6fdc8c', status: [{ id: 'protegido', turns: 2, value: 4, target: 'self' }] },
   { id: 'apunte', name: 'Apunte', field: 'comun', description: 'Le pasa sus apuntes a un aliado: lo cura un poco.', element: 'ingenio', kind: 'heal', shape: 'ally', range: 3, power: 8, cost: 2, cooldown: 1, fx: 'heal', color: '#6fdc8c' },
   { id: 'subrayado', name: 'Subrayado', field: 'comun', description: 'Marca lo importante: un aliado gana ataque por dos turnos.', element: 'logica', kind: 'buff', shape: 'ally', range: 3, power: 0, cost: 2, cooldown: 2, fx: 'aura', color: '#ffb347', status: [{ id: 'potenciado', turns: 2, value: 4 }] },
 ];
@@ -20,8 +20,8 @@ const units: UnitDef[] = [
     model: { skin: '#e8b48a', body: '#3a5a8a', legs: '#2a2a38', accent: '#e8c070', hair: { style: 'messy', color: '#2a1a12' }, top: 'jacket', accessories: ['backpack'], mouth: 'smile' },
     stats: { hp: 42, atk: 8, def: 4, mov: 4, spd: 7, energy: 6 },
     growth: { hp: 5, atk: 1.4, def: 0.8, spd: 0.3 },
-    element: 'logica', basic: 'golpe', abilities: ['chispa', 'empujon'],
-    learns: [{ level: 2, ability: 'idea_brillante' }, { level: 3, ability: 'repaso' }],
+    element: 'logica', basic: 'golpe', abilities: [],
+    learns: [{ level: 2, ability: 'empujon' }, { level: 3, ability: 'idea_brillante' }, { level: 4, ability: 'repaso' }],
     bio: 'Tú. Llegaste al Archivo con más preguntas que respuestas.',
   },
 ];

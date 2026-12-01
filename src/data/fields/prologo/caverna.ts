@@ -6,7 +6,7 @@ import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, ItemDef, Landm
 
 const abilities: AbilityDef[] = [
   // Carta del jugador: la enseña la Pintora
-  { id: 'plan_de_caza', name: 'Plan de caza', field: 'prologo', description: 'Lanzas tu lanza en línea, atravesando a todos. Sigue los pasos del plan en orden (QTE) y pega con todo.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 3, cooldown: 2, fx: 'beam', qte: 'concepto', color: '#d8703a', concept: 'plan' },
+  { id: 'plan_de_caza', name: 'Algoritmo Cazador', icon: 'lanza', field: 'prologo', description: 'Lanzas tu lanza en línea, atravesando a todos. Sigue los pasos del plan en orden (QTE) y pega con todo.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 3, cooldown: 2, fx: 'beam', qte: 'concepto', color: '#d8703a', concept: 'plan' },
   // Enemigos
   { id: 'golpe_piedra', name: 'Golpe de piedra', field: 'prologo', description: 'Un bloque que cae donde no debía.', element: 'caos', kind: 'attack', shape: 'single', range: 1, power: 5, cost: 1, cooldown: 2, fx: 'slash', color: '#8a7a68' },
   { id: 'soplo_olvido', name: 'Soplo del olvido', field: 'prologo', description: 'Polvo que hace olvidar: confunde.', element: 'caos', kind: 'attack', shape: 'single', range: 4, power: 3, cost: 1, cooldown: 1, fx: 'bolt', color: '#a89cb8', status: [{ id: 'confundido', turns: 1, chance: 0.3 }] },
@@ -183,7 +183,7 @@ const caverna: MapDef = {
           { who: 'pintora', text: 'Pero llegó un ruido. Mezcló mis pinturas, y ahora las piedras caminan con los pasos al revés y un polvo nos hace olvidar.' },
           { who: 'yo', text: 'Puedo ayudar. ¿Qué hago?' },
           { who: 'pintora', text: 'Ordena las tres pinturas: la de las manos al oeste, la de la manada arriba y la de la soga al este. Y toma esta lanza: lánzala siguiendo el plan, paso por paso.' },
-        ], actions: [{ learn: 'plan_de_caza' }, { codex: 'concepto:plan' }, { flag: 'pintora_hablo' }, { toast: 'Nueva carta: Plan de caza (sigue los pasos 1, 2, 3 en el QTE)' }] },
+        ], actions: [{ learn: 'plan_de_caza' }, { codex: 'concepto:plan' }, { flag: 'pintora_hablo' }, { toast: 'Nueva carta: Algoritmo Cazador (sigue los pasos 1, 2, 3 en el minijuego)' }] },
         { if: { all: [{ flag: 'revoltijo_vencido' }, { notFlag: 'pintora_final' }] }, lines: [
           { who: 'pintora', text: 'El guanaco volvió a la pared, y los pasos están en orden otra vez. Mañana cazamos.' },
           { who: 'pintora', text: 'Ese ruido que viste… mi abuela le decía «lo que deshace». Llévate esto: así sabrás que aquí alguien puso orden.' },

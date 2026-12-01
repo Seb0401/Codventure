@@ -126,6 +126,8 @@ export interface AbilityDef {
   fx?: 'beam' | 'blast' | 'slash' | 'heal' | 'aura' | 'bolt';
   color?: string;
   qte?: QteKind;
+  /** Ícono propio de la carta (ui/icons.ts). Si falta, se usa el de su forma de ataque. */
+  icon?: string;
   /** Condicional: SI hay un enemigo a `near` casillas o menos, sale la habilidad `then`; SI NO, `else`. */
   branch?: { near: number; then: string; else: string };
   /** Concepto que enseña (id de la Enciclopedia). */

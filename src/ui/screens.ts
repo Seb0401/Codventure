@@ -49,7 +49,7 @@ export function openMenu(onQuit: () => void, onClose?: () => void) {
   const close = () => { el.remove(); window.removeEventListener('keydown', onKey, true); onClose?.(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); } };
   const render = () => {
-    tabs.replaceChildren(...(['grupo', 'mazo', 'objetos', 'opciones'] as const).map((t) =>
+    tabs.replaceChildren(...(['grupo', 'mazo', 'objetos', 'opciones'] as const).filter((t) => t !== 'mazo' || game.flag('u_mazo')).map((t) =>
       h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'mazo' ? 'Mazo' : t === 'objetos' ? 'Objetos' : 'Opciones')));
     if (tab === 'grupo') body.replaceChildren(...game.s.members.map(memberCard));
     else if (tab === 'mazo') body.replaceChildren(deckPanel());

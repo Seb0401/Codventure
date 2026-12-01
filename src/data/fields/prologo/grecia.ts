@@ -6,10 +6,10 @@ import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, ItemDef, Landm
 
 const abilities: AbilityDef[] = [
   // Carta del jugador: decide sola según la condición (la enseña Aristóteles)
-  { id: 'si_entonces', name: 'Si… entonces', field: 'prologo', description: 'SI hay un enemigo cerca, ENTONCES sale una onda de choque; SI NO, un rayo a distancia. En el QTE, elige la rama que se ejecuta.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 6, cost: 3, cooldown: 2, fx: 'bolt', qte: 'concepto', color: '#5ec8ff', concept: 'si_entonces',
+  { id: 'si_entonces', name: 'if (cerca) ¡pum!', icon: 'rama', field: 'prologo', description: 'SI hay un enemigo cerca, ENTONCES sale una onda de choque; SI NO, un rayo a distancia. En el QTE, elige la rama que se ejecuta.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 6, cost: 3, cooldown: 2, fx: 'bolt', qte: 'concepto', color: '#5ec8ff', concept: 'si_entonces',
     branch: { near: 2.2, then: 'rama_cerca', else: 'rama_lejos' } },
-  { id: 'rama_cerca', name: 'Entonces: onda', field: 'prologo', description: 'La rama del SI: una onda alrededor.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 1.2, power: 6, cost: 0, cooldown: 0, fx: 'blast', color: '#5ec8ff' },
-  { id: 'rama_lejos', name: 'Si no: rayo', field: 'prologo', description: 'La rama del SI NO: un rayo a distancia.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 6, cost: 0, cooldown: 0, fx: 'bolt', color: '#9fd8ff' },
+  { id: 'rama_cerca', name: '…¡pum!', field: 'prologo', description: 'La rama del SI: una onda alrededor.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 1.2, power: 6, cost: 0, cooldown: 0, fx: 'blast', color: '#5ec8ff' },
+  { id: 'rama_lejos', name: 'else ¡zas!', field: 'prologo', description: 'La rama del SI NO: un rayo a distancia.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 6, cost: 0, cooldown: 0, fx: 'bolt', color: '#9fd8ff' },
   // Enemigos
   { id: 'argumento_torcido', name: 'Argumento torcido', field: 'prologo', description: 'Una conclusión que no sigue de nada: confunde.', element: 'caos', kind: 'attack', shape: 'single', range: 4, power: 4, cost: 1, cooldown: 1, fx: 'bolt', color: '#e8d8a0', status: [{ id: 'confundido', turns: 1, chance: 0.35 }] },
   { id: 'si_y_no', name: 'Sí y no', field: 'prologo', description: 'Afirma y niega a la vez: golpea a los dos lados.', element: 'caos', kind: 'attack', shape: 'around', range: 0, area: 1, power: 4, hits: 2, cost: 2, cooldown: 2, fx: 'aura', color: '#c23cff' },
@@ -188,7 +188,7 @@ const liceo: MapDef = {
           { who: 'aristoteles', text: '¡Exacto! De premisas verdaderas, una conclusión verdadera. Pero algo torció mis argumentos: las piedras donde los grabé ahora concluyen cualquier cosa.' },
           { who: 'aristoteles', text: 'Te enseño la regla más útil: SI algo es cierto, ENTONCES haces una cosa; SI NO, otra. Úsala en combate: tu golpe elegirá solo según lo que tengas cerca.' },
           { who: 'aristoteles', text: 'Endereza los tres argumentos: el del jardín norte, el de la plaza y el del olivar. Y cuidado con la Esfinge del patio: alguien le mezcló los enigmas.' },
-        ], actions: [{ learn: 'si_entonces' }, { codex: 'concepto:si_entonces' }, { codex: 'celebre:aristoteles' }, { codex: 'lugar:liceo' }, { flag: 'aristoteles_hablo' }, { toast: 'Nueva carta: Si… entonces (elige la rama en el QTE)' }] },
+        ], actions: [{ learn: 'si_entonces' }, { codex: 'concepto:si_entonces' }, { codex: 'celebre:aristoteles' }, { codex: 'lugar:liceo' }, { flag: 'aristoteles_hablo' }, { toast: 'Nueva carta: if (cerca) ¡pum! (elige la rama en el minijuego)' }] },
         { if: { all: [{ flag: 'esfinge_vencida' }, { notFlag: 'aristoteles_final' }] }, lines: [
           { who: 'aristoteles', text: 'La Esfinge vuelve a preguntar cosas que se pueden responder. Y mis piedras dicen lo que deben decir.' },
           { who: 'aristoteles', text: 'Esa esfera que viste… nada puede ser y no ser a la vez. Ni siquiera ella. Toma este rollo: son mis reglas para pensar. Que no se pierdan.' },

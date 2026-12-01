@@ -3,6 +3,7 @@ import type { AbilityDef } from '../data/types';
 import { icon } from './icons';
 
 export function glyphName(a: AbilityDef): string {
+  if (a.icon) return a.icon;
   if (a.branch) return 'rama';
   if (a.kind === 'heal' || a.kind === 'buff') return 'hp';
   if (a.shape === 'line') return 'lanza';

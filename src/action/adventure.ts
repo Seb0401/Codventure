@@ -14,6 +14,7 @@ import { askChallenge, challengeRound, codeBlock } from '../ui/challenge';
 import { runQte } from '../ui/qte';
 import { glyph } from '../ui/glyph';
 import { portrait } from '../ui/portrait';
+import { teach, LESSONS } from '../ui/tutorial';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
 import { icon } from '../ui/icons';
@@ -124,6 +125,7 @@ export class Adventure {
     const p = this.sim.addPlayer('yo', pos[0], pos[1], { hp: Math.max(1, me.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd, energy: me.energy, maxEnergy: st.energy, level: me.level }, game.deck());
     this.deckVer = game.deckVersion;
     this.handKey = '';
+    this.knownCards = game.cards();
     p.face = Math.PI;
     this.spawnEnemies();
     this.view = new ActionView(this.engine, this.map, (b) => (b.team === 'player' ? game.model('yo') : getUnit(b.defId).model));
@@ -233,7 +235,7 @@ export class Adventure {
       this.sim.step(Math.min(dt, 0.05), { mx: 0, mz: 0 });
     } else if (!this.busy && !dialogOpen) {
       if (c.interact) void this.interact();
-      if (c.ult && this.sim.ult >= 100) void this.ultimate();
+      if (c.ult && this.sim.ult >= 100 && game.flag('u_definitiva')) void this.ultimate();
       // Girar la cámara: Q/Z (y en primera persona ← →); el ratón capturado mueve la vista
       const rig = this.engine.rig;
       if (c.turn) rig.yawGoal += c.turn * dt * 2.6;
@@ -381,6 +383,25 @@ export class Adventure {
     this.refreshSkills();
   }
 
+  /** Muestra un cartel de tutorial (una sola vez) con el juego en pausa. */
+  async lesson(id: keyof typeof LESSONS) {
+    if (game.flag(`tut:${id}`)) return;
+    const was = this.busy;
+    this.setBusy(true);
+    await teach(id);
+    if (!was) this.setBusy(false);
+  }
+
+  /** Revisa qué se desbloqueó y lo presenta (cartas, mazo, Definitiva). */
+  private checkUnlocks() {
+    if (this.busy || dialogOpen) return;
+    const distinct = new Set(game.cards()).size;
+    if (distinct >= 3 && !game.flag('u_mazo')) { game.setFlag('u_mazo'); void this.lesson('mazo'); return; }
+    if (game.flag('u_cartas') && distinct && !game.flag('tut:cartas')) { void this.lesson('cartas'); return; }
+    if (game.flag('u_definitiva') && !game.flag('tut:definitiva')) { void this.lesson('definitiva'); return; }
+    if (this.sim.enemies().some((e) => e.act?.kind === 'windup') && !game.flag('tut:avisos')) { void this.lesson('avisos'); return; }
+  }
+
   /** Cuenta golpes seguidos (si te pegan, se corta). */
   private bumpCombo() {
     this.combo.n++;
@@ -410,13 +431,14 @@ export class Adventure {
     this.els.cross.classList.toggle('on', this.fp);
     this.engine.resize();
     // Al entrar, la cámara mira hacia donde mira el protagonista
-    if (this.fp && this.sim?.player) { const f = this.sim.player.face; rig.yaw = rig.yawGoal = Math.atan2(-Math.sin(f), -Math.cos(f)); }
+    if (this.fp && this.sim?.player) { const f = this.sim.player.face; rig.yaw = rig.yawGoal = Math.atan2(-Math.sin(f), -Math.cos(f)); rig.fpPitch = -0.12; }
+    if (this.fp && this.sim) void this.lesson('camara');
   }
 
   /** Cartas nuevas (aprendidas o por nivel) entran al mazo; la HUD se redibuja. */
   private refreshSkills() {
     const own = game.cards();
-    const fresh = this.knownCards.length ? own.filter((id) => !this.knownCards.includes(id)) : [];
+    const fresh = own.filter((id) => !this.knownCards.includes(id));
     this.knownCards = own;
     for (const id of fresh) {
       game.addToDeck(id);
@@ -427,6 +449,8 @@ export class Adventure {
 
   /** QTE de una carta especial: el mundo sigue en cámara lenta hasta resolverlo. */
   private async qte(id: string, kind: QteKind) {
+    // La primera vez, el cartel que explica los minijuegos (con el juego en pausa)
+    if (!game.flag('tut:qte')) await this.lesson('qte');
     this.qteOn = true;
     this.controls.enabled = false;
     this.controls.releaseMouse();
@@ -440,6 +464,8 @@ export class Adventure {
   private renderHand() {
     this.controls.skillBtns.forEach((b, i) => {
       const id = this.sim.hand[i];
+      // Solo los huecos que existen (la mano crece con las cartas aprendidas)
+      b.style.display = i < this.sim.hand.length ? '' : 'none';
       b.classList.toggle('empty', !id);
       if (!id) { b.replaceChildren(h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-name muted' }, 'robando…')); return; }
       const a = getAbility(id);
@@ -482,6 +508,7 @@ export class Adventure {
     if (!b) return;
     this.setBusy(true);
     await new Promise((r) => setTimeout(r, 900));
+    if (!game.flag('tut:examen')) await teach('examen');
     const concepts = getUnit(b.defId).exam;
     const seen: string[] = [];
     for (let tries = 0; tries < 3; tries++) {
@@ -688,7 +715,10 @@ export class Adventure {
       this.els.place.classList.add('show');
     }
     // Misiones (cada medio segundo)
-    if (t - this.hudT > 0.5) { this.hudT = t; this.checkQuests(); this.renderQuests(); }
+    if (t - this.hudT > 0.5) { this.hudT = t; this.checkQuests(); this.renderQuests(); this.checkUnlocks(); }
+    // Solo se ve lo desbloqueado
+    this.controls.ultBtn.style.display = game.flag('u_definitiva') ? '' : 'none';
+    this.controls.nextEl.style.display = this.sim.hand.length ? '' : 'none';
     this.updateMarker(t);
   }
 
