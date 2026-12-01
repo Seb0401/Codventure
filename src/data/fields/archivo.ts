@@ -143,6 +143,7 @@ const vestibulo: MapDef = {
     tiles: { '.': '#8aa860', ',': '#9ab868', p: '#c8b08a', f: '#b8a888', '#': '#8a7a68', s: '#e8d8a8' },
     props: { tree: '#4a8a4a', trunk: '#6a4a2a', rock: '#9a8a78', building: '#d8c8a8', roof: '#8a3a2a' },
   },
+  roofs: [{ x0: 8, z0: 6, x1: 14, z1: 12, color: '#a8553a', height: 1.45 }],
   places: [
     { id: 'atrio', name: 'Atrio de la Custodia', text: 'Aquí empezó todo.', x: 11, z: 9, r: 3 },
     { id: 'lago', name: 'Lago de la memoria', text: 'Dicen que refleja lo que olvidaste.', x: 24, z: 6, r: 5 },

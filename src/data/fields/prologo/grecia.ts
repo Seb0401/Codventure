@@ -166,6 +166,7 @@ const liceo: MapDef = {
     tiles: { '.': '#a8b860', ',': '#b8c070', p: '#e0d0a8', f: '#ece6d8', H: '#f0ece0', '#': '#d8d0c0', w: '#5fb6e8' },
     props: { tree: '#7a8a50', trunk: '#6a5a40', rock: '#c8c0b0', building: '#f0ece0', roof: '#c86a3a' },
   },
+  roofs: [{ x0: 10, z0: 13, x1: 16, z1: 19, color: '#c86a3a', height: 1.7 }],
   places: [
     { id: 'llegada', name: 'Camino de Atenas', text: 'Cigarras y olor a olivo.', x: 5, z: 24, r: 4 },
     { id: 'peripato', name: 'El paseo techado', text: 'Aquí se enseña caminando.', x: 13, z: 16, r: 3 },

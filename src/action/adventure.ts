@@ -237,6 +237,7 @@ export class Adventure {
   private update(dt: number, t: number) {
     if (!this.sim) return;
     this.map.update(t);
+    if (this.sim.player) this.map.updateRoofs(this.sim.player.x, this.sim.player.z, !this.fp, dt);
     const c = this.controls.read();
     if (game.deckVersion !== this.deckVer) { this.deckVer = game.deckVersion; this.sim.setDeck(game.deck()); }
     if (this.qteOn && !this.busy && !dialogOpen) {

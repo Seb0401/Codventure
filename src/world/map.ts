@@ -138,6 +138,7 @@ export class GameMap {
   }
 
   private build() {
+    this.buildRoofs();
     const theme = this.def.theme;
     const props = theme.props ?? {};
     const tileGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -295,6 +296,44 @@ export class GameMap {
   update(t: number) {
     this.waterTime.value = t;
     this.ambient?.update(t);
+  }
+
+  /** Techos: tejado escalonado con alero sobre cada construcción. */
+  private roofs: { r: NonNullable<MapDef['roofs']>[number]; group: THREE.Group; mats: THREE.MeshLambertMaterial[]; opacity: number }[] = [];
+  private buildRoofs() {
+    for (const r of this.def.roofs ?? []) {
+      const group = new THREE.Group();
+      const color = r.color ?? this.def.theme.props?.roof ?? '#8a3a2a';
+      const mats = [new THREE.MeshLambertMaterial({ color, transparent: true }), new THREE.MeshLambertMaterial({ color: shade(color, -0.08), transparent: true }), new THREE.MeshLambertMaterial({ color: shade(color, 0.1), transparent: true })];
+      const W = r.x1 - r.x0 + 1 + 0.5, D = r.z1 - r.z0 + 1 + 0.5;
+      const y0 = r.height ?? 1.55;
+      // Capas que se achican hacia arriba (tejas), con una cumbrera al final
+      const steps = Math.max(2, Math.floor(Math.min(W, D) / 1.1));
+      for (let i = 0; i < steps; i++) {
+        const w = W - i * (W / steps) * 0.9, d = D - i * (D / steps) * 0.9;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), mats[i % 2]);
+        m.position.y = y0 + i * 0.2;
+        m.castShadow = true;
+        group.add(m);
+      }
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.4, W * 0.2), 0.16, Math.max(0.4, D * 0.2)), mats[2]);
+      ridge.position.y = y0 + steps * 0.2;
+      group.add(ridge);
+      group.position.set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
+      this.group.add(group);
+      this.roofs.push({ r, group, mats, opacity: 1 });
+    }
+  }
+
+  /** Desde arriba, el techo de donde estás se vuelve casi transparente (en primera persona da igual). */
+  updateRoofs(x: number, z: number, thirdPerson: boolean, dt: number) {
+    for (const rf of this.roofs) {
+      const inside = thirdPerson && x >= rf.r.x0 - 0.4 && x <= rf.r.x1 + 0.4 && z >= rf.r.z0 - 0.4 && z <= rf.r.z1 + 0.4;
+      const want = inside ? 0.12 : 1;
+      rf.opacity += (want - rf.opacity) * Math.min(1, dt * 8);
+      for (const m of rf.mats) { m.opacity = rf.opacity; m.depthWrite = rf.opacity > 0.95; }
+      rf.group.children.forEach((c) => { c.castShadow = rf.opacity > 0.5; });
+    }
   }
 
   dispose() {

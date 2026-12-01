@@ -440,6 +440,8 @@ export interface MapDef {
   wanderers?: { unit: string; lines: string[] }[];
   /** Música de la zona. */
   music?: 'archivo' | 'combate';
+  /** Techos de las construcciones (rectángulo de casillas). Desde arriba, se vuelven transparentes si entras. */
+  roofs?: { x0: number; z0: number; x1: number; z1: number; color?: string; height?: number }[];
 }
 
 /** Misión: pasos en orden, cada uno con su condición y lo que marca el indicador. */
