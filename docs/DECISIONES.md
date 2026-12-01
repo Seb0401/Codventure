@@ -33,3 +33,13 @@ Tomadas con Sebastián el 2026-11-30. No se vuelven a discutir salvo que él lo 
 - **Hub:** se llama **El Archivo**.
 - **Paleta y UI:** UI base neutra (pergamino y tinta) y cada campo con su propio acento (programación: terminal; ciencia: pizarra; etc.).
 - **QTE:** se conservan los QTE del combate (lo físico: esquivar, bloquear, cargar) junto a los retos de teoría (lo especial). Además se buscan **mecánicas nuevas, divertidas e innovadoras** (ver GDD §4.7).
+
+## Conocimiento (etapa 2, 2026-12-01)
+
+- **Tipos de reto:** opción múltiple, verdadero/falso, ordenar pasos y «¿Qué imprime?» (este último, exclusivo de programación).
+- **Lenguaje de programación de los retos:** C++ (el de Fundamentos). `validate` compila y ejecuta cada «¿Qué imprime?» con g++ si está instalado.
+- **Retos en combate:** en la **Definitiva** y en las **fases de jefe** (el «examen» del jefe). Fallar tiene un **costo pequeño** (la acción sale más débil o se pierde algo), nunca el turno entero.
+- **Mecánicas nuevas de esta etapa:** **Depurar al enemigo** y **Trazado en vivo** (GDD §4.7).
+- **Enciclopedia:** conceptos, célebres, reliquias y lugares, y bestiario (los enemigos también enseñan: qué es un *null*, un bucle infinito…).
+- **Temas iniciales:** temario típico de un primer curso (variables y tipos, operadores, condicionales, bucles, funciones, arreglos, recursión); Sebastián lo ajusta después a su curso.
+- **Universidad:** sale como **ULS** (Universidad La Salle de Arequipa). Los profesores, siempre con apodo. Las primeras misiones replican la universidad (se arma en la etapa 4).
