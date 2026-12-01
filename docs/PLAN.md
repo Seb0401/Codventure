@@ -15,24 +15,27 @@ Cada etapa termina con el juego compilando, las pruebas pasando y un commit. Ant
 
 Detalle en [MOTOR.md](MOTOR.md).
 
-## Etapa 1b: Prototipo de acción
-- [ ] Movimiento libre del protagonista (teclado, ratón y joystick táctil) y cámara que sigue
-- [ ] Combate en tiempo real en el mapa: ataque en combo, esquiva, habilidades con recarga, Definitiva
-- [ ] Enemigos con IA en tiempo real: persiguen, anuncian el golpe, atacan a distancia; botín y EXP
-- [ ] Monstruos de saber con modelos nuevos (Error de sintaxis, Null, Bucle Infinito)
-- [ ] Jefe en arena temática, con fases, examen y Trazado en vivo
-- [ ] Mapa más grande con misiones y marcador, secretos y estudiantes que pasean
-- [ ] Controles y HUD pensados para el celular
+## Etapa 1b: Prototipo de acción ✅ (2026-12-01)
+- [x] Movimiento libre del protagonista (teclado, ratón y joystick táctil) y cámara que sigue
+- [x] Combate en tiempo real en el mapa: ataque en combo, esquiva, habilidades con recarga, Definitiva
+- [x] Enemigos con IA en tiempo real: persiguen, anuncian el golpe, atacan a distancia; botín y EXP
+- [x] Monstruos de saber con modelos nuevos (Error de sintaxis, Null, Bucle Infinito)
+- [x] Jefe en arena temática, con fases, examen y Trazado en vivo
+- [x] Mapa más grande con misiones y marcador, secretos y estudiantes que pasean
+- [x] Controles y HUD pensados para el celular
 
-## Etapa 2: Modelo del conocimiento
-- [ ] Datos genéricos: `Campo`, `Concepto` (→ habilidad), `Reto` (pregunta), `Célebre`, `Reliquia`, `Lugar`, `Clase`, `Rareza`
-- [ ] Motor de retos (tipos de pregunta, banco por campo, dificultad) y su UI
-- [ ] Retos dentro del combate (crítico, ultimate, fases de jefe)
-- [ ] La Enciclopedia (registro de conceptos, célebres, reliquias y lugares)
+## Etapa 2: Modelo del conocimiento ✅ (2026-12-01)
+- [x] Datos genéricos: `Campo`, `Concepto` (→ habilidad), `Reto` (pregunta), `Célebre`, `Reliquia`, `Lugar`, `Clase`, `Rareza`
+- [x] Motor de retos (tipos de pregunta, banco por campo, dificultad) y su UI
+- [x] Retos dentro del combate (crítico, ultimate, fases de jefe)
+- [x] La Enciclopedia (registro de conceptos, célebres, reliquias y lugares)
 
 ## Etapa 3: Prólogo «La Chispa»
-- [ ] La caverna (secuencia), Grecia (condicional), Bagdad (bucle), Lovelace (bloques)
-- [ ] Tutorial integrado y llegada a la universidad
+- [ ] Combate híbrido: mazo armado fuera de combate, mano de 3 cartas que se recarga
+- [ ] QTE al lanzar especiales (ritmo, secuencia, ligado al concepto), cómodos en celular
+- [ ] La Entropía: su aspecto, sus monstruos y cómo corrompe cada época
+- [ ] La caverna (secuencia), Grecia con Aristóteles (condicional), Bagdad (bucle), Lovelace (bloques): mapa corto, misión, maestro histórico y jefe cada una
+- [ ] Tutorial integrado (el Archivo como punto de partida del viaje) y llegada a la universidad
 
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)
 - [ ] Mapa del campus (con apodos para el lugar si hace falta)

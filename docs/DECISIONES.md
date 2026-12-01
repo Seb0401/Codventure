@@ -56,3 +56,13 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Trazado en vivo** se adapta: el jefe muestra el código de su ataque y las casillas se encienden en el orden en que el código las golpea. **Depurar al enemigo** queda en pausa.
 - **Explorar:** misiones con marcador, secretos y coleccionables, progresión visible y mundo con vida (estudiantes, eventos).
 - **Monstruos de saber:** cada monstruo es su concepto hecho criatura (el Bucle Infinito, una serpiente que se muerde la cola; el Null, un fantasma hueco; el Error de sintaxis, un pergamino mal escrito).
+
+## Combate híbrido y prólogo (etapa 3, 2026-12-01)
+
+- **El tiempo real se queda** (gustó al probarlo). Encima va un **híbrido**:
+  - **Mano de cartas:** las habilidades salen de un mazo que el jugador arma fuera de combate con lo aprendido. En combate hay **3 cartas a la vista**; al usar una, se roba otra tras un instante. Sin pausar la acción.
+  - **QTE al lanzar especiales:** clavarlo hace el golpe más fuerte; fallarlo lo deja normal. Tres tipos: **toques a ritmo** (círculos que se cierran), **secuencia de teclas** (en celular, deslizar) y **ligado al concepto** (Secuencia = pasos en orden, Bucle = el mismo toque N veces, Condicional = elegir el lado correcto). Todo tiene que jugarse cómodo en el celular.
+- **Prólogo:** las cuatro escenas (caverna, Grecia, Bagdad, Lovelace). En Grecia va **Aristóteles** (la lógica → condicionales). Cada escena es un **mapa corto con misión, un personaje histórico que enseña un concepto y un jefe** (unos 10 minutos).
+- **Quién lo vive:** el estudiante, **viajando en el tiempo**: cae al Archivo y la Custodia lo manda a cada época a salvar la idea antes de que se borre.
+- **La amenaza:** **la Entropía**, el desorden que borra el conocimiento (sirve para cualquier campo).
+- **Campus ULS:** **lo más fiel posible** (sin olvidar que no es lo único del juego). Por ahora con referencias de internet; la web oficial casi no describe el campus, así que harán falta fotos.
