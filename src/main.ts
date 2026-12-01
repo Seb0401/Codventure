@@ -9,6 +9,7 @@ import { celebrityById, conceptById, getField, getMap, itemById, landmarkById, u
 import { showDialogue } from './ui/dialog';
 import { clearUi, toast } from './ui/dom';
 import { newGameScreen, openMenu, titleScreen } from './ui/screens';
+import { careerById } from './data/carreras';
 import { openEncyclopedia } from './ui/encyclopedia';
 
 const engine = new Engine(document.getElementById('app')!);
@@ -50,8 +51,8 @@ async function startWorld() {
     game.setFlag('intro_vista');
     adventure.setBusy(true);
     await showDialogue([
-      { who: 'narrador', text: 'Despiertas entre estanterías que no terminan nunca. Huele a papel viejo y a tormenta.' },
-      { who: 'narrador', text: 'Alguien te espera en el atrio. La flecha dorada te muestra el camino.' },
+      { who: 'narrador', text: 'Primer día de clases en la ULS. Arequipa amanece con sol, como siempre, y el sillar de la fachada brilla.' },
+      { who: 'narrador', text: 'Tu primera clase es Introducción a la Programación. La flecha dorada te muestra el camino.' },
     ]);
     adventure.setBusy(false);
     await adventure.lesson('mover');
@@ -64,19 +65,19 @@ async function toTitle() {
   adventure = null;
   game.save();
   clearUi();
-  applyFieldUi('archivo');
-  // Fondo del título: el vestíbulo del Archivo, girando despacio
-  const bg = new GameMap(getMap('archivo'));
+  applyFieldUi('programacion');
+  // Fondo del título: el campus de la ULS, girando despacio
+  const bg = new GameMap(getMap('programacion', 'campus'));
   engine.applyTheme(bg.def.theme);
   engine.scene.add(bg.group);
-  engine.rig.focus(22, 14, true);
+  engine.rig.focus(23, 20, true);
   engine.rig.distGoal = 22;
   const spin = engine.add((dt, t) => { engine.rig.yawGoal += dt * 0.08; bg.update(t); });
   const choice = await titleScreen();
   if (choice === 'nueva') {
-    const name = await newGameScreen();
+    const { name, career } = await newGameScreen();
     game.wipe();
-    game.s = newSave(name);
+    game.s = newSave(name, careerById.get(career)?.look ?? {}, career);
     game.save();
   } else if (!game.load()) {
     toast('No se pudo cargar la partida: empieza una nueva.');

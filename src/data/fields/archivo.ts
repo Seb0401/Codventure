@@ -157,14 +157,15 @@ const vestibulo: MapDef = {
     { unit: 'estudiante_c', lines: ['Hay estantes escondidos en las esquinas del Archivo.', 'Dibujé a la Custodia. No le digas.', 'Las ruinas del suroeste dan miedo.'] },
   ],
   entities: [
+    { kind: 'exit', id: 'salida_uls', x: 13, z: 15, field: 'programacion', zone: 'campus', to: [40, 22], label: 'Volver a la ULS', if: { flag: 'pc_vieja' } },
     {
       kind: 'npc', id: 'npc_custodia', x: 11, z: 9, unit: 'custodia',
       talks: [
         { if: { notFlag: 'custodia_hablo' }, lines: [
-          { who: 'custodia', text: 'Por fin despiertas. Bienvenido al Archivo, donde se guarda todo lo que la humanidad ha aprendido.' },
+          { who: 'custodia', text: 'Llegaste por la luz de esa vieja máquina. Bienvenido al Archivo, donde se guarda todo lo que la humanidad ha aprendido.' },
           { who: 'custodia', text: 'O se guardaba. Algo está corrompiendo las ideas: errores que caminan, nulos que flotan, bucles que no terminan.' },
           { who: 'yo', text: '¿Y yo qué puedo hacer?' },
-          { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar. Toma: tu primer concepto, la Secuencia. Pasos en orden, uno tras otro. Aquí lo llaman «Paso a Paso a Paso».' },
+          { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar: eso ya lo viste en tu clase. Toma: otro concepto, la Secuencia. Pasos en orden, uno tras otro. Aquí lo llaman «Paso a Paso a Paso».' },
           { who: 'custodia', text: 'Empieza por el patio del este. Y cuando quieras practicar, la terminal de aquí al lado te espera.' },
         ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { flag: 'u_cartas' }] },
         { if: { flag: 'escena_grecia' }, lines: [
@@ -294,7 +295,7 @@ export const ARCHIVO: FieldDef = {
   units, abilities, items, maps: [vestibulo, arenaBucle],
   quests: [
     {
-      id: 'archivo_corrupto', name: 'El Archivo corrompido', main: true,
+      id: 'archivo_corrupto', name: 'El Archivo corrompido', main: true, startIf: { flag: 'zona:vestibulo' },
       steps: [
         { text: 'Habla con la Custodia en el atrio', done: { flag: 'custodia_hablo' }, target: 'npc_custodia' },
         { text: 'Limpia el patio: vence a 5 errores de sintaxis', done: { kills: 'bug_sintaxis', min: 5 }, target: 'bugs_patio' },

@@ -7,11 +7,12 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 | Carpeta | Qué hay |
 |---|---|
 | `src/engine` | Renderizador, cámara orbital que sigue, gestos, elegir casilla u objeto bajo el puntero |
-| `src/world` | Mapa ASCII → vóxel (`map.ts`, con techos que se aclaran al entrar, antorchas y roca de cueva `K`), modelos vóxel (`models.ts`, `voxel.ts`), **monstruos de saber** (`monsters.ts`), **portales épicos** (`portal.ts`), pinturas rupestres (`cave.ts`), ambiente vivo |
+| `src/world` | Mapa ASCII → vóxel (`map.ts`, con techos que se aclaran al entrar —también planos—, antorchas, roca de cueva `K`, terrazas `1` `2` `3` y bases de construcción `Z`), **construcciones a mano** (`structures.ts`: fachada, capilla, gradería, anillo, jardinera, pupitre, pc, pizarra, banca), **contorno negro** en todo lo vóxel (`voxel.ts`, casco invertido), modelos vóxel (`models.ts`, `voxel.ts`), **monstruos de saber** (`monsters.ts`), **portales épicos** (`portal.ts`), pinturas rupestres (`cave.ts`), ambiente vivo |
 | `src/action` | **Modo acción**: simulación pura (`sim.ts`), su dibujo (`view.ts`), controles de teclado/ratón/táctiles (`controls.ts`) y la aventura que lo une todo (`adventure.ts`) |
 | `src/game` | Estado y guardado, guion (condiciones y acciones), motor de retos (`challenges.ts`), reloj, azar |
 | `src/data` | Tipos genéricos, registro, elementos, clases y rarezas, un archivo o carpeta por campo en `fields/` (`prologo/` = «La Chispa», una escena histórica por archivo) |
 | `src/ui` | DOM mínimo, **diálogo con retrato** (`portrait.ts` saca la cara del modelo vóxel), íconos y símbolos de carta (`glyph.ts`), **carteles de tutorial** (`tutorial.ts`), minijuegos (`qte.ts`), logo, título y menú, **retos** (`challenge.ts`), **Enciclopedia** |
+| `src/gallery.ts` | **Galería de modelos** (`?galeria`): todos los personajes, monstruos, jefes, objetos y piezas del escenario, sacados de los datos |
 | `scripts` | `validate`, `simulate`, `gen-icon` |
 
 ## Modo acción
@@ -41,3 +42,10 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - `npm run validate`: ids, referencias, mapas (entidades caminables y alcanzables), guion, misiones, retos y conceptos. Con `npm run validate:cpp` (y g++ instalado) además **compila y ejecuta** cada «¿Qué imprime?», cada trazado de jefe y cada código de Depurar corregido. Los resultados se guardan en caché (`node_modules/.cache/codventure-cpp.json`): solo se compila lo nuevo o lo cambiado. Para compilar, crea ejecutables temporales (`codv-*/a.exe`) que borra al terminar.
 - `npm run simulate [veces]`: un bot juega cada grupo de enemigos como novato (esquiva poco) y como hábil, y mide victorias, duración y golpes recibidos.
 - En el navegador, `globalThis.codventure` da acceso al estado (`game`, `engine`, `adventure`).
+
+## Modelos y construcciones
+
+- **Contorno:** `Vox.mesh` suma a cada modelo un casco invertido negro (las esquinas compartidas se inflan juntas, así el borde queda cerrado). Va en personajes, monstruos, objetos y props del mapa; el suelo no lo lleva. La galería lo puede apagar para comparar.
+- **Construcciones:** `MapDef.structures` pone piezas hechas a mano sobre casillas `Z` (no se caminan). Cada una ocupa `x,z,w,d` y puede girar con `rot`. Para un lugar nuevo de cualquier campo basta sumar un constructor en `world/structures.ts`. Un cartel con `model: 'oculto'` se lee desde al lado de una construcción (la computadora vieja del laboratorio).
+- **Galería:** `?galeria` en la dirección del juego. Pestañas por tipo, buscador, girar, caminar, contorno, comparar lado a lado (tamaños y siluetas), fondo oscuro y «copiar diseño» (el `ModelSpec` en JSON) para pedir cambios exactos.
+- **Carreras:** `data/carreras.ts` (raza del protagonista: rasgo con bonus de stats que suma `game.stats`). La malla de Software está en `data/fields/programacion/malla.ts`, con el ataque firma de cada curso de carrera.

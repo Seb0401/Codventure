@@ -197,7 +197,7 @@ export class Adventure {
       switch (def.kind) {
         case 'npc': obj = buildCharacter(getUnit(def.unit).model); obj.rotation.y = def.facing ?? 0; break;
         case 'chest': obj = buildChest(); if (def.hidden) obj.scale.setScalar(0.6); break;
-        case 'sign': obj = def.model === 'pintura' ? buildPainting(Number(def.id.slice(-1)) || 0, game.flag(def.id)) : buildSign(def.model ?? 'sign'); break;
+        case 'sign': obj = def.model === 'oculto' ? new THREE.Group() : def.model === 'pintura' ? buildPainting(Number(def.id.slice(-1)) || 0, game.flag(def.id)) : buildSign(def.model ?? 'sign'); break;
         case 'exit': {
           // Portal épico: del color del campo al que lleva (o violeta si lleva a una arena de jefe)
           const to = getMap(def.field ?? game.s.field, def.zone);

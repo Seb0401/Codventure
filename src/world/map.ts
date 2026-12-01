@@ -5,13 +5,14 @@ export type TileEffect = 'lava' | 'heal' | null;
 import { mat, shade } from './models';
 import { Ambient } from './ambient';
 import { caveRock, flowers, glassTower, house, leafy, mountain, pebble, pine, ruin, screenTower, torch, tuft, wall, type PropModel } from './voxprops';
+import { buildStructure } from './structures';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 interface TileInfo {
   walk: boolean;
   cost: number;
   h: number;                // altura de la cara superior
-  block?: 'tree' | 'rock' | 'building' | 'mountain' | 'wall';
+  block?: 'tree' | 'rock' | 'building' | 'mountain' | 'wall' | 'struct';
   effect?: TileEffect;
   water?: boolean;
   none?: boolean;
@@ -44,6 +45,12 @@ const TILES: Record<string, TileInfo> = {
   x: { walk: false, cost: 99, h: -5, none: true, base: '#000' },
   // Roca de cueva (muro macizo o estalagmita suelta)
   K: { walk: false, cost: 99, h: 0, block: 'wall', base: '#4a4568' },
+  // Base de una construcción hecha a mano (world/structures.ts): no se camina y no lleva prop
+  Z: { walk: false, cost: 99, h: 0.04, block: 'struct', base: '#d6c8a8' },
+  // Terrazas (plazas escalonadas): se caminan, cada una un poco más alta
+  '1': { walk: true, cost: 1, h: 0.22, base: '#e2d6bc' },
+  '2': { walk: true, cost: 1, h: 0.44, base: '#e6dcc4' },
+  '3': { walk: true, cost: 1, h: 0.66, base: '#eae0ca' },
 };
 
 /** Datos de un símbolo del mapa (sin render: lo usan validate y simulate). */
@@ -237,6 +244,11 @@ export class GameMap {
       this.voxelProp(x, z, info, cube, place, { treeC, trunkC, rockC, bldC, roofC });
     }
     this.group.add(mergeByMaterial(pg));
+    // Construcciones hechas a mano (fachadas, capillas, muebles…)
+    for (const st of this.def.structures ?? []) {
+      const g = buildStructure(st);
+      if (g) { g.position.y = this.info(st.x, st.z).h; this.group.add(g); }
+    }
     // Ambiente vivo: pueblos y cielo (world/ambient.ts)
     this.ambient = new Ambient(this);
     this.group.add(this.ambient.group);
@@ -333,6 +345,19 @@ export class GameMap {
       const mats = [new THREE.MeshLambertMaterial({ color, transparent: true }), new THREE.MeshLambertMaterial({ color: shade(color, -0.08), transparent: true }), new THREE.MeshLambertMaterial({ color: shade(color, 0.1), transparent: true })];
       const W = r.x1 - r.x0 + 1 + 0.5, D = r.z1 - r.z0 + 1 + 0.5;
       const y0 = r.height ?? 1.55;
+      if (r.flat) {
+        // Losa plana (marquesina, aula moderna) con borde
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, D), mats[0]);
+        slab.position.y = y0;
+        slab.castShadow = true;
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(W + 0.1, 0.12, D + 0.1), mats[1]);
+        rim.position.y = y0 + 0.14;
+        group.add(slab, rim);
+        group.position.set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
+        this.group.add(group);
+        this.roofs.push({ r, group, mats, opacity: 1 });
+        continue;
+      }
       // Capas que se achican hacia arriba (tejas), con una cumbrera al final
       const steps = Math.max(2, Math.floor(Math.min(W, D) / 1.1));
       for (let i = 0; i < steps; i++) {

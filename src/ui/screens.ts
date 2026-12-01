@@ -1,4 +1,5 @@
 // Pantallas fuera del mundo: título, nueva partida y el menú (grupo, mazo, inventario, opciones).
+import { CAREERS, careerById } from '../data/carreras';
 import { h, mount, bar, toast } from './dom';
 import { icon } from './icons';
 import { game, MAX_ACTIVE, MAX_COPIES, MAX_DECK, MIN_DECK, xpToNext } from '../game/state';
@@ -26,15 +27,26 @@ export function titleScreen(): Promise<'nueva' | 'continuar'> {
 }
 
 /** Nombre del protagonista. */
-export function newGameScreen(): Promise<string> {
+export function newGameScreen(): Promise<{ name: string; career: string }> {
   return new Promise((res) => {
     const input = h('input', { class: 'name-in', value: 'Estudiante', maxLength: 18 }) as HTMLInputElement;
-    const go = () => { const n = input.value.trim() || 'Estudiante'; el.remove(); res(n); };
+    let career = 'software';
+    const go = () => { const n = input.value.trim() || 'Estudiante'; el.remove(); res({ name: n, career }); };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    // Carrera = raza: da un rasgo de base. Las que aún no tienen contenido se ven, pero no se eligen.
+    const careers = h('div', { class: 'careers' });
+    const renderCareers = () => careers.replaceChildren(...CAREERS.map((c) => h('button', {
+      class: `career ${c.id === career ? 'sel' : ''} ${c.available ? '' : 'off'}`, style: { '--c': c.color },
+      onclick: () => { if (c.available) { career = c.id; renderCareers(); } },
+      title: c.available ? c.trait.text : 'Próximamente',
+    }, h('b', null, c.name), h('small', null, c.available ? `${c.trait.name}: ${c.trait.text}` : 'Próximamente'))));
+    renderCareers();
     const el = mount(h('div', { class: 'title-screen' }, h('div', { class: 'panel setup' },
       h('div', { class: 'label' }, 'Nueva partida'),
       h('h2', null, '¿Cómo te llamas?'),
       input,
+      h('h3', { class: 'career-h' }, '¿Qué estudias en la ULS?'),
+      careers,
       game.hasSave() ? h('p', { class: 'muted small' }, 'Empezar de nuevo borra la partida guardada.') : null,
       h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: go }, 'Empezar')),
     )));
@@ -63,7 +75,7 @@ export function openMenu(onQuit: () => void, onClose?: () => void) {
     const active = game.s.active.includes(m.id);
     const field = getField(game.s.field);
     return h('div', { class: `member-card ${active ? 'on' : ''}` },
-      h('div', { class: 'mc-head' }, h('b', null, game.nameOf(m.id)), h('span', { class: 'muted' }, ` Nv.${m.level} · ${d.title}`),
+      h('div', { class: 'mc-head' }, h('b', null, game.nameOf(m.id)), h('span', { class: 'muted' }, ` Nv.${m.level} · ${m.id === 'yo' ? careerById.get(game.s.career ?? '')?.name ?? d.title : d.title}`),
         m.id !== 'yo' ? h('button', { class: 'btn small', onclick: () => toggleActive(m.id) }, active ? 'Sacar' : 'Al grupo') : null),
       h('div', { class: 'nums' }, `PV ${m.hp}/${st.hp}`), bar(m.hp, st.hp),
       h('div', { class: 'nums' }, `${field.energyName} ${m.energy}/${st.energy}`), bar(m.energy, st.energy, 'en'),

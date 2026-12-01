@@ -1,8 +1,9 @@
 // Campo de Programación. En la etapa 2 trae el conocimiento (conceptos, retos, célebres, lugares, reliquias);
-// los mapas de la universidad (ULS) llegan en la etapa 4.
+// el campus de la ULS (primer día) vive en uls.ts y la malla de Software en malla.ts.
 import type { CelebrityDef, FieldDef, ItemDef, LandmarkDef } from '../../types';
 import { CONCEPTS, TOPICS } from './conceptos';
 import { CHALLENGES } from './retos';
+import { ULS } from './uls';
 
 const celebrities: CelebrityDef[] = [
   { id: 'lovelace', field: 'programacion', name: 'Ada Lovelace', years: '1815-1852', title: 'La primera programadora',
@@ -42,6 +43,6 @@ export const PROGRAMACION: FieldDef = {
   id: 'programacion', name: 'Programación', subtitle: 'Fundamentos en la ULS', color: '#5ec8ff',
   ui: { accent: '#3ec88a', accent2: '#bff0d8', font: 'JetBrains Mono' },
   energyName: 'Concentración', coinName: 'Créditos',
-  units: [], abilities: [], items, maps: [],
+  units: ULS.units, abilities: ULS.abilities, items, maps: ULS.maps, quests: ULS.quests,
   concepts: CONCEPTS, challenges: CHALLENGES, celebrities, landmarks, topics: TOPICS,
 };

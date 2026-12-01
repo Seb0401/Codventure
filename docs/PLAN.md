@@ -41,13 +41,14 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [ ] Tutorial integrado en las primeras épocas
 
 ## Etapa 3b: La ULS primero (primer día) y modelos
-- [ ] Galería de modelos (`?galeria`): personajes, monstruos, jefes y objetos
-- [ ] Estilo vóxel con contorno; personajes, monstruos y edificios más reconocibles
-- [ ] Elegir carrera al empezar (carreras = razas; solo Software con contenido)
-- [ ] Malla de Software como datos, con el ataque principal de cada curso de carrera
-- [ ] Primer día en la ULS: ingreso y plaza, patio con graderías, aula y laboratorio
-- [ ] Compañeros inventados (con ataque y personalidad) y profesores de primer ciclo con apodo provisional
-- [ ] El laboratorio abre el Archivo: el prólogo histórico empieza desde la ULS
+- [x] Galería de modelos (`?galeria`): personajes, monstruos, jefes, objetos y escenario
+- [x] Estilo vóxel con contorno negro (personajes, monstruos, objetos y props)
+- [ ] Rediseñar los modelos que se marquen al revisar la galería
+- [x] Elegir carrera al empezar (carreras = razas; solo Software con contenido)
+- [x] Malla de Software como datos, con el ataque firma de cada curso de carrera
+- [x] Primer día en la ULS: ingreso y fachada, plaza en terrazas y capilla, patio con graderías y anillo, aula y laboratorio
+- [x] Compañeros inventados (Prompt y su IA, Mancuerna, Pixel, Excel) y profesores de primer ciclo con apodo provisional
+- [x] El laboratorio abre el Archivo: el prólogo histórico empieza desde la ULS
 
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)
 - [ ] Mapa del campus (con apodos para el lugar si hace falta)

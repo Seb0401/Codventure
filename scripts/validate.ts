@@ -95,7 +95,8 @@ function checkMap(fieldId: string, m: MapDef) {
     const ew = `${where} · ${e.id}`;
     if (ids.has(e.id)) err(`${ew}: id repetido`);
     ids.add(e.id);
-    if (!walk(e.x, e.z)) err(`${ew}: está sobre una casilla que no se camina (${at(e.x, e.z)})`);
+    // Un cartel oculto puede ir sobre una construcción (la computadora vieja): se lee desde al lado
+    if (!walk(e.x, e.z) && !(e.kind === 'sign' && e.model === 'oculto')) err(`${ew}: está sobre una casilla que no se camina (${at(e.x, e.z)})`);
     const k = `${e.x},${e.z}`;
     if (taken.has(k)) warn(`${ew}: comparte casilla con ${taken.get(k)}`);
     taken.set(k, e.id);

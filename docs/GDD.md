@@ -8,6 +8,9 @@ Un RPG táctico por turnos (grilla, como NewVoid, en estilo vóxel) en el que **
 
 ## 2. Estructura del mundo
 
+> **Actualizado (2026-12-01):** el juego empieza en la ULS, el primer día de clases. Desde el laboratorio, una computadora vieja abre el Archivo, y de ahí se viaja a las épocas del prólogo.
+
+
 - **El Archivo** (hub): una biblioteca imposible (mezcla de Alejandría, la biblioteca de Babel y el laboratorio de la U), con un portal por **Campo**.
 - **Campos** (como los universos de NewVoid), cada uno con mapa, historia, célebres, reliquias y mecánicas propias:
   1. **Programación**: la universidad. Primero el semestre de Fundamentos, luego POO y diseño. Después, otros cursos.
@@ -71,7 +74,15 @@ Pequeños **bloques de personalización** al estilo de los *gambits*: `SI [condi
 - **Célebres**: maestros (enseñan técnicas), reclutables y jefes corrompidos (la Entropía los convierte en su versión oscura).
 
 ### 4.6 Profesores y compañeros
-Personajes **con apodo** inspirados en ellos. Profesores: maestros y jefes de su curso. Compañeros: reclutables, rivales, equipo de proyecto, con vínculos. Hace falta la lista (ver PREGUNTAS).
+Personajes **con apodo** inspirados en ellos. Profesores: maestros y jefes de su curso. Compañeros: reclutables, rivales, equipo de proyecto, con vínculos.
+
+- **El ataque de cada profesor es el ataque firma de su curso** (malla de Software en `data/fields/programacion/malla.ts`): «Hola, Mundo» (Introducción a la Programación), «Todo es 0 y 1» (Introducción a la Computación), «Segmentation Fault» (Lenguaje de Programación I), «Push y Pop» (Estructura de Datos), «DROP TABLE» (Base de Datos I), «Deploy en viernes» (Construcción de Software)… Al aprobar el curso, el protagonista puede aprenderlo.
+- **Profesores provisionales** (hasta tener los apodos reales): el **Profe Punto y Coma** (Introducción a la Programación, «¿Y el punto y coma?») y **la Profe Binaria** (Introducción a la Computación, todo lo explica en ceros y unos).
+- **Compañeros inventados:** **Prompt** (le pregunta todo a su IA mascota, Claude, y aprende que hay que entender lo que se copia; primer amigo), **Mancuerna** (entrena entre clases y piensa en series y repeticiones, como bucles; rival amistoso), **Pixel** (quiere hacer videojuegos, dibuja a todos y sabe dónde están los secretos) y **Excel** (lo ordena todo en tablas y entrega primero; se declara tu rival).
+
+### 4.6b Carreras y especialización
+- **Carrera = raza.** Se elige al empezar: Ingeniería de Software, Industrial, Empresarial, Arquitectura, Derecho, Administración y Negocios Internacionales, Psicología, Relaciones Internacionales. Cada una da un rasgo de base (por ejemplo, Software: «Depurador nato», +1 de ataque y +1 de concentración). Por ahora solo Software tiene contenido.
+- **Especialización = clase.** Las clases de 4.4 (Backend, Frontend, Datos, IA…) son la especialización dentro de la carrera; se eligen en la etapa 5.
 
 ### 4.7 Mecánicas nuevas (propuestas, se eligen en la etapa 2 o 6)
 Se conservan los QTE de NewVoid. Ideas para sumar, todas pensadas para cualquier campo:

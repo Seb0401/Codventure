@@ -400,7 +400,7 @@ export type EntityDef =
   | { kind: 'chest'; id: string; x: number; z: number; items?: { id: string; qty?: number }[]; coins?: number; if?: Condition; hidden?: boolean; flag?: string }
   /** Grupo de enemigos que ronda por (x, z). Los comunes vuelven a aparecer al volver a la zona; los jefes, no. */
   | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[]; spread?: number }
-  | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower' | 'pintura'; if?: Condition }
+  | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower' | 'pintura' | 'oculto'; if?: Condition }
   /** Salida a otra zona: del mismo campo, o de `field` (los viajes del prólogo cruzan de campo). */
   | { kind: 'exit'; id: string; x: number; z: number; zone: string; field?: FieldId; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string }
   /** Portal a otro campo (en El Archivo). */
@@ -440,8 +440,10 @@ export interface MapDef {
   wanderers?: { unit: string; lines: string[] }[];
   /** Música de la zona. */
   music?: 'archivo' | 'combate';
+  /** Construcciones hechas a mano (world/structures.ts): fachadas, capillas, graderías, escritorios… Van sobre casillas 'Z'. */
+  structures?: StructureDef[];
   /** Techos de las construcciones (rectángulo de casillas). Desde arriba, se vuelven transparentes si entras. */
-  roofs?: { x0: number; z0: number; x1: number; z1: number; color?: string; height?: number }[];
+  roofs?: { x0: number; z0: number; x1: number; z1: number; color?: string; height?: number; flat?: boolean }[];
   /** Antorchas con luz que titila (casillas de piso). */
   torches?: [number, number][];
 }
@@ -492,4 +494,47 @@ export interface FieldDef {
   quests?: QuestDef[];
   /** Temas en orden (para la Enciclopedia y los retos). */
   topics?: { id: string; name: string }[];
+}
+
+// ----- Construcciones del mapa -----
+
+/** Una construcción a mano en el mapa. `x,z` es la esquina noroeste; `w,d` su ancho y fondo en casillas. */
+export interface StructureDef {
+  kind: string;
+  x: number;
+  z: number;
+  w?: number;
+  d?: number;
+  /** Giro en cuartos de vuelta (0..3). */
+  rot?: number;
+  color?: string;
+  /** Pisos o altura, según la construcción. */
+  h?: number;
+}
+
+// ----- Universidad: malla y carreras -----
+
+/** Un curso de la malla. Los de carrera tienen un ataque propio (el del profesor que lo dicta). */
+export interface CourseDef {
+  id: string;
+  code: string;
+  name: string;
+  cycle: number;
+  credits: number;
+  area: 'carrera' | 'ciencias' | 'humanidades';
+  elective?: boolean;
+  prereq?: string[];
+  signature?: { name: string; form: AttackForm; qte: QteKind; text: string };
+}
+
+/** Carrera = raza del protagonista: da rasgos de base. La especialización (clase) llega después. */
+export interface CareerDef {
+  id: string;
+  name: string;
+  /** Solo las carreras con contenido se pueden elegir. */
+  available: boolean;
+  color: string;
+  trait: { name: string; text: string; bonus: Partial<Stats> };
+  /** Uniforme por defecto del protagonista. */
+  look?: Partial<ModelSpec>;
 }

@@ -4,6 +4,7 @@ import { abilityById, getUnit, itemById, unitById } from '../data/registry';
 /** Avisos al descubrir algo (la interfaz muestra un cartel). */
 export const discoverHooks: ((entry: string) => void)[] = [];
 import type { ModelSpec, Stats } from '../data/types';
+import { careerById } from '../data/carreras';
 
 /** Un miembro del grupo. La ficha (UnitDef) da la base; aquí va lo que cambia al jugar. */
 export interface MemberState {
@@ -21,6 +22,8 @@ export interface SaveData {
   name: string;
   /** Aspecto del protagonista (se mezcla sobre el de la ficha 'yo'). */
   look: Partial<ModelSpec>;
+  /** Carrera (raza) elegida al empezar. */
+  career?: string;
   members: MemberState[];
   /** Quiénes pelean (hasta MAX_ACTIVE). El resto espera en El Archivo. */
   active: string[];
@@ -78,12 +81,13 @@ function newMember(id: string, level = 1): MemberState {
   return { id, level, xp: 0, hp: st.hp, energy: st.energy, learned: [] };
 }
 
-export function newSave(name: string, look: Partial<ModelSpec> = {}): SaveData {
+export function newSave(name: string, look: Partial<ModelSpec> = {}, career = 'software'): SaveData {
   return {
-    v: 1, name, look,
+    v: 1, name, look, career,
     members: [newMember('yo')], active: ['yo'],
     inventory: { galleta: 1 }, coins: 0, flags: {},
-    field: 'archivo', zone: 'vestibulo', pos: [7, 9],
+    // El juego empieza en la ULS, el primer día de clases (el Archivo se abre desde el laboratorio)
+    field: 'programacion', zone: 'campus', pos: [22, 34],
     seen: [], codex: [], retos: {}, answered: 0, kills: {}, quests: {}, playMs: 0,
   };
 }
@@ -126,7 +130,13 @@ class Game {
   /** Nombre visible: el protagonista usa el del jugador. */
   nameOf(id: string) { return id === 'yo' ? this.s.name : getUnit(id).name; }
   model(id: string): ModelSpec { const base = getUnit(id).model; return id === 'yo' ? { ...base, ...this.s.look } : base; }
-  stats(m: MemberState) { return statsAt(m.id, m.level); }
+  stats(m: MemberState) {
+    const st = statsAt(m.id, m.level);
+    // La carrera (raza) del protagonista suma su rasgo
+    const bonus = m.id === 'yo' ? careerById.get(this.s.career ?? '')?.trait.bonus : undefined;
+    if (bonus) for (const k of Object.keys(bonus) as (keyof Stats)[]) st[k] += bonus[k] ?? 0;
+    return st;
+  }
   abilities(m: MemberState) {
     const d = getUnit(m.id);
     const learnt = (d.learns ?? []).filter((l) => l.level <= m.level).map((l) => l.ability);
