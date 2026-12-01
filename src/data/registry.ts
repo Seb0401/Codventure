@@ -1,9 +1,10 @@
 // Registro: junta los campos y da búsquedas por id. La lógica pide todo por aquí, nunca a un campo directo.
 import { COMUN } from './fields/comun';
 import { ARCHIVO } from './fields/archivo';
-import type { AbilityDef, FieldDef, ItemDef, MapDef, UnitDef } from './types';
+import { PROGRAMACION } from './fields/programacion';
+import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, UnitDef } from './types';
 
-export const FIELDS: FieldDef[] = [COMUN, ARCHIVO];
+export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROGRAMACION];
 
 export const fieldById = new Map(FIELDS.map((f) => [f.id, f]));
 export const unitById = new Map<string, UnitDef>();
@@ -11,13 +12,24 @@ export const abilityById = new Map<string, AbilityDef>();
 export const itemById = new Map<string, ItemDef>();
 /** Mapas por id de campo y de zona: 'archivo/vestibulo'. */
 export const mapById = new Map<string, MapDef>();
+export const conceptById = new Map<string, ConceptDef>();
+export const challengeById = new Map<string, ChallengeDef>();
+export const celebrityById = new Map<string, CelebrityDef>();
+export const landmarkById = new Map<string, LandmarkDef>();
 
 for (const f of FIELDS) {
   for (const u of f.units) unitById.set(u.id, u);
   for (const a of f.abilities) abilityById.set(a.id, a);
   for (const it of f.items) itemById.set(it.id, it);
   for (const m of f.maps) mapById.set(`${f.id}/${m.id}`, m);
+  for (const c of f.concepts ?? []) conceptById.set(c.id, c);
+  for (const r of f.challenges ?? []) challengeById.set(r.id, r);
+  for (const c of f.celebrities ?? []) celebrityById.set(c.id, c);
+  for (const l of f.landmarks ?? []) landmarkById.set(l.id, l);
 }
+
+/** Todos los retos (de todos los campos). */
+export const ALL_CHALLENGES = [...challengeById.values()];
 
 function need<T>(map: Map<string, T>, id: string, what: string): T {
   const v = map.get(id);
@@ -29,4 +41,5 @@ export const getField = (id: string) => need(fieldById, id, 'Campo');
 export const getUnit = (id: string) => need(unitById, id, 'Personaje');
 export const getAbility = (id: string) => need(abilityById, id, 'Habilidad');
 export const getItem = (id: string) => need(itemById, id, 'Objeto');
+export const getConcept = (id: string) => need(conceptById, id, 'Concepto');
 export const getMap = (field: string, zone?: string) => need(mapById, `${field}/${zone ?? getField(field).maps[0].id}`, 'Mapa');

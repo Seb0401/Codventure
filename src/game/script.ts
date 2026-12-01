@@ -8,6 +8,8 @@ import { toast } from '../ui/dom';
 export interface ScriptHost {
   combat(a: Extract<Action, { combat: string[] }>): Promise<'win' | 'lose'>;
   zone(id: string, at?: [number, number]): Promise<void>;
+  /** Una ronda de retos; true si se aprobó. */
+  retos(r: Extract<Action, { reto: unknown }>['reto']): Promise<boolean>;
 }
 
 export function check(c: Condition | undefined): boolean {
@@ -16,6 +18,8 @@ export function check(c: Condition | undefined): boolean {
   if ('notFlag' in c) return !game.flag(c.notFlag);
   if ('hasItem' in c) return game.count(c.hasItem) >= (c.qty ?? 1);
   if ('recruited' in c) return !!game.member(c.recruited);
+  if ('kills' in c) return (game.s.kills[c.kills] ?? 0) >= c.min;
+  if ('flagsCount' in c) return c.flagsCount.filter((f) => game.flag(f)).length >= c.min;
   if ('all' in c) return c.all.every(check);
   if ('any' in c) return c.any.some(check);
   return !check(c.not);
@@ -40,6 +44,10 @@ export async function run(actions: Action[] | undefined, host: ScriptHost): Prom
       const r = await host.combat(a);
       if (r === 'win') await run(a.onWin, host);
     } else if ('zone' in a) await host.zone(a.zone, a.at);
+    else if ('reto' in a) {
+      const ok = await host.retos(a.reto);
+      await run(ok ? a.onPass : a.onFail, host);
+    } else if ('codex' in a) game.discover(a.codex);
   }
   game.save();
 }

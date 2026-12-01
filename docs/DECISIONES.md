@@ -43,3 +43,16 @@ Tomadas con Sebastián el 2026-11-30. No se vuelven a discutir salvo que él lo 
 - **Enciclopedia:** conceptos, célebres, reliquias y lugares, y bestiario (los enemigos también enseñan: qué es un *null*, un bucle infinito…).
 - **Temas iniciales:** temario típico de un primer curso (variables y tipos, operadores, condicionales, bucles, funciones, arreglos, recursión); Sebastián lo ajusta después a su curso.
 - **Universidad:** sale como **ULS** (Universidad La Salle de Arequipa). Los profesores, siempre con apodo. Las primeras misiones replican la universidad (se arma en la etapa 4).
+
+## Cambio de rumbo: acción en tiempo real (2026-12-01)
+
+Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía gracia y faltaba un objetivo. Se decide:
+
+- **Combate en tiempo real** (a prueba). Si no convence, la alternativa es **cartas tipo roguelike**. El combate táctico por turnos de la etapa 1 queda en la historia de git.
+- **Enemigos normales en el mismo mapa** (mapas más grandes, sin pantallas de carga). **Jefes en arenas temáticas** propias.
+- **Solo se controla al protagonista.** Los compañeros dan pasivas o aparecen en ataques especiales (invocaciones).
+- **Móvil primero:** joystick virtual y botones grandes; en PC, teclado y ratón.
+- **Retos:** pausa para la **Definitiva**, **examen de jefe** al cambiar de fase y retos **fuera del combate** (terminales, puertas, profesores). **Fáciles al inicio**: tienen que ser divertidos, no técnicamente difíciles.
+- **Trazado en vivo** se adapta: el jefe muestra el código de su ataque y las casillas se encienden en el orden en que el código las golpea. **Depurar al enemigo** queda en pausa.
+- **Explorar:** misiones con marcador, secretos y coleccionables, progresión visible y mundo con vida (estudiantes, eventos).
+- **Monstruos de saber:** cada monstruo es su concepto hecho criatura (el Bucle Infinito, una serpiente que se muerde la cola; el Null, un fantasma hueco; el Error de sintaxis, un pergamino mal escrito).

@@ -1,0 +1,640 @@
+// La aventura en tiempo real: explorar y pelear en el mismo mapa. Une la simulación (action/sim.ts), su dibujo
+// (action/view.ts), los controles, la HUD, las misiones, los PNJ, los cofres, las salidas y los retos.
+import * as THREE from 'three';
+import type { Engine } from '../engine/engine';
+import { GameMap } from '../world/map';
+import { animateCharacter, buildBeacon, buildCharacter, buildChest, buildExit, buildPortal, buildSign } from '../world/models';
+import { FIELDS, getAbility, getField, getItem, getMap, getUnit } from '../data/registry';
+import type { Action, EntityDef, MapDef, QuestDef } from '../data/types';
+import { game, xpToNext } from '../game/state';
+import { check, pickTalk, run, type ScriptHost } from '../game/script';
+import { pickChallenges, levelCap } from '../game/challenges';
+import { askChallenge, challengeRound, codeBlock } from '../ui/challenge';
+import { showDialogue, dialogOpen } from '../ui/dialog';
+import { h, mount, toast } from '../ui/dom';
+import { icon } from '../ui/icons';
+import { audio } from '../audio/audio';
+import { rand } from '../game/rng';
+import { Sim, type Body } from './sim';
+import { ActionView } from './view';
+import { Controls } from './controls';
+
+interface EntView { def: EntityDef; obj: THREE.Object3D }
+interface Wanderer { obj: THREE.Group; x: number; z: number; tx: number; tz: number; lines: string[]; talk: number; wait: number }
+
+/** Lo que la aventura pide a main.ts. */
+export interface AdventureHost {
+  menu(): void;
+  encyclopedia(): void;
+}
+
+const INTERACT_R = 1.5;
+
+export class Adventure {
+  map!: GameMap;
+  sim!: Sim;
+  private def!: MapDef;
+  private view!: ActionView;
+  private controls: Controls;
+  private root = new THREE.Group();
+  private ents: EntView[] = [];
+  private wanderers: Wanderer[] = [];
+  /** Entidad enemiga a la que pertenece cada cuerpo (para onWin del jefe). */
+  private spawnOf = new Map<number, Extract<EntityDef, { kind: 'enemy' }>>();
+  private hud = h('div', { class: 'passthrough adv-hud' });
+  private els = {
+    hp: h('div'), hpTxt: h('span'), en: h('div'), xp: h('div'), lvl: h('span'), name: h('b'),
+    quests: h('div', { class: 'quest-box' }), boss: h('div', { class: 'boss-bar' }), place: h('div', { class: 'place-name' }),
+    arrow: h('div', { class: 'quest-arrow' }, '➤'), trace: h('div', { class: 'trace-panel' }), coins: h('span'),
+  };
+  private marker: THREE.Object3D | null = null;
+  private busy = false;
+  private placeId: string | null = null;
+  private lockedMsg = 0;
+  private dispose: (() => void)[] = [];
+  private bossIntro = false;
+  private regenT = 0;
+
+  constructor(private engine: Engine, private host: AdventureHost) {
+    this.controls = new Controls(engine);
+    mount(this.hud);
+    const top = h('div', { class: 'hud-me panel' },
+      h('div', { class: 'hud-name' }, this.els.name, h('span', { class: 'muted' }, ' Nv.'), this.els.lvl),
+      h('div', { class: 'bar hp' }, this.els.hp), h('div', { class: 'hud-hp' }, this.els.hpTxt),
+      h('div', { class: 'bar en' }, this.els.en), h('div', { class: 'bar xp thin' }, this.els.xp));
+    const right = h('div', { class: 'hud-right' },
+      h('div', { class: 'row' },
+        h('span', { class: 'coins' }, icon('cristal', { size: 14 }), this.els.coins),
+        h('button', { class: 'btn hud-btn', onclick: () => this.host.encyclopedia(), title: 'Enciclopedia (C)' }, icon('grimorio')),
+        h('button', { class: 'btn hud-btn', onclick: () => this.host.menu(), title: 'Menú (Tab)' }, icon('menu'))),
+      this.els.quests);
+    this.hud.append(top, right, this.els.boss, this.els.place, this.els.arrow, this.els.trace);
+    const onKey = (e: KeyboardEvent) => {
+      if (this.busy || dialogOpen) return;
+      const k = e.key.toLowerCase();
+      if (k === 'tab' || k === 'm') { e.preventDefault(); this.host.menu(); }
+      if (k === 'c') this.host.encyclopedia();
+    };
+    window.addEventListener('keydown', onKey);
+    this.dispose.push(() => window.removeEventListener('keydown', onKey), this.engine.add((dt, t) => this.update(dt, t)));
+  }
+
+  /** Pausa (menús, diálogos, retos). */
+  setBusy(on: boolean) { this.busy = on; if (this.sim) this.sim.paused = on; this.controls.enabled = !on; }
+
+  // ----- Zonas -----
+
+  load(field: string, zone: string, at?: [number, number]) {
+    this.unloadZone();
+    this.def = getMap(field, zone);
+    game.s.field = field;
+    game.s.zone = zone;
+    game.setFlag(`zona:${zone}`);
+    const pos: [number, number] = at ?? [...this.def.spawn];
+    game.s.pos = pos;
+    this.map = new GameMap(this.def);
+    this.engine.applyTheme(this.def.theme);
+    this.engine.scene.add(this.map.group, this.root);
+    this.buildEntities();
+    // La simulación no deja pasar por PNJ, carteles ni cofres
+    const solid = new Set(this.ents.filter((e) => e.def.kind === 'npc' || e.def.kind === 'sign' || e.def.kind === 'chest').map((e) => `${e.def.x},${e.def.z}`));
+    this.sim = new Sim({ walkable: (x, z) => this.map.walkable(x, z) && !solid.has(`${x},${z}`) });
+    const me = game.member('yo')!;
+    const st = game.stats(me);
+    const p = this.sim.addPlayer('yo', pos[0], pos[1], { hp: Math.max(1, me.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd, energy: me.energy, maxEnergy: st.energy, level: me.level }, game.abilities(me));
+    p.face = Math.PI;
+    this.spawnEnemies();
+    this.view = new ActionView(this.engine, this.map, (b) => (b.team === 'player' ? game.model('yo') : getUnit(b.defId).model));
+    this.engine.scene.add(this.view.root);
+    mount(this.view.ui);
+    this.spawnWanderers();
+    this.engine.rig.focus(pos[0], pos[1], true);
+    this.placeId = null;
+    this.bossIntro = false;
+    this.refreshSkills();
+    audio.music(this.def.music ?? 'archivo');
+    game.save();
+  }
+
+  private unloadZone() {
+    if (this.map) { this.engine.scene.remove(this.map.group); this.map.dispose(); }
+    this.view?.dispose();
+    this.engine.scene.remove(this.root);
+    this.root.clear();
+    this.ents = [];
+    this.wanderers = [];
+    this.spawnOf.clear();
+    this.marker = null;
+  }
+
+  destroy() {
+    this.saveMember();
+    this.unloadZone();
+    for (const d of this.dispose) d();
+    this.controls.destroy();
+    this.hud.remove();
+  }
+
+  private spawnEnemies() {
+    for (const e of this.def.entities) {
+      if (e.kind !== 'enemy' || !check(e.if)) continue;
+      if (e.boss && game.flag(`vencido:${e.id}`)) continue;
+      const spread = e.spread ?? 1;
+      e.group.forEach((id, i) => {
+        let x = e.x, z = e.z;
+        // Busca un lugar caminable alrededor del centro del grupo
+        for (let k = 0; k < 12 && i > 0; k++) {
+          const tx = e.x + (rand() - 0.5) * spread * 2, tz = e.z + (rand() - 0.5) * spread * 2;
+          if (this.map.walkable(Math.round(tx), Math.round(tz))) { x = tx; z = tz; break; }
+        }
+        const b = this.sim.addEnemy(id, x, z, e.level);
+        this.spawnOf.set(b.id, e);
+      });
+    }
+  }
+
+  private buildEntities() {
+    this.map.blocked.clear();
+    for (const def of this.def.entities) {
+      if (def.kind === 'enemy') continue;
+      if ('if' in def && !check(def.if)) continue;
+      if (def.kind === 'chest' && game.flag(`cofre:${def.id}`)) continue;
+      let obj: THREE.Object3D;
+      switch (def.kind) {
+        case 'npc': obj = buildCharacter(getUnit(def.unit).model); obj.rotation.y = def.facing ?? 0; break;
+        case 'chest': obj = buildChest(); if (def.hidden) obj.scale.setScalar(0.6); break;
+        case 'sign': obj = buildSign(def.model ?? 'sign'); break;
+        case 'exit': obj = buildExit('#ffd23d', !check(def.lockedUnless)); break;
+        case 'portal': obj = buildPortal(def.color, !check(def.sealedUnless)); break;
+      }
+      obj.position.set(def.x, this.map.heightAt(def.x, def.z), def.z);
+      this.root.add(obj);
+      this.ents.push({ def, obj });
+    }
+  }
+
+  private refreshEntities() {
+    for (const e of this.ents) this.root.remove(e.obj);
+    this.ents = [];
+    this.buildEntities();
+  }
+
+  private spawnWanderers() {
+    for (const w of this.def.wanderers ?? []) {
+      const obj = buildCharacter(getUnit(w.unit).model);
+      let x = this.def.spawn[0], z = this.def.spawn[1];
+      for (let k = 0; k < 30; k++) {
+        const tx = 3 + Math.floor(rand() * (this.map.width - 6)), tz = 3 + Math.floor(rand() * (this.map.height - 6));
+        if (this.map.walkable(tx, tz)) { x = tx; z = tz; break; }
+      }
+      obj.position.set(x, this.map.heightAt(x, z), z);
+      this.root.add(obj);
+      this.wanderers.push({ obj, x, z, tx: x, tz: z, lines: w.lines, talk: 0, wait: rand() * 3 });
+    }
+  }
+
+  // ----- Bucle -----
+
+  private update(dt: number, t: number) {
+    if (!this.sim) return;
+    this.map.update(t);
+    const c = this.controls.read();
+    if (!this.busy && !dialogOpen) {
+      if (c.interact) void this.interact();
+      if (c.ult && this.sim.ult >= 100) void this.ultimate();
+      const [mx, mz] = this.controls.toWorld(c.sx, c.sy);
+      const aim = c.aim ? Math.atan2(c.aim[0] - this.sim.player.x, c.aim[1] - this.sim.player.z) : undefined;
+      this.sim.paused = false;
+      this.sim.step(Math.min(dt, 0.05), { mx, mz, aim, attack: c.attack, dash: c.dash, skill: c.skill });
+    }
+    for (const ev of this.sim.drain()) this.onEvent(ev);
+    this.view.sync(this.sim, dt, t);
+    const p = this.sim.player;
+    this.engine.rig.focus(p.x, p.z);
+    game.s.pos = [Math.round(p.x), Math.round(p.z)];
+    // Fuera de pelea la vida vuelve sola (el mundo es amable)
+    this.regenT += dt;
+    if (this.regenT > 1 && !this.sim.inCombat() && !p.dead) { this.regenT = 0; p.hp = Math.min(p.maxHp, p.hp + Math.ceil(p.maxHp * 0.03)); }
+    if (p.dead && !this.busy) void this.faint();
+    this.checkExits();
+    this.animateWorld(dt, t);
+    this.updateHud(t);
+  }
+
+  private animateWorld(dt: number, t: number) {
+    const p = this.sim.player;
+    for (const e of this.ents) {
+      if (e.def.kind === 'npc') animateCharacter(e.obj, t, 0, e.def.x);
+      if (e.def.kind === 'chest' && e.def.hidden) {
+        // Los secretos casi no se ven hasta acercarse
+        const near = Math.hypot(p.x - e.def.x, p.z - e.def.z) < 3;
+        e.obj.scale.setScalar(THREE.MathUtils.lerp(e.obj.scale.x, near ? 1 : 0.35, dt * 4));
+      }
+      const spin = e.obj.getObjectByName('spin');
+      if (spin) spin.rotation.y = t;
+    }
+    // Estudiantes que pasean y hablan si pasas cerca
+    for (const w of this.wanderers) {
+      w.wait -= dt;
+      w.talk -= dt;
+      const d = Math.hypot(w.tx - w.x, w.tz - w.z);
+      if (d < 0.1 && w.wait <= 0) {
+        for (let k = 0; k < 10; k++) {
+          const tx = w.x + Math.round((rand() - 0.5) * 8), tz = w.z + Math.round((rand() - 0.5) * 8);
+          if (this.map.walkable(tx, tz)) { w.tx = tx; w.tz = tz; break; }
+        }
+        w.wait = 2 + rand() * 4;
+      }
+      let walking = 0;
+      if (d >= 0.1) {
+        const step = Math.min(d, dt * 1.3);
+        const nx = w.x + ((w.tx - w.x) / d) * step, nz = w.z + ((w.tz - w.z) / d) * step;
+        if (this.map.walkable(Math.round(nx), Math.round(nz))) { w.x = nx; w.z = nz; walking = 1; } else { w.tx = w.x; w.tz = w.z; }
+        w.obj.rotation.y = Math.atan2(w.tx - w.x, w.tz - w.z);
+      }
+      w.obj.position.set(w.x, this.map.heightAt(Math.round(w.x), Math.round(w.z)), w.z);
+      animateCharacter(w.obj, t, walking, w.x);
+      if (w.talk <= 0 && Math.hypot(p.x - w.x, p.z - w.z) < 2.5 && !this.sim.inCombat()) {
+        w.talk = 9;
+        this.bubble(w.obj, w.lines[Math.floor(rand() * w.lines.length)]);
+      }
+    }
+  }
+
+  private bubble(obj: THREE.Object3D, text: string) {
+    const el = h('div', { class: 'bubble' }, text);
+    this.view.ui.append(el);
+    const t0 = performance.now();
+    const tick = () => {
+      if (!el.isConnected) return;
+      const pos = this.engine.toScreen(obj.position.clone().add(new THREE.Vector3(0, 1.8, 0)));
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y}px`;
+      if (performance.now() - t0 < 3500) requestAnimationFrame(tick); else el.remove();
+    };
+    tick();
+  }
+
+  // ----- Eventos de la simulación -----
+
+  private onEvent(ev: ReturnType<Sim['drain']>[number]) {
+    this.view.play(ev, this.sim);
+    if (ev.type === 'death') {
+      const b = this.sim.bodies.find((x) => x.id === ev.id);
+      if (!b || b.team !== 'enemy') return;
+      game.s.kills[b.defId] = (game.s.kills[b.defId] ?? 0) + 1;
+      game.discover(`bestia:${b.defId}`);
+      audio.play('hit');
+      const ent = this.spawnOf.get(b.id);
+      if (b.boss && ent) void this.bossDown(ent);
+    } else if (ev.type === 'damage') {
+      const b = this.sim.bodies.find((x) => x.id === ev.id);
+      if (b?.team === 'enemy') game.discover(`bestia:${b.defId}`);
+      audio.play('hit');
+    } else if (ev.type === 'pickup') {
+      if (ev.kind === 'xp') this.gainXp(ev.value);
+      else if (ev.kind === 'coin') { game.s.coins += ev.value; audio.play('coin'); }
+      else if (ev.item) { game.give(ev.item); toast(getItem(ev.item).name, { label: 'Obtienes' }); }
+    } else if (ev.type === 'phase') {
+      void this.bossPhase(ev.id, ev.name, ev.text, ev.arena);
+    } else if (ev.type === 'exam') {
+      void this.exam(ev.id);
+    } else if (ev.type === 'trace') {
+      this.els.trace.replaceChildren(h('div', { class: 'label' }, `Trazado en vivo · ${ev.def.name}`), codeBlock(ev.def.code),
+        h('div', { class: 'small muted' }, 'x, y = la casilla del jefe. y crece hacia abajo de la arena.'));
+      this.els.trace.classList.add('on');
+    } else if (ev.type === 'traceStep') {
+      // Resalta la línea que golpea (la primera línea con golpear)
+      const lines = this.els.trace.querySelectorAll('.cl');
+      lines.forEach((l, i) => l.classList.toggle('active', /golpear/.test(l.textContent ?? '') && i >= 0));
+    } else if (ev.type === 'cast') {
+      if (ev.id === this.sim.player.id) audio.play('card');
+    }
+  }
+
+  private gainXp(n: number) {
+    const m = game.member('yo')!;
+    const before = game.abilities(m);
+    const ups = game.giveXp(m, n);
+    if (!ups) return;
+    const st = game.stats(m);
+    const p = this.sim.player;
+    Object.assign(p, { maxHp: st.hp, hp: st.hp, atk: st.atk, def: st.def, maxEnergy: st.energy, energy: st.energy, level: m.level });
+    audio.play('win');
+    this.view.ring(p.x, p.z, '#ffd23d', 2);
+    toast(`¡Nivel ${m.level}! Más vida, ataque y defensa`, { label: 'Subes de nivel', color: '#ffd23d' });
+    for (const id of game.abilities(m)) if (!before.includes(id)) toast(`${getAbility(id).name}: ${getAbility(id).description}`, { label: 'Nueva habilidad', color: '#5ec8ff', ms: 5000 });
+    this.refreshSkills();
+  }
+
+  /** Pasa al jugador las habilidades aprendidas (botones 1-3). */
+  private refreshSkills() {
+    const m = game.member('yo')!;
+    this.sim.skills = game.abilities(m).filter((a) => a !== this.sim.basic).slice(0, 3);
+    this.controls.skillBtns.forEach((b, i) => {
+      const id = this.sim.skills[i];
+      b.style.display = id ? '' : 'none';
+      if (!id) return;
+      const a = getAbility(id);
+      b.style.setProperty('--cc', a.color ?? '#5ec8ff');
+      b.replaceChildren(h('span', { class: 'tb-name' }, a.name), h('span', { class: 'tb-key' }, String(i + 1)), h('span', { class: 'tb-cd' }));
+    });
+  }
+
+  /** Guarda en la partida la vida y la energía con que va el protagonista. */
+  saveMember() {
+    if (!this.sim?.player) return;
+    const m = game.member('yo');
+    if (!m) return;
+    m.hp = Math.max(1, Math.round(this.sim.player.hp));
+    m.energy = Math.round(this.sim.player.energy);
+  }
+
+  // ----- Jefe -----
+
+  private async bossPhase(id: number, name: string, text: string, arena?: { sky: string; fog: string; light: string }) {
+    const b = this.sim.bodies.find((x) => x.id === id);
+    if (arena) {
+      this.engine.scene.background = new THREE.Color(arena.sky);
+      this.engine.scene.fog = new THREE.FogExp2(arena.fog, 0.03);
+      this.engine.hemi.color.set(arena.light);
+    }
+    audio.play('power');
+    const el = mount(h('div', { class: 'boss-phase' }, h('small', null, b?.name ?? 'Jefe'), h('b', null, name), h('p', null, text)));
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 2000);
+  }
+
+  /** Examen del jefe: invulnerable hasta acertar. Cada fallo cuesta un poco de vida. */
+  private async exam(id: number) {
+    const b = this.sim.bodies.find((x) => x.id === id);
+    if (!b) return;
+    this.setBusy(true);
+    await new Promise((r) => setTimeout(r, 900));
+    const concepts = getUnit(b.defId).exam;
+    const seen: string[] = [];
+    for (let tries = 0; tries < 3; tries++) {
+      const [c] = pickChallenges({ concepts, maxLevel: Math.min(2, levelCap()) as 1 | 2, exclude: seen }, 1);
+      if (!c) break;
+      seen.push(c.id);
+      const ok = await askChallenge(c, { title: `Examen de ${b.name}`, color: '#c23cff', stakes: 'Acierta para romper su escudo. Si fallas, te golpea y pregunta otra vez.' });
+      this.sim.examResult(id, ok);
+      for (const ev of this.sim.drain()) this.onEvent(ev);
+      if (ok) { this.setBusy(false); return; }
+    }
+    // Tres fallos: el escudo cae igual (nadie se queda atascado)
+    this.sim.examResult(id, true);
+    this.setBusy(false);
+  }
+
+  private async bossDown(ent: Extract<EntityDef, { kind: 'enemy' }>) {
+    game.setFlag(`vencido:${ent.id}`);
+    this.els.trace.classList.remove('on');
+    const ko = mount(h('div', { class: 'ko-banner' }, '¡Derrotado!'));
+    audio.play('win');
+    await new Promise((r) => setTimeout(r, 1600));
+    ko.remove();
+    this.setBusy(true);
+    await run(ent.onWin, this.scriptHost());
+    this.setBusy(false);
+    this.engine.applyTheme(this.def.theme);
+    this.refreshEntities();
+    this.checkQuests();
+  }
+
+  // ----- Definitiva (pausa y reto) -----
+
+  private async ultimate() {
+    this.setBusy(true);
+    const [c] = pickChallenges({}, 1);
+    const ok = c ? await askChallenge(c, { title: 'Definitiva', color: '#ffd23d', stakes: 'Acierta y sale con todo. Si fallas, sale más débil.' }) : true;
+    this.setBusy(false);
+    this.sim.ultimate(ok ? 1.6 : 0.7);
+    const el = mount(h('div', { class: 'ult-banner', style: { '--c': '#ffd23d' } }, h('small', null, game.s.name), h('b', null, ok ? '¡DEFINITIVA!' : 'Definitiva'), h('span', null, ok ? 'CORRECTO' : 'A MEDIAS')));
+    this.engine.rig.shake(0.6);
+    setTimeout(() => el.remove(), 900);
+  }
+
+  private async faint() {
+    this.setBusy(true);
+    const el = mount(h('div', { class: 'result-screen lose' }, h('div', { class: 'panel result-box' },
+      h('h2', null, 'Te desmayaste'), h('p', { class: 'muted' }, 'Despiertas en la entrada de la zona, con todas tus fuerzas.'),
+      h('button', { class: 'btn primary big' }, 'Seguir'))));
+    await new Promise<void>((r) => el.querySelector('button')!.addEventListener('click', () => r()));
+    el.remove();
+    game.healAll();
+    this.setBusy(false);
+    this.load(game.s.field, game.s.zone);
+  }
+
+  // ----- Interacción -----
+
+  private nearest(): EntView | null {
+    const p = this.sim.player;
+    let best: EntView | null = null, bd = INTERACT_R;
+    for (const e of this.ents) {
+      if (e.def.kind === 'exit' || e.def.kind === 'portal') continue;
+      const d = Math.hypot(p.x - e.def.x, p.z - e.def.z);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
+  }
+
+  /** Salidas y portales: se usan al pisarlos. */
+  private checkExits() {
+    if (this.busy) return;
+    const p = this.sim.player;
+    for (const e of this.ents) {
+      if ((e.def.kind !== 'exit' && e.def.kind !== 'portal') || Math.hypot(p.x - e.def.x, p.z - e.def.z) > 0.6) continue;
+      if (e.def.kind === 'exit') {
+        if (!check(e.def.lockedUnless)) { if (performance.now() - this.lockedMsg > 4000) { this.lockedMsg = performance.now(); toast(e.def.locked ?? 'Está cerrado.'); } return; }
+        this.saveMember();
+        this.load(game.s.field, e.def.zone, e.def.to);
+        return;
+      }
+      if (performance.now() - this.lockedMsg > 4000) { this.lockedMsg = performance.now(); toast(`${e.def.label}: todavía no se abre.`); }
+    }
+  }
+
+  scriptHost(): ScriptHost {
+    return {
+      combat: async () => 'win',
+      zone: async (id, at) => { this.saveMember(); this.load(game.s.field, id, at); },
+      retos: async (r) => {
+        const list = pickChallenges({ concepts: r.concepts, topics: r.topics }, r.count ?? 3);
+        const res = await challengeRound(list, r.title ?? 'Retos', r.pass ?? Math.ceil(list.length / 2));
+        return res.passed;
+      },
+    };
+  }
+
+  private async interact() {
+    const e = this.nearest();
+    if (!e) return;
+    this.setBusy(true);
+    try {
+      const d = e.def;
+      const p = this.sim.player;
+      p.face = Math.atan2(d.x - p.x, d.z - p.z);
+      if (d.kind === 'npc' || d.kind === 'sign') {
+        if (d.kind === 'npc') e.obj.rotation.y = Math.atan2(p.x - d.x, p.z - d.z);
+        const talk = pickTalk(d.talks);
+        if (talk) {
+          const pick = await showDialogue(talk.lines, talk.choices?.map((c) => c.text));
+          if (talk.once) game.setFlag(talk.once);
+          const choice = pick !== null ? talk.choices?.[pick] : undefined;
+          if (choice?.lines?.length) await showDialogue(choice.lines);
+          const acts: Action[] = [...(talk.actions ?? []), ...(choice?.actions ?? [])];
+          await run(acts, this.scriptHost());
+          if (acts.some((a) => 'heal' in a)) { const st = game.stats(game.member('yo')!); p.hp = st.hp; p.energy = st.energy; }
+          this.refreshSkills();
+          this.refreshEntities();
+        }
+      } else if (d.kind === 'chest') {
+        audio.play('coin');
+        game.setFlag(`cofre:${d.id}`);
+        if (d.flag) game.setFlag(d.flag);
+        if (d.coins) { game.s.coins += d.coins; toast(`+${d.coins} ${getField(game.s.field).coinName}`, { label: d.hidden ? '¡Secreto!' : 'Cofre' }); }
+        await run((d.items ?? []).map((it) => ({ give: it.id, qty: it.qty })), this.scriptHost());
+        this.refreshEntities();
+      }
+      this.checkQuests();
+      game.save();
+    } finally {
+      this.setBusy(false);
+    }
+  }
+
+  // ----- Misiones -----
+
+  private allQuests(): QuestDef[] { return FIELDS.flatMap((f) => f.quests ?? []); }
+
+  /** Avanza las misiones cuyos pasos se cumplieron y entrega premios. */
+  private checkQuests() {
+    for (const q of this.allQuests()) {
+      const cur = game.s.quests[q.id];
+      if (cur === undefined && !check(q.startIf)) continue;
+      if (cur !== undefined && cur >= q.steps.length) continue;
+      let i = cur ?? 0;
+      if (cur === undefined) { game.s.quests[q.id] = 0; if (!q.main) toast(q.name, { label: 'Nueva misión', color: '#e8c070' }); }
+      while (i < q.steps.length && check(q.steps[i].done)) i++;
+      if (i !== (cur ?? 0)) {
+        game.s.quests[q.id] = i;
+        audio.play('good');
+        if (i >= q.steps.length) void run(q.reward, this.scriptHost());
+        else toast(q.steps[i].text, { label: q.name, color: '#e8c070' });
+      }
+    }
+  }
+
+  private progress(c: QuestDef['steps'][number]['done']): string {
+    if ('kills' in c) return ` (${Math.min(c.min, game.s.kills[c.kills] ?? 0)}/${c.min})`;
+    if ('flagsCount' in c) return ` (${c.flagsCount.filter((f) => game.flag(f)).length}/${c.min})`;
+    return '';
+  }
+
+  // ----- HUD -----
+
+  private hudT = 0;
+  private updateHud(t: number) {
+    const p = this.sim.player;
+    const m = game.member('yo')!;
+    this.els.name.textContent = game.s.name;
+    this.els.lvl.textContent = String(m.level);
+    this.els.hp.style.width = `${(p.hp / p.maxHp) * 100}%`;
+    this.els.hpTxt.textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+    this.els.en.style.width = `${(p.energy / p.maxEnergy) * 100}%`;
+    this.els.xp.style.width = `${(m.xp / xpToNext(m.level)) * 100}%`;
+    this.els.coins.textContent = String(game.s.coins);
+    // Botones: recarga y energía
+    this.controls.skillBtns.forEach((b, i) => {
+      const id = this.sim.skills[i];
+      if (!id) return;
+      const cd = Math.max(0, p.cd[id] ?? 0);
+      const cdEl = b.querySelector('.tb-cd') as HTMLElement | null;
+      if (cdEl) cdEl.textContent = cd > 0 ? cd.toFixed(1) : '';
+      b.classList.toggle('off', !this.sim.canUse(id));
+    });
+    this.controls.ultBtn.style.setProperty('--fill', `${this.sim.ult}%`);
+    this.controls.ultBtn.classList.toggle('ready', this.sim.ult >= 100);
+    const near = this.nearest();
+    this.controls.interactBtn.classList.toggle('on', !!near && !this.busy);
+    if (near) this.controls.interactBtn.textContent = near.def.kind === 'chest' ? 'Abrir' : near.def.kind === 'sign' ? 'Leer' : 'Hablar';
+    // Jefe
+    const boss = this.sim.enemies().find((b) => b.boss);
+    if (boss) {
+      if (!this.bossIntro) void this.introBoss(boss);
+      this.els.boss.classList.add('on');
+      this.els.boss.replaceChildren(h('b', null, boss.name, boss.inv > 100 ? ' · ESCUDO' : ''), h('div', { class: 'bar boss' }, h('div', { style: { width: `${(boss.hp / boss.maxHp) * 100}%` } })));
+    } else this.els.boss.classList.remove('on');
+    if (!this.sim.trace) this.els.trace.classList.remove('on');
+    // Lugar
+    const pl = this.def.places.find((x) => Math.hypot(x.x - p.x, x.z - p.z) <= x.r);
+    if ((pl?.id ?? null) !== this.placeId) {
+      this.placeId = pl?.id ?? null;
+      this.els.place.replaceChildren(h('b', null, pl?.name ?? this.def.name), ...(pl ? [h('small', null, pl.text)] : []));
+      this.els.place.classList.remove('show');
+      void this.els.place.offsetWidth;
+      this.els.place.classList.add('show');
+    }
+    // Misiones (cada medio segundo)
+    if (t - this.hudT > 0.5) { this.hudT = t; this.checkQuests(); this.renderQuests(); }
+    this.updateMarker(t);
+  }
+
+  private async introBoss(boss: Body) {
+    this.bossIntro = true;
+    const ent = this.spawnOf.get(boss.id);
+    if (!ent?.intro?.length) return;
+    this.setBusy(true);
+    await showDialogue(ent.intro);
+    this.setBusy(false);
+  }
+
+  private currentTarget(): { x: number; z: number } | null {
+    const main = this.allQuests().filter((q) => game.s.quests[q.id] !== undefined && game.s.quests[q.id] < q.steps.length).sort((a, b) => Number(!!b.main) - Number(!!a.main))[0];
+    if (!main) return null;
+    const step = main.steps[game.s.quests[main.id]];
+    if (!step?.target || (step.zone && step.zone !== game.s.zone)) return null;
+    const ent = this.def.entities.find((e) => e.id === step.target);
+    if (!ent) return null;
+    if (ent.kind === 'enemy') {
+      // Apunta al enemigo vivo más cercano de ese grupo
+      const p = this.sim.player;
+      const alive = [...this.spawnOf].filter(([id, e]) => e.id === ent.id && this.sim.bodies.some((b) => b.id === id && !b.dead)).map(([id]) => this.sim.bodies.find((b) => b.id === id)!);
+      const b = alive.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z))[0];
+      return b ? { x: b.x, z: b.z } : { x: ent.x, z: ent.z };
+    }
+    return { x: ent.x, z: ent.z };
+  }
+
+  private updateMarker(t: number) {
+    const tg = this.currentTarget();
+    if (!tg) { if (this.marker) this.marker.visible = false; this.els.arrow.style.display = 'none'; return; }
+    if (!this.marker) { this.marker = buildBeacon('#ffd23d'); this.root.add(this.marker); }
+    this.marker.visible = true;
+    this.marker.position.set(tg.x, this.map.heightAt(Math.round(tg.x), Math.round(tg.z)) + 1.9 + Math.sin(t * 3) * 0.1, tg.z);
+    this.marker.rotation.y = t * 2;
+    // Flecha en el borde de la pantalla si el objetivo no se ve
+    const s = this.engine.toScreen(new THREE.Vector3(tg.x, 0.5, tg.z));
+    const W = window.innerWidth, H = window.innerHeight;
+    const off = !s.visible || s.x < 40 || s.x > W - 40 || s.y < 80 || s.y > H - 40;
+    this.els.arrow.style.display = off ? 'block' : 'none';
+    if (off) {
+      const pp = this.engine.toScreen(new THREE.Vector3(this.sim.player.x, 0.5, this.sim.player.z));
+      const a = Math.atan2((s.visible ? s.y : H - s.y) - pp.y, (s.visible ? s.x : W - s.x) - pp.x);
+      const r = Math.min(W, H) * 0.42;
+      this.els.arrow.style.left = `${W / 2 + Math.cos(a) * r}px`;
+      this.els.arrow.style.top = `${H / 2 + Math.sin(a) * r}px`;
+      this.els.arrow.style.transform = `translate(-50%, -50%) rotate(${a}rad)`;
+    }
+  }
+
+  private renderQuests() {
+    const active = this.allQuests().filter((q) => game.s.quests[q.id] !== undefined && game.s.quests[q.id] < q.steps.length)
+      .sort((a, b) => Number(!!b.main) - Number(!!a.main)).slice(0, 3);
+    this.els.quests.replaceChildren(...active.map((q) => {
+      const st = q.steps[game.s.quests[q.id]];
+      return h('div', { class: `quest ${q.main ? 'main' : ''}` }, h('small', null, q.name), h('div', null, st.text, this.progress(st.done)));
+    }));
+  }
+}

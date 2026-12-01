@@ -1,97 +1,119 @@
-// Balance: juega cada pelea de los mapas muchas veces con la IA en los dos bandos y cuenta victorias, rondas y vida
-// que queda. El grupo es el que tendría el jugador en ese punto (nivel de la pelea; reclutas que ya se pueden tener).
-// No hay QTE: equivale al modo Automático (sin bonus ni castigo). Uso: npm run simulate [-- veces]
-import { FIELDS, getUnit } from '../src/data/registry';
-import { planFor } from '../src/combat/ai';
-import { alive, concentrate, endPhase, makeEnemy, moveUnit, setupTerrain, startPhase, useAbility, activeUnit, buildQueue, type CombatState, type CUnit } from '../src/combat/rules';
+// Balance del combate en tiempo real: un bot juega cada grupo de enemigos de los mapas muchas veces y se mide si
+// gana, cuánto tarda y con cuánta vida queda. El bot se acerca, ataca en combo, usa habilidades y esquiva los avisos
+// con cierta probabilidad (`skill`): así se ve cómo le va a alguien que recién empieza y a alguien hábil.
+// Uso: npm run simulate [-- veces]
+import { FIELDS } from '../src/data/registry';
+import { Sim, type Intent } from '../src/action/sim';
 import { statsAt } from '../src/game/state';
-import type { PropKind } from '../src/combat/terrain';
+import type { EntityDef, MapDef } from '../src/data/types';
+import { tileInfo } from '../src/world/map';
 
-const RUNS = Number(process.argv[2]) || 200;
-const MAX_ROUNDS = 40;
+const RUNS = Number(process.argv[2]) || 60;
+const DT = 1 / 30;
+const MAX_TIME = 180;
 
-function member(id: string, uid: number, level: number, x: number, z: number): CUnit {
-  const d = getUnit(id);
-  const st = statsAt(id, level);
-  return {
-    uid, defId: id, memberId: id, name: d.name, team: 'player', x, z,
-    hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def, mov: st.mov, spd: st.spd, energy: st.energy, maxEnergy: st.energy,
-    element: d.element, resist: d.resist ?? {}, basic: d.basic ?? 'golpe',
-    abilities: [...d.abilities, ...(d.learns ?? []).filter((l) => l.level <= level).map((l) => l.ability)],
-    cooldowns: {}, statuses: [], moved: false, acted: false, level, boss: false, xp: 0, coins: 0, drops: [],
-  };
-}
-
-/** Objetos como los de la arena: algunos en espejo y un barril. */
-function props(): { x: number; z: number; kind: PropKind }[] {
-  const kinds: PropKind[] = ['barril', 'arbol', 'roca', 'cerca'];
-  const out: { x: number; z: number; kind: PropKind }[] = [];
-  let tries = 0;
-  while (out.length < 6 && tries++ < 200) {
-    const x = Math.floor(Math.random() * 11), z = 4 + Math.floor(Math.random() * 3);
-    if (out.some((p) => Math.abs(p.x - x) <= 1 && Math.abs(p.z - z) <= 1)) continue;
-    const kind = kinds[(out.length / 2) % kinds.length];
-    out.push({ x, z, kind }, { x: 10 - x, z: 10 - z, kind });
-  }
+/** Nivel con el que el jugador llega a cada pelea, y lo que ya sabe para entonces. */
+function kit(level: number): string[] {
+  const out = ['secuencia'];
+  if (level >= 2) out.push('idea_brillante');
+  if (level >= 3) out.push('repaso');
   return out;
 }
 
-function fight(party: [string, number][], foes: string[], level: number) {
-  let uid = 1;
-  const units: CUnit[] = party.map(([id, lv], i) => member(id, uid++, lv, 4 + i, 9));
-  foes.forEach((id, i) => units.push(makeEnemy(id, uid++, 3 + i * 2, 1, level)));
-  const s: CombatState = {
-    units, zone: { x0: 0, z0: 0, x1: 10, z1: 10 },
-    grid: { walkable: () => true, cost: () => 1, effect: () => null, blocksLine: () => false },
-    round: 1, phase: 0, witnessed: new Set(),
-  };
-  setupTerrain(s, props());
-  buildQueue(s);
-  startPhase(s);
-  let guard = 0;
-  while (!s.over && s.round <= MAX_ROUNDS && guard++ < 5000) {
-    const u = activeUnit(s);
-    if (u && !u.acted) {
-      const plan = planFor(s, u);
-      if (plan.move) moveUnit(s, u, plan.move[0], plan.move[1]);
-      if (plan.ability && plan.target) useAbility(s, u, plan.ability, plan.target[0], plan.target[1]);
-      else if (plan.concentrate) concentrate(u);
+function bot(sim: Sim, skill: number, memo: { dodgeT: number; lx: number; lz: number; stuck: number; side: number }): Intent {
+  const p = sim.player;
+  const foes = sim.enemies();
+  const target = foes.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+  memo.dodgeT -= DT;
+  // Esquivar: si un golpe enemigo está por caer y lo ve a tiempo
+  const danger = sim.strikes.some((s) => s.team === 'enemy' && s.power > 0 && s.t < 0.25 && s.t > 0)
+    || sim.projectiles.some((pr) => pr.team === 'enemy' && Math.hypot(pr.x - p.x, pr.z - p.z) < 1.6)
+    || (sim.trace !== null && sim.trace.step >= sim.trace.def.tiles.length);
+  if (danger && memo.dodgeT <= 0) {
+    memo.dodgeT = 0.6;
+    if (Math.random() < skill) {
+      const away = target ? Math.atan2(p.x - target.x, p.z - target.z) + (Math.random() - 0.5) : Math.random() * 6;
+      return { mx: Math.sin(away), mz: Math.cos(away), dash: true };
     }
-    if (!s.over) endPhase(s);
   }
-  const mine = s.units.filter((u) => u.team === 'player');
-  return {
-    win: s.over === 'win', rounds: s.round,
-    hpLeft: mine.reduce((a, u) => a + u.hp, 0) / mine.reduce((a, u) => a + u.maxHp, 0),
-    downed: mine.filter((u) => u.hp <= 0).length,
-    timeout: !s.over, alive: alive(s).length,
-  };
+  if (!target) return { mx: 0, mz: 0 };
+  const d = Math.hypot(target.x - p.x, target.z - p.z);
+  const dir = Math.atan2(target.x - p.x, target.z - p.z);
+  if (sim.ult >= 100) sim.ultimate(Math.random() < 0.7 ? 1.6 : 0.7);
+  // Curarse con poca vida
+  const heal = sim.skills.indexOf('repaso');
+  if (heal >= 0 && p.hp < p.maxHp * 0.4 && sim.canUse('repaso')) return { mx: 0, mz: 0, skill: heal };
+  const ranged = sim.skills.indexOf('idea_brillante');
+  if (ranged >= 0 && d > 2 && d < 4 && sim.canUse('idea_brillante')) return { mx: 0, mz: 0, skill: ranged, aim: dir };
+  if (d > 1.3) {
+    // Si no avanza (un árbol, el agua), rodea el obstáculo por un costado un rato
+    memo.stuck = Math.hypot(p.x - memo.lx, p.z - memo.lz) < 0.02 ? memo.stuck + DT : Math.max(0, memo.stuck - DT * 0.5);
+    memo.lx = p.x; memo.lz = p.z;
+    const a = memo.stuck > 0.3 ? dir + memo.side * 1.4 : dir;
+    if (memo.stuck > 1.2) { memo.stuck = 0; memo.side *= -1; }
+    return { mx: Math.sin(a), mz: Math.cos(a) };
+  }
+  const seq = sim.skills.indexOf('secuencia');
+  if (seq >= 0 && sim.canUse('secuencia') && Math.random() < 0.3) return { mx: 0, mz: 0, skill: seq, aim: dir };
+  return { mx: 0, mz: 0, attack: true, aim: dir };
+}
+
+function fight(map: MapDef, e: Extract<EntityDef, { kind: 'enemy' }>, skill: number) {
+  const walk = (x: number, z: number) => tileInfo(map.rows[z]?.[x] ?? 'x').walk;
+  const sim = new Sim({ walkable: walk });
+  const lv = e.boss ? e.level : e.level;
+  const st = statsAt('yo', lv);
+  // El jugador arranca a unas casillas del grupo
+  let sx = e.x, sz = e.z + 4;
+  for (const [dx, dz] of [[0, 4], [0, -4], [4, 0], [-4, 0], [3, 3], [-3, 3]]) if (walk(e.x + dx, e.z + dz)) { sx = e.x + dx; sz = e.z + dz; break; }
+  sim.addPlayer('yo', sx, sz, { hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd, energy: st.energy, maxEnergy: st.energy, level: lv }, kit(lv));
+  // Repartidos como en el mapa (cada uno en una casilla caminable cerca del centro del grupo)
+  const spread = e.spread ?? 1;
+  e.group.forEach((id, i) => {
+    let x = e.x, z = e.z;
+    for (let k = 0; k < 20 && i > 0; k++) { const tx = e.x + (Math.random() - 0.5) * spread * 2, tz = e.z + (Math.random() - 0.5) * spread * 2; if (walk(Math.round(tx), Math.round(tz))) { x = tx; z = tz; break; } }
+    sim.addEnemy(id, x, z, e.level);
+  });
+  const memo = { dodgeT: 0, lx: 0, lz: 0, stuck: 0, side: 1 };
+  let t = 0, hits = 0;
+  while (t < MAX_TIME && !sim.player.dead && sim.enemies().length) {
+    sim.step(DT, bot(sim, skill, memo));
+    for (const ev of sim.drain()) {
+      if (ev.type === 'damage' && ev.id === sim.player.id) hits++;
+      // El examen del jefe: acierta con la misma probabilidad que la habilidad del jugador
+      if (ev.type === 'exam') {
+        // Como en el juego: se repite hasta acertar (a la tercera, el escudo cae igual)
+        let ok = false;
+        for (let k = 0; k < 3 && !ok; k++) { ok = Math.random() < 0.5 + skill * 0.4; sim.examResult(ev.id, ok); }
+        if (!ok) sim.examResult(ev.id, true);
+      }
+    }
+    t += DT;
+  }
+  return { win: !sim.player.dead && !sim.enemies().length, t, hp: sim.player.hp / sim.player.maxHp, hits, timeout: t >= MAX_TIME };
 }
 
 let bad = 0;
-console.log(`Simulación: ${RUNS} peleas por encuentro (IA contra IA, sin QTE)\n`);
-for (const f of FIELDS) for (const m of f.maps) {
-  // Reclutas disponibles: los que algún PNJ del mapa recluta (simplificación de la etapa 1)
-  const recruits = m.entities.flatMap((e) => (e.kind === 'npc' ? e.talks.flatMap((t) => (t.actions ?? []).flatMap((a) => ('recruit' in a ? [a.recruit] : []))) : []));
-  for (const e of m.entities) {
-    if (e.kind !== 'enemy') continue;
-    const lv = e.level;
-    const party: [string, number][] = [['yo', lv], ...recruits.map((id) => [id, lv] as [string, number])];
-    let wins = 0, rounds = 0, hp = 0, downed = 0, timeouts = 0;
+console.log(`Simulación en tiempo real: ${RUNS} peleas por grupo y por tipo de jugador\n`);
+for (const f of FIELDS) for (const m of f.maps) for (const e of m.entities) {
+  if (e.kind !== 'enemy') continue;
+  console.log(`${f.id}/${m.id} · ${e.id} (nv ${e.level}${e.boss ? ', jefe' : ''}): ${e.group.join(', ')}`);
+  for (const [who, skill] of [['novato', 0.25], ['hábil', 0.75]] as const) {
+    let wins = 0, time = 0, hp = 0, hits = 0, timeouts = 0;
     for (let i = 0; i < RUNS; i++) {
-      const r = fight(party, e.group, lv);
-      if (r.win) { wins++; hp += r.hpLeft; }
-      rounds += r.rounds; downed += r.downed;
+      const r = fight(m, e, skill);
+      if (r.win) { wins++; hp += r.hp; }
+      time += r.t; hits += r.hits;
       if (r.timeout) timeouts++;
     }
-    const wr = wins / RUNS;
-    // Rango deseado: las peleas comunes casi siempre se ganan; los jefes, la mayoría de las veces pero con esfuerzo
-    const [lo, hi] = e.boss ? [0.55, 0.95] : [0.85, 1];
-    const ok = wr >= lo && wr <= hi && timeouts < RUNS * 0.05;
+    const wr = wins / RUNS, avgT = time / RUNS;
+    // Esperado: el novato gana casi siempre las comunes y la mayoría de las veces al jefe; nada dura demasiado
+    const [lo, maxT] = e.boss ? (who === 'novato' ? [0.5, 150] : [0.85, 120]) : (who === 'novato' ? [0.85, 60] : [0.93, 45]);
+    // Se tolera que el bot se trabe alguna vez (un humano no se queda contra un árbol)
+    const ok = wr >= lo - timeouts / RUNS && avgT <= maxT && timeouts <= RUNS * 0.05;
     if (!ok) bad++;
-    console.log(`${ok ? '✓' : '✗'} ${f.id}/${m.id} · ${e.id} (nv ${lv}${e.boss ? ', jefe' : ''}) vs ${e.group.join(', ')} con ${party.map(([id]) => id).join(' + ')}`);
-    console.log(`    victorias ${(wr * 100).toFixed(0)} % (esperado ${Math.round(lo * 100)}-${Math.round(hi * 100)} %) · rondas ${(rounds / RUNS).toFixed(1)} · vida al ganar ${wins ? ((hp / wins) * 100).toFixed(0) : '-'} % · caídos ${(downed / RUNS).toFixed(2)} · sin terminar ${timeouts}`);
+    console.log(`  ${ok ? '✓' : '✗'} ${who.padEnd(6)} victorias ${(wr * 100).toFixed(0).padStart(3)} % (mín. ${Math.round(lo * 100)} %) · ${avgT.toFixed(0)} s (máx. ${maxT}) · vida al ganar ${wins ? Math.round((hp / wins) * 100) : '-'} % · golpes recibidos ${(hits / RUNS).toFixed(1)}${timeouts ? ` · sin terminar ${timeouts}` : ''}`);
   }
 }
-if (bad) { console.log(`\n${bad} encuentro(s) fuera de rango.`); process.exit(1); }
+if (bad) { console.log(`\n${bad} caso(s) fuera de rango.`); process.exit(1); }
 console.log('\nTodo dentro de rango.');

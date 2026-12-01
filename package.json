@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate.ts",
+    "validate:cpp": "tsx scripts/validate.ts --cpp",
     "simulate": "tsx scripts/simulate.ts",
     "gen-icon": "tsx scripts/gen-icon.ts"
   },

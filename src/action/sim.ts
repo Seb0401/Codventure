@@ -1,0 +1,657 @@
+// Simulación del combate en tiempo real. Pura: sin render ni DOM (la vista la dibuja, scripts/simulate.ts la juega
+// sola). Todo se mide en casillas y segundos. El protagonista pelea solo; los enemigos tienen IA por comportamiento.
+//
+// Ritmo: los enemigos ANUNCIAN cada golpe (marca roja en el suelo) antes de darlo, y el jugador puede esquivar con
+// invulnerabilidad breve. Así el combate se juega mirando y moviéndose, también en el celular.
+import { getAbility, getUnit } from '../data/registry';
+import type { AbilityDef, TraceDef } from '../data/types';
+import { rand } from '../game/rng';
+
+export interface Grid { walkable(x: number, z: number): boolean }
+
+export type Team = 'player' | 'enemy';
+export type Behavior = 'melee' | 'ranged' | 'boss';
+
+export interface Body {
+  id: number;
+  defId: string;
+  team: Team;
+  name: string;
+  x: number;
+  z: number;
+  r: number;
+  /** Ángulo hacia donde mira (radianes, 0 = +z). */
+  face: number;
+  hp: number;
+  maxHp: number;
+  atk: number;
+  def: number;
+  speed: number;
+  level: number;
+  boss: boolean;
+  energy: number;
+  maxEnergy: number;
+  /** Enfriamientos por habilidad (segundos). */
+  cd: Record<string, number>;
+  /** Invulnerable (esquiva, examen del jefe). */
+  inv: number;
+  stun: number;
+  slow: number;
+  burn: number;
+  /** Empuje que se va frenando. */
+  kx: number;
+  kz: number;
+  /** Destello al recibir un golpe (la vista lo usa). */
+  flash: number;
+  dead: boolean;
+  // ----- Enemigos -----
+  behavior?: Behavior;
+  home?: [number, number];
+  aggro?: boolean;
+  /** Acción en curso: preparar un golpe (windup) o recuperarse. */
+  act?: { kind: 'windup' | 'recover' | 'trace'; t: number; ability?: string };
+  /** Fases de jefe ya disparadas. */
+  phaseIdx?: number;
+  /** Rotación de patrones del jefe. */
+  pattern?: number;
+  xp: number;
+  coins: number;
+  drops: { item: string; chance: number }[];
+  wander?: { x: number; z: number; t: number };
+}
+
+/** Golpe pendiente: se ve en el suelo mientras `t` > 0 y pega al llegar a 0. */
+export interface Strike {
+  id: number;
+  team: Team;
+  owner: number;
+  shape: 'circle' | 'arc' | 'line' | 'tiles';
+  x: number;
+  z: number;
+  r: number;
+  /** Arco: dirección y apertura. Línea: dirección y largo (r es el ancho). */
+  dir?: number;
+  arc?: number;
+  len?: number;
+  tiles?: [number, number][];
+  power: number;
+  t: number;
+  total: number;
+  color: string;
+  ability?: string;
+  /** Golpes del jugador: no se dibuja el aviso (salen al instante). */
+  quiet?: boolean;
+  /** Empuje al pegar. */
+  push?: number;
+  status?: AbilityDef['status'];
+  /** Multiplicador del golpe (combo, Definitiva). */
+  mult?: number;
+}
+
+export interface Projectile {
+  id: number;
+  team: Team;
+  owner: number;
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  r: number;
+  life: number;
+  power: number;
+  color: string;
+  /** Al chocar, explota en un área de este radio. */
+  blast?: number;
+  ability?: string;
+}
+
+export interface Pickup { id: number; x: number; z: number; kind: 'xp' | 'coin' | 'item'; value: number; item?: string; t: number }
+
+/** Trazado en vivo: el jefe ejecuta el código de su ataque y las casillas se encienden en orden. */
+export interface TraceRun { owner: number; def: TraceDef; ox: number; oz: number; step: number; t: number; marked: [number, number][] }
+
+export type SimEvent =
+  | { type: 'damage'; id: number; amount: number; crit: boolean; mult: number }
+  | { type: 'heal'; id: number; amount: number }
+  | { type: 'death'; id: number }
+  | { type: 'dodge'; id: number }
+  | { type: 'cast'; id: number; name: string; color: string }
+  | { type: 'swing'; id: number; dir: number; color: string; step: number }
+  | { type: 'boom'; x: number; z: number; r: number; color: string }
+  | { type: 'status'; id: number; text: string; color: string }
+  | { type: 'pickup'; kind: Pickup['kind']; value: number; item?: string }
+  | { type: 'phase'; id: number; name: string; text: string; arena?: { sky: string; fog: string; light: string } }
+  /** El jefe pide examen: la aventura pausa y pregunta, y llama a examResult. */
+  | { type: 'exam'; id: number }
+  | { type: 'trace'; id: number; def: TraceDef }
+  | { type: 'traceStep'; line: number }
+  | { type: 'summon'; id: number }
+  | { type: 'ultReady' };
+
+/** Lo que el jugador quiere hacer en este cuadro. */
+export interface Intent {
+  mx: number;
+  mz: number;
+  /** Hacia dónde apunta (si falta, hacia donde mira o al enemigo más cercano). */
+  aim?: number;
+  attack?: boolean;
+  dash?: boolean;
+  skill?: number;
+}
+
+// ----- Constantes de ritmo -----
+const COMBO_WINDOW = 0.65;
+const ATTACK_CD = 0.3;
+const DASH_TIME = 0.18;
+const DASH_SPEED = 10;
+const DASH_CD = 0.65;
+const DASH_INV = 0.32;
+const ENERGY_REGEN = 1.1;
+const AGGRO = 6;
+const LEASH = 11;
+/** El jugador recibe menos daño que en los datos (en tiempo real se reciben más golpes). */
+const HURT_PLAYER = 0.55;
+/** Los enemigos aguantan más (se les pega seguido). */
+const ENEMY_HP = 3;
+const BOSS_HP = 14;
+
+export const speedOf = (spd: number, enemy: boolean) => (3.1 + spd * 0.12) * (enemy ? 0.72 : 1);
+/** Enfriamiento en segundos de una habilidad (los datos lo dan en rondas). */
+export const cooldownOf = (a: AbilityDef) => 1.2 + a.cooldown * 1.6;
+
+let nextId = 1;
+const uid = () => nextId++;
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+
+export class Sim {
+  bodies: Body[] = [];
+  strikes: Strike[] = [];
+  projectiles: Projectile[] = [];
+  pickups: Pickup[] = [];
+  trace: TraceRun | null = null;
+  events: SimEvent[] = [];
+  player!: Body;
+  /** Habilidades del jugador por botón (sin el golpe básico). */
+  skills: string[] = [];
+  basic = 'golpe';
+  /** Barra de Definitiva (0-100). */
+  ult = 0;
+  combo = { step: 0, t: 0, cd: 0 };
+  dash = { t: 0, cd: 0, dx: 0, dz: 0 };
+  /** Pausa (examen, Definitiva, diálogo). */
+  paused = false;
+  /** Golpe congelado (hitstop): unos milisegundos de pausa al pegar fuerte. */
+  hitstop = 0;
+  time = 0;
+
+  constructor(public grid: Grid) {}
+
+  // ----- Cuerpos -----
+
+  addPlayer(defId: string, x: number, z: number, st: { hp: number; maxHp: number; atk: number; def: number; spd: number; energy: number; maxEnergy: number; level: number }, abilities: string[]) {
+    const d = getUnit(defId);
+    this.basic = d.basic ?? 'golpe';
+    this.skills = abilities.filter((a) => a !== this.basic).slice(0, 3);
+    this.player = {
+      id: uid(), defId, team: 'player', name: d.name, x, z, r: 0.32, face: 0, hp: st.hp, maxHp: st.maxHp, atk: st.atk, def: st.def,
+      speed: speedOf(st.spd, false), level: st.level, boss: false, energy: st.energy, maxEnergy: st.maxEnergy, cd: {},
+      inv: 0, stun: 0, slow: 0, burn: 0, kx: 0, kz: 0, flash: 0, dead: false, xp: 0, coins: 0, drops: [],
+    };
+    this.bodies.push(this.player);
+    return this.player;
+  }
+
+  addEnemy(defId: string, x: number, z: number, level: number): Body {
+    const d = getUnit(defId);
+    const g = d.growth ?? {};
+    const k = level - 1;
+    // En tiempo real los enemigos aguantan un poco más (se les pega seguido)
+    const hp = Math.round((d.stats.hp + (g.hp ?? d.stats.hp * 0.1) * k) * (d.boss ? BOSS_HP : ENEMY_HP));
+    const ranged = d.abilities.some((id) => getAbility(id).range >= 3);
+    const b: Body = {
+      id: uid(), defId, team: 'enemy', name: d.name, x, z, r: d.boss ? 0.8 : 0.36, face: 0,
+      hp, maxHp: hp, atk: Math.round(d.stats.atk + (g.atk ?? 1) * k), def: Math.round(d.stats.def + (g.def ?? 0.5) * k),
+      speed: speedOf(d.stats.spd, true) * (d.boss ? 0.85 : 1), level, boss: !!d.boss, energy: 99, maxEnergy: 99, cd: {},
+      inv: 0, stun: 0, slow: 0, burn: 0, kx: 0, kz: 0, flash: 0, dead: false,
+      behavior: d.boss ? 'boss' : ranged ? 'ranged' : 'melee', home: [x, z], aggro: !!d.boss,
+      xp: Math.round((d.xp ?? 10) * (1 + k * 0.25)), coins: Math.round((d.coins ?? 3) * (1 + k * 0.2)), drops: d.drops ?? [],
+    };
+    // Que no empiecen todos atacando a la vez
+    for (const a of d.abilities) b.cd[a] = 0.5 + rand() * 1.5;
+    this.bodies.push(b);
+    return b;
+  }
+
+  enemies() { return this.bodies.filter((b) => b.team === 'enemy' && !b.dead); }
+  /** ¿Hay enemigos peleando (persiguiendo al jugador)? */
+  inCombat() { return this.enemies().some((e) => e.aggro); }
+
+  // ----- Movimiento y colisiones -----
+
+  private free(x: number, z: number, r: number) {
+    for (const [dx, dz] of [[r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) {
+      if (!this.grid.walkable(Math.round(x + dx), Math.round(z + dz))) return false;
+    }
+    return true;
+  }
+
+  /** Mueve con deslizamiento contra paredes (primero x, después z). */
+  private move(b: Body, dx: number, dz: number) {
+    if (this.free(b.x + dx, b.z, b.r)) b.x += dx;
+    if (this.free(b.x, b.z + dz, b.r)) b.z += dz;
+  }
+
+  /** Separa los cuerpos que se encimaron. */
+  private separate() {
+    const list = this.bodies.filter((b) => !b.dead);
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      const d = dist(a, b), min = a.r + b.r;
+      if (d >= min || d === 0) continue;
+      const push = (min - d) / 2, nx = (b.x - a.x) / d, nz = (b.z - a.z) / d;
+      // El jefe no se deja empujar
+      const wa = a.boss ? 0 : b.boss ? 2 : 1, wb = b.boss ? 0 : a.boss ? 2 : 1;
+      this.move(a, -nx * push * wa, -nz * push * wa);
+      this.move(b, nx * push * wb, nz * push * wb);
+    }
+  }
+
+  // ----- Daño -----
+
+  private damage(target: Body, from: Body | null, power: number, mult = 1, ability?: string) {
+    if (target.dead) return;
+    if (target.inv > 0) { if (target.team === 'player') this.events.push({ type: 'dodge', id: target.id }); return; }
+    const a = ability ? getAbility(ability) : null;
+    const resist = a ? (getUnit(target.defId).resist?.[a.element] ?? 1) : 1;
+    const crit = rand() < (a?.critChance ?? 0.06);
+    const atk = from ? from.atk : 6;
+    const raw = (atk + power) * (30 / (30 + target.def)) * (0.9 + rand() * 0.2) * resist * mult * (crit ? 1.5 : 1) * (target.team === 'player' ? HURT_PLAYER : 1);
+    const amount = Math.max(1, Math.round(raw));
+    target.hp = Math.max(0, target.hp - amount);
+    target.flash = 0.18;
+    this.events.push({ type: 'damage', id: target.id, amount, crit, mult: resist });
+    // Empuje desde quien pega
+    if (from) {
+      const d = Math.max(0.01, dist(from, target));
+      const k = target.boss ? 0.6 : target.team === 'player' ? 3.2 : 4.5;
+      target.kx += ((target.x - from.x) / d) * k;
+      target.kz += ((target.z - from.z) / d) * k;
+    }
+    if (target.team === 'enemy') {
+      target.aggro = true;
+      this.ult = Math.min(100, this.ult + (crit ? 6 : 3.5));
+      if (crit || amount >= target.maxHp * 0.25) this.hitstop = 0.06;
+      // Interrumpe la preparación de un golpe si le pegan fuerte (no a los jefes)
+      if (!target.boss && target.act?.kind === 'windup' && amount >= target.maxHp * 0.3) { target.act = { kind: 'recover', t: 0.4 }; target.stun = 0.3; }
+    }
+    if (target.hp <= 0) this.kill(target);
+    else if (target.boss) this.checkPhase(target);
+  }
+
+  private applyStatus(t: Body, st: NonNullable<AbilityDef['status']>[number]) {
+    if (t.dead || rand() > (st.chance ?? 1)) return;
+    const secs = st.turns * 1.2;
+    if (st.id === 'aturdido') { t.stun = Math.max(t.stun, Math.min(1.2, secs * 0.6)); this.events.push({ type: 'status', id: t.id, text: 'Aturdido', color: '#f5f542' }); }
+    else if (st.id === 'ralentizado' || st.id === 'confundido') { t.slow = Math.max(t.slow, secs); this.events.push({ type: 'status', id: t.id, text: st.id === 'confundido' ? 'Confundido' : 'Lento', color: '#c23cff' }); }
+    else if (st.id === 'quemado') { t.burn = Math.max(t.burn, secs); this.events.push({ type: 'status', id: t.id, text: 'Quemado', color: '#ff7a3d' }); }
+  }
+
+  private kill(b: Body) {
+    b.dead = true;
+    b.act = undefined;
+    this.events.push({ type: 'death', id: b.id });
+    if (b.team !== 'enemy') return;
+    this.ult = Math.min(100, this.ult + 8);
+    // Botín: orbes de EXP y monedas que vuelan al jugador
+    const n = Math.max(1, Math.min(6, Math.round(b.xp / 8)));
+    for (let i = 0; i < n; i++) this.pickups.push({ id: uid(), x: b.x + (rand() - 0.5), z: b.z + (rand() - 0.5), kind: 'xp', value: Math.round(b.xp / n), t: 0 });
+    if (b.coins) this.pickups.push({ id: uid(), x: b.x, z: b.z, kind: 'coin', value: b.coins, t: 0 });
+    for (const d of b.drops) if (rand() < d.chance) this.pickups.push({ id: uid(), x: b.x, z: b.z, kind: 'item', value: 1, item: d.item, t: 0 });
+    // Los secuaces de un jefe caído se desvanecen
+    for (const o of this.enemies()) if (o.home && b.boss && o.id !== b.id) { o.dead = true; this.events.push({ type: 'death', id: o.id }); }
+  }
+
+  // ----- Jefes: fases, examen y trazado -----
+
+  private checkPhase(b: Body) {
+    const idx = b.phaseIdx ?? 0;
+    const ph = getUnit(b.defId).phases?.[idx];
+    if (!ph || b.hp > b.maxHp * ph.atHp) return;
+    b.phaseIdx = idx + 1;
+    b.inv = 999;      // invulnerable hasta aprobar el examen
+    b.act = undefined;
+    this.strikes = this.strikes.filter((s) => s.owner !== b.id);
+    this.trace = null;
+    this.events.push({ type: 'phase', id: b.id, name: ph.name, text: ph.text, arena: ph.arena });
+    if (getUnit(b.defId).exam?.length) this.events.push({ type: 'exam', id: b.id });
+    else this.examResult(b.id, true);
+  }
+
+  /** Resultado del examen del jefe: aprobado, queda aturdido y pierde vida; si no, sigue invulnerable (se repite). */
+  examResult(id: number, ok: boolean) {
+    const b = this.bodies.find((x) => x.id === id);
+    if (!b || b.dead) return;
+    const ph = getUnit(b.defId).phases?.[(b.phaseIdx ?? 1) - 1];
+    if (ok) {
+      b.inv = 0;
+      b.stun = 3;
+      b.flash = 0.3;
+      b.hp = Math.max(1, b.hp - Math.round(b.maxHp * 0.08));
+      this.events.push({ type: 'status', id: b.id, text: '¡Examen aprobado!', color: '#ffd23d' });
+      for (const sid of ph?.summon ?? []) {
+        const e = this.addEnemy(sid, b.x + (rand() - 0.5) * 3, b.z + (rand() - 0.5) * 3, Math.max(1, b.level - 1));
+        e.aggro = true; e.xp = Math.round(e.xp / 2); e.coins = 0; e.drops = [];
+        this.events.push({ type: 'summon', id: e.id });
+      }
+    } else {
+      // Costo pequeño: el jefe pega una onda y el examen se repite
+      this.damage(this.player, b, 4);
+      this.events.push({ type: 'status', id: b.id, text: 'Sigue invulnerable', color: '#ff5d6c' });
+    }
+  }
+
+  private startTrace(b: Body, def: TraceDef) {
+    const ox = Math.round(b.x), oz = Math.round(b.z);
+    b.act = { kind: 'trace', t: 0 };
+    this.trace = { owner: b.id, def, ox, oz, step: 0, t: 0.9, marked: [] };
+    this.events.push({ type: 'trace', id: b.id, def }, { type: 'cast', id: b.id, name: def.name, color: '#c23cff' });
+  }
+
+  private tickTrace(dt: number) {
+    const tr = this.trace;
+    if (!tr) return;
+    const b = this.bodies.find((x) => x.id === tr.owner);
+    if (!b || b.dead) { this.trace = null; return; }
+    tr.t -= dt;
+    if (tr.t > 0) return;
+    if (tr.step < tr.def.tiles.length) {
+      // Cada golpe del código enciende su casilla (avisa la línea donde va)
+      const [dx, dz] = tr.def.tiles[tr.step];
+      tr.marked.push([tr.ox + dx, tr.oz + dz]);
+      this.events.push({ type: 'traceStep', line: tr.step });
+      tr.step++;
+      tr.t = 0.42;
+      if (tr.step === tr.def.tiles.length) tr.t = 0.95;
+      return;
+    }
+    // Termina el programa: todas las casillas marcadas explotan a la vez
+    this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'tiles', x: tr.ox, z: tr.oz, r: 0.5, tiles: tr.marked, power: tr.def.power, t: 0, total: 0, color: '#c23cff' });
+    for (const [x, z] of tr.marked) this.events.push({ type: 'boom', x, z, r: 0.6, color: '#c23cff' });
+    this.trace = null;
+    b.act = { kind: 'recover', t: 0.8 };
+  }
+
+  // ----- IA de enemigos -----
+
+  private ai(b: Body, dt: number) {
+    const p = this.player;
+    const d = dist(b, p);
+    if (!b.aggro && !p.dead && d < AGGRO) b.aggro = true;
+    if (b.aggro && !b.boss && b.home && dist(b, { x: b.home[0], z: b.home[1] }) > LEASH) b.aggro = false;
+    const spd = b.speed * (b.slow > 0 ? 0.55 : 1) * dt;
+    if (b.act) {
+      b.act.t -= dt;
+      if (b.act.kind === 'trace') return;
+      if (b.act.t <= 0) b.act = b.act.kind === 'windup' ? { kind: 'recover', t: b.boss ? 0.5 : 0.65 } : undefined;
+      return;
+    }
+    if (!b.aggro || p.dead) {
+      // Pasea cerca de su casa
+      if (!b.wander || b.wander.t <= 0) b.wander = { x: (b.home?.[0] ?? b.x) + (rand() - 0.5) * 4, z: (b.home?.[1] ?? b.z) + (rand() - 0.5) * 4, t: 2 + rand() * 3 };
+      b.wander.t -= dt;
+      const wd = dist(b, b.wander);
+      if (wd > 0.2) { b.face = Math.atan2(b.wander.x - b.x, b.wander.z - b.z); this.move(b, Math.sin(b.face) * spd * 0.4, Math.cos(b.face) * spd * 0.4); }
+      return;
+    }
+    b.face = Math.atan2(p.x - b.x, p.z - b.z);
+    const abilities = getUnit(b.defId).abilities.filter((id) => (b.cd[id] ?? 0) <= 0);
+    if (b.behavior === 'boss') return this.bossAi(b, d, spd, abilities);
+    const ready = abilities.map((id) => getAbility(id)).sort((x, y) => y.power - x.power)
+      .find((a) => d <= (a.range >= 3 ? a.range + 0.5 : a.shape === 'around' ? (a.area ?? 1) + 0.6 : 1.25 + b.r));
+    if (ready) return this.enemyCast(b, ready);
+    // Acercarse (los de distancia se quedan a unas 3,5 casillas)
+    const want = b.behavior === 'ranged' ? 3.5 : 0.9 + b.r;
+    if (d > want) this.move(b, Math.sin(b.face) * spd, Math.cos(b.face) * spd);
+    else if (b.behavior === 'ranged' && d < want - 1) this.move(b, -Math.sin(b.face) * spd, -Math.cos(b.face) * spd);
+  }
+
+  private bossAi(b: Body, d: number, spd: number, ready: string[]) {
+    const traces = getUnit(b.defId).traces ?? [];
+    // Rotación: dos ataques normales y un trazado
+    b.pattern ??= 0;
+    if (traces.length && b.pattern % 3 === 2 && (b.cd.trace ?? 0) <= 0) {
+      b.pattern++;
+      b.cd.trace = 5;
+      return this.startTrace(b, traces[Math.floor(rand() * traces.length)]);
+    }
+    const a = ready.map((id) => getAbility(id)).find((x) => d <= (x.shape === 'around' ? (x.area ?? 1) + 1.4 : x.range + 1.2));
+    if (a) { b.pattern++; return this.enemyCast(b, a); }
+    if (d > 1.6) this.move(b, Math.sin(b.face) * spd, Math.cos(b.face) * spd);
+  }
+
+  /** El enemigo prepara su golpe: queda marcado en el suelo y pega al terminar la preparación. */
+  private enemyCast(b: Body, a: AbilityDef) {
+    const windup = b.boss ? 0.85 : 0.6;
+    b.cd[a.id] = cooldownOf(a) + (b.boss ? 0 : b.behavior === 'ranged' ? 2.4 : 0.6);
+    b.act = { kind: 'windup', t: windup, ability: a.id };
+    const color = a.color ?? '#ff5d6c';
+    const p = this.player;
+    if (a.range >= 3 && a.shape === 'single') {
+      // Disparo: avisa la línea y después sale el proyectil
+      this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'line', x: b.x, z: b.z, r: 0.35, dir: b.face, len: a.range + 1, power: 0, t: windup, total: windup, color, ability: a.id });
+      this.later(windup, () => {
+        if (b.dead || b.stun > 0) return;
+        const dir = Math.atan2(p.x - b.x, p.z - b.z);
+        this.projectiles.push({ id: uid(), team: 'enemy', owner: b.id, x: b.x, z: b.z, vx: Math.sin(dir) * 5.5, vz: Math.cos(dir) * 5.5, r: 0.22, life: 1.4, power: a.power, color, ability: a.id });
+      });
+    } else if (a.shape === 'around') {
+      this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'circle', x: b.x, z: b.z, r: (a.area ?? 1) + (b.boss ? 1.1 : 0.6), power: a.power * (a.hits ?? 1), t: windup, total: windup, color, ability: a.id, status: a.status, push: 1 });
+    } else if (a.shape === 'line') {
+      this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'line', x: b.x, z: b.z, r: 0.5, dir: b.face, len: a.range + 0.5, power: a.power, t: windup, total: windup, color, ability: a.id, status: a.status });
+    } else {
+      this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'arc', x: b.x, z: b.z, r: 1.35 + b.r, dir: b.face, arc: 1.9, power: a.power * (a.hits ?? 1), t: windup, total: windup, color, ability: a.id, status: a.status });
+    }
+    this.events.push({ type: 'cast', id: b.id, name: a.name, color });
+  }
+
+  private timers: { t: number; fn: () => void }[] = [];
+  private later(t: number, fn: () => void) { this.timers.push({ t, fn }); }
+
+  // ----- Jugador -----
+
+  /** Hacia dónde apuntar: el enemigo más cercano delante (ayuda en el celular) o hacia donde mira. */
+  autoAim(range = 3): number {
+    const p = this.player;
+    let best: Body | null = null, bd = Infinity;
+    for (const e of this.enemies()) {
+      const d = dist(p, e);
+      if (d > range) continue;
+      const off = Math.abs(wrap(Math.atan2(e.x - p.x, e.z - p.z) - p.face));
+      const score = d + off * 1.2;
+      if (score < bd) { bd = score; best = e; }
+    }
+    return best ? Math.atan2(best.x - p.x, best.z - p.z) : p.face;
+  }
+
+  private playerTick(dt: number, i: Intent) {
+    const p = this.player;
+    if (p.dead) return;
+    this.combo.cd -= dt; this.combo.t -= dt; this.dash.cd -= dt;
+    if (this.combo.t <= 0) this.combo.step = 0;
+    p.energy = Math.min(p.maxEnergy, p.energy + dt / ENERGY_REGEN);
+    if (p.stun > 0) return;
+    // Esquiva: un salto corto con invulnerabilidad
+    if (this.dash.t > 0) {
+      this.dash.t -= dt;
+      this.move(p, this.dash.dx * DASH_SPEED * dt, this.dash.dz * DASH_SPEED * dt);
+      return;
+    }
+    const len = Math.hypot(i.mx, i.mz);
+    if (i.dash && this.dash.cd <= 0) {
+      const dir = len > 0.1 ? Math.atan2(i.mx, i.mz) : p.face;
+      this.dash = { t: DASH_TIME, cd: DASH_CD, dx: Math.sin(dir), dz: Math.cos(dir) };
+      p.inv = Math.max(p.inv, DASH_INV);
+      p.face = dir;
+      return;
+    }
+    if (i.attack && this.combo.cd <= 0) return this.basicAttack(i.aim);
+    if (i.skill !== undefined) { const id = this.skills[i.skill]; if (id) this.useSkill(id, i.aim); }
+    if (len > 0.1) {
+      const k = Math.min(1, len) * p.speed * (p.slow > 0 ? 0.6 : 1) * dt * (this.combo.t > 0.35 ? 0.4 : 1);
+      p.face = Math.atan2(i.mx, i.mz);
+      this.move(p, (i.mx / len) * k, (i.mz / len) * k);
+    }
+  }
+
+  /** Golpe básico en combo de tres: el tercero pega más y empuja. */
+  private basicAttack(aim?: number) {
+    const p = this.player;
+    const a = getAbility(this.basic);
+    p.face = aim ?? this.autoAim(2.6);
+    const step = this.combo.step;
+    const last = step === 2;
+    // Un pasito hacia adelante en cada golpe
+    this.move(p, Math.sin(p.face) * 0.22, Math.cos(p.face) * 0.22);
+    this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'arc', x: p.x, z: p.z, r: last ? 1.6 : 1.4, dir: p.face, arc: last ? 2.2 : 1.6, power: a.power, mult: last ? 1.6 : 1, t: 0.06, total: 0.06, color: '#ffffff', ability: a.id, quiet: true, push: last ? 1.5 : 0.6 });
+    this.events.push({ type: 'swing', id: p.id, dir: p.face, color: a.color ?? '#ffffff', step });
+    this.combo = { step: (step + 1) % 3, t: COMBO_WINDOW, cd: last ? ATTACK_CD * 1.6 : ATTACK_CD };
+  }
+
+  /** ¿Se puede usar la habilidad? (enfriamiento y energía) */
+  canUse(id: string) {
+    const a = getAbility(id);
+    return (this.player.cd[id] ?? 0) <= 0 && this.player.energy >= a.cost && !this.player.dead;
+  }
+
+  /** Habilidades del jugador: la forma de la habilidad decide cómo se juega en tiempo real. */
+  useSkill(id: string, aim?: number) {
+    if (!this.canUse(id)) return;
+    const p = this.player;
+    const a = getAbility(id);
+    p.energy -= a.cost;
+    p.cd[id] = cooldownOf(a);
+    p.face = aim ?? this.autoAim(a.range >= 3 ? a.range + 1 : 2.6);
+    const color = a.color ?? '#5ec8ff';
+    this.events.push({ type: 'cast', id: p.id, name: a.name, color });
+    if (a.kind === 'heal' || a.kind === 'buff') {
+      const amount = Math.min(p.maxHp - p.hp, Math.round(a.power + p.atk * 0.5));
+      if (amount > 0) { p.hp += amount; this.events.push({ type: 'heal', id: p.id, amount }); }
+      for (const st of a.status ?? []) if (st.id === 'protegido') p.inv = Math.max(p.inv, 0.6);
+      return;
+    }
+    if (a.shape === 'area' || (a.shape === 'single' && a.range >= 2)) {
+      const v = 9;
+      this.projectiles.push({ id: uid(), team: 'player', owner: p.id, x: p.x, z: p.z, vx: Math.sin(p.face) * v, vz: Math.cos(p.face) * v, r: 0.3, life: (a.range + 1) / v, power: a.power, color, blast: a.shape === 'area' ? (a.area ?? 1) + 0.7 : undefined, ability: a.id });
+      return;
+    }
+    if (a.shape === 'around') {
+      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: (a.area ?? 1) + 0.8, power: a.power * (a.hits ?? 1), t: 0.05, total: 0.05, color, ability: a.id, quiet: true, push: 1.4 });
+      this.events.push({ type: 'boom', x: p.x, z: p.z, r: (a.area ?? 1) + 0.8, color });
+      return;
+    }
+    if (a.shape === 'line') {
+      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'line', x: p.x, z: p.z, r: 0.6, dir: p.face, len: a.range + 1, power: a.power * (a.hits ?? 1), t: 0.05, total: 0.05, color, ability: a.id, quiet: true });
+      return;
+    }
+    // Golpes seguidos (Secuencia): ráfaga de cortes con un avance
+    const n = a.hits ?? 1;
+    for (let k = 0; k < n; k++) this.later(k * 0.11, () => {
+      if (p.dead) return;
+      this.move(p, Math.sin(p.face) * 0.18, Math.cos(p.face) * 0.18);
+      this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'arc', x: p.x, z: p.z, r: 1.6, dir: p.face, arc: 2.1, power: a.power, mult: k === n - 1 ? 1.3 : 1, t: 0.03, total: 0.03, color, ability: a.id, quiet: true, push: k === n - 1 ? 1.3 : 0.3 });
+      this.events.push({ type: 'swing', id: p.id, dir: p.face, color, step: k });
+    });
+  }
+
+  /** Definitiva: onda enorme alrededor. `mult` sale del reto (acertarlo la hace devastadora). */
+  ultimate(mult: number) {
+    const p = this.player;
+    if (this.ult < 100 || p.dead) return;
+    this.ult = 0;
+    const best = [this.basic, ...this.skills].map((id) => getAbility(id)).filter((a) => a.kind === 'attack').reduce((x, y) => (y.power * (y.hits ?? 1) > x.power * (x.hits ?? 1) ? y : x));
+    const power = Math.round(best.power * (best.hits ?? 1) * 2.4 + 14);
+    this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: 3.6, power, mult, t: 0.05, total: 0.05, color: '#ffd23d', ability: best.id, quiet: true, push: 3 });
+    this.events.push({ type: 'boom', x: p.x, z: p.z, r: 3.6, color: '#ffd23d' });
+    p.inv = Math.max(p.inv, 0.8);
+    this.hitstop = 0.12;
+  }
+
+  // ----- Paso de simulación -----
+
+  private hits(s: Strike, b: Body): boolean {
+    const dx = b.x - s.x, dz = b.z - s.z, d = Math.hypot(dx, dz);
+    if (s.shape === 'circle') return d <= s.r + b.r;
+    if (s.shape === 'arc') return d <= s.r + b.r && Math.abs(wrap(Math.atan2(dx, dz) - (s.dir ?? 0))) <= (s.arc ?? 2) / 2 + b.r / Math.max(0.5, d);
+    if (s.shape === 'line') {
+      const ux = Math.sin(s.dir ?? 0), uz = Math.cos(s.dir ?? 0);
+      const along = dx * ux + dz * uz, across = Math.abs(dx * uz - dz * ux);
+      return along >= -0.2 && along <= (s.len ?? 1) + b.r && across <= s.r + b.r;
+    }
+    return !!s.tiles?.some(([x, z]) => Math.abs(b.x - x) <= 0.5 + b.r * 0.5 && Math.abs(b.z - z) <= 0.5 + b.r * 0.5);
+  }
+
+  step(dt: number, intent: Intent) {
+    if (this.paused) return;
+    if (this.hitstop > 0) { this.hitstop -= dt; return; }
+    this.time += dt;
+    for (const t of [...this.timers]) { t.t -= dt; if (t.t <= 0) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } }
+    for (const b of this.bodies) {
+      if (b.dead) continue;
+      b.inv = Math.max(0, b.inv - dt);
+      b.flash = Math.max(0, b.flash - dt);
+      b.slow = Math.max(0, b.slow - dt);
+      for (const k of Object.keys(b.cd)) b.cd[k] -= dt;
+      if (b.burn > 0) { b.burn -= dt; if (Math.floor(b.burn * 1.5) !== Math.floor((b.burn + dt) * 1.5)) { b.hp = Math.max(1, b.hp - Math.max(1, Math.round(b.maxHp * 0.02))); } }
+      // Empuje que se frena
+      if (Math.abs(b.kx) + Math.abs(b.kz) > 0.01) { this.move(b, b.kx * dt, b.kz * dt); b.kx *= Math.exp(-dt * 10); b.kz *= Math.exp(-dt * 10); }
+      if (b.stun > 0) { b.stun -= dt; continue; }
+      if (b.team === 'enemy') this.ai(b, dt);
+    }
+    this.playerTick(dt, intent);
+    this.separate();
+    this.tickTrace(dt);
+    // Golpes pendientes
+    for (const s of [...this.strikes]) {
+      s.t -= dt;
+      if (s.t > 0) continue;
+      this.strikes.splice(this.strikes.indexOf(s), 1);
+      const owner = this.bodies.find((b) => b.id === s.owner);
+      if (!owner || (owner.dead && s.team === 'enemy') || (owner.stun > 0 && s.team === 'enemy' && s.shape !== 'tiles')) continue;
+      if (s.team === 'enemy' && s.shape !== 'tiles') { s.x = owner.x; s.z = owner.z; }
+      for (const b of this.bodies) {
+        if (b.dead || b.team === s.team || !this.hits(s, b)) continue;
+        this.damage(b, owner, s.power, s.mult ?? 1, s.ability);
+        if (!b.dead && b.inv <= 0) for (const st of s.status ?? []) this.applyStatus(b, st);
+      }
+    }
+    // Proyectiles
+    for (const pr of [...this.projectiles]) {
+      pr.x += pr.vx * dt; pr.z += pr.vz * dt; pr.life -= dt;
+      const hit = this.bodies.find((b) => !b.dead && b.team !== pr.team && Math.hypot(b.x - pr.x, b.z - pr.z) <= b.r + pr.r);
+      const wall = !this.grid.walkable(Math.round(pr.x), Math.round(pr.z));
+      if (!hit && !wall && pr.life > 0) continue;
+      this.projectiles.splice(this.projectiles.indexOf(pr), 1);
+      const owner = this.bodies.find((b) => b.id === pr.owner) ?? null;
+      if (pr.blast) {
+        this.events.push({ type: 'boom', x: pr.x, z: pr.z, r: pr.blast, color: pr.color });
+        for (const b of this.bodies) if (!b.dead && b.team !== pr.team && Math.hypot(b.x - pr.x, b.z - pr.z) <= pr.blast + b.r) this.damage(b, owner, pr.power, 1, pr.ability);
+      } else if (hit) this.damage(hit, owner, pr.power, 1, pr.ability);
+    }
+    // Botín: vuela hacia el jugador
+    const p = this.player;
+    for (const k of [...this.pickups]) {
+      k.t += dt;
+      if (k.t < 0.35 || p.dead) continue;
+      const d = Math.hypot(p.x - k.x, p.z - k.z);
+      const v = Math.min(1, dt * (6 + k.t * 8) / Math.max(0.01, d));
+      k.x += (p.x - k.x) * v; k.z += (p.z - k.z) * v;
+      if (d < 0.4) { this.pickups.splice(this.pickups.indexOf(k), 1); this.events.push({ type: 'pickup', kind: k.kind, value: k.value, item: k.item }); }
+    }
+    // Los muertos se van de la lista después de un rato (la vista ya los animó)
+    if (this.bodies.length > 40) this.bodies = this.bodies.filter((b) => !b.dead || b === p);
+  }
+
+  /** Saca los eventos acumulados. */
+  drain(): SimEvent[] { const e = this.events; this.events = []; return e; }
+}

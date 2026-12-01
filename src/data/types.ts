@@ -34,7 +34,9 @@ export interface GearLook {
 
 /** Descripción de un modelo vóxel procedural. Lo reconocible va en silueta y color. */
 export interface ModelSpec {
-  shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent';
+  shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
+  /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
+  monster?: 'pergamino' | 'fantasma_null' | 'ouroboros';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -172,11 +174,51 @@ export interface UnitDef {
   coins?: number;
   drops?: { item: string; chance: number }[];
   bio: string;
+  /** Bestiario: lo que enseña el enemigo (qué es un null, por qué un bucle no termina…). */
+  lesson?: string;
+  /** Depurar al enemigo: código con un error. Encontrar la línea mala lo aturde (se elige uno al azar). */
+  debug?: DebugDef[];
+  /** Trazado en vivo: patrones de ataque escritos como programa (el jefe los anuncia un turno antes). */
+  traces?: TraceDef[];
+  /** Examen del jefe en cada fase: conceptos de los que salen las preguntas. */
+  exam?: string[];
+}
+
+/** Código con un error para «Depurar al enemigo». */
+export interface DebugDef {
+  /** Líneas del código (sin numerar). */
+  code: string[];
+  /** Índice (desde 0) de la línea con el error. */
+  bad: number;
+  /** La línea corregida (validate compila el código con ella si hay g++). */
+  fix: string;
+  /** Por qué estaba mal. */
+  explain: string;
+  /** El código corregido tiene que compilar (por defecto sí; desactívalo para pseudocódigo u otros campos). */
+  compiles?: boolean;
+}
+
+/**
+ * Patrón de un jefe escrito como programa. `x`, `y` son la casilla del jefe al anunciarlo (y crece hacia «abajo» de
+ * la arena, como en una matriz). `golpear(a, b)` marca la casilla. `tiles` es lo que el código golpea, relativo al jefe
+ * (validate lo comprueba compilando el código con g++).
+ */
+export interface TraceDef {
+  id: string;
+  name: string;
+  code: string[];
+  tiles: [number, number][];
+  power: number;
+  /** Concepto que practica (bucles, condicionales…). */
+  concept?: string;
 }
 
 // ----- Objetos -----
 
 export type ItemKind = 'consumible' | 'equipo' | 'clave' | 'reliquia';
+
+/** Rarezas: de común a «histórico» (objetos únicos del pasado). */
+export type Rarity = 'comun' | 'poco_comun' | 'raro' | 'epico' | 'legendario' | 'historico';
 
 export interface ItemDef {
   id: string;
@@ -190,6 +232,81 @@ export interface ItemDef {
   color?: string;
   /** Reliquias: su historia real (la Máquina Analítica, la manzana de Newton…). */
   lore?: string;
+  rarity?: Rarity;
+}
+
+// ----- Conocimiento (etapa 2) -----
+
+/** Un concepto del saber. Se aprende jugando: da una habilidad y tiene su ficha en la Enciclopedia. */
+export interface ConceptDef {
+  id: string;
+  field: FieldId;
+  name: string;
+  /** Tema del curso (agrupa en la Enciclopedia y en los retos): 'variables', 'bucles'… */
+  topic: string;
+  /** Explicación corta, en una o dos frases. */
+  summary: string;
+  /** Ejemplo (código o fórmula). */
+  example?: string[];
+  /** Habilidad que lo pone en juego. */
+  ability?: string;
+}
+
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime';
+
+/** Un reto (pregunta). */
+export interface ChallengeDef {
+  id: string;
+  field: FieldId;
+  concept: string;
+  kind: ChallengeKind;
+  /** Dificultad: 1 fácil, 2 media, 3 difícil. */
+  level: 1 | 2 | 3;
+  prompt: string;
+  /** Código que acompaña la pregunta (obligatorio en 'imprime'). */
+  code?: string[];
+  /** 'opcion' e 'imprime': las opciones; `answer` es el índice de la correcta. */
+  options?: string[];
+  /** 'opcion'/'imprime': índice; 'vf': verdadero o falso; 'ordenar': no se usa (el orden correcto es `steps`). */
+  answer?: number | boolean;
+  /** 'ordenar': los pasos en el orden correcto (se muestran mezclados). */
+  steps?: string[];
+  /** Por qué es así (se muestra siempre después de responder). */
+  explain: string;
+}
+
+/** Personaje célebre de la historia del saber (maestro, recluta o jefe corrompido). */
+export interface CelebrityDef {
+  id: string;
+  field: FieldId;
+  name: string;
+  /** «1815-1852». */
+  years: string;
+  /** «La primera programadora». */
+  title: string;
+  bio: string;
+  /** Su ficha de combate, si aparece en el juego. */
+  unit?: string;
+}
+
+/** Lugar histórico (la Casa de la Sabiduría, Bletchley Park…). */
+export interface LandmarkDef {
+  id: string;
+  field: FieldId;
+  name: string;
+  /** «Bagdad, siglo IX». */
+  where: string;
+  text: string;
+}
+
+/** Clase del personaje (en doble sentido: de RPG y de POO). Las subclases heredan de `parent`. */
+export interface ClassDef {
+  id: string;
+  name: string;
+  parent?: string;
+  description: string;
+  bonus?: Partial<Stats>;
+  abilities?: string[];
 }
 
 // ----- Guion: condiciones y acciones -----
@@ -199,6 +316,10 @@ export type Condition =
   | { notFlag: string }
   | { hasItem: string; qty?: number }
   | { recruited: string }
+  /** Enemigos de ese tipo vencidos (en total). */
+  | { kills: string; min: number }
+  /** Cuántos de esos flags están puestos (coleccionables). */
+  | { flagsCount: string[]; min: number }
   | { all: Condition[] }
   | { any: Condition[] }
   | { not: Condition };
@@ -213,7 +334,11 @@ export type Action =
   | { heal: true }
   | { toast: string }
   | { combat: string[]; level?: number; boss?: boolean; onWin?: Action[]; intro?: DialogueLine[] }
-  | { zone: string; at?: [number, number] };
+  | { zone: string; at?: [number, number] }
+  /** Una ronda de retos fuera del combate (terminales, puertas, profesores). Se pasa con `pass` aciertos de `count`. */
+  | { reto: { concepts?: string[]; topics?: string[]; count?: number; pass?: number; title?: string }; onPass?: Action[]; onFail?: Action[] }
+  /** Desbloquea una entrada de la Enciclopedia: 'concepto:id', 'celebre:id', 'reliquia:id', 'lugar:id', 'bestia:id'. */
+  | { codex: string };
 
 export interface DialogueLine {
   /** Id de unidad, 'narrador' o 'yo' (el protagonista). */
@@ -240,8 +365,10 @@ export interface Talk {
 
 export type EntityDef =
   | { kind: 'npc'; id: string; x: number; z: number; unit: string; talks: Talk[]; if?: Condition; facing?: number }
-  | { kind: 'chest'; id: string; x: number; z: number; items?: { id: string; qty?: number }[]; coins?: number; if?: Condition }
-  | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[] }
+  /** Cofre. `hidden`: secreto (casi no se ve hasta acercarse); `flag`: se marca al abrirlo. */
+  | { kind: 'chest'; id: string; x: number; z: number; items?: { id: string; qty?: number }[]; coins?: number; if?: Condition; hidden?: boolean; flag?: string }
+  /** Grupo de enemigos que ronda por (x, z). Los comunes vuelven a aparecer al volver a la zona; los jefes, no. */
+  | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[]; spread?: number }
   | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower'; if?: Condition }
   /** Salida a otra zona del mismo campo. */
   | { kind: 'exit'; id: string; x: number; z: number; zone: string; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string }
@@ -278,6 +405,22 @@ export interface MapDef {
   theme: MapTheme;
   places: PlaceDef[];
   entities: EntityDef[];
+  /** Mundo con vida: gente que pasea por el mapa y suelta frases. */
+  wanderers?: { unit: string; lines: string[] }[];
+  /** Música de la zona. */
+  music?: 'archivo' | 'combate';
+}
+
+/** Misión: pasos en orden, cada uno con su condición y lo que marca el indicador. */
+export interface QuestDef {
+  id: string;
+  name: string;
+  /** La principal se muestra primero y empieza sola. */
+  main?: boolean;
+  /** Empieza cuando se cumple (si falta, desde el principio). */
+  startIf?: Condition;
+  steps: { text: string; done: Condition; target?: string; zone?: string }[];
+  reward?: Action[];
 }
 
 // ----- Campos -----
@@ -307,4 +450,11 @@ export interface FieldDef {
   items: ItemDef[];
   /** Zonas del campo. La primera es la de entrada. */
   maps: MapDef[];
+  concepts?: ConceptDef[];
+  challenges?: ChallengeDef[];
+  celebrities?: CelebrityDef[];
+  landmarks?: LandmarkDef[];
+  quests?: QuestDef[];
+  /** Temas en orden (para la Enciclopedia y los retos). */
+  topics?: { id: string; name: string }[];
 }

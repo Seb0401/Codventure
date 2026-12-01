@@ -1,44 +1,36 @@
-# El motor (etapa 1)
+# El motor
 
-Se portó lo esencial de NewVoid y se reescribió lo que estaba atado a franquicias. Todo el contenido vive en `src/data`; la lógica no conoce ningún campo por su nombre.
+Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). Tras probarlo, el combate pasó a **tiempo real** (etapa 1b, ver DECISIONES). El combate por turnos queda en la historia de git (commit `756f46f`).
 
 ## Estructura
 
-| Carpeta | Qué hay | Origen |
-|---|---|---|
-| `src/engine` | Renderizador, cámara orbital, gestos, elegir casilla u objeto bajo el puntero | NewVoid (+ `pickObject`) |
-| `src/world` | Mapa ASCII → vóxel (`map.ts`), modelos vóxel, ambiente vivo, arena de combate, exploración | NewVoid recortado; `explore.ts` nuevo |
-| `src/combat` | Reglas puras (`rules.ts`), IA, QTE, escenario destructible y su vista, vista del combate | `rules`, `ai`, `view` reescritos; `qte`, `terrain*` de NewVoid |
-| `src/game` | Estado y guardado, guion (condiciones y acciones), reloj, azar | Nuevo (reloj y azar de NewVoid) |
-| `src/data` | Tipos genéricos, registro, elementos y estados, un archivo por campo en `fields/` | Nuevo |
-| `src/ui` | DOM mínimo, diálogo, íconos, logo, título y menú | NewVoid (dom, íconos, diálogo) + nuevo |
-| `scripts` | `validate`, `simulate`, `gen-icon` | Nuevo |
+| Carpeta | Qué hay |
+|---|---|
+| `src/engine` | Renderizador, cámara orbital que sigue, gestos, elegir casilla u objeto bajo el puntero |
+| `src/world` | Mapa ASCII → vóxel (`map.ts`), modelos vóxel (`models.ts`, `voxel.ts`), **monstruos de saber** (`monsters.ts`), ambiente vivo |
+| `src/action` | **Modo acción**: simulación pura (`sim.ts`), su dibujo (`view.ts`), controles de teclado/ratón/táctiles (`controls.ts`) y la aventura que lo une todo (`adventure.ts`) |
+| `src/game` | Estado y guardado, guion (condiciones y acciones), motor de retos (`challenges.ts`), reloj, azar |
+| `src/data` | Tipos genéricos, registro, elementos, clases y rarezas, un archivo o carpeta por campo en `fields/` |
+| `src/ui` | DOM mínimo, diálogo, íconos, logo, título y menú, **retos** (`challenge.ts`), **Enciclopedia** |
+| `scripts` | `validate`, `simulate`, `gen-icon` |
 
-## Modelo de datos (genérico)
+## Modo acción
 
-- **`FieldDef`** (campo): unidades, habilidades, objetos, mapas, nombre de la energía y de la moneda, y su **acento de UI** (`ui.accent`, `ui.accent2`, `ui.font`). `main.ts` lo aplica a las variables CSS al entrar.
-- **`AbilityDef`**: un concepto puesto en juego. Tiene `concept` (para la Enciclopedia de la etapa 2) y `qte` (`golpe`, `combo`, `carga`, `punteria`).
-- **`UnitDef`**: personajes, enemigos y jefes con `phases` (umbral de vida, invocaciones, cambio de escenario).
-- **Elementos**: cuatro tipos abstractos que sirven para cualquier campo: Físico, Lógica, Ingenio y Caos.
-- **Mapas**: filas ASCII con PNJ, cofres, enemigos, carteles, salidas y portales. El guion usa condiciones (`flag`, `hasItem`, `recruited`…) y acciones (`give`, `recruit`, `combat`, `zone`…).
+- **Un solo bucle:** explorar y pelear pasan en el mismo mapa. Los enemigos rondan cerca de su grupo, te persiguen al verte (6 casillas) y se rinden si te alejas mucho. Los comunes vuelven al regresar a la zona; los jefes no.
+- **Jugador:** golpe básico en combo de tres (el tercero empuja), esquiva con invulnerabilidad breve, hasta 3 habilidades con recarga y energía, y la **Definitiva** (barra que se llena peleando; pausa y pide un reto: acertarlo la hace devastadora, fallarlo la deja a medias).
+- **Habilidades:** la forma de la habilidad decide cómo se juega: golpes seguidos (Secuencia), proyectil que estalla (área), onda alrededor, rayo en línea, curación.
+- **Enemigos:** **anuncian cada golpe** con una marca roja en el suelo que se llena; los de distancia avisan la línea del disparo. Los comunes se interrumpen si les pegas fuerte.
+- **Jefes:** arena temática propia. Al cambiar de fase quedan con escudo y piden un **examen** (se repite hasta acertar; cada fallo cuesta vida, y a la tercera el escudo cae igual). **Trazado en vivo:** el jefe muestra el código C++ de su ataque y las casillas se encienden en el orden en que el código las golpea; al terminar, explotan todas.
+- **Controles:** PC con WASD, J o clic, Espacio, 1-3, F y E. Celular con joystick (aparece donde apoyas el pulgar) y botones grandes; el botón de hablar aparece solo cerca de algo.
+- **Mundo:** misiones con indicador (baliza dorada y flecha en el borde), estudiantes que pasean y comentan, estantes y cofres secretos, nombres de lugares, vida que se recupera fuera de pelea, desmayo sin castigo (vuelves a la entrada).
 
-## Combate
+## Conocimiento
 
-Iniciativa por VEL (aliados y enemigos mezclados), moverse y actuar, deshacer el movimiento, concentrar energía, objetos, cobertura y flanqueo, escenario que se rompe (barriles que explotan, árboles que caen, vidrio), estados, fases de jefe con invocaciones y la Definitiva (barra que se llena peleando). Cada pelea se juega en una **arena propia** armada con el suelo del lugar.
-
-**QTE** (Normal, Fácil o Automático): al atacar, golpe a tiempo, combo de flechas, carga o puntería según la habilidad; al defenderse, esquiva (cuerpo a cuerpo) o bloqueo, y un bloqueo perfecto contraataca. La Definitiva tiene su QTE en tres pasos.
-
-## Qué no se trajo de NewVoid
-
-- Todo lo de franquicias: universos, formas, fusiones, Stands, roles de enemigo, técnicas con escala y naturaleza, eras, cartas, mascotas, monturas, forja, mazmorras, casino, granja.
-- **Red y co-op** (PeerJS, varios jugadores): Codventure es de un jugador.
-- **Low-poly**: solo vóxel (el voxelizador usa los modelos low-poly por dentro, pero no hay interruptor).
-- QTE de franquicia (pose, sellos, encantamiento, choque de ondas).
-
-Se traen en la **etapa 6**, adaptados: tiendas, vínculos, mundo vivo, minijuegos y escaleras de jefes.
+- **Conceptos** por tema, con explicación y ejemplo; **retos** de opción múltiple, verdadero/falso, ordenar pasos y «¿Qué imprime?» (C++). El motor de retos elige según el nivel (fáciles al inicio) y repasa lo que fallaste o no viste.
+- **Enciclopedia:** conceptos (con tus aciertos), célebres, reliquias y lugares, y bestiario (cada monstruo explica su concepto).
 
 ## Pruebas
 
-- `npm run validate`: ids únicos, referencias que existen, símbolos de mapa conocidos, entidades sobre casillas caminables y alcanzables desde la entrada, guion coherente.
-- `npm run simulate [veces]`: cada pelea de los mapas con la IA en los dos bandos y sin QTE. Las comunes tienen que ganarse el 85-100 % de las veces; los jefes, el 55-95 %.
-- En el navegador, `globalThis.__autoplay = true` hace que la IA juegue por el jugador; `globalThis.codventure` da acceso al estado.
+- `npm run validate`: ids, referencias, mapas (entidades caminables y alcanzables), guion, misiones, retos y conceptos. Con `npm run validate:cpp` (y g++ instalado) además **compila y ejecuta** cada «¿Qué imprime?», cada trazado de jefe y cada código de Depurar corregido. Los resultados se guardan en caché (`node_modules/.cache/codventure-cpp.json`): solo se compila lo nuevo o lo cambiado. Para compilar, crea ejecutables temporales (`codv-*/a.exe`) que borra al terminar.
+- `npm run simulate [veces]`: un bot juega cada grupo de enemigos como novato (esquiva poco) y como hábil, y mide victorias, duración y golpes recibidos.
+- En el navegador, `globalThis.codventure` da acceso al estado (`game`, `engine`, `adventure`).

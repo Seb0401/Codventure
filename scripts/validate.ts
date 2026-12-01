@@ -1,6 +1,11 @@
 // Revisa que el contenido (src/data) esté bien armado: ids únicos, referencias que existen, mapas coherentes,
 // entidades sobre casillas caminables y guion que apunta a cosas reales. Uso: npm run validate
-import { FIELDS, abilityById, itemById, mapById, unitById } from '../src/data/registry';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { FIELDS, abilityById, conceptById, itemById, mapById, unitById } from '../src/data/registry';
 import { ELEMENTS, STATUS_INFO } from '../src/data/elements';
 import { tileInfo } from '../src/world/map';
 import type { Action, Condition, EntityDef, MapDef, Talk } from '../src/data/types';
@@ -146,9 +151,123 @@ for (const f of FIELDS) {
 }
 if (!mapById.has('archivo/vestibulo')) err('falta el mapa inicial archivo/vestibulo');
 
+// ----- Conocimiento: conceptos, retos, célebres, misiones -----
+for (const f of FIELDS) {
+  const topics = new Set((f.topics ?? []).map((t) => t.id));
+  for (const c of f.concepts ?? []) {
+    if (!topics.has(c.topic)) err(`concepto ${c.id}: tema desconocido «${c.topic}»`);
+    if (c.ability && !abilityById.has(c.ability)) err(`concepto ${c.id}: habilidad desconocida «${c.ability}»`);
+  }
+  for (const r of f.challenges ?? []) {
+    const w = `reto ${r.id}`;
+    if (!conceptById.has(r.concept)) err(`${w}: concepto desconocido «${r.concept}»`);
+    if (r.kind === 'opcion' || r.kind === 'imprime') {
+      if (!r.options || r.options.length < 2) err(`${w}: necesita al menos 2 opciones`);
+      else if (typeof r.answer !== 'number' || r.answer < 0 || r.answer >= r.options.length) err(`${w}: respuesta fuera de las opciones`);
+      else if (new Set(r.options).size !== r.options.length) err(`${w}: opciones repetidas`);
+    }
+    if (r.kind === 'vf' && typeof r.answer !== 'boolean') err(`${w}: verdadero/falso sin respuesta booleana`);
+    if (r.kind === 'ordenar' && (!r.steps || r.steps.length < 2)) err(`${w}: ordenar necesita al menos 2 pasos`);
+    if (r.kind === 'imprime' && !r.code?.length) err(`${w}: «¿Qué imprime?» sin código`);
+  }
+  // Ids de retos únicos
+  const ids = (f.challenges ?? []).map((r) => r.id);
+  for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) err(`reto ${id}: id repetido`);
+  for (const q of f.quests ?? []) {
+    checkCond(q.startIf, `misión ${q.id}`);
+    for (const st of q.steps) {
+      checkCond(st.done, `misión ${q.id}`);
+      if (st.target) {
+        const zone = st.zone ? f.maps.find((m) => m.id === st.zone) : undefined;
+        const found = (zone ? [zone] : f.maps).some((m) => m.entities.some((e) => e.id === st.target));
+        if (!found) err(`misión ${q.id}: el objetivo «${st.target}» no está en ningún mapa${st.zone ? ` de la zona ${st.zone}` : ''}`);
+      }
+    }
+    checkActions(q.reward, `misión ${q.id}`, f.id);
+  }
+}
+for (const u of unitById.values()) {
+  for (const id of u.exam ?? []) if (!conceptById.has(id)) err(`unidad ${u.id}: examen con concepto desconocido «${id}»`);
+  for (const d of u.debug ?? []) if (d.bad < 0 || d.bad >= d.code.length) err(`unidad ${u.id}: la línea mala de Depurar está fuera del código`);
+  for (const t of u.traces ?? []) if (t.concept && !conceptById.has(t.concept)) err(`unidad ${u.id}: trazado ${t.id} con concepto desconocido`);
+}
+
+// ----- C++: con g++ se compila y ejecuta cada «¿Qué imprime?», cada trazado y cada código de Depurar corregido -----
+function gpp(): string | null {
+  for (const cmd of ['g++', 'g++.exe']) { try { execFileSync(cmd, ['--version'], { stdio: 'ignore' }); return cmd; } catch { /* no está */ } }
+  return null;
+}
+const PRE = '#include <bits/stdc++.h>\nusing namespace std;\n';
+// Caché: cada programa ya comprobado se recuerda por su contenido y no se vuelve a compilar ni ejecutar
+// (así no aparecen ejecutables temporales en cada validación; solo los fragmentos nuevos o cambiados).
+const CACHE = join('node_modules', '.cache', 'codventure-cpp.json');
+const cache: Record<string, { ok: boolean; out: string; error?: string }> = (() => { try { return JSON.parse(readFileSync(CACHE, 'utf8')); } catch { return {}; } })();
+let compiled = 0;
+function runCpp(cc: string, src: string): { ok: boolean; out: string; error?: string } {
+  const key = createHash('sha1').update(src).digest('hex');
+  if (cache[key]) return cache[key];
+  const res = compileAndRun(cc, src);
+  if (res.ok) cache[key] = res;
+  compiled++;
+  return res;
+}
+function saveCache() { try { mkdirSync(dirname(CACHE), { recursive: true }); writeFileSync(CACHE, JSON.stringify(cache)); } catch { /* sin caché */ } }
+function compileAndRun(cc: string, src: string): { ok: boolean; out: string; error?: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'codv-'));
+  const file = join(dir, 'a.cpp'), exe = join(dir, process.platform === 'win32' ? 'a.exe' : 'a.out');
+  writeFileSync(file, src);
+  try {
+    execFileSync(cc, ['-std=c++17', '-O0', '-o', exe, file], { stdio: 'pipe' });
+    // Sin retornos de carro (Windows) y con tiempo de sobra: el antivirus revisa cada ejecutable nuevo
+    const out = execFileSync(exe, { stdio: 'pipe', timeout: 20000 }).toString().split(String.fromCharCode(13)).join('');
+    return { ok: true, out };
+  } catch (e) {
+    const er = e as { stderr?: Buffer; message: string };
+    return { ok: false, out: '', error: (er.stderr?.toString() || er.message).split('\n').slice(0, 3).join(' ') };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+const wrapMain = (code: string[]) => (code.some((l) => /\bmain\s*\(/.test(l)) ? PRE + code.join('\n') : `${PRE}int main() {\n${code.join('\n')}\n}`);
+// Solo con --cpp (npm run validate:cpp): compilar crea ejecutables temporales y algunos antivirus los vigilan
+const wantCpp = process.argv.includes('--cpp');
+const cc = wantCpp ? gpp() : null;
+if (!wantCpp) console.log('C++: sin comprobar (usa npm run validate:cpp para compilar los retos con g++)');
+else if (!cc) warn('no hay g++: no se comprobaron los retos «¿Qué imprime?», los trazados ni Depurar');
+else {
+  let n = 0;
+  for (const f of FIELDS) for (const r of f.challenges ?? []) {
+    if (r.kind !== 'imprime' || !r.code || !r.options || typeof r.answer !== 'number') continue;
+    n++;
+    const res = runCpp(cc, wrapMain(r.code));
+    const want = r.options[r.answer] === '(nada)' ? '' : r.options[r.answer];
+    if (!res.ok) err(`reto ${r.id}: no compila o falla: ${res.error}`);
+    else if (res.out.trim() !== want.trim()) err(`reto ${r.id}: imprime «${res.out}» y la respuesta dice «${want}»`);
+    // Ninguna otra opción puede ser también la salida
+    else if (r.options.some((o, i) => i !== r.answer && o.trim() === res.out.trim())) err(`reto ${r.id}: hay otra opción igual a la salida`);
+  }
+  for (const u of unitById.values()) {
+    for (const t of u.traces ?? []) {
+      n++;
+      const res = runCpp(cc, `${PRE}int x = 0, y = 0;\nvoid golpear(int a, int b) { cout << a << "," << b << "\\n"; }\nint main() {\n${t.code.join('\n')}\n}`);
+      if (!res.ok) { err(`trazado ${u.id}/${t.id}: no compila: ${res.error}`); continue; }
+      const got = res.out.trim().split('\n').filter(Boolean).sort().join(' ');
+      const want = t.tiles.map(([a, b]) => `${a},${b}`).sort().join(' ');
+      if (got !== want) err(`trazado ${u.id}/${t.id}: el código golpea ${got} pero tiles dice ${want}`);
+    }
+    for (const [i, d] of (u.debug ?? []).entries()) {
+      if (d.compiles === false) continue;
+      n++;
+      const fixed = d.code.map((l, k) => (k === d.bad ? d.fix : l));
+      const res = runCpp(cc, PRE + fixed.join('\n'));
+      if (!res.ok) err(`depurar ${u.id}#${i}: el código corregido no compila: ${res.error}`);
+    }
+  }
+  saveCache();
+  console.log(`C++: ${n} programas comprobados (${compiled} compilados ahora, el resto ya estaba en caché) con ${cc}`);
+}
+
 // ----- Resumen -----
-const n = (k: 'units' | 'abilities' | 'items' | 'maps') => FIELDS.reduce((a, f) => a + f[k].length, 0);
-console.log(`Campos ${FIELDS.length} · unidades ${n('units')} · habilidades ${n('abilities')} · objetos ${n('items')} · mapas ${n('maps')}`);
+const n = (k: 'units' | 'abilities' | 'items' | 'maps' | 'concepts' | 'challenges') => FIELDS.reduce((a, f) => a + (f[k]?.length ?? 0), 0);
+console.log(`Campos ${FIELDS.length} · unidades ${n('units')} · habilidades ${n('abilities')} · objetos ${n('items')} · mapas ${n('maps')} · conceptos ${n('concepts')} · retos ${n('challenges')}`);
 for (const w of warns) console.log(`  aviso: ${w}`);
 for (const e of errors) console.log(`  ERROR: ${e}`);
 if (errors.length) { console.log(`${errors.length} error(es).`); process.exit(1); }

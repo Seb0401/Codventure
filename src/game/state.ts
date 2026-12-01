@@ -1,5 +1,8 @@
 // Estado de la partida y guardado local. Un solo jugador: el protagonista ('yo') y sus reclutas.
-import { getUnit, unitById } from '../data/registry';
+import { abilityById, getUnit, itemById, unitById } from '../data/registry';
+
+/** Avisos al descubrir algo (la interfaz muestra un cartel). */
+export const discoverHooks: ((entry: string) => void)[] = [];
 import type { ModelSpec, Stats } from '../data/types';
 
 /** Un miembro del grupo. La ficha (UnitDef) da la base; aquí va lo que cambia al jugar. */
@@ -27,8 +30,18 @@ export interface SaveData {
   field: string;
   zone: string;
   pos: [number, number];
-  /** Habilidades vistas (para la Enciclopedia de la etapa 2). */
+  /** Habilidades vistas en combate. */
   seen: string[];
+  /** Enciclopedia: entradas descubiertas ('concepto:id', 'celebre:id', 'reliquia:id', 'lugar:id', 'bestia:id'). */
+  codex: string[];
+  /** Historial de cada reto: aciertos, fallos y cuándo se vio (número de reto respondido). */
+  retos: Record<string, { ok: number; fail: number; last: number }>;
+  /** Retos respondidos en total (reloj del repaso espaciado). */
+  answered: number;
+  /** Enemigos vencidos por tipo. */
+  kills: Record<string, number>;
+  /** Misiones: paso actual (igual al largo = terminada). */
+  quests: Record<string, number>;
   playMs: number;
 }
 
@@ -65,7 +78,7 @@ export function newSave(name: string, look: Partial<ModelSpec> = {}): SaveData {
     members: [newMember('yo')], active: ['yo'],
     inventory: { galleta: 1 }, coins: 0, flags: {},
     field: 'archivo', zone: 'vestibulo', pos: [7, 9],
-    seen: [], playMs: 0,
+    seen: [], codex: [], retos: {}, answered: 0, kills: {}, quests: {}, playMs: 0,
   };
 }
 
@@ -85,6 +98,12 @@ class Game {
       d.members = d.members.filter((m) => unitById.has(m.id));
       d.active = d.active.filter((id) => d.members.some((m) => m.id === id));
       if (!d.active.length) d.active = ['yo'];
+      // Partidas de la etapa 1: sin Enciclopedia ni historial de retos
+      d.codex ??= [];
+      d.retos ??= {};
+      d.answered ??= 0;
+      d.kills ??= {};
+      d.quests ??= {};
       this.s = d;
       return true;
     } catch { return false; }
@@ -125,7 +144,10 @@ class Game {
 
   // ----- Inventario -----
   count(id: string) { return this.s.inventory[id] ?? 0; }
-  give(id: string, n = 1) { this.s.inventory[id] = this.count(id) + n; }
+  give(id: string, n = 1) {
+    this.s.inventory[id] = this.count(id) + n;
+    if (itemById.get(id)?.kind === 'reliquia') this.discover(`reliquia:${id}`);
+  }
   take(id: string, n = 1) {
     const left = this.count(id) - n;
     if (left > 0) this.s.inventory[id] = left; else delete this.s.inventory[id];
@@ -134,7 +156,21 @@ class Game {
   // ----- Flags -----
   flag(id: string) { return !!this.s.flags[id]; }
   setFlag(id: string, on = true) { if (on) this.s.flags[id] = true; else delete this.s.flags[id]; }
-  see(abilityId: string) { if (!this.s.seen.includes(abilityId)) this.s.seen.push(abilityId); }
+  see(abilityId: string) {
+    if (!this.s.seen.includes(abilityId)) this.s.seen.push(abilityId);
+    const c = abilityById.get(abilityId)?.concept;
+    if (c) this.discover(`concepto:${c}`);
+  }
+
+  // ----- Enciclopedia -----
+  known(entry: string) { return this.s.codex.includes(entry); }
+  /** Marca una entrada como descubierta. Devuelve true si es nueva. */
+  discover(entry: string): boolean {
+    if (this.known(entry)) return false;
+    this.s.codex.push(entry);
+    for (const fn of discoverHooks) fn(entry);
+    return true;
+  }
 }
 
 export const game = new Game();

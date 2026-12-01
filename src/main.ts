@@ -1,20 +1,18 @@
-// Punto de entrada: título → exploración ↔ combate. Un solo jugador, guardado local.
+// Punto de entrada: título → aventura en tiempo real (explorar y pelear en el mismo mapa). Un jugador, guardado local.
 import './style.css';
 import * as THREE from 'three';
 import { Engine } from './engine/engine';
-import { Explore } from './world/explore';
 import { GameMap } from './world/map';
-import { planArena } from './world/arena';
-import { CombatView } from './combat/view';
-import { game, newSave } from './game/state';
-import { getField, getMap } from './data/registry';
-import type { Action, DialogueLine, EntityDef } from './data/types';
+import { Adventure } from './action/adventure';
+import { discoverHooks, game, newSave } from './game/state';
+import { celebrityById, conceptById, getField, getMap, itemById, landmarkById, unitById } from './data/registry';
 import { showDialogue } from './ui/dialog';
 import { clearUi, toast } from './ui/dom';
 import { newGameScreen, openMenu, titleScreen } from './ui/screens';
+import { openEncyclopedia } from './ui/encyclopedia';
 
 const engine = new Engine(document.getElementById('app')!);
-let explore: Explore | null = null;
+let adventure: Adventure | null = null;
 const playClock = { t: performance.now() };
 
 /** Colores de la interfaz según el campo actual (la base es pergamino; cada campo pone su acento). */
@@ -26,68 +24,52 @@ function applyFieldUi(fieldId: string) {
   root.setProperty('--font-field', f.ui.font ? `'${f.ui.font}', var(--font-title)` : 'var(--font-title)');
 }
 
-/** Pelea contra un grupo: arma una arena con el suelo del lugar y vuelve a la exploración al terminar. */
-async function fight(group: string[], level: number, opts: { boss?: boolean; intro?: DialogueLine[]; at?: [number, number] } = {}): Promise<'win' | 'lose'> {
-  if (!explore) return 'lose';
-  const src = explore.map;
-  const pos = game.s.pos;
-  const center = opts.at ?? pos;
-  const size = opts.boss ? 'grande' : group.length <= 1 ? 'duelo' : 'normal';
-  const plan = planArena(src, center, pos, size);
-  explore.hide();
-  const arena = new GameMap(plan.def);
-  engine.scene.add(arena.group);
-  const view = new CombatView(engine, arena, {
-    group, level, boss: opts.boss, intro: opts.intro, field: game.s.field,
-    center: plan.center, start: plan.start, zoneR: plan.r, props: plan.props,
-  });
-  const r = await view.run();
-  engine.scene.remove(arena.group);
-  arena.dispose();
-  if (r.result === 'lose') {
-    // Derrota: el grupo vuelve al punto de entrada y se recupera
-    game.healAll();
-    explore.load(game.s.field, game.s.zone);
-    toast('El grupo se recupera en el punto de entrada.');
-  } else explore.show();
-  game.save();
-  return r.result;
-}
+/** Cartel al descubrir algo nuevo para la Enciclopedia. */
+discoverHooks.push((entry) => {
+  const [kind, id] = entry.split(':');
+  const name = kind === 'concepto' ? conceptById.get(id)?.name : kind === 'celebre' ? celebrityById.get(id)?.name
+    : kind === 'reliquia' ? itemById.get(id)?.name : kind === 'lugar' ? landmarkById.get(id)?.name : kind === 'bestia' ? unitById.get(id)?.name : undefined;
+  if (name) toast(name, { label: 'Enciclopedia', color: '#e8c070' });
+});
 
-const host = {
-  fight: (e: Extract<EntityDef, { kind: 'enemy' }>) => fight(e.group, e.level, { boss: e.boss, intro: e.intro, at: [e.x, e.z] }),
-  combat: (a: Extract<Action, { combat: string[] }>) => fight(a.combat, a.level ?? 1, { boss: a.boss, intro: a.intro }),
-  zone: async (id: string, at?: [number, number]) => { explore?.load(game.s.field, id, at); game.save(); },
-  menu: () => openMenu(() => void toTitle()),
-};
+function pauseFor(open: (done: () => void) => void) {
+  adventure?.setBusy(true);
+  open(() => adventure?.setBusy(false));
+}
 
 async function startWorld() {
   applyFieldUi(game.s.field);
-  explore = new Explore(engine, host);
-  explore.load(game.s.field, game.s.zone, game.s.pos);
-  (globalThis as unknown as { codventure: Record<string, unknown> }).codventure.explore = explore;
+  adventure = new Adventure(engine, {
+    menu: () => pauseFor((done) => openMenu(() => void toTitle(), done)),
+    encyclopedia: () => pauseFor((done) => openEncyclopedia(done)),
+  });
+  adventure.load(game.s.field, game.s.zone, game.s.pos);
+  (globalThis as unknown as { codventure: Record<string, unknown> }).codventure.adventure = adventure;
   playClock.t = performance.now();
   if (!game.flag('intro_vista')) {
     game.setFlag('intro_vista');
+    adventure.setBusy(true);
     await showDialogue([
       { who: 'narrador', text: 'Despiertas entre estanterías que no terminan nunca. Huele a papel viejo y a tormenta.' },
-      { who: 'narrador', text: 'Al fondo, alguien te espera junto a la puerta del atrio.' },
+      { who: 'narrador', text: 'Alguien te espera en el atrio. La flecha dorada te muestra el camino.' },
     ]);
+    adventure.setBusy(false);
     game.save();
   }
 }
 
 async function toTitle() {
-  explore?.unload();
-  explore = null;
+  adventure?.destroy();
+  adventure = null;
+  game.save();
   clearUi();
   applyFieldUi('archivo');
   // Fondo del título: el vestíbulo del Archivo, girando despacio
   const bg = new GameMap(getMap('archivo'));
   engine.applyTheme(bg.def.theme);
   engine.scene.add(bg.group);
-  engine.rig.focus(11, 9, true);
-  engine.rig.distGoal = 18;
+  engine.rig.focus(22, 14, true);
+  engine.rig.distGoal = 22;
   const spin = engine.add((dt, t) => { engine.rig.yawGoal += dt * 0.08; bg.update(t); });
   const choice = await titleScreen();
   if (choice === 'nueva') {
@@ -102,15 +84,16 @@ async function toTitle() {
   spin();
   engine.scene.remove(bg.group);
   bg.dispose();
-  // La cámara vuelve a su vista de siempre (el título la dejó girada)
-  engine.rig.distGoal = 13;
+  // La cámara de la aventura: más cerca y más arriba, para ver bien alrededor
+  engine.rig.distGoal = engine.rig.dist = 12;
   engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4;
+  engine.rig.pitch = 1.0;
   await startWorld();
 }
 
 // Tiempo jugado y guardado al cerrar
-setInterval(() => { if (explore) { const now = performance.now(); game.s.playMs += now - playClock.t; playClock.t = now; } }, 10000);
-window.addEventListener('beforeunload', () => { if (explore) game.save(); });
+setInterval(() => { if (adventure) { const now = performance.now(); game.s.playMs += now - playClock.t; playClock.t = now; adventure.saveMember(); game.save(); } }, 10000);
+window.addEventListener('beforeunload', () => { if (adventure) { adventure.saveMember(); game.save(); } });
 
 // Acceso de depuración desde la consola del navegador
 (globalThis as unknown as Record<string, unknown>).codventure = { game, engine, THREE };

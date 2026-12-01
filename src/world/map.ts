@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { MapDef } from '../data/types';
-import type { CombatGrid, TileEffect } from '../combat/rules';
+/** Efecto de una casilla (lava quema, la fuente cura). */
+export type TileEffect = 'lava' | 'heal' | null;
 import { mat, shade } from './models';
 import { Ambient } from './ambient';
 import { flowers, glassTower, house, leafy, mountain, pebble, pine, ruin, screenTower, tuft, wall, type PropModel } from './voxprops';
@@ -60,7 +61,7 @@ function hash(x: number, z: number) {
   return s - Math.floor(s);
 }
 
-export class GameMap implements CombatGrid {
+export class GameMap {
   width: number;
   height: number;
   rows: string[];

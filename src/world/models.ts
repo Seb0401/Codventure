@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ModelSpec } from '../data/types';
 import { voxelHumanoid, voxelizeObject } from './voxel';
+import { buildMonster } from './monsters';
 
 /** Cofre: forma y colores. El material (tier) dice la rareza: 0 madera, 1 metal, 2 dorado, 3 reliquia. */
 export interface ChestStyle { id: string; model: 'cofre' | 'caja' | 'capsula' | 'maletin' | 'arcon' | 'urna'; body: string; trim: string; tier: 0 | 1 | 2 | 3 }
@@ -58,7 +59,9 @@ export function buildCharacter(spec: ModelSpec): THREE.Group {
   const shape = spec.shape ?? 'humanoid';
   const parts: CharacterParts = { body, height: 1.2 };
 
-  if (shape === 'humanoid' || shape === 'giant') {
+  if (shape === 'monster') {
+    buildMonster(spec, parts);
+  } else if (shape === 'humanoid' || shape === 'giant') {
     voxelHumanoid(spec, parts);
     if (shape === 'giant') root.scale.setScalar(1.4);
   } else if (shape === 'blob') {
@@ -122,7 +125,7 @@ export function buildCharacter(spec: ModelSpec): THREE.Group {
   }
 
   // Formas que no son humanoides: se pasan a cubos solas (world/voxel.ts)
-  if (shape !== 'humanoid' && shape !== 'giant') {
+  if (shape !== 'humanoid' && shape !== 'giant' && shape !== 'monster') {
     root.updateMatrixWorld(true);
     const vb = voxelizeObject(() => body, `char:${JSON.stringify(spec)}`, 0.04);
     body.clear();

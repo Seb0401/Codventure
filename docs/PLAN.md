@@ -15,6 +15,15 @@ Cada etapa termina con el juego compilando, las pruebas pasando y un commit. Ant
 
 Detalle en [MOTOR.md](MOTOR.md).
 
+## Etapa 1b: Prototipo de acción
+- [ ] Movimiento libre del protagonista (teclado, ratón y joystick táctil) y cámara que sigue
+- [ ] Combate en tiempo real en el mapa: ataque en combo, esquiva, habilidades con recarga, Definitiva
+- [ ] Enemigos con IA en tiempo real: persiguen, anuncian el golpe, atacan a distancia; botín y EXP
+- [ ] Monstruos de saber con modelos nuevos (Error de sintaxis, Null, Bucle Infinito)
+- [ ] Jefe en arena temática, con fases, examen y Trazado en vivo
+- [ ] Mapa más grande con misiones y marcador, secretos y estudiantes que pasean
+- [ ] Controles y HUD pensados para el celular
+
 ## Etapa 2: Modelo del conocimiento
 - [ ] Datos genéricos: `Campo`, `Concepto` (→ habilidad), `Reto` (pregunta), `Célebre`, `Reliquia`, `Lugar`, `Clase`, `Rareza`
 - [ ] Motor de retos (tipos de pregunta, banco por campo, dificultad) y su UI

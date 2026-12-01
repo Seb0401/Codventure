@@ -1,0 +1,268 @@
+// Dibujo del modo acción: lee el estado de la simulación (action/sim.ts) cada cuadro y lo refleja en la escena.
+// Los avisos de golpe enemigo se ven en el suelo y se llenan hasta que pegan; así se sabe cuándo esquivar.
+import * as THREE from 'three';
+import type { Engine } from '../engine/engine';
+import type { GameMap } from '../world/map';
+import { animateCharacter, buildCharacter, mat } from '../world/models';
+import { getUnit } from '../data/registry';
+import type { ModelSpec } from '../data/types';
+import { h } from '../ui/dom';
+import type { Body, Sim, SimEvent, Strike } from './sim';
+
+interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; dying: number; last: THREE.Vector3; walk: number }
+
+const RED = '#ff3b4e';
+
+export class ActionView {
+  root = new THREE.Group();
+  private bodies = new Map<number, BodyView>();
+  private strikes = new Map<number, THREE.Object3D>();
+  private shots = new Map<number, THREE.Mesh>();
+  private loot = new Map<number, THREE.Mesh>();
+  private traceGroup = new THREE.Group();
+  private fx: { obj: THREE.Object3D; t: number; life: number; tick: (k: number) => void }[] = [];
+  ui = h('div', { class: 'passthrough action-ui' });
+
+  constructor(private engine: Engine, private map: GameMap, private modelOf: (b: Body) => ModelSpec) {
+    this.root.add(this.traceGroup);
+  }
+
+  private y(x: number, z: number) { return this.map.heightAt(Math.round(x), Math.round(z)); }
+
+  // ----- Cuerpos -----
+
+  private viewOf(b: Body): BodyView {
+    let v = this.bodies.get(b.id);
+    if (v) return v;
+    const obj = buildCharacter(this.modelOf(b));
+    obj.position.set(b.x, this.y(b.x, b.z), b.z);
+    this.root.add(obj);
+    v = { obj, dying: 0, last: obj.position.clone(), walk: 0 };
+    if (b.team === 'enemy' && !b.boss) {
+      const fill = h('div');
+      v.bar = h('div', { class: 'ebar' }, h('div', { class: 'lvl' }, String(b.level)), h('div', { class: 'ebar-track' }, fill));
+      v.fill = fill;
+      this.ui.append(v.bar);
+    }
+    this.bodies.set(b.id, v);
+    return v;
+  }
+
+  sync(sim: Sim, dt: number, t: number) {
+    const live = new Set<number>();
+    for (const b of sim.bodies) {
+      live.add(b.id);
+      const v = this.viewOf(b);
+      const { obj } = v;
+      if (b.dead) {
+        v.dying = Math.min(1, v.dying + dt * 2);
+        obj.scale.setScalar(Math.max(0.01, (1 - v.dying) * (this.modelOf(b).scale ?? 1)));
+        obj.rotation.z = v.dying * 1.2;
+        if (v.bar) v.bar.style.display = 'none';
+        continue;
+      }
+      const target = new THREE.Vector3(b.x, this.y(b.x, b.z), b.z);
+      const moved = target.distanceTo(v.last) / Math.max(dt, 0.001);
+      v.last.copy(target);
+      v.walk += (Math.min(1, moved / 2.5) - v.walk) * Math.min(1, dt * 10);
+      obj.position.lerp(target, Math.min(1, dt * 20));
+      // Gira suave hacia donde mira
+      const cur = obj.rotation.y, want = b.face;
+      obj.rotation.y = cur + Math.atan2(Math.sin(want - cur), Math.cos(want - cur)) * Math.min(1, dt * 14);
+      animateCharacter(obj, t, v.walk, b.id * 0.37);
+      const parts = obj.userData.parts;
+      // Golpe recibido: se aplasta y parpadea
+      const base = this.modelOf(b).scale ?? 1;
+      const pop = b.flash > 0 ? 1 + b.flash * 1.2 : 1;
+      obj.scale.set(base * pop, base * (2 - pop), base * pop);
+      obj.visible = !(b.team === 'player' && b.inv > 0.05 && Math.floor(t * 30) % 2 === 0);
+      // Preparando un golpe: tiembla
+      if (parts) parts.body.position.x = b.act?.kind === 'windup' ? Math.sin(t * 60) * 0.04 : 0;
+      const spin = obj.getObjectByName('spin');
+      if (spin) {
+        if (this.modelOf(b).monster === 'ouroboros') spin.rotation.z += dt * (b.act ? 6 : 1.6);
+        else { spin.rotation.y += dt * 2; spin.position.y += Math.sin(t * 3 + b.id) * 0.002; }
+      }
+      // Barra de vida de los enemigos comunes (solo si ya los golpeaste)
+      if (v.bar && v.fill) {
+        const p = this.engine.toScreen(obj.position.clone().add(new THREE.Vector3(0, 1.5 * base, 0)));
+        const show = p.visible && (b.hp < b.maxHp || b.aggro);
+        v.bar.style.display = show ? 'flex' : 'none';
+        if (show) { v.bar.style.left = `${p.x}px`; v.bar.style.top = `${p.y}px`; v.fill.style.width = `${(b.hp / b.maxHp) * 100}%`; }
+      }
+    }
+    for (const [id, v] of this.bodies) if (!live.has(id)) { this.root.remove(v.obj); v.bar?.remove(); this.bodies.delete(id); }
+    this.syncStrikes(sim, t);
+    this.syncShots(sim, t);
+    this.syncLoot(sim, t);
+    this.syncTrace(sim, t);
+    for (const f of [...this.fx]) {
+      f.t += dt;
+      const k = Math.min(1, f.t / f.life);
+      f.tick(k);
+      if (k >= 1) { this.root.remove(f.obj); this.fx.splice(this.fx.indexOf(f), 1); }
+    }
+  }
+
+  // ----- Avisos de golpe -----
+
+  private strikeMesh(s: Strike): THREE.Object3D {
+    const g = new THREE.Group();
+    const color = s.color === '#ffffff' ? RED : s.color;
+    const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+    const fillM = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
+    let geo: THREE.BufferGeometry;
+    if (s.shape === 'circle') geo = new THREE.CircleGeometry(s.r, 32);
+    else if (s.shape === 'arc') geo = new THREE.CircleGeometry(s.r, 24, Math.PI / 2 - (s.arc ?? 2) / 2, s.arc ?? 2);
+    else if (s.shape === 'line') geo = new THREE.PlaneGeometry(s.r * 2, s.len ?? 1).translate(0, (s.len ?? 1) / 2, 0);
+    else geo = new THREE.PlaneGeometry(0.9, 0.9);
+    const out = new THREE.Mesh(geo, m);
+    const fill = new THREE.Mesh(geo, fillM);
+    fill.name = 'fill';
+    for (const x of [out, fill]) { x.rotation.x = -Math.PI / 2; x.renderOrder = 5; }
+    g.add(out, fill);
+    return g;
+  }
+
+  private syncStrikes(sim: Sim, t: number) {
+    const live = new Set<number>();
+    for (const s of sim.strikes) {
+      if (s.quiet || s.t <= 0 || s.total <= 0) continue;
+      live.add(s.id);
+      let o = this.strikes.get(s.id);
+      if (!o) { o = this.strikeMesh(s); this.strikes.set(s.id, o); this.root.add(o); }
+      const owner = sim.bodies.find((b) => b.id === s.owner);
+      const x = owner && s.shape !== 'tiles' ? owner.x : s.x, z = owner && s.shape !== 'tiles' ? owner.z : s.z;
+      o.position.set(x, this.y(x, z) + 0.06, z);
+      // El ángulo del juego mide desde +z; el plano mira hacia +y local, que tras rotar queda en -z
+      o.rotation.y = (s.dir ?? 0) + Math.PI;
+      const k = 1 - s.t / s.total;
+      const fill = o.getObjectByName('fill')!;
+      fill.scale.setScalar(Math.max(0.02, k));
+      ((fill as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.35 + Math.sin(t * 20) * 0.1 * k;
+    }
+    for (const [id, o] of this.strikes) if (!live.has(id)) { this.root.remove(o); this.strikes.delete(id); }
+  }
+
+  private syncShots(sim: Sim, t: number) {
+    const live = new Set<number>();
+    for (const p of sim.projectiles) {
+      live.add(p.id);
+      let m = this.shots.get(p.id);
+      if (!m) {
+        m = new THREE.Mesh(new THREE.BoxGeometry(p.r * 1.6, p.r * 1.6, p.r * 1.6), mat(p.color, { emissive: 1 }));
+        this.shots.set(p.id, m);
+        this.root.add(m);
+      }
+      m.position.set(p.x, this.y(p.x, p.z) + 0.6, p.z);
+      m.rotation.set(t * 8, t * 6, 0);
+    }
+    for (const [id, m] of this.shots) if (!live.has(id)) { this.root.remove(m); m.geometry.dispose(); this.shots.delete(id); }
+  }
+
+  private syncLoot(sim: Sim, t: number) {
+    const live = new Set<number>();
+    for (const k of sim.pickups) {
+      live.add(k.id);
+      let m = this.loot.get(k.id);
+      if (!m) {
+        const c = k.kind === 'xp' ? '#5ec8ff' : k.kind === 'coin' ? '#ffd23d' : '#ffffff';
+        m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), mat(c, { emissive: 1 }));
+        this.loot.set(k.id, m);
+        this.root.add(m);
+      }
+      m.position.set(k.x, this.y(k.x, k.z) + 0.35 + Math.sin(t * 6 + k.id) * 0.08, k.z);
+      m.rotation.y = t * 4;
+    }
+    for (const [id, m] of this.loot) if (!live.has(id)) { this.root.remove(m); m.geometry.dispose(); this.loot.delete(id); }
+  }
+
+  private syncTrace(sim: Sim, t: number) {
+    const tr = sim.trace;
+    const want = tr?.marked.length ?? 0;
+    while (this.traceGroup.children.length > want) this.traceGroup.remove(this.traceGroup.children[this.traceGroup.children.length - 1]);
+    if (!tr) return;
+    for (let i = this.traceGroup.children.length; i < want; i++) {
+      const [x, z] = tr.marked[i];
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.9), new THREE.MeshBasicMaterial({ color: '#c23cff', transparent: true, opacity: 0.6, depthWrite: false }));
+      m.position.set(x, this.y(x, z) + 0.06, z);
+      this.traceGroup.add(m);
+      this.ring(x, z, '#c23cff', 0.7);
+    }
+    for (const c of this.traceGroup.children) ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(t * 14) * 0.2;
+  }
+
+  // ----- Efectos -----
+
+  private addFx(obj: THREE.Object3D, life: number, tick: (k: number) => void) { this.root.add(obj); this.fx.push({ obj, t: 0, life, tick }); }
+
+  ring(x: number, z: number, color: string, size: number) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, this.y(x, z) + 0.08, z);
+    this.addFx(m, 0.4, (k) => { m.scale.setScalar(1 + k * size * 2.4); (m.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k); });
+  }
+
+  slash(x: number, z: number, dir: number, color: string, big: boolean) {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(big ? 1.1 : 0.9, 0.06, 3, 14, Math.PI * 0.7), new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
+    m.position.set(x, this.y(x, z) + 0.55, z);
+    m.rotation.set(Math.PI / 2, 0, -dir + Math.PI / 2 - Math.PI * 0.35);
+    this.addFx(m, 0.2, (k) => { (m.material as THREE.MeshBasicMaterial).opacity = 1 - k; m.scale.setScalar(1 + k * 0.3); });
+  }
+
+  debris(x: number, z: number, color: string, n: number) {
+    const geo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+    const y0 = this.y(x, z) + 0.6;
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true }));
+      const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 2.5;
+      const vx = Math.cos(a) * sp, vz = Math.sin(a) * sp, vy = 2 + Math.random() * 3;
+      m.position.set(x, y0, z);
+      this.addFx(m, 0.6, (k) => {
+        const tt = k * 0.6;
+        m.position.set(x + vx * tt, Math.max(y0 - 0.5, y0 + vy * tt - 6 * tt * tt), z + vz * tt);
+        m.rotation.x += 0.2;
+        (m.material as THREE.MeshBasicMaterial).opacity = 1 - k * k;
+      });
+    }
+  }
+
+  popup(x: number, z: number, text: string, cls = '', color?: string) {
+    const p = this.engine.toScreen(new THREE.Vector3(x, this.y(x, z) + 1.4, z));
+    if (!p.visible) return;
+    const el = h('div', { class: `dmg ${cls}`, style: { left: `${p.x + (Math.random() - 0.5) * 24}px`, top: `${p.y}px`, color: color ?? '' } }, text);
+    this.ui.append(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  /** Efectos de los eventos de la simulación. */
+  play(ev: SimEvent, sim: Sim) {
+    const body = (id: number) => sim.bodies.find((b) => b.id === id);
+    switch (ev.type) {
+      case 'damage': {
+        const b = body(ev.id);
+        if (!b) return;
+        const mine = b.team === 'player';
+        this.popup(b.x, b.z, String(ev.amount), `${ev.crit ? 'crit' : ''} ${mine ? 'hurt' : ''}`, mine ? '#ff7a7a' : ev.mult > 1 ? '#ffb347' : ev.crit ? '#ffd23d' : '#fff');
+        if (ev.mult > 1 && !mine) this.popup(b.x, b.z, 'Débil', 'small', '#ffb347');
+        this.debris(b.x, b.z, mine ? '#ff5d6c' : getUnit(b.defId).model.body, ev.crit ? 12 : 5);
+        this.engine.rig.shake(mine ? 0.22 : ev.crit ? 0.18 : 0.05);
+        break;
+      }
+      case 'heal': { const b = body(ev.id); if (b) this.popup(b.x, b.z, `+${ev.amount}`, 'heal'); break; }
+      case 'dodge': { const b = body(ev.id); if (b) this.popup(b.x, b.z, '¡Esquiva!', 'small', '#c9c4ff'); break; }
+      case 'death': { const b = body(ev.id); if (b) { this.debris(b.x, b.z, getUnit(b.defId).model.body, b.boss ? 40 : 18); this.ring(b.x, b.z, '#ffffff', b.boss ? 2.5 : 1); } break; }
+      case 'swing': { const b = body(ev.id); if (b) this.slash(b.x, b.z, ev.dir, ev.color, ev.step === 2); break; }
+      case 'boom': this.ring(ev.x, ev.z, ev.color, ev.r); this.debris(ev.x, ev.z, ev.color, 8); break;
+      case 'status': { const b = body(ev.id); if (b) this.popup(b.x, b.z, ev.text, 'small', ev.color); break; }
+      case 'cast': { const b = body(ev.id); if (b && b.team === 'enemy') this.popup(b.x, b.z, ev.name, 'small nameplate', ev.color); break; }
+      default: break;
+    }
+  }
+
+  dispose() {
+    this.engine.scene.remove(this.root);
+    this.ui.remove();
+    for (const v of this.bodies.values()) v.bar?.remove();
+  }
+}

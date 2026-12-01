@@ -5,7 +5,6 @@ import { game, MAX_ACTIVE, xpToNext } from '../game/state';
 import { getAbility, getField, getItem, getUnit } from '../data/registry';
 import { elementInfo } from '../data/elements';
 import { audio } from '../audio/audio';
-import { cycleQteMode, QTE_MODE_NAME, qteMode } from '../combat/qte';
 import { logo } from './logo';
 
 /** Pantalla de título. Devuelve 'nueva' o 'continuar'. */
@@ -19,7 +18,7 @@ export function titleScreen(): Promise<'nueva' | 'continuar'> {
         game.hasSave() ? h('button', { class: 'btn primary', onclick: () => go('continuar') }, 'Continuar') : null,
         h('button', { class: `btn ${game.hasSave() ? '' : 'primary'}`, onclick: () => go('nueva') }, 'Nueva partida'),
       ),
-      h('div', { class: 'title-foot muted' }, 'Etapa 1 · motor'),
+      h('div', { class: 'title-foot muted' }, 'Prototipo de acción'),
     ));
   });
 }
@@ -42,12 +41,12 @@ export function newGameScreen(): Promise<string> {
 }
 
 /** Menú del juego (Tab): grupo, inventario y opciones. */
-export function openMenu(onQuit: () => void) {
+export function openMenu(onQuit: () => void, onClose?: () => void) {
   let tab: 'grupo' | 'objetos' | 'opciones' = 'grupo';
   const body = h('div', { class: 'menu-body' });
   const tabs = h('div', { class: 'menu-tabs' });
-  const close = () => { el.remove(); window.removeEventListener('keydown', onKey); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); close(); } };
+  const close = () => { el.remove(); window.removeEventListener('keydown', onKey, true); onClose?.(); };
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); } };
   const render = () => {
     tabs.replaceChildren(...(['grupo', 'objetos', 'opciones'] as const).map((t) =>
       h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'objetos' ? 'Objetos' : 'Opciones')));
@@ -85,7 +84,7 @@ export function openMenu(onQuit: () => void) {
     h('div', { class: 'menu-top' }, h('b', null, game.s.name), h('span', { class: 'muted' }, ` · ${game.s.coins} ${getField(game.s.field).coinName}`),
       h('button', { class: 'btn icon-btn', onclick: close, title: 'Cerrar (Esc)' }, icon('cerrar'))),
     tabs, body)));
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
   render();
 }
 
@@ -101,7 +100,6 @@ function itemsPanel() {
 function optionsPanel(close: () => void, onQuit: () => void) {
   const wrap = h('div', { class: 'opts' });
   const render = () => wrap.replaceChildren(
-    h('button', { class: 'btn', onclick: () => { cycleQteMode(); render(); } }, `QTE: ${QTE_MODE_NAME[qteMode()]}`),
     h('button', { class: 'btn', onclick: () => { audio.setMuted(!audio.muted); render(); } }, audio.muted ? 'Sonido: apagado' : 'Sonido: encendido'),
     h('button', { class: 'btn', onclick: () => { game.save(); toast('Partida guardada'); } }, 'Guardar'),
     h('button', { class: 'btn', onclick: () => { game.save(); close(); onQuit(); } }, 'Guardar y salir al título'),

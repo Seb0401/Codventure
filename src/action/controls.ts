@@ -1,0 +1,132 @@
+// Controles del modo acción. PC: WASD o flechas, J o clic para atacar, Espacio para esquivar, 1-3 habilidades,
+// F Definitiva, E interactuar. Celular: joystick que aparece donde apoyas el pulgar izquierdo y botones grandes a la
+// derecha. Todo termina en un `Intent` por cuadro (action/sim.ts).
+import { isTouch, type Engine } from '../engine/engine';
+import { h, mount } from '../ui/dom';
+import { icon } from '../ui/icons';
+
+export interface ControlState {
+  /** Movimiento en coordenadas de pantalla (x derecha, y arriba), largo 0..1. */
+  sx: number;
+  sy: number;
+  attack: boolean;
+  dash: boolean;
+  skill?: number;
+  ult: boolean;
+  interact: boolean;
+  /** Punto del suelo al que apunta el ratón (PC). */
+  aim?: [number, number];
+}
+
+const KEYS_MOVE: Record<string, [number, number]> = {
+  w: [0, 1], arrowup: [0, 1], s: [0, -1], arrowdown: [0, -1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0],
+};
+
+export class Controls {
+  private held = new Set<string>();
+  private queued: Partial<ControlState> = {};
+  private stick = { id: -1, ox: 0, oy: 0, x: 0, y: 0 };
+  private attackHeld = false;
+  el = h('div', { class: 'passthrough touch-ui' });
+  private stickEl = h('div', { class: 'stick' }, h('div', { class: 'stick-knob' }));
+  private dispose: (() => void)[] = [];
+  /** Botones de habilidad (la HUD les pone nombre, color y recarga). */
+  skillBtns: HTMLButtonElement[] = [];
+  ultBtn!: HTMLButtonElement;
+  interactBtn!: HTMLButtonElement;
+  enabled = true;
+
+  constructor(private engine: Engine) {
+    const down = (e: KeyboardEvent) => {
+      if (!this.enabled || (e.target as HTMLElement)?.tagName === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (KEYS_MOVE[k]) { this.held.add(k); e.preventDefault(); }
+      if (e.repeat) return;
+      if (k === 'j') this.queued.attack = true;
+      if (k === ' ' || k === 'shift') { this.queued.dash = true; e.preventDefault(); }
+      if (k === '1' || k === 'k') this.queued.skill = 0;
+      if (k === '2' || k === 'l') this.queued.skill = 1;
+      if (k === '3' || k === 'i') this.queued.skill = 2;
+      if (k === 'f') this.queued.ult = true;
+      if (k === 'e' || k === 'enter') this.queued.interact = true;
+    };
+    const up = (e: KeyboardEvent) => this.held.delete(e.key.toLowerCase());
+    const blur = () => this.held.clear();
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    // Clic izquierdo en el mundo: ataca hacia el ratón (PC)
+    const offTap = engine.onTap((x, y, b) => { if (b === 0 && this.enabled && !isTouch()) { this.queued.attack = true; this.queued.aim = engine.pickTile(x, y) ?? undefined; } });
+    this.dispose.push(() => window.removeEventListener('keydown', down), () => window.removeEventListener('keyup', up), () => window.removeEventListener('blur', blur), offTap);
+    this.buildTouch();
+  }
+
+  private buildTouch() {
+    // Zona del joystick: la mitad izquierda de abajo. El joystick aparece donde apoyas el dedo.
+    const zone = h('div', { class: 'stick-zone' });
+    zone.addEventListener('pointerdown', (e) => {
+      if (this.stick.id !== -1) return;
+      this.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 };
+      zone.setPointerCapture(e.pointerId);
+      this.stickEl.style.left = `${e.clientX}px`;
+      this.stickEl.style.top = `${e.clientY}px`;
+      this.stickEl.classList.add('on');
+      e.preventDefault();
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== this.stick.id) return;
+      const R = 56;
+      let dx = e.clientX - this.stick.ox, dy = e.clientY - this.stick.oy;
+      const d = Math.hypot(dx, dy);
+      if (d > R) { dx = (dx / d) * R; dy = (dy / d) * R; }
+      this.stick.x = dx / R; this.stick.y = -dy / R;
+      (this.stickEl.firstElementChild as HTMLElement).style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== this.stick.id) return;
+      this.stick = { id: -1, ox: 0, oy: 0, x: 0, y: 0 };
+      this.stickEl.classList.remove('on');
+      (this.stickEl.firstElementChild as HTMLElement).style.transform = '';
+    };
+    zone.addEventListener('pointerup', end);
+    zone.addEventListener('pointercancel', end);
+    const btn = (cls: string, content: (Node | string)[], on: () => void, hold?: (v: boolean) => void) => {
+      const b = h('button', { class: `tbtn ${cls}` }, ...content) as HTMLButtonElement;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (this.enabled) { on(); hold?.(true); } });
+      b.addEventListener('pointerup', () => hold?.(false));
+      b.addEventListener('pointerleave', () => hold?.(false));
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      return b;
+    };
+    const attack = btn('t-attack', [icon('atk', { size: 30 })], () => { this.queued.attack = true; }, (v) => { this.attackHeld = v; });
+    const dash = btn('t-dash', [icon('mov', { size: 24 })], () => { this.queued.dash = true; });
+    this.skillBtns = [0, 1, 2].map((i) => btn(`t-skill s${i}`, [], () => { this.queued.skill = i; }));
+    this.ultBtn = btn('t-ult', ['★'], () => { this.queued.ult = true; });
+    this.interactBtn = btn('t-interact', ['Hablar'], () => { this.queued.interact = true; });
+    this.el.append(zone, this.stickEl, h('div', { class: 'tbtns' }, attack, dash, ...this.skillBtns, this.ultBtn), this.interactBtn);
+    this.el.classList.toggle('touch', isTouch());
+    mount(this.el);
+  }
+
+  /** Lee y vacía lo pedido en este cuadro. */
+  read(): ControlState {
+    let sx = this.stick.x, sy = this.stick.y;
+    for (const k of this.held) { const m = KEYS_MOVE[k]; if (m) { sx += m[0]; sy += m[1]; } }
+    const len = Math.hypot(sx, sy);
+    if (len > 1) { sx /= len; sy /= len; }
+    const q = this.queued;
+    this.queued = {};
+    return { sx, sy, attack: !!q.attack || this.attackHeld, dash: !!q.dash, skill: q.skill, ult: !!q.ult, interact: !!q.interact, aim: q.aim };
+  }
+
+  /** Pasa el movimiento de pantalla al suelo según hacia dónde mira la cámara. */
+  toWorld(sx: number, sy: number): [number, number] {
+    const { fwd, right } = this.engine.rig.screenDirs();
+    return [right.x * sx + fwd.x * sy, right.y * sx + fwd.y * sy];
+  }
+
+  destroy() {
+    for (const d of this.dispose) d();
+    this.el.remove();
+  }
+}
