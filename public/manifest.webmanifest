@@ -1,0 +1,11 @@
+{
+  "name": "Codventure",
+  "short_name": "Codventure",
+  "description": "Un RPG táctico para aprender cualquier campo del saber.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1e1a14",
+  "theme_color": "#1e1a14",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

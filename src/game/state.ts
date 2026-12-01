@@ -1,0 +1,140 @@
+// Estado de la partida y guardado local. Un solo jugador: el protagonista ('yo') y sus reclutas.
+import { getUnit, unitById } from '../data/registry';
+import type { ModelSpec, Stats } from '../data/types';
+
+/** Un miembro del grupo. La ficha (UnitDef) da la base; aquí va lo que cambia al jugar. */
+export interface MemberState {
+  id: string;
+  level: number;
+  xp: number;
+  hp: number;
+  energy: number;
+  /** Habilidades aprendidas además de las de su ficha. */
+  learned: string[];
+}
+
+export interface SaveData {
+  v: 1;
+  name: string;
+  /** Aspecto del protagonista (se mezcla sobre el de la ficha 'yo'). */
+  look: Partial<ModelSpec>;
+  members: MemberState[];
+  /** Quiénes pelean (hasta MAX_ACTIVE). El resto espera en El Archivo. */
+  active: string[];
+  inventory: Record<string, number>;
+  coins: number;
+  flags: Record<string, boolean>;
+  field: string;
+  zone: string;
+  pos: [number, number];
+  /** Habilidades vistas (para la Enciclopedia de la etapa 2). */
+  seen: string[];
+  playMs: number;
+}
+
+export const MAX_ACTIVE = 4;
+export const MAX_LEVEL = 60;
+const KEY = 'codventure.save.v1';
+
+/** EXP para pasar del nivel `lv` al siguiente. */
+export const xpToNext = (lv: number) => Math.round(30 + lv * lv * 6);
+
+/** Stats de una ficha a cierto nivel. */
+export function statsAt(id: string, level: number): Stats {
+  const d = getUnit(id);
+  const g = d.growth ?? {};
+  const k = level - 1;
+  return {
+    hp: Math.round(d.stats.hp + (g.hp ?? d.stats.hp * 0.1) * k),
+    atk: Math.round(d.stats.atk + (g.atk ?? 1) * k),
+    def: Math.round(d.stats.def + (g.def ?? 0.5) * k),
+    mov: d.stats.mov + Math.floor((g.mov ?? 0) * k),
+    spd: Math.round(d.stats.spd + (g.spd ?? 0.2) * k),
+    energy: d.stats.energy + Math.floor((g.energy ?? 0) * k),
+  };
+}
+
+function newMember(id: string, level = 1): MemberState {
+  const st = statsAt(id, level);
+  return { id, level, xp: 0, hp: st.hp, energy: st.energy, learned: [] };
+}
+
+export function newSave(name: string, look: Partial<ModelSpec> = {}): SaveData {
+  return {
+    v: 1, name, look,
+    members: [newMember('yo')], active: ['yo'],
+    inventory: { galleta: 1 }, coins: 0, flags: {},
+    field: 'archivo', zone: 'vestibulo', pos: [7, 9],
+    seen: [], playMs: 0,
+  };
+}
+
+class Game {
+  s: SaveData = newSave('Estudiante');
+
+  // ----- Guardado -----
+  hasSave() { try { return !!localStorage.getItem(KEY); } catch { return false; } }
+  save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* sin almacenamiento: la partida dura la sesión */ } }
+  load(): boolean {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw) as SaveData;
+      if (d.v !== 1) return false;
+      // Miembros que ya no existen en los datos se descartan (cambios de contenido entre versiones)
+      d.members = d.members.filter((m) => unitById.has(m.id));
+      d.active = d.active.filter((id) => d.members.some((m) => m.id === id));
+      if (!d.active.length) d.active = ['yo'];
+      this.s = d;
+      return true;
+    } catch { return false; }
+  }
+  wipe() { try { localStorage.removeItem(KEY); } catch { /* nada que borrar */ } }
+
+  // ----- Grupo -----
+  member(id: string) { return this.s.members.find((m) => m.id === id); }
+  activeMembers() { return this.s.active.map((id) => this.member(id)!).filter(Boolean); }
+  /** Nombre visible: el protagonista usa el del jugador. */
+  nameOf(id: string) { return id === 'yo' ? this.s.name : getUnit(id).name; }
+  model(id: string): ModelSpec { const base = getUnit(id).model; return id === 'yo' ? { ...base, ...this.s.look } : base; }
+  stats(m: MemberState) { return statsAt(m.id, m.level); }
+  abilities(m: MemberState) {
+    const d = getUnit(m.id);
+    const learnt = (d.learns ?? []).filter((l) => l.level <= m.level).map((l) => l.ability);
+    return [...new Set([...d.abilities, ...learnt, ...m.learned])];
+  }
+  recruit(id: string) {
+    if (this.member(id)) return;
+    const lv = Math.max(1, Math.round(this.activeMembers().reduce((a, m) => a + m.level, 0) / Math.max(1, this.s.active.length)));
+    this.s.members.push(newMember(id, lv));
+    if (this.s.active.length < MAX_ACTIVE) this.s.active.push(id);
+  }
+  /** Suma EXP; devuelve los niveles que subió. */
+  giveXp(m: MemberState, xp: number): number {
+    let ups = 0;
+    m.xp += xp;
+    while (m.level < MAX_LEVEL && m.xp >= xpToNext(m.level)) {
+      m.xp -= xpToNext(m.level);
+      m.level++;
+      ups++;
+    }
+    if (ups) { const st = this.stats(m); m.hp = st.hp; m.energy = st.energy; }
+    return ups;
+  }
+  healAll() { for (const m of this.s.members) { const st = this.stats(m); m.hp = st.hp; m.energy = st.energy; } }
+
+  // ----- Inventario -----
+  count(id: string) { return this.s.inventory[id] ?? 0; }
+  give(id: string, n = 1) { this.s.inventory[id] = this.count(id) + n; }
+  take(id: string, n = 1) {
+    const left = this.count(id) - n;
+    if (left > 0) this.s.inventory[id] = left; else delete this.s.inventory[id];
+  }
+
+  // ----- Flags -----
+  flag(id: string) { return !!this.s.flags[id]; }
+  setFlag(id: string, on = true) { if (on) this.s.flags[id] = true; else delete this.s.flags[id]; }
+  see(abilityId: string) { if (!this.s.seen.includes(abilityId)) this.s.seen.push(abilityId); }
+}
+
+export const game = new Game();

@@ -6,12 +6,14 @@ Cada etapa termina con el juego compilando, las pruebas pasando y un commit. Ant
 - [x] Guardar el Codventure anterior (rama `legacy-dsa`, tag `v0-legacy-dsa`, documentos en `_legacy/`)
 - [x] Decisiones, diseño inicial, plan y preguntas
 
-## Etapa 1: Motor
-- [ ] Copiar el motor de NewVoid (Vite + TS + Three.js): escenas, grilla, combate, terreno, exploración, UI, audio, guardado
-- [ ] Quitar todo el contenido de franquicias y los sistemas exclusivos (formas, Stands, eras, etc.)
-- [ ] Renombrar, nueva paleta y UI propia, logo provisional
-- [ ] Un mapa de prueba con un combate funcionando
-- [ ] Scripts `validate` y `simulate` adaptados
+## Etapa 1: Motor ✅ (2026-12-01)
+- [x] Copiar el motor de NewVoid (Vite + TS + Three.js): escenas, grilla, combate, terreno, exploración, UI, audio, guardado
+- [x] Quitar todo el contenido de franquicias y los sistemas exclusivos (formas, Stands, eras, etc.)
+- [x] Renombrar, nueva paleta y UI propia, logo provisional
+- [x] Un mapa de prueba con un combate funcionando
+- [x] Scripts `validate` y `simulate` adaptados
+
+Detalle en [MOTOR.md](MOTOR.md).
 
 ## Etapa 2: Modelo del conocimiento
 - [ ] Datos genéricos: `Campo`, `Concepto` (→ habilidad), `Reto` (pregunta), `Célebre`, `Reliquia`, `Lugar`, `Clase`, `Rareza`

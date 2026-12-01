@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="Codventure">
+  <rect width="128" height="128" rx="28" fill="#1e1a14"/>
+  <circle cx="64" cy="58" r="44" fill="#e8b84a" opacity=".14"/>
+  <!-- libro abierto -->
+  <path d="M14 78 Q38 70 62 82 L62 112 Q38 100 14 108 Z" fill="#f4ead2" stroke="#6a4a2a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M114 78 Q90 70 66 82 L66 112 Q90 100 114 108 Z" fill="#e8dcc0" stroke="#6a4a2a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 86 Q38 81 54 88M22 94 Q38 89 54 96M74 88 Q90 81 106 86M74 96 Q90 89 106 94" stroke="#b8a888" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <polygon points="64,33.5 77,40 64,46.5 51,40" fill="#ffe9a0"/>
+    <polygon points="51,40 64,46.5 64,59.5 51,53" fill="#e8b84a"/>
+    <polygon points="77,40 64,46.5 64,59.5 77,53" fill="#b8893a"/><polygon points="43,21.5 52,26 43,30.5 34,26" fill="#bfe8ff"/>
+    <polygon points="34,26 43,30.5 43,39.5 34,35" fill="#5ec8ff"/>
+    <polygon points="52,26 43,30.5 43,39.5 52,35" fill="#2a8ab8"/><polygon points="86,17 96,22 86,27 76,22" fill="#e8c8ff"/>
+    <polygon points="76,22 86,27 86,37 76,32" fill="#b07aff"/>
+    <polygon points="96,22 86,27 86,37 96,32" fill="#7a3cc8"/><polygon points="70,9 76,12 70,15 64,12" fill="#c8f0c8"/>
+    <polygon points="64,12 70,15 70,21 64,18" fill="#6fdc8c"/>
+    <polygon points="76,12 70,15 70,21 76,18" fill="#3a9a5a"/><polygon points="34,43 40,46 34,49 28,46" fill="#ffd0c0"/>
+    <polygon points="28,46 34,49 34,55 28,52" fill="#ff8a6a"/>
+    <polygon points="40,46 34,49 34,55 40,52" fill="#c84a3a"/>
+  <!-- chispa -->
+  <path d="M100 52 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#fff6d0"/>
+</svg>

@@ -1,0 +1,337 @@
+import * as THREE from 'three';
+import type { MapDef } from '../data/types';
+import type { CombatGrid, TileEffect } from '../combat/rules';
+import { mat, shade } from './models';
+import { Ambient } from './ambient';
+import { flowers, glassTower, house, leafy, mountain, pebble, pine, ruin, screenTower, tuft, wall, type PropModel } from './voxprops';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+interface TileInfo {
+  walk: boolean;
+  cost: number;
+  h: number;                // altura de la cara superior
+  block?: 'tree' | 'rock' | 'building' | 'mountain' | 'wall';
+  effect?: TileEffect;
+  water?: boolean;
+  none?: boolean;
+  base: string;             // color por defecto
+}
+
+/** Símbolos de los mapas ASCII. El color se puede sobreescribir por universo (theme.tiles). */
+const TILES: Record<string, TileInfo> = {
+  '.': { walk: true, cost: 1, h: 0, base: '#7cc65a' },
+  ',': { walk: true, cost: 1, h: 0.02, base: '#8fd46a' },
+  s: { walk: true, cost: 1, h: -0.04, base: '#f0dc9a' },
+  r: { walk: true, cost: 1, h: 0.01, base: '#9a9080' },
+  f: { walk: true, cost: 1, h: 0.04, base: '#a9a9a9' },
+  p: { walk: true, cost: 1, h: 0.07, base: '#c8b08a' },
+  g: { walk: true, cost: 1, h: 0.05, base: '#3b3570' },
+  c: { walk: true, cost: 1, h: -0.12, base: '#8a6a4a' },
+  b: { walk: true, cost: 1, h: -0.02, base: '#8a6a4a' },
+  w: { walk: true, cost: 2, h: -0.22, water: true, base: '#5fb6e8' },
+  l: { walk: true, cost: 1, h: -0.1, effect: 'lava', base: '#e8552a' },
+  h: { walk: true, cost: 1, h: -0.05, effect: 'heal', base: '#7fe8d0' },
+  '~': { walk: false, cost: 99, h: -0.55, water: true, base: '#2f8fd8' },
+  '#': { walk: false, cost: 99, h: 0, block: 'wall', base: '#7a7a80' },
+  T: { walk: false, cost: 99, h: 0, block: 'tree', base: '#6ab84a' },
+  H: { walk: false, cost: 99, h: 0.04, block: 'building', base: '#a9a9a9' },
+  m: { walk: false, cost: 99, h: 0, block: 'mountain', base: '#8a7a62' },
+  // Torre de vidrio, edificio con pantallas y ruina
+  U: { walk: false, cost: 99, h: 0.04, block: 'building', base: '#c8d8e8' },
+  Q: { walk: false, cost: 99, h: 0.04, block: 'building', base: '#a9a9a9' },
+  X: { walk: false, cost: 99, h: 0.02, block: 'rock', base: '#8a8278' },
+  x: { walk: false, cost: 99, h: -5, none: true, base: '#000' },
+};
+
+/** Datos de un símbolo del mapa (sin render: lo usan validate y simulate). */
+export function tileInfo(c: string): { walk: boolean; cost: number; block: boolean; known: boolean } {
+  const t = TILES[c];
+  return { walk: !!t?.walk, cost: t?.cost ?? 99, block: !!t?.block, known: !!t };
+}
+
+/** Color y si se camina, para dibujar el mapa en 2D. */
+export function tileLook(def: MapDef, c: string): { color: string; walk: boolean; block: boolean } {
+  const t = TILES[c] ?? TILES['.'];
+  return { color: def.theme.tiles[c] ?? t.base, walk: t.walk, block: !!t.block || !!t.none };
+}
+
+function hash(x: number, z: number) {
+  const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+export class GameMap implements CombatGrid {
+  width: number;
+  height: number;
+  rows: string[];
+  group = new THREE.Group();
+  private waterTime = { value: 0 };
+  private ambient: Ambient | null = null;
+  /** Para el ambiente (world/ambient.ts): chimeneas, mástiles y casas del mapa voxel. */
+  spots = { chimneys: [] as THREE.Vector3[], flags: [] as THREE.Vector3[], houses: [] as [number, number][] };
+  /** Casillas ocupadas por entidades (NPCs, cofres, etc.) durante la exploración. */
+  blocked = new Set<string>();
+
+  constructor(public def: MapDef) {
+    this.rows = def.rows;
+    this.height = def.rows.length;
+    this.width = Math.max(...def.rows.map((r) => r.length));
+    this.build();
+  }
+
+  ch(x: number, z: number): string {
+    // Los que siguen al líder piden la altura en posiciones intermedias
+    x = Math.round(x); z = Math.round(z);
+    if (z < 0 || z >= this.height || x < 0 || x >= this.width) return 'x';
+    return this.rows[z][x] ?? 'x';
+  }
+  info(x: number, z: number): TileInfo { return TILES[this.ch(x, z)] ?? TILES['.']; }
+  walkable(x: number, z: number) { return this.info(x, z).walk; }
+  isWater(x: number, z: number) { return !!this.info(x, z).water; }
+  cost(x: number, z: number) { return this.info(x, z).cost; }
+  effect(x: number, z: number): TileEffect { return this.info(x, z).effect ?? null; }
+  blocksLine(x: number, z: number) { return !!this.info(x, z).block; }
+  heightAt(x: number, z: number) { const i = this.info(x, z); return i.block ? 0 : Math.max(i.h, i.water ? -0.22 : i.h); }
+  tileColor(x: number, z: number) {
+    const c = this.ch(x, z);
+    return this.def.theme.tiles[c] ?? TILES[c]?.base ?? '#888';
+  }
+
+  /** Camino A* en exploración (4 direcciones). */
+  findPath(sx: number, sz: number, tx: number, tz: number, allowEndBlocked = false): [number, number][] | null {
+    const k = (x: number, z: number) => z * this.width + x;
+    const passable = (x: number, z: number) => this.walkable(x, z) && !this.blocked.has(`${x},${z}`);
+    if (!passable(tx, tz) && !allowEndBlocked) return null;
+    const open = new Map<number, { x: number; z: number; g: number; f: number }>();
+    const came = new Map<number, number>();
+    const gScore = new Map<number, number>();
+    const start = k(sx, sz);
+    open.set(start, { x: sx, z: sz, g: 0, f: Math.abs(tx - sx) + Math.abs(tz - sz) });
+    gScore.set(start, 0);
+    let iter = 0;
+    while (open.size && iter++ < 4000) {
+      let cur: { x: number; z: number; g: number; f: number } | null = null;
+      let ck = -1;
+      for (const [kk, n] of open) if (!cur || n.f < cur.f) { cur = n; ck = kk; }
+      if (!cur) break;
+      if (cur.x === tx && cur.z === tz) {
+        const path: [number, number][] = [];
+        let c: number | undefined = ck;
+        while (c !== undefined) { path.unshift([c % this.width, Math.floor(c / this.width)]); c = came.get(c); }
+        return path;
+      }
+      open.delete(ck);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cur.x + dx, nz = cur.z + dz;
+        const isEnd = nx === tx && nz === tz;
+        if (!(passable(nx, nz) || (isEnd && allowEndBlocked))) continue;
+        const g = cur.g + this.cost(nx, nz);
+        const nk = k(nx, nz);
+        if (g >= (gScore.get(nk) ?? Infinity)) continue;
+        gScore.set(nk, g);
+        came.set(nk, ck);
+        open.set(nk, { x: nx, z: nz, g, f: g + Math.abs(tx - nx) + Math.abs(tz - nz) });
+      }
+    }
+    return null;
+  }
+
+  private build() {
+    const theme = this.def.theme;
+    const props = theme.props ?? {};
+    const tileGeo = new THREE.BoxGeometry(1, 1, 1);
+    const cells: { x: number; z: number; c: string; info: TileInfo }[] = [];
+    for (let z = 0; z < this.height; z++) for (let x = 0; x < this.width; x++) {
+      const c = this.ch(x, z);
+      const info = TILES[c] ?? TILES['.'];
+      if (info.none) continue;
+      cells.push({ x, z, c, info });
+    }
+    // Suelo: InstancedMesh con color por instancia y pequeñas variaciones. Uno por bloque del
+    // mapa (CHUNK), para que la cámara no dibuje el suelo de todo un mapa grande.
+    const groundMat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.95 });
+    // Voxel: la cara de arriba de cada casilla se ve hecha de cubitos (12 por lado) con tonos que varían
+    groundMat.onBeforeCompile = (sh) => {
+      const vs = ['#include <worldpos_vertex>', 'vec4 wp4 = vec4(transformed, 1.0);', '#ifdef USE_INSTANCING', 'wp4 = instanceMatrix * wp4;', '#endif', 'vWp = (modelMatrix * wp4).xyz;'];
+      const fs = ['#include <color_fragment>', 'vec2 g12 = (vWp.xz + 0.5) * 12.0;', 'float n = vh(floor(g12));', 'vec2 f = fract(g12);',
+        'float edge = step(0.92, max(f.x, f.y));', 'diffuseColor.rgb *= 0.93 + n * 0.11 - edge * 0.04;'];
+      const NL = String.fromCharCode(10);
+      sh.vertexShader = ['varying vec3 vWp;', sh.vertexShader].join(NL).replace('#include <worldpos_vertex>', vs.join(NL));
+      sh.fragmentShader = ['varying vec3 vWp;', 'float vh(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }', sh.fragmentShader].join(NL)
+        .replace('#include <color_fragment>', fs.join(NL));
+    };
+    const m4 = new THREE.Matrix4();
+    const col = new THREE.Color();
+    const chunks = new Map<string, typeof cells>();
+    for (const c of cells) {
+      const k = `${Math.floor(c.x / CHUNK)},${Math.floor(c.z / CHUNK)}`;
+      if (!chunks.has(k)) chunks.set(k, []);
+      chunks.get(k)!.push(c);
+    }
+    for (const list of chunks.values()) {
+      const ground = new THREE.InstancedMesh(tileGeo, groundMat, list.length);
+      ground.receiveShadow = true;
+      list.forEach(({ x, z, info }, i) => {
+        const jitter = Math.round((hash(x, z) - 0.5) * 1.4) * 0.06;
+        let top = info.h + jitter;
+        if (info.water) top = info.h - 0.25;            // lecho bajo el agua
+        if (info.block === 'mountain' || info.block === 'wall') top = 0;
+        m4.makeScale(1, 2, 1).setPosition(x, top - 1, z);
+        ground.setMatrixAt(i, m4);
+        let color = this.tileColor(x, z);
+        if (info.water) color = theme.tiles.s ?? '#c8b878';
+        if (info.block === 'tree') color = theme.tiles['.'] ?? info.base;
+        if (info.block === 'building') color = theme.tiles.f ?? '#888';
+        col.set(color).offsetHSL(0, 0, (hash(z, x) - 0.5) * 0.06);
+        ground.setColorAt(i, col);
+      });
+      ground.computeBoundingSphere();
+      this.group.add(ground);
+    }
+
+    // Agua: un plano por casilla de agua, fusionados. Las olas usan coordenadas de mundo, así que son continuas.
+    const waterCells = cells.filter((c) => c.info.water);
+    if (waterCells.length) {
+      const geos = waterCells.map(({ x, z }) => new THREE.PlaneGeometry(1.04, 1.04, 2, 2).rotateX(-Math.PI / 2).translate(x, 0, z));
+      const geo = mergeGeometries(geos, false)!;
+      const wm = new THREE.MeshStandardMaterial({
+        color: theme.tiles['~'] ?? '#2f8fd8', transparent: true, opacity: 0.8, flatShading: true, roughness: 0.3, metalness: 0.1,
+      });
+      // Las olas se mueven en la tarjeta gráfica (en mapas grandes hay miles de casillas de agua)
+      const time = this.waterTime;
+      wm.onBeforeCompile = (sh) => {
+        sh.uniforms.uTime = time;
+        sh.vertexShader = `uniform float uTime;\n${sh.vertexShader}`.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\ntransformed.y += sin(position.x * 1.3 + uTime * 1.6) * 0.035 + cos(position.z * 1.1 + uTime * 1.3) * 0.035;');
+      };
+      const water = new THREE.Mesh(geo, wm);
+      water.position.y = -0.12;
+      this.group.add(water);
+    }
+
+    // Props: se construyen sueltos y al final se fusionan en una malla por material (menos draw calls, clave en móvil).
+    const pg = new THREE.Group();
+    const put = (geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number, opts: { ry?: number; rx?: number; rz?: number; s?: [number, number, number]; emissive?: number } = {}) => {
+      const m = new THREE.Mesh(geo, mat(color, opts.emissive ? { emissive: opts.emissive } : {}));
+      m.position.set(x, y, z);
+      m.rotation.set(opts.rx ?? 0, opts.ry ?? 0, opts.rz ?? 0);
+      if (opts.s) m.scale.set(...opts.s);
+      pg.add(m);
+      return m;
+    };
+    const treeC = props.tree ?? '#3fa34a', trunkC = props.trunk ?? '#7a4f2a', rockC = props.rock ?? '#8a8a8a';
+    const bldC = props.building ?? '#d0ccc0', roofC = props.roof ?? '#c0392b';
+    const cube = (w: number, h: number, d: number, color: string, x: number, y: number, z: number, emissive = 0) => put(new THREE.BoxGeometry(w, h, d), color, x, y, z, emissive ? { emissive } : {});
+    const place = (pm: PropModel, x: number, y: number, z: number, ry = 0) => {
+      for (const m of pm.meshes) { const c = new THREE.Mesh(m.geometry, m.material); c.position.set(x, y, z); c.rotation.y = ry; pg.add(c); }
+      const rot = (v: [number, number, number]) => new THREE.Vector3(v[0], v[1], v[2]).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry).add(new THREE.Vector3(x, y, z));
+      if (pm.chimney) this.spots.chimneys.push(rot(pm.chimney));
+      if (pm.flag) this.spots.flags.push(rot(pm.flag));
+    };
+    for (const { x, z, info } of cells) {
+      this.voxelProp(x, z, info, cube, place, { treeC, trunkC, rockC, bldC, roofC });
+    }
+    this.group.add(mergeByMaterial(pg));
+    // Ambiente vivo: pueblos y cielo (world/ambient.ts)
+    this.ambient = new Ambient(this);
+    this.group.add(this.ambient.group);
+  }
+
+  /** Props vóxel: todo con cubos. */
+  private voxelProp(x: number, z: number, info: TileInfo, cube: (w: number, h: number, d: number, c: string, x: number, y: number, z: number, e?: number) => unknown,
+    place: (pm: PropModel, x: number, y: number, z: number, ry?: number) => void, { treeC, trunkC, rockC, bldC, roofC }: Record<string, string>) {
+    const theme = this.def.theme;
+    const night = new THREE.Color(theme.sky ?? '#87ceeb').getHSL({ h: 0, s: 0, l: 0 }).l < 0.16;
+    const r = hash(x * 3, z * 7), r2 = hash(z * 5, x * 11);
+    const ch = this.ch(x, z);
+    const q = (v: number) => Math.round(v * 8) / 8;
+    const ox = x + q((r - 0.5) * 0.25), oz = z + q((r2 - 0.5) * 0.25);
+    const seed = Math.floor(r * 997 + r2 * 131);
+    const ry = Math.floor(r2 * 4) * Math.PI / 2;
+    const top = this.heightAt(x, z);
+    if (info.block === 'tree') {
+      place(r < 0.55 ? pine(r2 > 0.5 ? treeC : shade(treeC, -0.06), trunkC, seed) : leafy(shade(treeC, 0.04), trunkC, seed), ox, top, oz, ry);
+    } else if (info.block === 'mountain') {
+      const snowy = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => this.ch(x + dx, z + dz) === 'g');
+      place(mountain(rockC, 1.4 + Math.round(r * 4) * 0.4, seed, snowy), x, 0, z, ry);
+    } else if (info.block === 'wall') {
+      place(wall(theme.tiles['#'] ?? rockC, 0.9 + Math.round(r * 2) * 0.25), x, 0, z);
+    } else if (ch === 'U') {
+      place(glassTower(5), x, info.h, z);
+    } else if (ch === 'Q') {
+      place(screenTower(r2 > 0.5 ? bldC : shade(bldC, -0.05), 3 + Math.floor(r * 3), seed), x, info.h, z, this.faceRoad(x, z));
+      this.spots.houses.push([x, z]);
+    } else if (ch === 'X') {
+      place(ruin(bldC, seed), x, info.h, z, ry);
+    } else if (info.block === 'building') {
+      // En pueblos (pocas casas alrededor) son de un piso con techo a dos aguas; en ciudades, edificios altos
+      let near = 0;
+      for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) if (this.info(x + dx, z + dz).block === 'building') near++;
+      const floors = near < 14 ? 1 : 1 + Math.floor(r * 4);
+      place(house(r2 > 0.5 ? bldC : shade(bldC, -0.05), roofC, floors, seed, (f) => night && hash(x + f, z - f) > 0.35), x, info.h, z, this.faceRoad(x, z));
+      this.spots.houses.push([x, z]);
+    } else if (info.effect === 'lava') {
+      cube(0.88, 0.05, 0.88, '#ff8a2e', x, info.h + 0.01, z, 1.2);
+      if (r > 0.6) cube(0.16, 0.12, 0.16, '#3a1a10', ox, info.h + 0.06, oz);
+    } else if (ch === 'b') {
+      for (let i = -2; i <= 2; i++) cube(0.18, 0.06, 1, i % 2 ? '#a07a4a' : '#8a6a3a', x + i * 0.2, 0.02, z);
+    } else if (ch === '.' || ch === ',') {
+      if (r > 0.9) place(pebble(rockC, seed), ox, top, oz, ry);
+      else if (r > 0.6) place(tuft(shade(theme.tiles[ch] ?? '#6ab84a', -0.1), seed), ox, top, oz, ry);
+      else if (r > 0.52) place(flowers(['#ffe680', '#ff9bd2', '#ffffff', '#b9b0ff'][Math.floor(r2 * 4)], seed), ox, top, oz, ry);
+    } else if (ch === 's' && r > 0.85) {
+      cube(0.14, 0.06, 0.12, '#e8e0d0', ox, 0.0, oz);
+    }
+  }
+
+  /** Las casas miran hacia la casilla caminable más cercana (la calle). */
+  private faceRoad(x: number, z: number) {
+    const dirs: [number, number, number][] = [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]];
+    for (const [dx, dz, ry] of dirs) if (this.walkable(x + dx, z + dz)) return ry;
+    return 0;
+  }
+
+  update(t: number) {
+    this.waterTime.value = t;
+    this.ambient?.update(t);
+  }
+
+  dispose() {
+    this.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      // Las mallas compartidas (animales del ambiente) se reutilizan entre mapas
+      if (m.geometry && !m.userData.shared) m.geometry.dispose();
+    });
+  }
+}
+
+/** Lado de los bloques en que se parten los mapas grandes (así la cámara solo dibuja los que ve). */
+const CHUNK = 20;
+
+/** Fusiona las mallas de un grupo en una por material y por bloque del mapa. */
+function mergeByMaterial(src: THREE.Group): THREE.Group {
+  const out = new THREE.Group();
+  const byKey = new Map<string, { mt: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  src.updateMatrixWorld(true);
+  src.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrixWorld);
+    g.deleteAttribute('uv');
+    const mt = m.material as THREE.Material;
+    const key = `${mt.uuid}:${Math.floor(m.position.x / CHUNK)},${Math.floor(m.position.z / CHUNK)}`;
+    if (!byKey.has(key)) byKey.set(key, { mt, geos: [] });
+    byKey.get(key)!.geos.push(g);
+  });
+  for (const { mt, geos } of byKey.values()) {
+    const merged = mergeGeometries(geos, false);
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+    const mesh = new THREE.Mesh(merged, mt);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    out.add(mesh);
+    for (const g of geos) g.dispose();
+  }
+  return out;
+}
