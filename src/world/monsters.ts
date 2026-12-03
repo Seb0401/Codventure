@@ -1,5 +1,6 @@
 // Monstruos de saber: cada uno es su concepto hecho criatura, armado a mano con cubos.
-//  - Pergamino (Error de sintaxis): una hoja mal escrita con garabatos, un «;» rojo que le falta y cara de enojo.
+//  - Bicho (Error de sintaxis): un escarabajo con el caparazón de hoja de código, el subrayado rojo y el «;» que le falta.
+//  - Pergamino: una hoja mal escrita con garabatos y cara de enojo (queda para otros campos).
 //  - Fantasma nulo (Null): una cáscara pálida y hueca (se ve el agujero de lado a lado) con el símbolo Ø encima.
 //  - Ouroboros (Bucle Infinito): una serpiente en rueda que se muerde la cola y gira sin parar.
 //  - Revoltijo: tres piedras-paso apiladas fuera de orden (3, 1, 2). Polvo del olvido: una nube con huecos por ojos.
@@ -49,6 +50,56 @@ function pergamino(spec: ModelSpec) {
   const spin = g.mesh(S, [1, 0, 1]);
   spin.position.set(0, 28 * S, 0);
   return { body, spin, height: 1.5 };
+}
+
+/**
+ * Bicho (Bug de sintaxis): un escarabajo de verdad, porque un «bug» es un bicho. El caparazón es una hoja de código
+ * partida en dos alas, con renglones de tinta y el subrayado rojo del error; antenas, mandíbulas y seis patas.
+ */
+function bicho(spec: ModelSpec) {
+  const v = new Vox();
+  const paper = spec.body || '#f0e2bc', ink = '#3a2a20', edge = spec.accent ?? '#8a5a32', dark = '#2a1e18';
+  // Caparazón: medio óvalo (largo hacia z), partido al medio por una raya oscura
+  for (let x = -7; x <= 7; x++) for (let y = 0; y <= 9; y++) for (let z = -9; z <= 7; z++) {
+    const k = (x * x) / 49 + (y * y) / 81 + ((z + 1) * (z + 1)) / 72;
+    if (k > 1) continue;
+    // El borde de abajo del caparazón es más oscuro; arriba, la hoja
+    let c = y <= 2 ? edge : paper;
+    if (x === 0 || x === -1) c = dark;
+    v.set(x, y + 4, z, c);
+  }
+  // Renglones de código en las alas y el subrayado rojo en zigzag
+  for (const [y, z0, w] of [[11, -6, 9], [10, -3, 7], [9, 0, 8], [8, 3, 5]] as const) {
+    for (const side of [-1, 1]) for (let z = z0; z < z0 + w && z < 6; z++) if ((z * 5 + y) % 4 !== 0) {
+      const x = side * (2 + ((z + y) % 3));
+      if (v.has(x, y + 1, z)) v.set(x, y + 1, z, ink);
+    }
+  }
+  for (let z = -6; z <= 4; z++) for (const s of [-1, 1]) { const x = s * 5; const y = 7 + (z & 1); if (v.has(x, y, z)) v.set(x, y + 1, z, '#e8323c', true); }
+  // Cabeza oscura adelante con ojos rojos enojados y mandíbulas
+  v.box(-4, 5, 7, 8, 6, 5, dark);
+  for (const s of [-1, 1]) {
+    v.box(s > 0 ? 1 : -3, 8, 12, 2, 2, 1, '#ff3b4e', true);
+    v.box(s > 0 ? 1 : -3, 10, 12, 2, 1, 1, ink);
+    v.box(s * 3 - (s > 0 ? 1 : 0), 5, 12, 1, 2, 3, edge);
+    v.set(s * 2 - (s > 0 ? 1 : 0), 5, 14, edge);
+    // Antenas
+    for (let i = 0; i < 7; i++) v.set(s * (2 + Math.floor(i / 2)), 11 + i, 10 + Math.floor(i / 2), ink);
+    v.set(s * 5, 18, 13, '#e8323c', true);
+  }
+  // Seis patas
+  for (const z of [-5, 0, 5]) for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) v.set(s * (6 + i), 4 - Math.floor(i / 2), z, dark);
+    v.box(s * 9 - (s > 0 ? 0 : 0), 0, z, 1, 2, 1, dark);
+  }
+  const body = v.mesh(S, [0, 0, 0]);
+  // El «;» que le falta, flotando
+  const g = new Vox();
+  g.box(0, 6, 0, 2, 2, 2, '#ff4d5e', true);
+  g.box(0, 2, 0, 2, 2, 2, '#ff4d5e', true); g.box(-1, 0, 0, 2, 2, 2, '#ff4d5e', true);
+  const spin = g.mesh(S, [1, 0, 1]);
+  spin.position.set(0, 24 * S, 0);
+  return { body, spin, height: 1.1 };
 }
 
 function fantasma(spec: ModelSpec) {
@@ -103,12 +154,19 @@ function ouroboros(spec: ModelSpec) {
     const x = Math.round(Math.cos(ang) * (R + r + 1)), y = Math.round(Math.sin(ang) * (R + r + 1));
     v.set(x, y, 0, spec.accent ?? '#c23cff', true);
   }
-  // Cabeza (arriba) que muerde la cola
+  // Cabeza de serpiente (arriba) que muerde la cola: ancha atrás, hocico en punta, ojos con pupila de raya,
+  // la boca abierta con colmillos y la punta de la cola adentro
   const hx = Math.round(Math.cos(1.7) * R), hy = Math.round(Math.sin(1.7) * R);
-  v.box(hx - 4, hy - 3, -4, 8, 7, 8, a2);
-  v.box(hx + 4, hy - 2, -3, 3, 4, 6, a2);           // hocico, hacia la cola
-  for (const z of [-3, 2]) v.box(hx, hy + 2, z, 2, 2, 1, spec.eyes ?? '#ffe680', true);
-  for (const z of [-2, 1]) v.box(hx + 5, hy - 3, z, 1, 2, 1, '#ffffff');   // colmillos
+  for (let i = 0; i < 10; i++) {
+    const w = Math.max(2, 5 - Math.floor(i / 2.5)), h = Math.max(2, 4 - Math.floor(i / 3));
+    v.box(hx - 4 + i, hy + 1, -w, 1, h, w * 2, i % 3 ? a2 : a1);       // mandíbula de arriba
+    if (i > 1 && i < 8) v.box(hx - 4 + i, hy - 3, -w + 1, 1, 2, w * 2 - 2, a2);   // mandíbula de abajo
+  }
+  v.box(hx - 5, hy - 3, -5, 3, 7, 10, a2);
+  for (const z of [-5, 4]) { v.box(hx - 1, hy + 3, z, 3, 2, 1, spec.eyes ?? '#ffe680', true); v.box(hx, hy + 3, z + (z < 0 ? -1 : 1), 1, 2, 1, '#1a0a20'); }
+  for (const z of [-2, 1]) { v.box(hx + 3, hy - 1, z, 1, 2, 1, '#ffffff'); v.box(hx + 6, hy - 1, z, 1, 2, 1, '#ffffff'); }
+  v.box(hx + 1, hy - 1, -1, 7, 2, 2, '#e8506a');                           // lengua
+  v.box(hx + 3, hy - 2, -2, 4, 3, 4, a1);                                   // la punta de la cola, adentro
   const spin = v.mesh(S, [0, 0, 0]);
   spin.position.y = (R + r + 2) * S;
   const body = new THREE.Group();
@@ -183,31 +241,51 @@ function polvo(spec: ModelSpec) {
 /** Guanaco pintado (el Revoltijo Mayor): la pintura de la cacería, despegada de la pared y mezclada por la Entropía. */
 function guanaco(spec: ModelSpec) {
   const v = new Vox();
-  const ochre = spec.body || '#b8502a', dark = spec.skin || '#7a2a1a', light = '#e8a060';
-  // Cuerpo: largo hacia adelante (+z)
-  for (let x = -5; x <= 5; x++) for (let y = 14; y <= 23; y++) for (let z = -11; z <= 10; z++) {
-    if (Math.abs(x) === 5 && (y === 14 || y === 23)) continue;
-    v.set(x, y, z, y < 16 ? light : ochre);
+  const ochre = spec.body || '#b8502a', dark = spec.skin || '#7a2a1a', light = '#f0d8b0';
+  // Cuerpo esbelto (no de vaca): angosto, con la panza clara y la grupa un poco más alta
+  for (let x = -3; x <= 3; x++) for (let y = 15; y <= 22; y++) for (let z = -9; z <= 8; z++) {
+    if (Math.abs(x) === 3 && (y === 15 || y === 22)) continue;
+    if (y === 22 && (z < -7 || z > 6)) continue;
+    v.set(x, y, z, y < 17 ? light : ochre);
   }
+  for (let x = -2; x <= 2; x++) for (let z = -9; z <= -4; z++) v.set(x, 23, z, ochre);
   // Un tajo del cuerpo corrido de lugar (el desorden): se ve el corte y la estática adentro
-  for (let x = -5; x <= 5; x++) for (let y = 14; y <= 23; y++) for (let z = -3; z <= 0; z++) { v.del(x, y, z); v.set(x + 3, y + 1, z, x === 5 ? '#c23cff' : dark, x === 5); }
-  // Cuello largo y cabeza pequeña con orejas
-  for (let y = 22; y <= 38; y++) v.box(-2, y, 8 + Math.floor((y - 22) / 5), 4, 1, 4, ochre);
-  v.box(-3, 37, 10, 6, 5, 7, ochre);
-  v.box(-2, 37, 17, 4, 3, 2, dark);
-  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 42, 11, 1, 3, 1, dark); v.box(s * 3 - (s > 0 ? 1 : 0), 39, 15, 1, 1, 1, '#c23cff', true); }
-  // Patas (rayas como en la pintura) y cola
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0; y < 14; y++) v.box(sx * 3 - 1, y, sz * 8 - 1, 2, 1, 2, y % 4 === 0 ? dark : ochre);
-  v.box(-1, 19, -14, 2, 3, 3, dark);
+  for (let x = -3; x <= 3; x++) for (let y = 15; y <= 22; y++) for (let z = -2; z <= 0; z++) {
+    if (!v.has(x, y, z)) continue;
+    v.del(x, y, z);
+    v.set(x + 2, y + 1, z, x === 3 ? '#c23cff' : y < 17 ? light : dark, x === 3);
+  }
+  // Cuello largo, casi vertical, que se inclina hacia adelante; pecho claro
+  for (let y = 21; y <= 35; y++) {
+    const z = 6 + Math.floor((y - 21) / 3);
+    v.box(-1, y, z, 3, 1, 3, ochre);
+    v.set(0, y, z + 3, light);
+  }
+  // Cabeza chica y alargada, hocico claro, ojo grande y orejas largas en punta
+  v.box(-2, 34, 10, 5, 4, 5, ochre);
+  v.box(-1, 33, 15, 3, 3, 3, light);
+  v.set(0, 33, 18, dark);
+  for (const s of [-1, 1]) {
+    const ex = s < 0 ? -2 : 2;
+    v.set(ex, 36, 13, '#1a1010'); v.set(ex, 37, 13, '#c23cff', true);
+    for (let i = 0; i < 4; i++) v.set(s < 0 ? -1 : 1, 38 + i, 11 - Math.floor(i / 2), i === 3 ? dark : ochre);
+  }
+  // Patas largas y finas, con rodillas oscuras (como en la pintura)
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0; y < 15; y++) {
+    const x = sx * 2 - (sx > 0 ? 1 : 0), z = sz > 0 ? 6 : -7;
+    v.box(x, y, z, 2, 1, 2, y === 7 || y === 8 ? dark : y < 2 ? '#3a2010' : ochre);
+  }
+  // Cola corta y levantada
+  v.box(-1, 21, -11, 2, 2, 2, dark); v.set(0, 23, -11, dark);
   // Manos pintadas en el costado, como en las cuevas
-  for (const [z, y] of [[5, 18], [-8, 19]] as const) { v.box(5, y, z, 1, 3, 3, light); v.set(5, y + 3, z, light); v.set(5, y + 3, z + 2, light); }
+  for (const [z, y] of [[4, 18], [-7, 18]] as const) { v.box(3, y, z, 1, 3, 3, light); v.set(3, y + 3, z, light); v.set(3, y + 3, z + 2, light); }
   const body = v.mesh(S, [0, 0, 0]);
   // Pedazos de pintura y estática que giran sobre el lomo
   const g = new Vox();
-  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 14), Math.round(hashN(k, 3, 1) * 5), Math.round(Math.sin(a) * 14), 3, 1, 3, k % 2 ? light : STATIC[k % 4], k % 2 === 0); }
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 13), Math.round(hashN(k, 3, 1) * 5), Math.round(Math.sin(a) * 13), 3, 1, 3, k % 2 ? light : STATIC[k % 4], k % 2 === 0); }
   const spin = g.mesh(S, [0, 0, 0]);
-  spin.position.set(0, 30 * S, 0);
-  return { body, spin, height: 2.3 };
+  spin.position.set(0, 28 * S, 0);
+  return { body, spin, height: 2.1 };
 }
 
 /** La Entropía: una esfera oscura agrietada con un solo ojo, rodeada de pedazos de ideas que se llevó. */
@@ -345,7 +423,7 @@ function esfinge(spec: ModelSpec) {
   return { body, spin, height: 2.1 };
 }
 
-const BUILDERS = { pergamino, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge };
+const BUILDERS = { pergamino, bicho, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

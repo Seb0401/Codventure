@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { FIELDS, abilityById, conceptById, itemById, mapById, unitById } from '../src/data/registry';
 import { ELEMENTS, STATUS_INFO } from '../src/data/elements';
 import { tileInfo } from '../src/world/map';
+import { STRUCTURE_KINDS } from '../src/world/structures';
 import type { Action, Condition, EntityDef, MapDef, Talk } from '../src/data/types';
 
 const errors: string[] = [];
@@ -87,7 +88,18 @@ function checkMap(fieldId: string, m: MapDef) {
   if (m.rows.some((r) => r.length !== w)) err(`${where}: las filas no tienen todas el mismo largo`);
   const at = (x: number, z: number) => m.rows[z]?.[x] ?? 'x';
   for (const [z, row] of m.rows.entries()) for (const [x, c] of [...row].entries()) if (!tileInfo(c).known) err(`${where}: símbolo desconocido «${c}» en ${x},${z}`);
-  const walk = (x: number, z: number) => tileInfo(at(x, z)).walk;
+  // Los muebles sólidos tapan sus casillas
+  const solid = new Set<string>();
+  for (const st of m.structures ?? []) {
+    if (!STRUCTURE_KINDS.includes(st.kind)) err(`${where}: construcción desconocida «${st.kind}»`);
+    if (st.solid) for (let z = st.z; z < st.z + (st.d ?? 1); z++) for (let x = st.x; x < st.x + (st.w ?? 1); x++) solid.add(`${x},${z}`);
+  }
+  const walk = (x: number, z: number) => tileInfo(at(x, z)).walk && !solid.has(`${x},${z}`);
+  if (m.below) {
+    const base = FIELDS.find((f) => f.id === fieldId)?.maps.find((mm) => mm.id === m.below!.map);
+    if (!base) err(`${where}: el mapa de abajo «${m.below.map}» no existe`);
+    else if (base.rows.length !== m.rows.length || base.rows[0].length !== m.rows[0].length) err(`${where}: el piso alto no mide lo mismo que «${m.below.map}»`);
+  }
   if (!walk(...m.spawn)) err(`${where}: el punto de entrada ${m.spawn} no se camina`);
   const ids = new Set<string>();
   const taken = new Map<string, string>();
@@ -137,6 +149,14 @@ function checkEntity(fieldId: string, e: EntityDef, where: string) {
       break;
     case 'exit':
       if (!mapById.has(`${e.field ?? fieldId}/${e.zone}`)) err(`${where}: lleva a la zona «${e.field ?? fieldId}/${e.zone}», que no existe`);
+      else if (e.to) {
+        // Donde aparece tiene que caminarse y no pisar otra salida (rebotaría de vuelta)
+        const dest = mapById.get(`${e.field ?? fieldId}/${e.zone}`)!;
+        const c = dest.rows[e.to[1]]?.[e.to[0]] ?? 'x';
+        const solidHere = (dest.structures ?? []).some((st) => st.solid && e.to![0] >= st.x && e.to![0] < st.x + (st.w ?? 1) && e.to![1] >= st.z && e.to![1] < st.z + (st.d ?? 1));
+        if (!tileInfo(c).walk || solidHere) err(`${where}: aparece en ${e.to} de «${e.zone}», que no se camina`);
+        if (dest.entities.some((o) => o.kind === 'exit' && Math.hypot(o.x - e.to![0], o.z - e.to![1]) <= 0.6)) err(`${where}: aparece encima de una salida de «${e.zone}»`);
+      }
       checkCond(e.lockedUnless, where);
       break;
     case 'portal':

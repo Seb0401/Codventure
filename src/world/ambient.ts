@@ -169,7 +169,7 @@ export class Ambient {
         m.castShadow = !this.night;
         g.add(m);
       }
-      g.position.set(Math.random() * W, 9 + Math.random() * 3, Math.random() * H);
+      g.position.set(Math.random() * W, Math.max(9, this.map.skyTop + 3) + Math.random() * 3, Math.random() * H);
       g.userData.speed = 0.25 + Math.random() * 0.35;
       this.clouds.push(g);
       this.group.add(g);

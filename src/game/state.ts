@@ -87,7 +87,7 @@ export function newSave(name: string, look: Partial<ModelSpec> = {}, career = 's
     members: [newMember('yo')], active: ['yo'],
     inventory: { galleta: 1 }, coins: 0, flags: {},
     // El juego empieza en la ULS, el primer día de clases (el Archivo se abre desde el laboratorio)
-    field: 'programacion', zone: 'campus', pos: [22, 34],
+    field: 'programacion', zone: 'campus', pos: [46, 53],
     seen: [], codex: [], retos: {}, answered: 0, kills: {}, quests: {}, playMs: 0,
   };
 }

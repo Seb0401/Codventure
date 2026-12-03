@@ -105,8 +105,10 @@ export let OUTLINE_ON = true;
 export function setOutline(on: boolean) { OUTLINE_ON = on; }
 export const OUTLINE = new THREE.MeshBasicMaterial({ color: '#17121e', side: THREE.BackSide });
 
-const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
-const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
+export const VOX_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
+const MAT = VOX_MAT;
+export const VOX_GLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
+const GLOW = VOX_GLOW;
 
 // Caras: normal, dos triángulos y un sombreado fijo (la de abajo más oscura, como luz ambiente).
 const FACES: [number, number, number, [number, number, number][], number][] = [
@@ -358,6 +360,15 @@ function weaponVox(v: Vox, shape: WeaponShape, c: string, side: number) {
     case 'mace': v.box(1, 0, 1, 2, 2, 10, grip); for (let x = -1; x <= 4; x++) for (let y = -2; y <= 3; y++) for (let z = 10; z <= 15; z++) { const d = Math.hypot(x - 1.5, y - 0.5, z - 12.5); if (d <= 3) v.set(x, y, z, d > 2.4 && (x + y + z) % 2 === 0 ? '#e4e8f0' : c); } return;
     // Tridente: vara y tres puntas
     case 'trident': v.box(1, 0, -6, 2, 2, 26, grip); v.box(-2, 0, 20, 8, 2, 1, c); for (const x of [-2, 1, 4]) v.box(x, 0, 20, 2, 2, x === 1 ? 7 : 5, '#e8d070'); return;
+    // Objetos de la vida diaria (compañeros y profes)
+    case 'dumbbell': v.box(1, 0, -3, 2, 2, 12, '#c8c8d0'); for (const z of [-6, 9]) v.box(-1, -2, z, 6, 6, 3, c); return;
+    case 'laptop': v.box(-2, -1, 2, 8, 1, 7, '#c8c8d0'); v.box(-2, -1, 9, 8, 7, 1, '#2a2a32'); v.box(-1, 0, 10, 6, 5, 1, c, true); return;
+    case 'tablet': v.box(-1, -2, 3, 6, 8, 1, '#2a2a32'); v.box(0, -1, 4, 4, 6, 1, c, true); v.box(5, 0, 2, 1, 1, 5, '#f4f0e8'); return;
+    case 'book': v.box(0, -3, 2, 4, 8, 6, c); v.box(1, -2, 3, 3, 6, 5, '#f4f0e8'); v.box(0, -3, 2, 1, 8, 6, shadeC(c, -0.2)); return;
+    case 'clipboard': v.box(-1, -3, 3, 6, 9, 1, '#9a7448'); v.box(0, -2, 4, 4, 7, 1, '#f8f8f4'); v.box(1, 6, 4, 2, 1, 1, '#a8a8b0');
+      for (let y = -1; y < 4; y += 2) v.box(0, y, 5, 4, 1, 1, y % 4 ? c : shadeC(c, 0.2)); return;
+    case 'marker': v.box(1, 0, 2, 2, 2, 6, '#f4f4f0'); v.box(1, 0, 8, 2, 2, 2, c); return;
+    case 'mug': v.box(0, -1, 2, 4, 5, 4, c); v.box(4, 0, 3, 1, 3, 1, c); v.box(1, 3, 3, 2, 1, 2, '#4a2a18'); return;
     // Arco: vertical en la mano, con la cuerda
     case 'bow': for (let y = -10; y <= 10; y++) { const z = 4 + Math.round(3.5 * Math.cos((y / 10) * (Math.PI / 2))); v.set(1, y, z, c); v.set(2, y, z, shadeC(c, -0.15)); v.set(1, y, 4, '#e8e8e0'); } return;
     // Abanico abierto

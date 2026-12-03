@@ -1,125 +1,443 @@
-// Construcciones hechas a mano en vóxel: las piezas que un mapa de símbolos no puede describir (la fachada de la ULS con
-// sus lamas y columnas en V, la capilla con su campanario, las graderías de madera, la escultura del anillo, los
-// pupitres y las computadoras del laboratorio). El mapa las pone sobre casillas 'Z' (no se caminan) y cada
-// construcción ocupa un rectángulo `x,z,w,d`. Sirven para cualquier campo: basta sumar un constructor aquí.
+// Construcciones hechas a mano: las piezas que un mapa de símbolos no puede describir. Sirven para cualquier campo:
+// basta sumar un constructor aquí. Cada una ocupa un rectángulo `x,z,w,d` del mapa (esquina noroeste).
+//
+// Hay dos clases:
+// - Edificios (bloques, world/blocks.ts): la ULS según los renders de la fachada nueva. Los altos van por pisos
+//   (`levels`): el mapa los corta a la altura del jugador cuando entra o cuando lo tapan, como una maqueta.
+// - Muebles y detalles (cubitos, world/voxel.ts): pupitres, computadoras, mesas del café, la escultura del anillo…
 import * as THREE from 'three';
 import type { StructureDef } from '../data/types';
 import { Vox, shadeC } from './voxel';
+import { Blocks, blockStar, blockText, textWidth } from './blocks';
 
-/** Cubos por casilla: los edificios grandes van a 6 (livianos); los muebles, a 12 (con detalle). */
-const BIG = 6, FINE = 12;
+/** Alto de un piso, en casillas (un estudiante mide ~1,4). */
+export const FLOOR_H = 2.5;
 
-type Builder = (s: StructureDef) => { v: Vox; res: number };
+/** Cubos por casilla de los muebles (con detalle). */
+const FINE = 12;
 
-/** Caja hueca: solo las paredes y el techo (el relleno no se ve y pesaría mucho). */
-function shell(v: Vox, x0: number, y0: number, z0: number, w: number, h: number, d: number, c: string, top = true) {
-  for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + h; y++) { v.set(x, y, z0, c); v.set(x, y, z0 + d - 1, c); }
-  for (let z = z0; z < z0 + d; z++) for (let y = y0; y < y0 + h; y++) { v.set(x0, y, z, c); v.set(x0 + w - 1, y, z, c); }
-  if (top) for (let x = x0; x < x0 + w; x++) for (let z = z0; z < z0 + d; z++) v.set(x, y0 + h - 1, z, c);
+type Built = { v: Vox; res: number } | { blocks: Blocks } | { levels: Blocks[] };
+type Builder = (s: StructureDef) => Built;
+
+const SILLAR = '#ece2cc', SILLAR_D = '#d6c9ac', CONCRETE = '#f2efe8', WHITE = '#f6f2ea';
+const GLASS = '#36566a', GLASS_L = '#6d9cb2', RAIL = '#a9d2de', LAMA = '#c9c2b6', METAL = '#4a4a52', WOOD = '#b07a4a', WOOD_D = '#7a4a26';
+const LEAF = '#4f9a44', LEAF_D = '#3c7e36';
+
+// ----- Fachadas: piezas que se repiten en los edificios -----
+
+type Side = 'n' | 's' | 'w' | 'e';
+
+/**
+ * Pone una caja en el marco de una fachada: `u` corre a lo largo de la fachada (de oeste a este, o de norte a sur),
+ * `t` es la profundidad desde el borde exterior hacia adentro. Así cada estilo se escribe una sola vez.
+ */
+function facer(b: Blocks, W: number, D: number) {
+  return (side: Side, u: number, y: number, t: number, du: number, h: number, dt: number, c: string, o: { glow?: boolean; noLine?: boolean; glass?: boolean } = {}) => {
+    if (side === 'n') b.add(u, y, t, du, h, dt, c, o);
+    else if (side === 's') b.add(u, y, D - t - dt, du, h, dt, c, o);
+    else if (side === 'w') b.add(t, y, u, dt, h, du, c, o);
+    else b.add(W - t - dt, y, u, dt, h, du, c, o);
+  };
+}
+type Face = ReturnType<typeof facer>;
+
+/** Vidrio con parantes, con huecos (puertas) en las casillas `gaps`. */
+function glassRun(f: Face, side: Side, u0: number, u1: number, y: number, h: number, t: number, gaps: number[] = []) {
+  for (let u = Math.floor(u0); u < u1; u++) {
+    const a = Math.max(u, u0), w = Math.min(u + 1, u1) - a;
+    if (gaps.includes(u)) { f(side, a, y + h - 0.25, t, w, 0.25, 0.12, METAL); continue; }
+    f(side, a, y, t, w, h, 0.1, (u % 3 === 1) ? GLASS_L : GLASS, { glass: true });
+    f(side, a, y, t - 0.02, 0.08, h, 0.14, METAL, { noLine: true });
+  }
+  f(side, u0, y + h - 0.12, t - 0.03, u1 - u0, 0.12, 0.16, METAL, { noLine: true });
 }
 
-const SILLAR = '#ece2cc', SILLAR_D = '#d6c8a8', GLASS = '#3a5868', GLASS_L = '#5a8498', CONCRETE = '#f2efe8', WOOD = '#b07a4a';
+/** Columnas en V de la planta baja (dos piernas que se abren hacia arriba). */
+function vColumns(f: Face, side: Side, u0: number, u1: number, y: number, h: number, every = 4, c = CONCRETE) {
+  for (let u = u0 + every / 2; u < u1 - 0.5; u += every) {
+    for (let k = 0; k < h / 0.25; k++) {
+      const off = 0.08 + (k / (h / 0.25)) * 0.55;
+      f(side, u - off - 0.25, y + k * 0.25, 0, 0.25, 0.25, 0.35, c);
+      f(side, u + off, y + k * 0.25, 0, 0.25, 0.25, 0.35, c);
+    }
+  }
+}
+
+/** Aletas: tabiques delgados y hondos, más hondos arriba (el atrio y la planta baja de los renders). */
+function fins(f: Face, side: Side, u0: number, u1: number, y: number, h: number, every: number, depth: number, c = SILLAR) {
+  for (let u = u0; u <= u1 - 0.3; u += every) {
+    const steps = Math.round(h / 0.5);
+    for (let k = 0; k < steps; k++) {
+      const dd = 0.3 + (depth - 0.3) * ((k + 1) / steps);
+      f(side, u, y + k * 0.5, 0, 0.3, 0.5, dd, k % 2 ? c : shadeC(c, -0.015));
+    }
+  }
+}
+
+/** Lamas verticales delante del vidrio (la caja de lamas con el logo). */
+function lamas(f: Face, side: Side, u0: number, u1: number, y: number, h: number) {
+  f(side, u0, y, 0.6, u1 - u0, h, 0.1, GLASS, { noLine: true });
+  for (let u = u0; u < u1 - 0.1; u += 0.375) f(side, u, y, 0, 0.125, h, 0.3, LAMA, { noLine: true });
+  f(side, u0, y, 0, 0.125, h, 0.6, LAMA);
+  f(side, u1 - 0.125, y, 0, 0.125, h, 0.6, LAMA);
+}
+
+/** Balcón: vidrio retirado, baranda de vidrio y pilares cuadrados de sillar. */
+function balcony(f: Face, side: Side, u0: number, u1: number, y: number, h: number, gaps: number[] = [], every = 4) {
+  glassRun(f, side, u0, u1, y, h, 1.6, gaps);
+  f(side, u0, y, 0.05, u1 - u0, 0.6, 0.06, RAIL, { glass: true });
+  f(side, u0, y + 0.6, 0.02, u1 - u0, 0.06, 0.12, METAL, { noLine: true });
+  for (let u = u0; u < u1 - 0.3; u += every) f(side, u, y, 0, 0.6, h, 0.6, SILLAR);
+  f(side, u1 - 0.6, y, 0, 0.6, h, 0.6, SILLAR);
+  // Plantas colgando del balcón
+  for (let u = u0 + 0.8; u < u1 - 0.8; u += 1.3) f(side, u, y - 0.35, 0.05, 0.5, 0.35 + ((u * 7) % 3) * 0.1, 0.25, ((u * 3) % 2) > 1 ? LEAF : LEAF_D, { noLine: true });
+}
+
+/** Muro de sillar con ventanas en franja. */
+function windows(f: Face, side: Side, u0: number, u1: number, y: number, h: number) {
+  f(side, u0, y, 0, u1 - u0, 0.8, 0.4, SILLAR);
+  f(side, u0, y + 1.9, 0, u1 - u0, h - 1.9, 0.4, SILLAR);
+  f(side, u0, y + 0.8, 0.3, u1 - u0, 1.1, 0.1, GLASS, { noLine: true });
+  for (let u = u0; u < u1 - 0.3; u += 2) f(side, u, y + 0.8, 0, 0.6, 1.1, 0.4, SILLAR);
+  f(side, u1 - 0.6, y + 0.8, 0, 0.6, 1.1, 0.4, SILLAR);
+}
+
+/** Losa con un hueco (la caja de la escalera). */
+function slab(b: Blocks, W: number, D: number, y: number, hole?: [number, number, number, number], c = SILLAR) {
+  // Sin contorno: las juntas entre pedazos se verían como rayas negras en el piso
+  const t = 0.3, o = { noLine: true };
+  if (!hole) { b.add(0, y - t, 0, W, t, D, c, o); return; }
+  const [hx, hz, hw, hd] = hole;
+  b.add(0, y - t, 0, W, t, hz, c, o);
+  b.add(0, y - t, hz + hd, W, t, D - hz - hd, c, o);
+  b.add(0, y - t, hz, hx, t, hd, c, o);
+  b.add(hx + hw, y - t, hz, W - hx - hw, t, hd, c, o);
+}
+
+/**
+ * Tramo de escalera del piso `k` al `k + 1`, en zigzag: en los pisos pares sube hacia el norte por la mitad oeste
+ * de la caja; en los impares, hacia el sur por la mitad este. Así llegas al pie del tramo siguiente.
+ */
+function flight(b: Blocks, [sx, sz, sw, sd]: [number, number, number, number], y: number, k: number) {
+  const n = 10, dz = sd / n, half = sw / 2, x0 = k % 2 ? sx + half : sx, north = k % 2 === 0;
+  for (let i = 0; i < n; i++) {
+    const z = north ? sz + sd - (i + 1) * dz : sz + i * dz;
+    b.add(x0 + 0.05, y, z, half - 0.1, ((i + 1) * FLOOR_H) / n, dz, i % 2 ? CONCRETE : shadeC(CONCRETE, -0.03));
+  }
+  b.add(sx + half - 0.04, y + 0.3, sz, 0.08, FLOOR_H, sd, METAL, { noLine: true });
+}
+
+/** Logo: la estrella y «LA SALLE» en blanco, en una fachada que mira al sur (+z) o al norte (-z). */
+function logo(b: Blocks, cx: number, y: number, z: number, north: boolean, size = 1) {
+  const g = new Blocks();
+  blockStar(g, 0, 0.9 * size, 0, 0.75 * size, '#ffffff', 0.125, true);
+  const px = 0.125 * size;
+  blockText(g, 'LA SALLE', -textWidth('LA SALLE', px) / 2, -0.1 * size - 5 * px, 0, px, '#ffffff', { glow: true });
+  for (const bx of g.boxes) {
+    const x = north ? -(bx.x + bx.w) : bx.x;
+    b.add(cx + x, y + bx.y, z + (north ? -bx.d : 0), bx.w, bx.h, bx.d, bx.c, { glow: true, noLine: true });
+  }
+}
+
+// ----- Edificios -----
+
+/** Esquinas y remate comunes: muros de los costados de un piso. */
+function endWalls(b: Blocks, W: number, D: number, y: number, h: number, c = SILLAR) {
+  b.add(0, y, 0, 0.5, h, D, c);
+  b.add(W - 0.5, y, 0, 0.5, h, D, c);
+}
+
+function roof(b: Blocks, W: number, D: number, y: number, c = SILLAR) {
+  b.add(0, y - 0.3, 0, W, 0.35, D, shadeC(c, -0.04));
+  b.add(0, y, 0, W, 0.4, 0.3, c); b.add(0, y, D - 0.3, W, 0.4, 0.3, c);
+  b.add(0, y, 0, 0.3, 0.4, D, c); b.add(W - 0.3, y, 0, 0.3, 0.4, D, c);
+  // Máquinas en la azotea
+  b.add(W * 0.3, y, D * 0.4, 1.5, 0.8, 1.2, '#b8b4ac');
+  b.add(W * 0.62, y, D * 0.35, 1, 0.6, 1, '#b8b4ac');
+}
 
 const BUILDERS: Record<string, Builder> = {
-  /** Fachada nueva de la ULS: sillar claro, lamas verticales delante del vidrio, columnas en V en la planta baja. */
-  fachada: (s) => {
-    const v = new Vox();
-    const W = (s.w ?? 8) * BIG, D = (s.d ?? 4) * BIG, floors = s.h ?? 3, FH = 8, H = floors * FH + 2;
-    const c = s.color ?? SILLAR;
-    // Planta baja retirada (pórtico) y pisos de arriba volados hacia la calle (z alto = sur)
-    shell(v, 0, 0, 0, W, FH, D - 3, c);
-    shell(v, 0, FH, 0, W, H - FH, D, c);
-    // Vidrio en la planta baja
-    for (let x = 1; x < W - 1; x++) for (let y = 1; y < FH - 1; y++) v.set(x, y, D - 4, y === FH - 2 ? GLASS_L : GLASS);
-    // Columnas en V bajo el volado
-    for (let x = 3; x < W - 2; x += 12) for (let y = 0; y < FH; y++) {
-      const spread = Math.round((y / FH) * 3);
-      v.set(x - spread, y, D - 2, CONCRETE); v.set(x + 1 + spread, y, D - 2, CONCRETE);
-    }
-    // Losa de cada piso marcada y vidrio con lamas verticales salientes
-    for (let f = 1; f < floors; f++) {
-      const y0 = f * FH;
-      for (let x = 0; x < W; x++) { v.set(x, y0, D, SILLAR_D); }
-      for (let x = 1; x < W - 1; x++) for (let y = y0 + 1; y < y0 + FH; y++) {
-        v.set(x, y, D - 1, (y - y0) % 4 === 0 ? GLASS_L : GLASS);
-        if (x % 3 === 0) { v.set(x, y, D, c); v.set(x, y, D + 1, shadeC(c, -0.03)); }
+  /**
+   * Pabellón principal (el de las lamas y el logo). Al sur (la avenida), la caja de lamas en todos los pisos altos
+   * y columnas en V abajo; al norte (el patio), lamas con el logo en el lado oeste y balcones en el este.
+   */
+  principal: (s) => {
+    const W = s.w ?? 36, D = s.d ?? 10, N = s.h ?? 4, LW = Math.round(W * 0.45);
+    const doors = s.doors ?? [];
+    const levels: Blocks[] = [];
+    for (let k = 0; k <= N; k++) {
+      const b = new Blocks();
+      const f = facer(b, W, D);
+      const y = k * FLOOR_H;
+      levels.push(b);
+      if (k === N) {
+        roof(b, W, D, y);
+        // Remate de la caja de lamas, más alto que el resto
+        b.add(0, y, 0, LW, 0.9, 0.7, LAMA); b.add(0, y, D - 0.7, W, 0.9, 0.7, LAMA);
+        continue;
+      }
+      if (k > 0) slab(b, W, D, y, s.stairs);
+      if (s.stairs && k < N - 1) flight(b, s.stairs, y, k);
+      endWalls(b, W, D, y, FLOOR_H);
+      if (k === 0) {
+        glassRun(f, 'n', 0.5, W - 0.5, 0, FLOOR_H - 0.3, 0.9, doors.filter(([, z]) => z === 0).map(([x]) => x));
+        glassRun(f, 's', 0.5, W - 0.5, 0, FLOOR_H - 0.3, 0.9, doors.filter(([, z]) => z === D - 1).map(([x]) => x));
+        vColumns(f, 'n', 0.5, W - 0.5, 0, FLOOR_H - 0.3);
+        vColumns(f, 's', 0.5, W - 0.5, 0, FLOOR_H - 0.3);
+        // Franja de losa marcada sobre la planta baja
+        f('n', 0, FLOOR_H - 0.3, -0.1, W, 0.3, 0.4, SILLAR_D);
+        f('s', 0, FLOOR_H - 0.3, -0.1, W, 0.3, 0.4, SILLAR_D);
+        continue;
+      }
+      lamas(f, 's', 0.5, W - 0.5, y, FLOOR_H);
+      lamas(f, 'n', 0.5, LW, y, FLOOR_H);
+      balcony(f, 'n', LW, W - 0.5, y, FLOOR_H, doors.filter(([, z]) => z === 1).map(([x]) => x));
+      if (k === N - 1) {
+        logo(b, LW / 2, y + 0.2, -0.05, true, 1.4);
+        logo(b, W / 2, y + 0.2, D + 0.05, false, 1.5);
       }
     }
-    // Remate y letrero
-    for (let x = 0; x < W; x++) { v.set(x, H, D - 1, SILLAR_D); v.set(x, H, 0, SILLAR_D); }
-    const lx = Math.floor(W / 2) - 6;
-    for (let x = lx; x < lx + 12; x++) for (let y = H - 3; y < H; y++) v.set(x, y, D + 2, '#1e3a6a');
-    for (const x of [lx + 2, lx + 5, lx + 8]) v.set(x, H - 2, D + 3, '#ffffff', true);
-    // Ventanas atrás
-    for (let x = 2; x < W - 2; x += 4) for (let f = 1; f < floors; f++) for (let y = f * FH + 2; y < f * FH + 6; y++) { v.set(x, y, -1, GLASS); v.set(x + 1, y, -1, GLASS); }
-    return { v, res: BIG };
+    return { levels };
   },
 
-  /** Capilla: volumen blanco con techo inclinado y el campanario oscuro con la cruz. */
+  /** Pabellón de aulas: balcones hacia la plaza (oeste), aletas al sur, ventanas en franja al norte y al este. */
+  aulas: (s) => {
+    const W = s.w ?? 19, D = s.d ?? 20, N = s.h ?? 4;
+    const doors = s.doors ?? [];
+    const levels: Blocks[] = [];
+    for (let k = 0; k <= N; k++) {
+      const b = new Blocks();
+      const f = facer(b, W, D);
+      const y = k * FLOOR_H;
+      levels.push(b);
+      if (k === N) { roof(b, W, D, y); continue; }
+      if (k > 0) slab(b, W, D, y, s.stairs);
+      if (s.stairs && k < N - 1) flight(b, s.stairs, y, k);
+      windows(f, 'n', 0, W, y, FLOOR_H);
+      windows(f, 'e', 0, D, y, FLOOR_H);
+      if (k === 0) {
+        glassRun(f, 'w', 0.5, D - 0.5, 0, FLOOR_H - 0.3, 0.9, doors.filter(([x]) => x === 0).map(([, z]) => z));
+        glassRun(f, 's', 0.5, W - 0.5, 0, FLOOR_H - 0.3, 0.9, doors.filter(([, z]) => z === D - 1).map(([x]) => x));
+        vColumns(f, 'w', 0.5, D - 0.5, 0, FLOOR_H - 0.3);
+        fins(f, 's', 0.5, W - 0.5, 0, FLOOR_H - 0.3, 1.5, 0.8);
+        f('w', 0, FLOOR_H - 0.3, -0.1, D, 0.3, 0.4, SILLAR_D);
+        f('s', 0, FLOOR_H - 0.3, -0.1, W, 0.3, 0.4, SILLAR_D);
+        continue;
+      }
+      balcony(f, 'w', 0.5, D - 0.5, y, FLOOR_H, doors.filter(([x]) => x === 1).map(([, z]) => z));
+      glassRun(f, 's', 0.5, W - 0.5, y, FLOOR_H, 0.9);
+      fins(f, 's', 0.5, W - 0.5, y, FLOOR_H, 1.5, 0.8);
+    }
+    return { levels };
+  },
+
+  /** Atrio de ingreso: doble altura, aletas hondas y vidrio de piso a techo; el techo tiene un gran vano al cielo. */
+  atrio: (s) => {
+    const W = s.w ?? 13, D = s.d ?? 11, H = 5;
+    const doors = s.doors ?? [];
+    const b = new Blocks(), top = new Blocks();
+    const f = facer(b, W, D);
+    b.add(0, 0, 0, 0.6, H, D, SILLAR); b.add(W - 0.6, 0, 0, 0.6, H, D, SILLAR);
+    // Muro bajo y ciego a un lado del ingreso (como en el render)
+    b.add(0.6, 0, D - 3, 2.4, 2.2, 0.5, SILLAR);
+    glassRun(f, 'n', 0.6, W - 0.6, 0, H - 0.4, 1.0, doors.filter(([, z]) => z === 0).map(([x]) => x));
+    glassRun(f, 's', 3, W - 0.6, 0, H - 0.4, 1.0, doors.filter(([, z]) => z === D - 1).map(([x]) => x));
+    fins(f, 'n', 0.6, W - 0.6, 0, H, 1.6, 1.2);
+    fins(f, 's', 3, W - 0.6, 0, H, 1.6, 1.2);
+    // Techo con el vano (en su propio nivel: se quita cuando entras)
+    const hole: [number, number, number, number] = [3, 3, W - 6, D - 6];
+    const ft = facer(top, W, D);
+    slab(top, W, D, H + 0.5, hole, CONCRETE);
+    for (let x = 3; x < W - 3; x += 2.5) top.add(x, H, 3, 0.4, 0.5, D - 6, CONCRETE);
+    ft('n', 0, H, -0.2, W, 0.6, 0.4, SILLAR_D); ft('s', 0, H, -0.2, W, 0.6, 0.4, SILLAR_D);
+    // Marquesina sobre la entrada
+    top.add(3, H - 0.8, D - 0.2, W - 3.6, 0.3, 1.6, CONCRETE);
+    return { levels: [b, top] };
+  },
+
+  /** Bloque de oficinas con el techo inclinado que vuela sobre la vereda. */
+  admin: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 9, H = 3.6;
+    const b = new Blocks(), top = new Blocks();
+    const f = facer(b, W, D);
+    for (const side of ['n', 'e', 'w'] as Side[]) windows(f, side, 0, side === 'n' ? W : D, 0, H);
+    f('s', 0, 0, 0, W, H, 0.5, SILLAR);
+    f('s', 1, 0.9, -0.05, W - 2, 1.2, 0.1, GLASS_L, { noLine: true });
+    // Techo inclinado: escalones que suben hacia el sur y vuelan 1,5 casillas
+    for (let i = 0; i < 6; i++) top.add(-0.3, H + i * 0.15, (i * (D + 1.5)) / 6, W + 0.6, 0.35, (D + 1.5) / 6 + 0.05, i % 2 ? SILLAR : shadeC(SILLAR, -0.03));
+    return { levels: [b, top] };
+  },
+
+  /**
+   * Capilla: volumen blanco con pórtico de vigas de madera en arco, puerta de madera, imágenes y faroles;
+   * al lado, el campanario de piedra oscura con la cruz calada que brilla.
+   */
   capilla: (s) => {
-    const v = new Vox();
-    const W = (s.w ?? 8) * BIG, D = (s.d ?? 6) * BIG;
-    const nave = 16;
-    shell(v, 0, 0, 0, W - 12, nave, D, CONCRETE, false);
-    // Techo a un agua
-    for (let x = 0; x < W - 12; x++) for (let z = 0; z < D; z++) v.set(x, nave + Math.floor((z / D) * 6), z, '#c8c4bc');
-    // Puerta y vitral
-    const mid = Math.floor((W - 12) / 2);
-    for (let x = mid - 3; x <= mid + 3; x++) for (let y = 0; y < 10; y++) v.set(x, y, D - 1, y > 7 ? '#8a5a32' : '#5a3a20');
-    for (let x = mid - 2; x <= mid + 2; x++) for (let y = 11; y < 15; y++) v.set(x, y, D, ['#5ec8ff', '#ffd23d', '#c23c5a', '#6fdc8c'][(x + y) % 4], true);
-    // Campanario
-    const tx = W - 10, tw = 8, th = 44;
-    shell(v, tx, 0, 4, tw, th, tw, '#3a3a42');
-    for (let y = th - 12; y < th - 4; y++) for (let k = 2; k < tw - 2; k++) { v.del(tx + k, y, 4); v.del(tx + k, y, 4 + tw - 1); v.del(tx, y, 4 + k); v.del(tx + tw - 1, y, 4 + k); }
-    for (let y = th - 12; y < th - 9; y++) v.box(tx + 3, y, 7, 2, 1, 2, '#c8a030');
-    // Cruz
-    for (let y = th; y < th + 10; y++) v.set(tx + 3, y, 7, '#f4f0e8');
-    for (let x = tx + 1; x < tx + 6; x++) v.set(x, th + 6, 7, '#f4f0e8');
-    return { v, res: BIG };
-  },
-
-  /** Gradería de madera: escalones que suben hacia el oeste (se mira al este). */
-  graderia: (s) => {
-    const v = new Vox();
-    const W = (s.w ?? 3) * FINE, D = (s.d ?? 6) * FINE;
-    for (let x = 0; x < W; x++) {
-      const step = Math.floor((W - 1 - x) / 6);
-      const h = 2 + step * 3;
-      for (let z = 0; z < D; z++) {
-        for (let y = 0; y < h; y++) v.set(x, y, z, y === h - 1 ? ((z + step) % 2 ? WOOD : shadeC(WOOD, 0.05)) : '#8a8478');
+    const W = s.w ?? 14, D = s.d ?? 8;
+    const b = new Blocks();
+    const NW = W - 3.2, front = D - 1.8, H = 3.4;
+    // Nave
+    b.add(0, 0, 0, NW, H, front, WHITE);
+    b.add(-0.15, H, -0.15, NW + 0.3, 0.3, front + 0.3, CONCRETE);
+    b.add(0.3, H + 0.3, 0.3, NW - 0.6, 0.25, front - 0.6, shadeC(WHITE, -0.05));
+    // Pórtico de madera: vigas con arcos entre pilares
+    const pz = D - 0.25, posts = [0.2, NW / 3, (2 * NW) / 3, NW - 0.45];
+    for (const x of posts) b.add(x, 0, pz - 0.25, 0.25, 2.7, 0.25, WOOD);
+    b.add(0, 2.7, front, NW, 0.25, 1.8, WOOD_D);
+    b.add(-0.1, 2.95, front - 0.1, NW + 0.2, 0.3, 2, WHITE);
+    for (let i = 0; i < posts.length - 1; i++) {
+      const a = posts[i] + 0.25, z = posts[i + 1], span = z - a;
+      for (let k = 0; k < 6; k++) {
+        const t = k / 6, drop = Math.round(Math.pow(Math.abs(t - 0.5) * 2, 2) * 4) * 0.125;
+        b.add(a + t * span, 2.7 - drop - 0.125, pz - 0.25, span / 6, drop + 0.125, 0.25, WOOD);
       }
     }
-    return { v, res: FINE };
+    // Puerta, imágenes y faroles
+    const mx = NW / 2;
+    b.add(mx - 0.8, 0, front - 0.05, 1.6, 2.2, 0.12, WOOD_D);
+    b.add(mx - 0.05, 0, front + 0.05, 0.1, 2.2, 0.06, '#5a3418', { noLine: true });
+    for (const x of [mx - 2.6, mx + 1.9]) {
+      b.add(x, 1.0, front, 0.7, 0.9, 0.08, '#c8a030', { noLine: true });
+      b.add(x + 0.1, 1.1, front + 0.05, 0.5, 0.7, 0.06, x < mx ? '#3a6ac8' : '#c83a4a', { noLine: true });
+    }
+    for (const x of [mx - 1.3, mx + 1.1]) b.add(x, 1.8, front + 0.05, 0.2, 0.3, 0.12, '#ffd98a', { glow: true, noLine: true });
+    // Macetas con flores
+    for (const x of [0.6, 1.6, NW - 2, NW - 1]) {
+      b.add(x, 0, D - 0.9, 0.45, 0.4, 0.45, '#f4f0e8');
+      b.add(x + 0.05, 0.4, D - 0.85, 0.35, 0.25, 0.35, LEAF);
+      b.add(x + 0.15, 0.62, D - 0.75, 0.15, 0.12, 0.15, '#e8323c', { noLine: true });
+    }
+    // Campanario de piedra oscura con la cruz calada
+    const tx = W - 2.2, tz = 0.6, tw = 1.8, th = 7.5;
+    const stone = ['#3a3a40', '#44444c', '#34343a'];
+    for (let y = 0; y < th; y += 0.5) for (let z = 0; z < tw; z += 0.6) b.add(tx, y, tz + z, tw, 0.5, 0.6, stone[Math.floor(y * 2 + z * 3) % 3]);
+    const cx = tx + tw / 2, cz = tz + tw;
+    b.add(cx - 0.12, th - 3.2, cz, 0.24, 2.4, 0.05, '#fff2c8', { glow: true, noLine: true });
+    b.add(cx - 0.6, th - 1.9, cz, 1.2, 0.24, 0.05, '#fff2c8', { glow: true, noLine: true });
+    b.add(cx - 0.25, th - 2.6, cz - 0.3, 0.5, 0.4, 0.3, '#c8a030');
+    return { blocks: b };
   },
 
-  /** Escultura del anillo, en el espejo de agua. */
+  /** Muro alto de sillar con enredaderas que trepan (corre de norte a sur; las plantas miran al este). */
+  muro: (s) => {
+    const L = s.d ?? 10, H = s.h ?? 4.5;
+    const b = new Blocks();
+    b.add(0.2, 0, 0, 0.6, H, L, SILLAR);
+    for (let z = 2; z < L; z += 2) b.add(0.79, 0, z, 0.03, H, 0.04, SILLAR_D, { noLine: true });
+    for (let z = 0.6; z < L - 0.3; z += 1.6) {
+      const top = 2.2 + ((z * 37) % 10) / 5;
+      for (let y = 0.2; y < top; y += 0.25) {
+        const wob = Math.round(Math.sin(y * 3 + z) * 1.5) * 0.08;
+        b.add(0.8, y, z + wob, 0.12, 0.25, 0.15, y % 0.75 < 0.25 ? LEAF_D : LEAF, { noLine: true });
+        if ((Math.floor(y * 4) + Math.floor(z)) % 3 === 0) b.add(0.82, y, z + wob + (y % 0.5 < 0.25 ? 0.15 : -0.2), 0.12, 0.2, 0.2, LEAF, { noLine: true });
+      }
+      b.add(0.82, 0, z - 0.1, 0.12, 0.12, 0.35, '#ffd98a', { glow: true, noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /** Muro bajo de sillar con «UNIVERSIDAD LA SALLE» en letras de bronce y luces al pie (mira al sur). */
+  letrero: (s) => {
+    const W = s.w ?? 12;
+    const b = new Blocks();
+    b.add(0, 0, 0.2, W, 1.7, 0.7, SILLAR);
+    b.add(-0.05, 1.7, 0.15, W + 0.1, 0.12, 0.8, SILLAR_D);
+    const bronze = '#4a3826';
+    const px1 = 0.06, px2 = 0.13;
+    blockText(b, 'UNIVERSIDAD', W / 2 - textWidth('UNIVERSIDAD', px1) / 2, 1.2, 0.9, px1, bronze);
+    blockText(b, 'LA SALLE', W / 2 - textWidth('LA SALLE', px2) / 2, 0.35, 0.9, px2, bronze);
+    for (let x = 0.8; x < W - 0.5; x += 1.6) b.add(x, 0, 0.95, 0.25, 0.08, 0.15, '#ffc870', { glow: true, noLine: true });
+    return { blocks: b };
+  },
+
+  /** Escultura del anillo: un aro negro de pie sobre un pedestal de sillar. */
   anillo: (s) => {
     const v = new Vox();
-    const c = s.color ?? '#b8743a';
-    const R = 14, r = 2.4, cx = 6, cz = 6;
-    for (let a = 0; a < 360; a += 1.5) {
+    const c = s.color ?? '#1e1e24';
+    const R = 9, r = 2.2, cx = 6, cz = 6;
+    for (let a = 0; a < 360; a += 2) {
       const t = (a * Math.PI) / 180;
-      const px = cx + Math.cos(t) * R, py = R + 4 + Math.sin(t) * R;
+      const px = cx + Math.cos(t) * R, py = R + 6 + Math.sin(t) * R;
       for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) {
         if (dx * dx + dy * dy + dz * dz > r * r) continue;
-        v.set(Math.round(px + dx), Math.round(py + dy), Math.round(cz + dz), (a % 30) < 3 ? shadeC(c, 0.1) : c);
+        v.set(Math.round(px + dx), Math.round(py + dy), Math.round(cz + dz), dz < 0 && dy > 0 ? shadeC(c, 0.12) : c);
       }
     }
-    v.box(cx - 3, 0, cz - 3, 7, 4, 7, CONCRETE);
+    v.box(cx - 5, 0, cz - 3, 11, 4, 7, CONCRETE);
     return { v, res: FINE };
   },
 
-  /** Jardinera de sillar con arbustos y flores. */
+  /** Jardinera de sillar con arbustos y flores (`h`: alto del muro, en casillas). */
   jardinera: (s) => {
     const v = new Vox();
-    const W = (s.w ?? 1) * FINE, D = (s.d ?? 1) * FINE;
-    shell(v, 0, 0, 0, W, 5, D, SILLAR, false);
+    const W = (s.w ?? 1) * FINE, D = (s.d ?? 1) * FINE, WH = Math.max(3, Math.round((s.h ?? 0.42) * FINE));
+    for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) for (let y = 0; y < WH; y++) if (x === 0 || z === 0 || x === W - 1 || z === D - 1) v.set(x, y, z, y === WH - 1 ? SILLAR_D : SILLAR);
     for (let x = 1; x < W - 1; x++) for (let z = 1; z < D - 1; z++) {
       const n = ((x * 7 + z * 13) % 5);
-      const h = 5 + (n > 2 ? 2 : 1);
-      for (let y = 3; y < h; y++) v.set(x, y, z, n === 0 ? '#4a8a3a' : '#5fae4a');
+      const h = WH + (n > 2 ? 3 : 1) + ((x * z) % 7 === 0 ? 3 : 0);
+      for (let y = WH - 2; y < h; y++) v.set(x, y, z, n === 0 ? LEAF_D : '#5fae4a');
       if ((x * 11 + z * 5) % 17 === 0) v.set(x, h, z, ['#ffe680', '#ff9bd2', '#ffffff'][(x + z) % 3]);
     }
+    return { v, res: FINE };
+  },
+
+  /** Mesa del café con dos sillas y sombrilla. */
+  mesa_cafe: () => {
+    const v = new Vox();
+    v.box(3, 8, 3, 7, 1, 7, '#e8e4dc');
+    v.box(6, 0, 6, 1, 8, 1, METAL);
+    for (const [x, z] of [[0, 5], [11, 5]]) { v.box(x, 4, z, 2, 1, 3, '#3a3a42'); v.box(x === 0 ? 0 : 12, 5, z, 1, 4, 3, '#3a3a42'); }
+    v.box(6, 9, 6, 1, 18, 1, '#e8e4dc');
+    for (let k = 0; k < 4; k++) v.box(6 - 9 + k * 2, 27 - k, 6 - 9 + k * 2, 19 - k * 4, 1, 19 - k * 4, k % 2 ? '#f0e8d8' : '#e6dcc8');
+    return { v, res: FINE };
+  },
+
+  /** Mesa de ping pong (dos casillas a lo largo de x). */
+  pingpong: () => {
+    const v = new Vox();
+    v.box(1, 8, 2, 22, 1, 10, '#244a6a');
+    for (let x = 1; x < 23; x++) { v.paint(x, 8, 2, '#f4f4f4'); v.paint(x, 8, 11, '#f4f4f4'); }
+    for (let z = 2; z < 12; z++) { v.paint(1, 8, z, '#f4f4f4'); v.paint(22, 8, z, '#f4f4f4'); v.paint(12, 8, z, '#f4f4f4'); }
+    v.box(12, 9, 1, 1, 2, 12, '#2a2a30');
+    for (const [x, z] of [[3, 3], [20, 3], [3, 10], [20, 10]]) v.box(x, 0, z, 1, 8, 1, METAL);
+    return { v, res: FINE };
+  },
+
+  /** Barra de la cafetería con la máquina de café. */
+  mostrador: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 3) * FINE;
+    v.box(0, 0, 3, W, 10, 6, WOOD);
+    v.box(0, 10, 2, W, 1, 8, '#e8e4dc');
+    v.box(4, 11, 4, 5, 6, 4, '#3a3a42'); v.box(5, 14, 8, 3, 1, 1, '#ffd98a', true);
+    for (let x = 12; x < W - 3; x += 4) { v.box(x, 11, 5, 2, 3, 2, '#f4f0e8'); v.set(x, 14, 5, '#7a4a26'); }
+    return { v, res: FINE };
+  },
+
+  /** Estante de libros. */
+  estante: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE;
+    v.box(0, 0, 2, W, 24, 1, WOOD_D);
+    for (let y = 0; y <= 24; y += 6) v.box(0, y, 2, W, 1, 7, WOOD);
+    v.box(0, 0, 2, 1, 25, 7, WOOD); v.box(W - 1, 0, 2, 1, 25, 7, WOOD);
+    const cols = ['#c23c3a', '#2a4aa8', '#3ec88a', '#ffd23d', '#8a3ad8', '#e8e4dc'];
+    for (let y = 1; y < 24; y += 6) for (let x = 1; x < W - 1; x++) {
+      const hh = 3 + ((x * 7 + y) % 3);
+      if ((x * 13 + y) % 9 === 0) continue;
+      v.box(x, y, 4, 1, hh, 4, cols[(x * 5 + y) % cols.length]);
+    }
+    return { v, res: FINE };
+  },
+
+  /** Mesa de estudio con lámpara y libros. */
+  mesa: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE;
+    v.box(1, 8, 2, W - 2, 1, 8, '#c89a6a');
+    for (const [x, z] of [[1, 2], [W - 2, 2], [1, 9], [W - 2, 9]]) v.box(x, 0, z, 1, 8, 1, METAL);
+    v.box(4, 9, 4, 3, 1, 4, '#2a4aa8'); v.box(4, 10, 4, 3, 1, 4, '#e8e4dc');
+    v.box(W - 6, 9, 5, 1, 5, 1, METAL); v.box(W - 7, 14, 4, 3, 1, 3, '#ffd98a', true);
     return { v, res: FINE };
   },
 
@@ -166,30 +484,36 @@ const BUILDERS: Record<string, Builder> = {
   pizarra: (s) => {
     const v = new Vox();
     const W = (s.w ?? 3) * FINE;
-    v.box(0, 7, 4, W, 10, 2, '#9a9aa2');
-    v.box(1, 8, 6, W - 2, 8, 1, '#f8f8f4');
+    v.box(0, 7, 4, W, 12, 2, '#9a9aa2');
+    v.box(1, 8, 6, W - 2, 10, 1, '#f8f8f4');
     const ink = ['#2a4aa8', '#c23c3a', '#2a2a30'];
-    for (let row = 0; row < 3; row++) for (let x = 3; x < W - 4; x++) if ((x * 7 + row * 5) % 9 > 2) v.paint(x, 14 - row * 2, 6, ink[row % 3]);
+    for (let row = 0; row < 4; row++) for (let x = 3; x < W - 4; x++) if ((x * 7 + row * 5) % 9 > 2) v.paint(x, 16 - row * 2, 6, ink[row % 3]);
     v.box(2, 7, 7, W - 4, 1, 1, '#6a6a72');
     return { v, res: FINE };
   },
 
   /** Banca de madera. */
-  banca: () => {
+  banca: (s) => {
     const v = new Vox();
-    v.box(1, 4, 3, 10, 1, 6, WOOD);
-    v.box(1, 5, 8, 10, 4, 1, WOOD);
-    for (const x of [1, 10]) v.box(x, 0, 3, 1, 4, 6, '#4a4a52');
+    const W = (s.w ?? 1) * FINE;
+    v.box(1, 4, 3, W - 2, 1, 6, WOOD);
+    v.box(1, 5, 8, W - 2, 4, 1, WOOD);
+    for (const x of [1, W - 2]) v.box(x, 0, 3, 1, 4, 6, '#4a4a52');
     return { v, res: FINE };
   },
 };
 
-/** Arma una construcción. Su origen queda en la esquina noroeste de su rectángulo. */
+/** Arma una construcción. Su origen queda en la esquina noroeste de su rectángulo. Los edificios con pisos
+ *  guardan sus niveles en `userData.levels` (el mapa los corta). */
 export function buildStructure(s: StructureDef): THREE.Group | null {
   const b = BUILDERS[s.kind];
   if (!b) return null;
-  const { v, res } = b(s);
-  const g = v.mesh(1 / res);
+  const built = b(s);
+  const g = new THREE.Group();
+  let levels: THREE.Object3D[] | undefined;
+  if ('v' in built) g.add(built.v.mesh(1 / built.res));
+  else if ('blocks' in built) g.add(built.blocks.mesh());
+  else { levels = built.levels.map((l) => l.mesh()); g.add(...levels); }
   const out = new THREE.Group();
   out.add(g);
   out.position.set(s.x - 0.5, 0, s.z - 0.5);
@@ -204,6 +528,7 @@ export function buildStructure(s: StructureDef): THREE.Group | null {
     out.clear();
     out.add(pivot);
   }
+  if (levels) out.userData.levels = levels;
   return out;
 }
 

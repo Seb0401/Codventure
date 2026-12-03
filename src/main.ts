@@ -70,8 +70,8 @@ async function toTitle() {
   const bg = new GameMap(getMap('programacion', 'campus'));
   engine.applyTheme(bg.def.theme);
   engine.scene.add(bg.group);
-  engine.rig.focus(23, 20, true);
-  engine.rig.distGoal = 22;
+  engine.rig.focus(30, 36, true);
+  engine.rig.distGoal = 30;
   const spin = engine.add((dt, t) => { engine.rig.yawGoal += dt * 0.08; bg.update(t); });
   const choice = await titleScreen();
   if (choice === 'nueva') {

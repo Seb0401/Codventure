@@ -43,12 +43,16 @@ Detalle en [MOTOR.md](MOTOR.md).
 ## Etapa 3b: La ULS primero (primer día) y modelos
 - [x] Galería de modelos (`?galeria`): personajes, monstruos, jefes, objetos y escenario
 - [x] Estilo vóxel con contorno negro (personajes, monstruos, objetos y props)
-- [ ] Rediseñar los modelos que se marquen al revisar la galería
+- [ ] Rediseñar los modelos que se marquen al revisar la galería (hechos: Bug de sintaxis como escarabajo, guanaco del Revoltijo Mayor, cabeza del Bucle Infinito; objetos en la mano de profes y compañeros)
 - [x] Elegir carrera al empezar (carreras = razas; solo Software con contenido)
 - [x] Malla de Software como datos, con el ataque firma de cada curso de carrera
 - [x] Primer día en la ULS: ingreso y fachada, plaza en terrazas y capilla, patio con graderías y anillo, aula y laboratorio
 - [x] Compañeros inventados (Prompt y su IA, Mancuerna, Pixel, Excel) y profesores de primer ciclo con apodo provisional
 - [x] El laboratorio abre el Archivo: el prólogo histórico empieza desde la ULS
+- [x] Campus fiel al terreno (Av. Alfonso Ugarte 517) y a los renders: pabellón principal con lamas y logo, atrio de aletas, oficinas, patio con café, anillo, espejo de agua y gradería curva, plaza en terrazas entre el muro de enredaderas y el pabellón de aulas, capilla con pórtico y campanario
+- [x] Edificios con pisos: escaleras entre pisos, corte de los pisos de arriba (como maqueta), aula en el 2.º piso, laboratorio en el 3.º y biblioteca con balcón al patio
+- [x] Jugabilidad: entrar a puertas de una casilla sin engancharse, búfer de golpe y esquiva, cámara que se adelanta al caminar
+- [ ] Revisar el campus con fotos reales (cuando lleguen) y ajustar proporciones
 
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)
 - [ ] Mapa del campus (con apodos para el lugar si hace falta)

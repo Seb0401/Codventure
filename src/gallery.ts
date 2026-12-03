@@ -9,6 +9,8 @@ import type { UnitDef } from './data/types';
 import { animateCharacter, buildBeacon, buildBoard, buildChest, buildCharacter, buildCollectible, buildSign } from './world/models';
 import { animatePortal, buildEpicPortal } from './world/portal';
 import { buildPainting } from './world/cave';
+import { buildStructure } from './world/structures';
+import type { StructureDef } from './data/types';
 import { caveRock, glassTower, house, leafy, pine, ruin, torch, type PropModel } from './world/voxprops';
 import { h, mount } from './ui/dom';
 
@@ -57,6 +59,36 @@ function entries(): Entry[] {
   esc('roca_cueva', 'Roca de cueva', 'Muro', () => caveRock('#4e4870', 2, 9, 'wall'));
   esc('estalagmita', 'Estalagmita', 'Pilar', () => caveRock('#4e4870', 1.5, 4, 'pillar'));
   esc('antorcha', 'Antorcha', 'Luz', () => torch());
+  // Construcciones a mano (world/structures.ts): edificios de la ULS y muebles
+  const st = (kind: string, name: string, sub: string, extra: Partial<StructureDef> = {}) =>
+    out.push({ id: `st_${kind}`, name, sub, cat: 'escenario', build: () => {
+      // Centrada en el origen (las construcciones nacen en su esquina)
+      const g = buildStructure({ kind, x: 0, z: 0, ...extra })!;
+      const c = new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
+      g.position.set(-c.x, 0, -c.z);
+      const w = new THREE.Group();
+      w.add(g);
+      return w;
+    } });
+  st('principal', 'Pabellón principal', 'ULS · 4 pisos', { w: 36, d: 10, h: 4, stairs: [31, 3, 3, 4] });
+  st('aulas', 'Pabellón de aulas', 'ULS · 4 pisos', { w: 19, d: 20, h: 4, stairs: [14, 3, 3, 4] });
+  st('atrio', 'Atrio de ingreso', 'ULS', { w: 13, d: 11 });
+  st('admin', 'Oficinas', 'ULS', { w: 8, d: 9 });
+  st('capilla', 'Capilla', 'ULS', { w: 14, d: 8 });
+  st('muro', 'Muro con enredaderas', 'ULS', { d: 10 });
+  st('letrero', 'Letrero', 'ULS', { w: 12 });
+  st('anillo', 'Escultura del anillo', 'ULS');
+  st('jardinera', 'Jardinera', 'Mueble', { w: 3 });
+  st('mesa_cafe', 'Mesa del café', 'Mueble');
+  st('pingpong', 'Ping pong', 'Mueble', { w: 2 });
+  st('mostrador', 'Barra del café', 'Mueble', { w: 3 });
+  st('estante', 'Estante', 'Mueble', { w: 2 });
+  st('mesa', 'Mesa de estudio', 'Mueble', { w: 2 });
+  st('pupitre', 'Pupitre', 'Mueble');
+  st('pc', 'Computadora', 'Mueble');
+  st('pc_vieja', 'Computadora vieja', 'Mueble');
+  st('pizarra', 'Pizarra', 'Mueble', { w: 4 });
+  st('banca', 'Banca', 'Mueble', { w: 2 });
   return out;
 }
 
@@ -68,7 +100,7 @@ export function openGallery(engine: Engine) {
   const stage = new THREE.Group();
   engine.scene.add(stage);
   // Piso y luces neutras
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 64), new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 1 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   engine.scene.add(floor);
@@ -100,7 +132,10 @@ export function openGallery(engine: Engine) {
     if (compare) engine.rig.yawGoal = 0;
     const shift = (dist * tan * cam.aspect) * (side / window.innerWidth);
     engine.rig.focus(c.x - shift * Math.cos(engine.rig.yawGoal), c.z + shift * Math.sin(engine.rig.yawGoal), false, Math.max(0.3, size.y * 0.45));
-    engine.rig.distGoal = Math.min(dist + size.z * 0.5, 45);
+    engine.rig.distGoal = Math.min(dist + size.z * 0.5, 90);
+    // Los edificios grandes necesitan ver más lejos
+    const far = Math.max(40, engine.rig.distGoal * 2.2);
+    engine.scene.fog = new THREE.Fog(dark ? '#1c1826' : '#efe8da', far * 0.5, far);
   };
   const show = () => {
     stage.clear();

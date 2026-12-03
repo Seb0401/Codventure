@@ -120,6 +120,12 @@ export function buildEpicPortal(color: string, locked: boolean, stone = '#8a7a68
 
 /** Mueve el portal (llamar cada cuadro). */
 export function animatePortal(obj: THREE.Object3D, t: number) {
+  if (obj.userData.stair) {
+    (obj.userData.stair.mat as THREE.MeshBasicMaterial).opacity = 0.4 + Math.sin(t * 4) * 0.2;
+    const c = obj.getObjectByName('chev');
+    if (c) c.position.z = -((t * 0.5) % 0.2);
+    return;
+  }
   const v = obj.getObjectByName('vortex'), v2 = obj.getObjectByName('vortex2');
   const locked = obj.userData.portal?.locked;
   if (v) v.rotation.z = -t * (locked ? 0.6 : 1.6);
@@ -145,4 +151,27 @@ export function animatePortal(obj: THREE.Object3D, t: number) {
     }
     p.needsUpdate = true;
   }
+}
+
+/** Marca de una escalera (salida entre pisos): un cuadro de luz en el piso con flechas que laten. */
+export function buildStairMark(): THREE.Group {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.55, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.44, 4, 1), mat);
+  ring.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
+  ring.position.y = 0.06;
+  g.add(ring);
+  const chev = new THREE.Group();
+  chev.name = 'chev';
+  for (let i = 0; i < 2; i++) {
+    for (const s of [-1, 1]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.05), mat);
+      bar.position.set(s * 0.07, 0.07, 0.08 - i * 0.16);
+      bar.rotation.y = s * 0.7;
+      chev.add(bar);
+    }
+  }
+  g.add(chev);
+  g.userData.stair = { mat };
+  return g;
 }

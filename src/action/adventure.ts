@@ -16,7 +16,8 @@ import { glyph } from '../ui/glyph';
 import { portrait } from '../ui/portrait';
 import { teach, LESSONS } from '../ui/tutorial';
 import { FORMS, formOf } from '../data/forms';
-import { animatePortal, buildEpicPortal } from '../world/portal';
+import { animatePortal, buildEpicPortal, buildStairMark } from '../world/portal';
+import { FLOOR_H } from '../world/structures';
 import { buildPainting } from '../world/cave';
 import { showDialogue, dialogOpen } from '../ui/dialog';
 import { h, mount, toast } from '../ui/dom';
@@ -40,6 +41,10 @@ const INTERACT_R = 1.5;
 
 export class Adventure {
   map!: GameMap;
+  /** En un piso alto: el mapa de abajo (se ve, no se juega), bajado los pisos que haga falta. */
+  under: GameMap | null = null;
+  private lead = { x: 0, z: 0 };
+  private lastPos = { x: 0, z: 0 };
   sim!: Sim;
   private def!: MapDef;
   private view!: ActionView;
@@ -121,6 +126,12 @@ export class Adventure {
     this.map = new GameMap(this.def);
     this.engine.applyTheme(this.def.theme);
     this.engine.scene.add(this.map.group, this.root);
+    if (this.def.below) {
+      this.under = new GameMap(getMap(field, this.def.below.map));
+      this.under.group.position.y = -this.def.below.level * FLOOR_H;
+      this.engine.scene.add(this.under.group);
+    }
+    this.fadeIn();
     this.buildEntities();
     // La simulación no deja pasar por PNJ, carteles ni cofres
     const solid = new Set(this.ents.filter((e) => e.def.kind === 'npc' || e.def.kind === 'sign' || e.def.kind === 'chest').map((e) => `${e.def.x},${e.def.z}`));
@@ -149,6 +160,7 @@ export class Adventure {
 
   private unloadZone() {
     if (this.map) { this.engine.scene.remove(this.map.group); this.map.dispose(); }
+    if (this.under) { this.engine.scene.remove(this.under.group); this.under.dispose(); this.under = null; }
     this.view?.dispose();
     this.engine.scene.remove(this.root);
     this.root.clear();
@@ -199,6 +211,7 @@ export class Adventure {
         case 'chest': obj = buildChest(); if (def.hidden) obj.scale.setScalar(0.6); break;
         case 'sign': obj = def.model === 'oculto' ? new THREE.Group() : def.model === 'pintura' ? buildPainting(Number(def.id.slice(-1)) || 0, game.flag(def.id)) : buildSign(def.model ?? 'sign'); break;
         case 'exit': {
+          if (def.look === 'escalera') { obj = buildStairMark(); break; }
           // Portal épico: del color del campo al que lleva (o violeta si lleva a una arena de jefe)
           const to = getMap(def.field ?? game.s.field, def.zone);
           const color = to.music === 'combate' ? '#c23cff' : def.field ? getField(def.field).color : '#ffd23d';
@@ -238,7 +251,17 @@ export class Adventure {
   private update(dt: number, t: number) {
     if (!this.sim) return;
     this.map.update(t);
-    if (this.sim.player) this.map.updateRoofs(this.sim.player.x, this.sim.player.z, !this.fp, dt);
+    if (this.sim.player) {
+      const p = this.sim.player, cam = this.engine.camera.position;
+      this.map.updateRoofs(p.x, p.z, !this.fp, dt);
+      this.map.cutaway(p.x, p.z, 0, cam, !this.fp);
+      if (this.under) {
+        // El mapa de abajo está bajado: la cámara y el jugador, en sus coordenadas, están más arriba
+        const lv = this.def.below!.level, up = lv * FLOOR_H;
+        this.under.update(t);
+        this.under.cutaway(p.x, p.z, lv, cam.clone().setY(cam.y + up), !this.fp, up);
+      }
+    }
     const c = this.controls.read();
     if (game.deckVersion !== this.deckVer) { this.deckVer = game.deckVersion; this.sim.setDeck(game.deck()); }
     if (this.qteOn && !this.busy && !dialogOpen) {
@@ -268,7 +291,16 @@ export class Adventure {
     for (const ev of this.sim.drain()) this.onEvent(ev);
     this.view.sync(this.sim, dt, t);
     const p = this.sim.player;
-    if (!this.cine) this.engine.rig.focus(p.x, p.z, false, this.fp ? this.map.heightAt(Math.round(p.x), Math.round(p.z)) : 0);
+    // La cámara se adelanta un poco hacia donde caminas (ves lo que viene, no lo que dejaste)
+    if (dt > 0) {
+      const vx = (p.x - this.lastPos.x) / dt, vz = (p.z - this.lastPos.z) / dt, k = 1 - Math.exp(-dt * 3);
+      const lim = (v: number) => Math.max(-1.4, Math.min(1.4, v * 0.32));
+      this.lead.x += ((this.fp || this.sim.inCombat() ? 0 : lim(vx)) - this.lead.x) * k;
+      this.lead.z += ((this.fp || this.sim.inCombat() ? 0 : lim(vz)) - this.lead.z) * k;
+      if (Math.hypot(vx, vz) > 20) { this.lead.x = 0; this.lead.z = 0; }
+      this.lastPos.x = p.x; this.lastPos.z = p.z;
+    }
+    if (!this.cine) this.engine.rig.focus(p.x + this.lead.x, p.z + this.lead.z, false, this.fp ? this.map.heightAt(Math.round(p.x), Math.round(p.z)) : 0);
     // Combo: se apaga si pasan 2 s sin pegar
     if (this.combo.n && (this.combo.t -= dt) <= 0) { this.combo.n = 0; this.els.combo.classList.remove('on'); }
     game.s.pos = [Math.round(p.x), Math.round(p.z)];
@@ -787,11 +819,40 @@ export class Adventure {
     setTimeout(() => { card.remove(); bars.remove(); }, 400);
   }
 
+  /** La salida de esta zona que lleva (por el camino más corto, dentro del campo) hasta `zone`. */
+  private exitToward(zone: string): { x: number; z: number } | null {
+    const field = game.s.field;
+    const exitsOf = (z: string) => {
+      try { return getMap(field, z).entities.filter((e): e is Extract<EntityDef, { kind: 'exit' }> => e.kind === 'exit' && !e.field && check(e.if)); } catch { return []; }
+    };
+    const first = new Map<string, { x: number; z: number }>();
+    const queue: string[] = [];
+    for (const e of exitsOf(game.s.zone)) if (!first.has(e.zone)) { first.set(e.zone, { x: e.x, z: e.z }); queue.push(e.zone); }
+    while (queue.length) {
+      const z = queue.shift()!;
+      if (z === zone) return first.get(z)!;
+      for (const e of exitsOf(z)) if (!first.has(e.zone) && e.zone !== game.s.zone) { first.set(e.zone, first.get(z)!); queue.push(e.zone); }
+    }
+    return null;
+  }
+
+  /** Al cambiar de zona, la pantalla se aclara desde negro (las escaleras no se sienten como un corte). */
+  private fadeIn() {
+    const el = h('div', { class: 'zone-fade' });
+    document.body.append(el);
+    requestAnimationFrame(() => el.classList.add('out'));
+    setTimeout(() => el.remove(), 600);
+  }
+
   private currentTarget(): { x: number; z: number } | null {
     const main = this.allQuests().filter((q) => game.s.quests[q.id] !== undefined && game.s.quests[q.id] < q.steps.length).sort((a, b) => Number(!!b.main) - Number(!!a.main))[0];
     if (!main) return null;
     const step = main.steps[game.s.quests[main.id]];
-    if (!step?.target || (step.zone && step.zone !== game.s.zone)) return null;
+    if (!step?.target) return null;
+    if (step.zone && step.zone !== game.s.zone) {
+      const exit = this.exitToward(step.zone);
+      return exit ? { x: exit.x, z: exit.z } : null;
+    }
     const ent = this.def.entities.find((e) => e.id === step.target);
     if (!ent) return null;
     if (ent.kind === 'enemy') {

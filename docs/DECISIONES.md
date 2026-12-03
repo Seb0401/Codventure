@@ -95,3 +95,9 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Carreras = razas; especialización = clase.** Al empezar se elige carrera (solo Software tiene contenido por ahora; las demás aparecen como «próximamente»). La carrera da rasgos de base. La especialización es la clase del GDD y se elige más adelante (etapa 5).
 - **Estilo de los modelos: vóxel con contorno** negro, estilo caricatura, para que personajes, monstruos y jefes se reconozcan de lejos.
 - **Galería de modelos dentro del juego** (`?galeria`): todos los personajes, monstruos, jefes y objetos, para girarlos, acercarlos y verlos animados. Se actualiza sola con cada modelo nuevo.
+
+## Campus fiel y edificios con pisos (2026-12-03)
+
+- **Base del campus:** el terreno real de Av. Alfonso Ugarte 517 (OpenStreetMap: cuadrilátero de ~120 × 90 m con la avenida al frente) y los renders del campus nuevo, hasta que lleguen fotos. Escala: una casilla ≈ 2 m de planta; un piso ≈ 2,5 casillas de alto.
+- **Distribución:** al frente, sobre la avenida, el pabellón principal (caja de lamas con el logo, columnas en V), el atrio de ingreso (aletas, doble altura) y las oficinas; adentro, el patio (césped, café, anillo negro, espejo de agua, gradería curva de madera con ping pong); al fondo, la plaza en terrazas entre el muro de enredaderas y el pabellón de aulas, que sube a la capilla.
+- **Edificios altos con pisos que se recorren.** Cada piso alto es un mapa aparte (`below`) que deja ver el campus debajo. Desde arriba, un edificio se corta a la altura de tu piso cuando entras o cuando te tapa, como una maqueta. Las clases están arriba: aula en el 2.º piso, laboratorio en el 3.º, biblioteca en el 2.º del principal.

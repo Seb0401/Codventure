@@ -318,11 +318,29 @@ export class Sim {
     return true;
   }
 
-  /** Mueve con deslizamiento contra paredes (primero x, después z). */
+  /**
+   * Mueve con deslizamiento contra paredes (primero x, después z). Si una esquina lo frena, lo corre hacia el
+   * centro de la casilla para que entre solo por las puertas y pasillos de una casilla (no se engancha).
+   */
   private move(b: Body, dx: number, dz: number) {
     if (this.free(b.x + dx, b.z, b.r)) b.x += dx;
+    else if (Math.abs(dx) > 1e-4 && Math.abs(dz) < Math.abs(dx) * 0.5) this.nudge(b, 'z', Math.sign(dx), Math.abs(dx));
     if (this.free(b.x, b.z + dz, b.r)) b.z += dz;
+    else if (Math.abs(dz) > 1e-4 && Math.abs(dx) < Math.abs(dz) * 0.5) this.nudge(b, 'x', Math.sign(dz), Math.abs(dz));
   }
+
+  /** Corre el cuerpo sobre `axis` hacia el centro de su casilla si así el paso de adelante queda libre. */
+  private nudge(b: Body, axis: 'x' | 'z', dir: number, amt: number) {
+    const c = Math.round(b[axis]), off = c - b[axis];
+    if (Math.abs(off) < 0.01 || Math.abs(off) > 0.45) return;
+    const ahead = axis === 'z' ? this.free(b.x + dir * 0.1, c, b.r) : this.free(c, b.z + dir * 0.1, b.r);
+    if (!ahead) return;
+    const step = Math.sign(off) * Math.min(Math.abs(off), amt * 0.9);
+    if (axis === 'z' ? this.free(b.x, b.z + step, b.r) : this.free(b.x + step, b.z, b.r)) b[axis] += step;
+  }
+
+  /** Golpe o esquiva apretados un poco antes de tiempo: se guardan y salen apenas se pueda. */
+  private buf = { attack: 0, dash: 0, aim: undefined as number | undefined };
 
   /** Separa los cuerpos que se encimaron. */
   private separate() {
@@ -577,6 +595,10 @@ export class Sim {
   private playerTick(dt: number, i: Intent) {
     const p = this.player;
     if (p.dead) return;
+    // El búfer de entrada se llena también durante la esquiva o un golpe (así se encadenan)
+    this.buf.attack -= dt; this.buf.dash -= dt;
+    if (i.attack) { this.buf.attack = 0.2; this.buf.aim = i.aim; }
+    if (i.dash) this.buf.dash = 0.15;
     this.combo.cd -= dt; this.combo.t -= dt; this.dash.cd -= dt;
     if (this.combo.t <= 0) this.combo.step = 0;
     p.energy = Math.min(p.maxEnergy, p.energy + dt / ENERGY_REGEN);
@@ -590,14 +612,16 @@ export class Sim {
       return;
     }
     const len = Math.hypot(i.mx, i.mz);
-    if (i.dash && this.dash.cd <= 0) {
+    const wantDash = i.dash || this.buf.dash > 0, wantAttack = i.attack || this.buf.attack > 0;
+    if (wantDash && this.dash.cd <= 0) {
+      this.buf.dash = 0;
       const dir = len > 0.1 ? Math.atan2(i.mx, i.mz) : p.face;
       this.dash = { t: DASH_TIME, cd: DASH_CD, dx: Math.sin(dir), dz: Math.cos(dir) };
       p.inv = Math.max(p.inv, DASH_INV);
       p.face = dir;
       return;
     }
-    if (i.attack && this.combo.cd <= 0) return this.basicAttack(i.aim);
+    if (wantAttack && this.combo.cd <= 0) { this.buf.attack = 0; return this.basicAttack(i.aim ?? this.buf.aim); }
     if (i.skill !== undefined) this.playCard(i.skill, i.aim);
     if (len > 0.1) {
       const k = Math.min(1, len) * p.speed * (p.slow > 0 ? 0.6 : 1) * dt * (this.combo.t > 0.35 ? 0.4 : 1);

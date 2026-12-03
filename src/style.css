@@ -526,3 +526,7 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .career small { font-size: 11.5px; opacity: .8; line-height: 1.3; }
 .career.sel { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
 .career.off { opacity: .45; cursor: not-allowed; filter: grayscale(.6); }
+
+/* Cambio de zona: la pantalla se aclara desde negro */
+.zone-fade { position: fixed; inset: 0; background: #0c0a12; opacity: 1; pointer-events: none; z-index: 40; transition: opacity .45s ease-out; }
+.zone-fade.out { opacity: 0; }

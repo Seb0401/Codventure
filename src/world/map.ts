@@ -16,6 +16,8 @@ interface TileInfo {
   effect?: TileEffect;
   water?: boolean;
   none?: boolean;
+  /** No se dibuja el suelo (pisos altos: el piso lo pone el edificio de abajo). */
+  hidden?: boolean;
   base: string;             // color por defecto
 }
 
@@ -48,9 +50,16 @@ const TILES: Record<string, TileInfo> = {
   // Base de una construcción hecha a mano (world/structures.ts): no se camina y no lleva prop
   Z: { walk: false, cost: 99, h: 0.04, block: 'struct', base: '#d6c8a8' },
   // Terrazas (plazas escalonadas): se caminan, cada una un poco más alta
-  '1': { walk: true, cost: 1, h: 0.22, base: '#e2d6bc' },
-  '2': { walk: true, cost: 1, h: 0.44, base: '#e6dcc4' },
-  '3': { walk: true, cost: 1, h: 0.66, base: '#eae0ca' },
+  '1': { walk: true, cost: 1, h: 0.35, base: '#e2d6bc' },
+  '2': { walk: true, cost: 1, h: 0.7, base: '#e6dcc4' },
+  '3': { walk: true, cost: 1, h: 1.05, base: '#eae0ca' },
+  // Graderías y tarimas de madera (escalones que se caminan)
+  e: { walk: true, cost: 1, h: 0.25, base: '#b8784a' },
+  E: { walk: true, cost: 1, h: 0.5, base: '#ad6e42' },
+  D: { walk: true, cost: 1, h: 0.75, base: '#b8784a' },
+  // Pisos altos (mapas con `below`): el suelo lo dibuja el edificio de abajo
+  o: { walk: true, cost: 1, h: 0, hidden: true, base: '#000' },
+  k: { walk: false, cost: 99, h: 0, block: 'struct', hidden: true, base: '#000' },
 };
 
 /** Datos de un símbolo del mapa (sin render: lo usan validate y simulate). */
@@ -81,11 +90,25 @@ export class GameMap {
   spots = { chimneys: [] as THREE.Vector3[], flags: [] as THREE.Vector3[], houses: [] as [number, number][] };
   /** Casillas ocupadas por entidades (NPCs, cofres, etc.) durante la exploración. */
   blocked = new Set<string>();
+  /** Casillas tapadas por muebles sólidos (StructureDef.solid). */
+  solid = new Set<string>();
+  /** Suelo a otra altura bajo las construcciones con `y` (la capilla en lo alto de las terrazas). */
+  private groundAt = new Map<string, number>();
+  /** Edificios con pisos: se cortan a la altura del jugador cuando entra o cuando lo tapan. */
+  /** Altura del techo más alto (las nubes pasan por encima). */
+  skyTop = 0;
+  private tall: { x0: number; z0: number; x1: number; z1: number; levels: THREE.Object3D[]; box: THREE.Box3; shown: number; hold: number }[] = [];
 
   constructor(public def: MapDef) {
     this.rows = def.rows;
     this.height = def.rows.length;
     this.width = Math.max(...def.rows.map((r) => r.length));
+    for (const st of def.structures ?? []) {
+      for (let z = st.z; z < st.z + (st.d ?? 1); z++) for (let x = st.x; x < st.x + (st.w ?? 1); x++) {
+        if (st.solid) this.solid.add(`${x},${z}`);
+        if (st.y !== undefined && TILES[this.rows[z]?.[x] ?? 'x']?.block === 'struct') this.groundAt.set(`${x},${z}`, st.y);
+      }
+    }
     this.build();
   }
 
@@ -96,7 +119,7 @@ export class GameMap {
     return this.rows[z][x] ?? 'x';
   }
   info(x: number, z: number): TileInfo { return TILES[this.ch(x, z)] ?? TILES['.']; }
-  walkable(x: number, z: number) { return this.info(x, z).walk; }
+  walkable(x: number, z: number) { return this.info(x, z).walk && !this.solid.has(`${Math.round(x)},${Math.round(z)}`); }
   isWater(x: number, z: number) { return !!this.info(x, z).water; }
   cost(x: number, z: number) { return this.info(x, z).cost; }
   effect(x: number, z: number): TileEffect { return this.info(x, z).effect ?? null; }
@@ -156,7 +179,7 @@ export class GameMap {
     for (let z = 0; z < this.height; z++) for (let x = 0; x < this.width; x++) {
       const c = this.ch(x, z);
       const info = TILES[c] ?? TILES['.'];
-      if (info.none) continue;
+      if (info.none || info.hidden) continue;
       cells.push({ x, z, c, info });
     }
     // Suelo: InstancedMesh con color por instancia y pequeñas variaciones. Uno por bloque del
@@ -185,7 +208,7 @@ export class GameMap {
       ground.receiveShadow = true;
       list.forEach(({ x, z, info }, i) => {
         const jitter = Math.round((hash(x, z) - 0.5) * 1.4) * 0.06;
-        let top = info.h + jitter;
+        let top = (this.groundAt.get(`${x},${z}`) ?? info.h) + jitter;
         if (info.water) top = info.h - 0.25;            // lecho bajo el agua
         if (info.block === 'mountain' || info.block === 'wall') top = 0;
         m4.makeScale(1, 2, 1).setPosition(x, top - 1, z);
@@ -247,9 +270,19 @@ export class GameMap {
     // Construcciones hechas a mano (fachadas, capillas, muebles…)
     for (const st of this.def.structures ?? []) {
       const g = buildStructure(st);
-      if (g) { g.position.y = this.info(st.x, st.z).h; this.group.add(g); }
+      if (!g) continue;
+      g.position.y = st.y ?? this.info(st.x, st.z).h;
+      this.group.add(g);
+      const levels = g.userData.levels as THREE.Object3D[] | undefined;
+      if (levels) {
+        g.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(g);
+        this.skyTop = Math.max(this.skyTop, box.max.y);
+        this.tall.push({ x0: st.x - 0.5, z0: st.z - 0.5, x1: st.x + (st.w ?? 1) - 0.5, z1: st.z + (st.d ?? 1) - 0.5, levels, box, shown: levels.length, hold: 0 });
+      }
     }
-    // Ambiente vivo: pueblos y cielo (world/ambient.ts)
+    // Ambiente vivo: pueblos y cielo (world/ambient.ts). Un piso alto no lo lleva: ya lo tiene el mapa de abajo.
+    if (this.def.below) return;
     this.ambient = new Ambient(this);
     this.group.add(this.ambient.group);
   }
@@ -299,6 +332,8 @@ export class GameMap {
       if (r > 0.6) cube(0.16, 0.12, 0.16, '#3a1a10', ox, info.h + 0.06, oz);
     } else if (ch === 'b') {
       for (let i = -2; i <= 2; i++) cube(0.18, 0.06, 1, i % 2 ? '#a07a4a' : '#8a6a3a', x + i * 0.2, 0.02, z);
+    } else if ((ch === '.' || ch === ',') && theme.tidy) {
+      if (r > 0.94) place(flowers(['#ffe680', '#ffffff'][Math.floor(r2 * 2)], seed), ox, top, oz, ry);
     } else if (ch === '.' || ch === ',') {
       if (r > 0.9) place(pebble(rockC, seed), ox, top, oz, ry);
       else if (r > 0.6) place(tuft(shade(theme.tiles[ch] ?? '#6ab84a', -0.1), seed), ox, top, oz, ry);
@@ -373,6 +408,33 @@ export class GameMap {
       group.position.set((r.x0 + r.x1) / 2, 0, (r.z0 + r.z1) / 2);
       this.group.add(group);
       this.roofs.push({ r, group, mats, opacity: 1 });
+    }
+  }
+
+  /**
+   * Corte de los edificios altos (como una maqueta): si el jugador está adentro, o el edificio lo tapa desde la
+   * cámara, solo se ven los pisos hasta el suyo (`level`; 0 = planta baja). `y` es la altura del jugador en el
+   * mundo de este mapa. En primera persona no se corta nada.
+   */
+  private ray = new THREE.Ray();
+  cutaway(x: number, z: number, level: number, cam: THREE.Vector3, thirdPerson: boolean, y = 0) {
+    for (const b of this.tall) {
+      const inside = x >= b.x0 - 0.2 && x <= b.x1 + 0.2 && z >= b.z0 - 0.2 && z <= b.z1 + 0.2;
+      let cut = inside;
+      if (!cut) {
+        const p = new THREE.Vector3(x, y + 0.9, z);
+        this.ray.set(cam, p.clone().sub(cam).normalize());
+        const hit = this.ray.intersectBox(b.box, new THREE.Vector3());
+        cut = !!hit && hit.distanceTo(cam) < p.distanceTo(cam) - 0.3;
+      }
+      // Se queda cortado un momento (si no, parpadea en los bordes)
+      const now = performance.now();
+      if (cut) b.hold = now + 350;
+      const want = !thirdPerson ? b.levels.length : b.hold > now ? (inside ? level + 1 : Math.min(level + 1, 1)) : b.levels.length;
+      if (want !== b.shown) {
+        b.shown = want;
+        b.levels.forEach((g, i) => { g.visible = i < want; });
+      }
     }
   }
 

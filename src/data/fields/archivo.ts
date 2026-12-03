@@ -25,7 +25,7 @@ const units: UnitDef[] = [
   },
   {
     id: 'bug_sintaxis', name: 'Bug de sintaxis', title: 'Error común', field: 'archivo',
-    model: { shape: 'monster', monster: 'pergamino', skin: '#f0e2bc', body: '#f0e2bc', accent: '#8a5a32' },
+    model: { shape: 'monster', monster: 'bicho', skin: '#f0e2bc', body: '#f0e2bc', accent: '#8a5a32' },
     stats: { hp: 18, atk: 6, def: 2, mov: 3, spd: 5, energy: 4 },
     growth: { hp: 3, atk: 1, def: 0.5 },
     element: 'caos', resist: { logica: 1.5, caos: 0.5 }, abilities: ['error_sintaxis'], kind: 'comun',

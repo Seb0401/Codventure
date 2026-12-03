@@ -22,7 +22,9 @@ export type Accessory = 'scarf' | 'goggles' | 'halo' | 'facemask' | 'backpack' |
   | 'hood' | 'arms4' | 'crown' | 'visor' | 'cap' | 'hat';
 
 export type WeaponShape = 'sword' | 'katana' | 'knife' | 'staff' | 'spear' | 'hammer' | 'greatsword' | 'gun' | 'shield' | 'roundshield'
-  | 'axe' | 'scythe' | 'whip' | 'chain' | 'bow' | 'fan' | 'claws' | 'trident' | 'mace' | 'flail';
+  | 'axe' | 'scythe' | 'whip' | 'chain' | 'bow' | 'fan' | 'claws' | 'trident' | 'mace' | 'flail'
+  // Cosas en la mano que no son armas: dicen quién es el personaje de un vistazo
+  | 'dumbbell' | 'laptop' | 'tablet' | 'book' | 'clipboard' | 'marker' | 'mug';
 
 /** Aspecto del equipo puesto: color de cada pieza visible. */
 export interface GearLook {
@@ -36,7 +38,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge';
+  monster?: 'pergamino' | 'bicho' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -402,7 +404,7 @@ export type EntityDef =
   | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[]; spread?: number }
   | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower' | 'pintura' | 'oculto'; if?: Condition }
   /** Salida a otra zona: del mismo campo, o de `field` (los viajes del prólogo cruzan de campo). */
-  | { kind: 'exit'; id: string; x: number; z: number; zone: string; field?: FieldId; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string }
+  | { kind: 'exit'; id: string; x: number; z: number; zone: string; field?: FieldId; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string; look?: 'escalera' }
   /** Portal a otro campo (en El Archivo). */
   | { kind: 'portal'; id: string; x: number; z: number; field: FieldId; label: string; color: string; sealedUnless?: Condition; sealed?: string };
 
@@ -425,6 +427,8 @@ export interface MapTheme {
   /** Color por símbolo del mapa ASCII. */
   tiles: Partial<Record<string, string>>;
   props?: { tree?: string; trunk?: string; rock?: string; building?: string; roof?: string };
+  /** Césped cuidado (campus, jardines): casi sin piedritas, matas ni flores sueltas. */
+  tidy?: boolean;
 }
 
 export interface MapDef {
@@ -446,6 +450,11 @@ export interface MapDef {
   roofs?: { x0: number; z0: number; x1: number; z1: number; color?: string; height?: number; flat?: boolean }[];
   /** Antorchas con luz que titila (casillas de piso). */
   torches?: [number, number][];
+  /**
+   * Piso alto de un edificio: este mapa es solo el piso (casillas 'o' y 'k', lo demás vacío) y debajo se ve `map`
+   * entero, bajado `level` pisos. Los edificios de abajo se cortan a la altura del piso en que estás.
+   */
+  below?: { map: string; level: number };
 }
 
 /** Misión: pasos en orden, cada uno con su condición y lo que marca el indicador. */
@@ -510,6 +519,14 @@ export interface StructureDef {
   color?: string;
   /** Pisos o altura, según la construcción. */
   h?: number;
+  /** Altura de la base (si falta, la de la casilla de su esquina: así un mueble va sobre una tarima o un piso). */
+  y?: number;
+  /** Sus casillas no se caminan (muebles sobre piso caminable: mesas, pupitres, la mesa de ping pong). */
+  solid?: boolean;
+  /** Edificios con pisos: caja de la escalera [x, z, ancho, fondo] relativa a la esquina (sube hacia el norte). */
+  stairs?: [number, number, number, number];
+  /** Puertas en la planta baja [x, z] relativas a la esquina (en las fachadas no queda vidrio ahí). */
+  doors?: [number, number][];
 }
 
 // ----- Universidad: malla y carreras -----
