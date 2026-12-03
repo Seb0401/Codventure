@@ -52,3 +52,10 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - **Muebles sólidos y bases altas:** `StructureDef.solid` tapa sus casillas aunque el piso se camine (mesas, pupitres); `y` fija la altura de la base y el suelo bajo ella (la capilla en lo alto de las terrazas). Las terrazas `1 2 3` y la madera `e E D` son pisos caminables a distintas alturas. `theme.tidy` deja el césped limpio.
 - **Galería:** `?galeria` en la dirección del juego. Pestañas por tipo, buscador, girar, caminar, contorno, comparar lado a lado (tamaños y siluetas), fondo oscuro y «copiar diseño» (el `ModelSpec` en JSON) para pedir cambios exactos.
 - **Carreras:** `data/carreras.ts` (raza del protagonista: rasgo con bonus de stats que suma `game.stats`). La malla de Software está en `data/fields/programacion/malla.ts`, con el ataque firma de cada curso de carrera.
+
+## Célebres
+
+- **Datos:** `data/celebres/roster.ts` (un `CelebSpec` por célebre: modelo, área, rol, rareza, habilidades, frases, aura) y `areas.ts` (áreas, roles, rarezas, precio de invocación). `index.ts` genera la unidad `c_<id>`, el eco `eco_<id>` (jefe), su arena `eco_<id>` y la Sala de los Ecos con un espejo por célebre; todo vive en el campo del Archivo.
+- **Combate:** `Sim.addAlly` agrega al compañero (equipo jugador, IA por rol: sigue, cura, potencia, dispara o va al frente; si cae, vuelve a los 8 s). Los enemigos atacan al más cercano, o al defensor si está cerca. `areaMult` aplica la ventaja de área en `damage`.
+- **Guardado:** `fichas`, `celebres` (estrellas por repetido) y `companion`. Acciones de guion `{ celebre }`, `{ fichas }`, `{ invocar: true }`.
+- **Vitrina:** botón Vitrina en la galería; fotos con `snapshot()` (ui/portrait.ts); aprobaciones vía `/__aprobaciones` (plugin de `vite.config.ts`, solo en desarrollo).

@@ -60,10 +60,10 @@ export class ActionView {
       aura.position.y = 0.05;
       obj.add(aura);
     }
-    if (b.team === 'enemy' && !b.boss) {
+    if ((b.team === 'enemy' && !b.boss) || b.ally) {
       const fill = h('div');
       if (b.guardMax) v.guard = h('div', { class: 'eguard' });
-      v.bar = h('div', { class: 'ebar' }, ...(v.guard ? [v.guard] : []), h('div', { class: 'ebar-row' }, h('div', { class: 'lvl' }, String(b.level)), h('div', { class: 'ebar-track' }, fill)));
+      v.bar = h('div', { class: `ebar ${b.ally ? 'ally' : ''}` }, ...(v.guard ? [v.guard] : []), h('div', { class: 'ebar-row' }, h('div', { class: 'lvl' }, b.ally ? '★' : String(b.level)), h('div', { class: 'ebar-track' }, fill)));
       v.fill = fill;
       this.ui.append(v.bar);
     }
@@ -85,6 +85,7 @@ export class ActionView {
         if (v.warn) v.warn.style.display = 'none';
         continue;
       }
+      if (v.dying) { v.dying = 0; obj.rotation.z = 0; }
       const target = new THREE.Vector3(b.x, this.y(b.x, b.z), b.z);
       const moved = target.distanceTo(v.last) / Math.max(dt, 0.001);
       v.last.copy(target);
@@ -99,7 +100,7 @@ export class ActionView {
       const base = this.modelOf(b).scale ?? 1;
       const pop = b.flash > 0 ? 1 + b.flash * 1.2 : 1;
       obj.scale.set(base * pop, base * (2 - pop), base * pop);
-      obj.visible = !(b.team === 'player' && (this.hidePlayer || (b.inv > 0.05 && !sim.paused && Math.floor(t * 30) % 2 === 0)));
+      obj.visible = !(b.team === 'player' && ((this.hidePlayer && !b.ally) || (b.inv > 0.05 && !sim.paused && Math.floor(t * 30) % 2 === 0)));
       // Preparando un golpe: tiembla
       if (parts) parts.body.position.x = b.act?.kind === 'windup' ? Math.sin(t * 60) * 0.04 : 0;
       const aura = obj.getObjectByName('aura');
@@ -112,7 +113,7 @@ export class ActionView {
       // Barra de vida de los enemigos comunes (solo si ya los golpeaste)
       if (v.bar && v.fill) {
         const p = this.engine.toScreen(obj.position.clone().add(new THREE.Vector3(0, 1.5 * base, 0)));
-        const show = p.visible && (b.hp < b.maxHp || b.aggro || !!b.guardMax);
+        const show = p.visible && (b.hp < b.maxHp || b.aggro || !!b.guardMax || (!!b.ally && sim.inCombat()));
         // Guardia: escudo con los símbolos de lo que la rompe y sus puntos
         if (v.guard) {
           const key = `${b.guard}|${(b.exposed ?? 0) > 0}`;

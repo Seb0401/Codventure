@@ -45,7 +45,7 @@ const units: UnitDef[] = [
   {
     id: 'falacia', name: 'Falacia', title: 'Dice una cosa y concluye otra', field: 'prologo',
     model: { shape: 'monster', monster: 'mascara', skin: '#5a6aa8', body: '#f0e6c8' },
-    stats: { hp: 13, atk: 7, def: 1, mov: 4, spd: 8, energy: 4 },
+    stats: { hp: 13, atk: 7, def: 1, mov: 4, spd: 7, energy: 4 },
     growth: { hp: 2, atk: 1.1 },
     element: 'caos', resist: { logica: 1.5, fisico: 1.1 }, abilities: ['argumento_torcido'], kind: 'tirador',
     xp: 14, coins: 5, drops: [{ item: 'aceitunas', chance: 0.2 }],

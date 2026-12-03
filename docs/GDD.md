@@ -71,7 +71,7 @@ Pequeños **bloques de personalización** al estilo de los *gambits*: `SI [condi
 ### 4.5 Objetos y lugares históricos
 - **Reliquias**: la Máquina Analítica, el ábaco, la manzana de Newton, la bobina de Tesla, la piedra Rosetta, la Enigma, el primer *bug* (la polilla de Grace Hopper), la imprenta de Gutenberg, la pizarra de Einstein...
 - **Lugares**: la biblioteca de Alejandría, la Academia de Platón, la Casa de la Sabiduría de Bagdad, Bletchley Park, el laboratorio de Tesla en Colorado Springs, el CERN, el taller de Da Vinci...
-- **Célebres**: maestros (enseñan técnicas), reclutables y jefes corrompidos (la Entropía los convierte en su versión oscura).
+- **Célebres**: maestros (enseñan técnicas), reclutables y jefes corrompidos (la Entropía los convierte en su versión oscura). Cada uno tiene área (tipo con ventajas en ciclo), rol de combate y rareza por impacto histórico. Se reclutan venciendo su eco en la Sala de los Ecos o con fichas de invocación, y uno te acompaña en combate. Las figuras dañinas (Hitler, Stalin) son solo antagonistas: su eco es una lección.
 
 ### 4.6 Profesores y compañeros
 Personajes **con apodo** inspirados en ellos. Profesores: maestros y jefes de su curso. Compañeros: reclutables, rivales, equipo de proyecto, con vínculos.

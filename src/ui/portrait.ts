@@ -51,3 +51,35 @@ export function portrait(key: string, spec: ModelSpec): string {
   cache.set(key, url);
   return url;
 }
+
+/** Foto de cuerpo entero de cualquier objeto 3D (la vitrina de la galería), en vista de tres cuartos. */
+export function snapshot(key: string, build: () => THREE.Object3D, size = 180): string {
+  const hit = cache.get(`snap:${key}`);
+  if (hit) return hit;
+  let url = '';
+  try {
+    const r = getRenderer();
+    r.setSize(size, size, false);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight('#fff6e8', '#3a3040', 1.6));
+    const sun = new THREE.DirectionalLight('#ffffff', 1.8);
+    sun.position.set(2, 4, 3);
+    scene.add(sun);
+    const obj = build();
+    scene.add(obj);
+    obj.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(obj);
+    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    const R = Math.max(s.x, s.y, s.z) * 0.62;
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 500);
+    const dist = R / Math.sin((15 * Math.PI) / 180);
+    cam.position.set(c.x + dist * 0.55, c.y + dist * 0.35, c.z + dist * 0.76);
+    cam.lookAt(c);
+    r.setClearColor(0x000000, 0);
+    r.render(scene, cam);
+    url = r.domElement.toDataURL('image/png');
+    r.setSize(SIZE, SIZE, false);
+  } catch { /* sin WebGL */ }
+  cache.set(`snap:${key}`, url);
+  return url;
+}

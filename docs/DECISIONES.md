@@ -101,3 +101,13 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Base del campus:** el terreno real de Av. Alfonso Ugarte 517 (OpenStreetMap: cuadrilátero de ~120 × 90 m con la avenida al frente) y los renders del campus nuevo, hasta que lleguen fotos. Escala: una casilla ≈ 2 m de planta; un piso ≈ 2,5 casillas de alto.
 - **Distribución:** al frente, sobre la avenida, el pabellón principal (caja de lamas con el logo, columnas en V), el atrio de ingreso (aletas, doble altura) y las oficinas; adentro, el patio (césped, café, anillo negro, espejo de agua, gradería curva de madera con ping pong); al fondo, la plaza en terrazas entre el muro de enredaderas y el pabellón de aulas, que sube a la capilla.
 - **Edificios altos con pisos que se recorren.** Cada piso alto es un mapa aparte (`below`) que deja ver el campus debajo. Desde arriba, un edificio se corta a la altura de tu piso cuando entras o cuando te tapa, como una maqueta. Las clases están arriba: aula en el 2.º piso, laboratorio en el 3.º, biblioteca en el 2.º del principal.
+
+## Célebres: tipos, rarezas y reclutamiento (2026-12-03)
+
+- **Papel:** maestros (enseñan su concepto), jefes corrompidos (su eco en la Sala de los Ecos) y reclutables.
+- **Figuras dañinas (Hitler, Stalin…):** solo antagonistas históricos. Nunca se reclutan ni se juegan, no llevan símbolos de sus regímenes y su eco es una lección sobre el daño que causaron.
+- **Tipo = área + rol.** Siete áreas en ciclo (Ciencia → Poder → Arte → Tecnología → Exploración → Filosofía → Matemáticas → Ciencia): cada una hace ×1,5 a la siguiente y ×0,75 a la anterior. La carrera del protagonista también tiene área (Software = Tecnología). Rol: atacante, tirador, defensor o apoyo.
+- **Rareza por impacto histórico:** Raro, Épico, Legendario y Mito. Sube el poder de base; los repetidos dan estrellas (+6 % cada una, hasta 5).
+- **Reclutar:** venciendo su eco corrompido o con invocación de fichas. Las fichas se ganan jugando; nunca dinero real.
+- **En combate:** un célebre te acompaña y pelea solo según su rol; da un aura de stats al protagonista.
+- **Aprobación de modelos:** la vitrina de la galería guarda Aprobado / Cambiar (con nota) en `docs/aprobaciones.json`.

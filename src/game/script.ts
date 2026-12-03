@@ -10,6 +10,8 @@ export interface ScriptHost {
   zone(id: string, at?: [number, number]): Promise<void>;
   /** Una ronda de retos; true si se aprobó. */
   retos(r: Extract<Action, { reto: unknown }>['reto']): Promise<boolean>;
+  /** Abre la invocación de célebres (si el anfitrión la tiene). */
+  invocar?(): Promise<void>;
 }
 
 export function check(c: Condition | undefined): boolean {
@@ -48,6 +50,12 @@ export async function run(actions: Action[] | undefined, host: ScriptHost): Prom
       const ok = await host.retos(a.reto);
       await run(ok ? a.onPass : a.onFail, host);
     } else if ('codex' in a) game.discover(a.codex);
+    else if ('celebre' in a) {
+      const name = getUnit(`c_${a.celebre}`).name;
+      const r = game.recruitCeleb(a.celebre);
+      toast(r === 'nuevo' ? `¡${name} se une a ti!` : r === 'estrella' ? `${name}: +1 estrella` : `${name} ya está al máximo`, { label: 'Célebre' });
+    } else if ('fichas' in a) { game.addFichas(a.fichas); toast(`+${a.fichas} ficha${a.fichas === 1 ? '' : 's'} de invocación`, { label: 'Ecos' }); }
+    else if ('invocar' in a) await host.invocar?.();
   }
   game.save();
 }

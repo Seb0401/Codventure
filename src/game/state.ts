@@ -48,6 +48,12 @@ export interface SaveData {
   /** Mazo del protagonista (ids de habilidad, con repetidas). Sin él, se arma solo. */
   deck?: string[];
   playMs: number;
+  /** Fichas de invocación (se ganan jugando). */
+  fichas?: number;
+  /** Célebres reclutados: estrellas extra por repetidos (0 = recién llegado). */
+  celebres?: Record<string, number>;
+  /** El célebre que te acompaña (id de roster, sin 'c_'). */
+  companion?: string;
 }
 
 export const MAX_ACTIVE = 4;
@@ -135,7 +141,31 @@ class Game {
     // La carrera (raza) del protagonista suma su rasgo
     const bonus = m.id === 'yo' ? careerById.get(this.s.career ?? '')?.trait.bonus : undefined;
     if (bonus) for (const k of Object.keys(bonus) as (keyof Stats)[]) st[k] += bonus[k] ?? 0;
+    // El célebre que te acompaña suma su aura
+    const aura = m.id === 'yo' && this.s.companion ? unitById.get(`c_${this.s.companion}`)?.celebre?.aura : undefined;
+    if (aura) for (const k of Object.keys(aura) as (keyof Stats)[]) st[k] = Math.max(1, st[k] + (aura[k] ?? 0));
     return st;
+  }
+
+  // ----- Célebres -----
+  fichas() { return this.s.fichas ?? 0; }
+  addFichas(n: number) { this.s.fichas = Math.max(0, this.fichas() + n); }
+  hasCeleb(id: string) { return this.s.celebres?.[id] !== undefined; }
+  /** Recluta a un célebre; si ya estaba, sube una estrella (hasta el tope). Devuelve si era nuevo. */
+  recruitCeleb(id: string, maxDupes = 5): 'nuevo' | 'estrella' | 'tope' {
+    this.s.celebres ??= {};
+    const cur = this.s.celebres[id];
+    this.discover(`celebre:${unitById.get(`c_${id}`)?.celebre?.codex ?? id}`);
+    if (cur === undefined) { this.s.celebres[id] = 0; if (!this.s.companion) this.s.companion = id; return 'nuevo'; }
+    if (cur >= maxDupes) return 'tope';
+    this.s.celebres[id] = cur + 1;
+    return 'estrella';
+  }
+  /** Stats del célebre que acompaña: crece con tu nivel y con sus estrellas (+6 % cada una). */
+  celebStats(id: string): Stats {
+    const lv = this.member('yo')?.level ?? 1, stars = this.s.celebres?.[id] ?? 0;
+    const st = statsAt(`c_${id}`, lv), k = 1 + stars * 0.06;
+    return { ...st, hp: Math.round(st.hp * k), atk: Math.round(st.atk * k), def: Math.round(st.def * k) };
   }
   abilities(m: MemberState) {
     const d = getUnit(m.id);

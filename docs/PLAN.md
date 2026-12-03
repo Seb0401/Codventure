@@ -54,6 +54,17 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Jugabilidad: entrar a puertas de una casilla sin engancharse, búfer de golpe y esquiva, cámara que se adelanta al caminar
 - [ ] Revisar el campus con fotos reales (cuando lleguen) y ajustar proporciones
 
+## Etapa 3c: Célebres (tipos, rarezas, reclutar) y vitrina
+- [x] Vitrina de modelos con aprobación (galería → Vitrina; se guarda en `docs/aprobaciones.json` con `npm run dev`)
+- [x] Tipos de célebre: área con ventajas en ciclo (7 áreas) y rol de combate (atacante, tirador, defensor, apoyo)
+- [x] Rareza por impacto histórico (Raro, Épico, Legendario, Mito) y estrellas por repetidos
+- [x] Primer grupo: 28 célebres reclutables y 2 antagonistas históricos (Hitler, Stalin), con modelo, habilidades y frases
+- [x] Sala de los Ecos (Archivo): un espejo por célebre, duelo contra su eco corrompido para liberarlo
+- [x] Invocación con fichas (se ganan jugando: jefes, misiones, ecos)
+- [x] Un célebre te acompaña y pelea según su rol; da un aura de stats
+- [ ] Ataque especial característico de cada jefe y fases con cambios (armadura, transformaciones)
+- [ ] Más célebres (según lo que se apruebe en la vitrina)
+
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)
 - [ ] Mapa del campus (con apodos para el lugar si hace falta)
 - [ ] Profesores (maestros y jefes) y compañeros (reclutables, rivales) con apodos

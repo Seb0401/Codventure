@@ -9,7 +9,8 @@
 // Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
 // (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, AttackForm, QteKind, TraceDef } from '../data/types';
+import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId } from '../data/types';
+import { areaMult } from '../data/celebres/areas';
 import { formOf } from '../data/forms';
 import { rand } from '../game/rng';
 
@@ -50,6 +51,15 @@ export interface Body {
   /** Destello al recibir un golpe (la vista lo usa). */
   flash: number;
   dead: boolean;
+  // ----- Célebre que acompaña -----
+  ally?: boolean;
+  role?: RoleId;
+  /** Área (tipo) para las ventajas entre célebres. */
+  area?: AreaId;
+  /** A quién apunta (enemigos: jugador o célebre). */
+  tgt?: number;
+  /** Segundos que faltan para que el célebre vuelva después de caer. */
+  back?: number;
   // ----- Enemigos -----
   behavior?: Behavior;
   home?: [number, number];
@@ -232,6 +242,9 @@ export class Sim {
   hitstop = 0;
   time = 0;
 
+  /** Área de la carrera del protagonista. */
+  playerArea?: AreaId;
+
   constructor(public grid: Grid) {}
 
   // ----- Cuerpos -----
@@ -248,6 +261,22 @@ export class Sim {
     this.bodies.push(this.player);
     return this.player;
   }
+
+  /** El célebre que te acompaña: pelea solo según su rol (atacante, tirador, defensor, apoyo). */
+  addAlly(defId: string, x: number, z: number, st: { hp: number; atk: number; def: number; spd: number }, level: number): Body {
+    const d = getUnit(defId);
+    const b: Body = {
+      id: uid(), defId, team: 'player', name: d.name, x, z, r: 0.3, face: 0, hp: st.hp, maxHp: st.hp, atk: st.atk, def: st.def,
+      speed: speedOf(st.spd, false) * 0.95, level, boss: false, energy: 99, maxEnergy: 99, cd: {},
+      inv: 0, stun: 0, slow: 0, burn: 0, kx: 0, kz: 0, flash: 0, dead: false, xp: 0, coins: 0, drops: [],
+      ally: true, role: d.celebre?.role ?? 'atacante', area: d.celebre?.area,
+    };
+    for (const a of d.abilities) b.cd[a] = 1 + rand() * 2;
+    this.bodies.push(b);
+    return b;
+  }
+  /** El célebre que acompaña (si hay). */
+  ally(): Body | undefined { return this.bodies.find((b) => b.ally); }
 
   addEnemy(defId: string, x: number, z: number, level: number): Body {
     const d = getUnit(defId);
@@ -384,7 +413,10 @@ export class Sim {
     const resist = a ? (getUnit(target.defId).resist?.[a.element] ?? 1) : 1;
     const crit = rand() < (a?.critChance ?? 0.06);
     const atk = from ? from.atk : 6;
-    const raw = (atk + power) * (30 / (30 + target.def)) * (0.9 + rand() * 0.2) * resist * mult * (crit ? 1.5 : 1) * (target.team === 'player' ? HURT_PLAYER : 1);
+    // Ventaja de área (célebres y sus ecos; tu carrera también tiene área)
+    const am = areaMult(from?.area ?? (from === this.player ? this.playerArea : undefined), target.area ?? (target === this.player ? this.playerArea : undefined));
+    if (am !== 1 && rand() < 0.3) this.events.push({ type: 'status', id: target.id, text: am > 1 ? '¡Ventaja!' : 'Desventaja', color: am > 1 ? '#ffd23d' : '#8a8aa0' });
+    const raw = (atk + power) * (30 / (30 + target.def)) * (0.9 + rand() * 0.2) * resist * mult * am * (crit ? 1.5 : 1) * (target.team === 'player' ? HURT_PLAYER : 1);
     const amount = Math.max(1, Math.round(raw));
     target.hp = Math.max(0, target.hp - amount);
     target.flash = 0.18;
@@ -419,6 +451,7 @@ export class Sim {
     b.dead = true;
     b.act = undefined;
     this.events.push({ type: 'death', id: b.id });
+    if (b.ally) { b.back = 8; this.events.push({ type: 'status', id: this.player.id, text: `${b.name} cayó`, color: '#ff8a8a' }); return; }
     if (b.team !== 'enemy') return;
     this.ult = Math.min(100, this.ult + 8);
     // Botín: orbes de EXP y monedas que vuelan al jugador
@@ -502,8 +535,18 @@ export class Sim {
 
   // ----- IA de enemigos -----
 
+  /** A quién ataca un enemigo: al célebre defensor si está cerca; si no, al más cercano (jugador o célebre). */
+  private targetFor(b: Body): Body {
+    const al = this.ally();
+    if (!al || al.dead) return this.player;
+    const da = dist(b, al), dp = dist(b, this.player);
+    if (al.role === 'defensor' && da < 5) return al;
+    return da < dp - 0.8 ? al : this.player;
+  }
+
   private ai(b: Body, dt: number) {
-    const p = this.player;
+    const p = this.targetFor(b);
+    b.tgt = p.id;
     const d = dist(b, p);
     if (!b.aggro && !p.dead && d < AGGRO) b.aggro = true;
     if (b.aggro && !b.boss && b.home && dist(b, { x: b.home[0], z: b.home[1] }) > LEASH) b.aggro = false;
@@ -554,7 +597,7 @@ export class Sim {
     b.cd[a.id] = cooldownOf(a) + (b.boss ? 0 : b.behavior === 'ranged' ? 2.4 : 0.6);
     b.act = { kind: 'windup', t: windup, ability: a.id };
     const color = a.color ?? '#ff5d6c';
-    const p = this.player;
+    const p = this.bodies.find((o) => o.id === b.tgt && !o.dead) ?? this.player;
     if (a.range >= 3 && a.shape === 'single') {
       // Disparo: avisa la línea y después sale el proyectil
       this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'line', x: b.x, z: b.z, r: 0.35, dir: b.face, len: a.range + 1, power: 0, t: windup, total: windup, color, ability: a.id });
@@ -571,6 +614,90 @@ export class Sim {
       this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'arc', x: b.x, z: b.z, r: 1.35 + b.r, dir: b.face, arc: 1.9, power: a.power * (a.hits ?? 1), t: windup, total: windup, color, ability: a.id, status: a.status });
     }
     this.events.push({ type: 'cast', id: b.id, name: a.name, color });
+  }
+
+  // ----- Célebre que acompaña -----
+
+  private allyAi(b: Body, dt: number) {
+    const p = this.player;
+    if (p.dead) return;
+    const spd = b.speed * (b.slow > 0 ? 0.55 : 1) * dt;
+    const towards = (tx: number, tz: number, k = 1) => { const a = Math.atan2(tx - b.x, tz - b.z); b.face = a; this.move(b, Math.sin(a) * spd * k, Math.cos(a) * spd * k); };
+    const u = getUnit(b.defId);
+    const ready = u.abilities.map((id) => getAbility(id)).filter((a) => (b.cd[a.id] ?? 0) <= 0);
+    // Apoyo: cura cuando te falta vida y potencia en pelea
+    const healA = ready.find((a) => a.kind === 'heal');
+    if (healA && p.hp < p.maxHp * 0.65 && dist(b, p) < 7) {
+      const amt = Math.round(healA.power + p.maxHp * 0.08);
+      p.hp = Math.min(p.maxHp, p.hp + amt);
+      b.cd[healA.id] = cooldownOf(healA) + 4;
+      this.events.push({ type: 'cast', id: b.id, name: healA.name, color: healA.color ?? '#6fdc8c' });
+      this.events.push({ type: 'status', id: p.id, text: `+${amt}`, color: '#6fdc8c' });
+      return;
+    }
+    // Enemigo más cercano que pelea, cerca tuyo o suyo
+    let foe: Body | null = null, fd = Infinity;
+    for (const e of this.enemies()) {
+      if (!e.aggro && dist(e, p) > 5) continue;
+      const d = Math.min(dist(e, b), dist(e, p) + 1);
+      if (d < fd && d < 9) { fd = d; foe = e; }
+    }
+    const buffA = ready.find((a) => a.kind === 'buff');
+    if (buffA && foe) {
+      b.cd[buffA.id] = cooldownOf(buffA) + 6;
+      const stt = buffA.status?.[0]?.id;
+      this.events.push({ type: 'cast', id: b.id, name: buffA.name, color: buffA.color ?? '#8fd0ff' });
+      if (stt === 'protegido') { p.inv = Math.max(p.inv, 0.8); this.events.push({ type: 'status', id: p.id, text: 'Protegido', color: '#8fd0ff' }); }
+      else if (stt === 'regenerando') { p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.15)); this.events.push({ type: 'status', id: p.id, text: 'Regenerando', color: '#6fdc8c' }); }
+      else { p.energy = Math.min(p.maxEnergy, p.energy + 2); this.ult = Math.min(100, this.ult + 8); this.events.push({ type: 'status', id: p.id, text: 'Potenciado', color: '#ffd23d' }); }
+      return;
+    }
+    if (b.act) { b.act.t -= dt; if (b.act.t <= 0) b.act = undefined; return; }
+    if (!foe) {
+      // Sin pelea: te sigue de cerca, un poco atrás
+      const d = dist(b, p);
+      if (d > 2.2) towards(p.x, p.z, d > 5 ? 1.4 : 1);
+      if (d > 14) { b.x = p.x + 0.6; b.z = p.z + 0.6; }
+      return;
+    }
+    const d = dist(b, foe);
+    b.face = Math.atan2(foe.x - b.x, foe.z - b.z);
+    const atkA = ready.filter((a) => a.kind === 'attack').sort((x, y) => y.power * (y.hits ?? 1) - x.power * (x.hits ?? 1))
+      .find((a) => d <= (a.shape === 'around' ? (a.area ?? 1) + 0.6 : a.range >= 2 ? a.range + 0.3 : 1.3 + foe!.r));
+    if (atkA) return this.allyCast(b, atkA, foe);
+    const want = b.role === 'tirador' || b.role === 'apoyo' ? 3.2 : 0.9 + foe.r;
+    if (d > want + 0.3) towards(foe.x, foe.z);
+    else if (d < want - 1) towards(b.x * 2 - foe.x, b.z * 2 - foe.z, 0.7);
+    else if ((b.cd.golpe ?? 0) <= 0 && d < 1.4 + foe.r) {
+      // Golpe básico entre habilidad y habilidad
+      b.cd.golpe = 0.9;
+      this.strikes.push({ id: uid(), team: 'player', owner: b.id, shape: 'arc', x: b.x, z: b.z, r: 1.3, dir: b.face, arc: 1.6, power: 3, t: 0.12, total: 0.12, color: '#ffffff', ability: 'golpe', quiet: true, push: 0.5 });
+      this.events.push({ type: 'swing', id: b.id, dir: b.face, color: '#ffffff', step: 0 });
+    }
+  }
+
+  private allyCast(b: Body, a: AbilityDef, foe: Body) {
+    b.cd[a.id] = cooldownOf(a) + 1.2;
+    b.act = { kind: 'recover', t: 0.45 };
+    const color = a.color ?? '#ffd23d';
+    this.events.push({ type: 'cast', id: b.id, name: a.name, color });
+    const hits = a.hits ?? 1;
+    for (let h = 0; h < hits; h++) {
+      if (a.shape === 'single' && a.range >= 2) {
+        const dir = Math.atan2(foe.x - b.x, foe.z - b.z), v = 9;
+        this.later(h * 0.15, () => { if (!b.dead) this.projectiles.push({ id: uid(), team: 'player', owner: b.id, x: b.x, z: b.z, vx: Math.sin(dir) * v, vz: Math.cos(dir) * v, r: 0.3, life: (a.range + 1) / v, power: a.power, color, ability: a.id }); });
+      } else if (a.shape === 'area') {
+        this.strikes.push({ id: uid(), team: 'player', owner: b.id, shape: 'circle', x: foe.x, z: foe.z, r: (a.area ?? 1) + 0.4, power: a.power, t: 0.35 + h * 0.15, total: 0.35, color, ability: a.id, status: a.status });
+      } else if (a.shape === 'around') {
+        this.strikes.push({ id: uid(), team: 'player', owner: b.id, shape: 'circle', x: b.x, z: b.z, r: (a.area ?? 1) + 0.4, power: a.power, t: 0.2 + h * 0.15, total: 0.2, color, ability: a.id, status: a.status, push: 1 });
+      } else if (a.shape === 'line') {
+        this.strikes.push({ id: uid(), team: 'player', owner: b.id, shape: 'line', x: b.x, z: b.z, r: 0.5, dir: b.face, len: a.range + 0.5, power: a.power, t: 0.25 + h * 0.15, total: 0.25, color, ability: a.id, status: a.status });
+        if (h === 0) this.events.push({ type: 'beam', x: b.x, z: b.z, dir: b.face, len: a.range + 0.5, w: 0.5, color });
+      } else {
+        this.strikes.push({ id: uid(), team: 'player', owner: b.id, shape: 'arc', x: b.x, z: b.z, r: 1.4 + b.r, dir: b.face, arc: 1.8, power: a.power, t: 0.12 + h * 0.18, total: 0.12, color, ability: a.id, status: a.status });
+        if (h === 0) this.events.push({ type: 'swing', id: b.id, dir: b.face, color, step: 1 });
+      }
+    }
   }
 
   private timers: { t: number; fn: () => void }[] = [];
@@ -780,6 +907,13 @@ export class Sim {
       if (Math.abs(b.kx) + Math.abs(b.kz) > 0.01) { this.move(b, b.kx * dt, b.kz * dt); b.kx *= Math.exp(-dt * 10); b.kz *= Math.exp(-dt * 10); }
       if (b.stun > 0) { b.stun -= dt; continue; }
       if (b.team === 'enemy') this.ai(b, dt);
+      else if (b.ally) this.allyAi(b, dt);
+    }
+    // El célebre caído vuelve al rato, al lado tuyo
+    const al = this.ally();
+    if (al?.dead && al.back !== undefined && (al.back -= dt) <= 0) {
+      al.dead = false; al.back = undefined; al.hp = Math.round(al.maxHp * 0.5); al.x = this.player.x + 0.6; al.z = this.player.z + 0.6; al.inv = 1;
+      this.events.push({ type: 'status', id: al.id, text: '¡Vuelve!', color: '#6fdc8c' });
     }
     this.playerTick(dt, intent);
     this.separate();

@@ -19,12 +19,15 @@ export type TopStyle = 'shirt' | 'gi' | 'jacket' | 'robe' | 'armor' | 'suit' | '
 export type Accessory = 'scarf' | 'goggles' | 'halo' | 'facemask' | 'backpack' | 'shoulderpads' | 'horns' | 'glasses' | 'headband' | 'turban' | 'dome' | 'webs'
   | 'antennae' | 'antenna' | 'crest' | 'collar' | 'beard' | 'mustache' | 'eyepatch' | 'earrings' | 'wings' | 'scar' | 'third_eye'
   | 'volcano' | 'branches' | 'tentacles' | 'patches' | 'stitches' | 'extra_eyes' | 'panda' | 'nose_line' | 'wheel'
-  | 'hood' | 'arms4' | 'crown' | 'visor' | 'cap' | 'hat';
+  | 'hood' | 'arms4' | 'crown' | 'visor' | 'cap' | 'hat'
+  // Célebres: sombreros y peinados de época, bigotes reconocibles
+  | 'bicorne' | 'tophat' | 'flowers' | 'nemes' | 'mascaypacha' | 'brush_mustache' | 'walrus' | 'laurel' | 'aviator' | 'headscarf' | 'fur_hood';
 
 export type WeaponShape = 'sword' | 'katana' | 'knife' | 'staff' | 'spear' | 'hammer' | 'greatsword' | 'gun' | 'shield' | 'roundshield'
   | 'axe' | 'scythe' | 'whip' | 'chain' | 'bow' | 'fan' | 'claws' | 'trident' | 'mace' | 'flail'
   // Cosas en la mano que no son armas: dicen quién es el personaje de un vistazo
-  | 'dumbbell' | 'laptop' | 'tablet' | 'book' | 'clipboard' | 'marker' | 'mug';
+  | 'dumbbell' | 'laptop' | 'tablet' | 'book' | 'clipboard' | 'marker' | 'mug'
+  | 'bulb' | 'coil' | 'brush' | 'telescope' | 'flask' | 'apple' | 'baton' | 'scroll' | 'guitar' | 'pipe' | 'gear' | 'chalk' | 'quill' | 'rocket' | 'compass';
 
 /** Aspecto del equipo puesto: color de cada pieza visible. */
 export interface GearLook {
@@ -213,6 +216,10 @@ export interface UnitDef {
   traces?: TraceDef[];
   /** Examen del jefe en cada fase: conceptos de los que salen las preguntas. */
   exam?: string[];
+  /** Célebre: tipo, rol y rareza (los reclutables, los antagonistas y sus ecos). */
+  celebre?: CelebreInfo;
+  /** Versión de otra unidad (el eco corrompido de un célebre): la galería no la repite. */
+  variantOf?: string;
 }
 
 /** Código con un error para «Depurar al enemigo». */
@@ -249,7 +256,32 @@ export interface TraceDef {
 export type ItemKind = 'consumible' | 'equipo' | 'clave' | 'reliquia';
 
 /** Rarezas: de común a «histórico» (objetos únicos del pasado). */
-export type Rarity = 'comun' | 'poco_comun' | 'raro' | 'epico' | 'legendario' | 'historico';
+export type Rarity = 'comun' | 'poco_comun' | 'raro' | 'epico' | 'legendario' | 'historico' | 'mito';
+
+/** Área de un célebre: su tipo. Cada área le gana a la siguiente del ciclo (data/celebres/areas.ts). */
+export type AreaId = 'ciencia' | 'poder' | 'arte' | 'tecnologia' | 'exploracion' | 'filosofia' | 'matematicas';
+/** Rol de combate de un célebre (cómo pelea a tu lado). */
+export type RoleId = 'atacante' | 'tirador' | 'defensor' | 'apoyo';
+
+/** Ficha de célebre de una unidad: tipo, rol, rareza (por su impacto histórico) y lo que dice. */
+export interface CelebreInfo {
+  area: AreaId;
+  role: RoleId;
+  rarity: Rarity;
+  years: string;
+  /** Antagonista histórico: nunca se recluta; su eco es una lección. */
+  antagonist?: boolean;
+  /** Frase o idea suya (resumida, no cita textual larga). */
+  quote: string;
+  /** Lo que dice su eco corrompido por la Entropía. */
+  corrupt: string;
+  /** Lo que dice al quedar libre (o la lección, si es antagonista). */
+  freed: string;
+  /** Bono que da al protagonista mientras te acompaña. */
+  aura: Partial<Stats>;
+  /** Entrada de la Enciclopedia si ya existe con otro id (lovelace, turing…). */
+  codex?: string;
+}
 
 export interface ItemDef {
   id: string;
@@ -371,7 +403,13 @@ export type Action =
   /** Una ronda de retos fuera del combate (terminales, puertas, profesores). Se pasa con `pass` aciertos de `count`. */
   | { reto: { concepts?: string[]; topics?: string[]; count?: number; pass?: number; title?: string }; onPass?: Action[]; onFail?: Action[] }
   /** Desbloquea una entrada de la Enciclopedia: 'concepto:id', 'celebre:id', 'reliquia:id', 'lugar:id', 'bestia:id'. */
-  | { codex: string };
+  | { codex: string }
+  /** Recluta a un célebre (si ya lo tenías, sube una estrella). */
+  | { celebre: string }
+  /** Fichas de invocación (se ganan jugando, nunca con dinero). */
+  | { fichas: number }
+  /** Abre la invocación de célebres. */
+  | { invocar: true };
 
 export interface DialogueLine {
   /** Id de unidad, 'narrador' o 'yo' (el protagonista). */
@@ -402,7 +440,9 @@ export type EntityDef =
   | { kind: 'chest'; id: string; x: number; z: number; items?: { id: string; qty?: number }[]; coins?: number; if?: Condition; hidden?: boolean; flag?: string }
   /** Grupo de enemigos que ronda por (x, z). Los comunes vuelven a aparecer al volver a la zona; los jefes, no. */
   | { kind: 'enemy'; id: string; x: number; z: number; group: string[]; level: number; boss?: boolean; if?: Condition; onWin?: Action[]; intro?: DialogueLine[]; spread?: number }
-  | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower' | 'pintura' | 'oculto'; if?: Condition }
+  | { kind: 'sign'; id: string; x: number; z: number; talks: Talk[]; model?: 'sign' | 'altar' | 'terminal' | 'tower' | 'pintura' | 'oculto' | 'espejo'; if?: Condition;
+      /** Espejo de la Sala de los Ecos: el célebre que se ve adentro. */
+      celebre?: string }
   /** Salida a otra zona: del mismo campo, o de `field` (los viajes del prólogo cruzan de campo). */
   | { kind: 'exit'; id: string; x: number; z: number; zone: string; field?: FieldId; to?: [number, number]; label: string; if?: Condition; lockedUnless?: Condition; locked?: string; look?: 'escalera' }
   /** Portal a otro campo (en El Archivo). */
@@ -554,4 +594,6 @@ export interface CareerDef {
   trait: { name: string; text: string; bonus: Partial<Stats> };
   /** Uniforme por defecto del protagonista. */
   look?: Partial<ModelSpec>;
+  /** Tipo del protagonista frente a los célebres. */
+  area?: AreaId;
 }

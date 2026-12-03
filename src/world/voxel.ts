@@ -369,6 +369,22 @@ function weaponVox(v: Vox, shape: WeaponShape, c: string, side: number) {
       for (let y = -1; y < 4; y += 2) v.box(0, y, 5, 4, 1, 1, y % 4 ? c : shadeC(c, 0.2)); return;
     case 'marker': v.box(1, 0, 2, 2, 2, 6, '#f4f4f0'); v.box(1, 0, 8, 2, 2, 2, c); return;
     case 'mug': v.box(0, -1, 2, 4, 5, 4, c); v.box(4, 0, 3, 1, 3, 1, c); v.box(1, 3, 3, 2, 1, 2, '#4a2a18'); return;
+    // Objetos de los célebres
+    case 'bulb': v.box(1, 0, 3, 2, 2, 2, '#a8a8b0'); v.box(0, -1, 5, 4, 4, 4, c, true); v.box(1, 0, 9, 2, 2, 1, c, true); return;
+    case 'coil': v.box(1, -2, 3, 2, 2, 2, '#5a3a20'); for (let y = 0; y < 10; y++) v.box(0, y, 2, 4, 1, 4, y % 2 ? '#c8783a' : '#e8a050'); v.box(-1, 10, 1, 6, 2, 6, '#c8c8d0'); v.set(1, 12, 3, c, true); v.set(3, 13, 2, c, true); v.set(0, 13, 4, c, true); return;
+    case 'brush': v.box(1, 0, 2, 2, 2, 9, '#c8a070'); v.box(1, 0, 11, 2, 2, 2, '#a8a8b0'); v.box(1, 0, 13, 2, 2, 2, c); return;
+    case 'telescope': v.box(1, 0, -2, 2, 2, 8, c); v.box(0, -1, 6, 4, 4, 6, shadeC(c, 0.1)); v.box(0, -1, 12, 4, 4, 1, '#e8c040'); return;
+    case 'flask': v.box(1, 3, 3, 2, 3, 2, '#d8e8f0'); v.box(0, -2, 2, 4, 5, 4, '#d8e8f0'); v.box(0, -2, 2, 4, 3, 4, c, true); return;
+    case 'apple': v.box(0, -1, 3, 4, 4, 4, c); v.set(1, 3, 4, '#5a3a20'); v.set(2, 3, 5, '#3ec88a'); return;
+    case 'baton': v.box(1, 0, 2, 2, 2, 2, '#3a2a20'); v.box(1, 1, 4, 1, 1, 9, c); return;
+    case 'scroll': v.box(0, -2, 2, 4, 8, 2, c); v.box(-1, -3, 2, 6, 1, 2, '#8a5a32'); v.box(-1, 6, 2, 6, 1, 2, '#8a5a32'); return;
+    case 'guitar': v.box(-1, -6, 3, 6, 6, 2, c); v.box(0, -4, 5, 4, 2, 1, '#3a2010'); v.box(1, 0, 3, 2, 10, 1, '#5a3a20'); v.box(0, 10, 3, 4, 2, 1, '#3a2010'); return;
+    case 'pipe': v.box(1, 0, 2, 1, 1, 5, '#2a1a10'); v.box(0, 0, 6, 3, 3, 3, c); return;
+    case 'gear': for (let a = 0; a < 16; a++) { const t = (a / 16) * Math.PI * 2; const r = a % 2 ? 4 : 3; v.set(2 + Math.round(Math.cos(t) * r), 1 + Math.round(Math.sin(t) * r), 4, c); } v.box(1, 0, 4, 2, 2, 1, shadeC(c, -0.2)); return;
+    case 'chalk': v.box(1, 0, 3, 1, 1, 4, c); return;
+    case 'quill': v.box(1, 0, 2, 1, 1, 4, '#3a2a20'); for (let i = 0; i < 8; i++) v.box(1, i, 6 - Math.floor(i / 3), 2, 1, 1, c); return;
+    case 'rocket': v.box(0, -2, 2, 4, 10, 4, c); v.box(1, 8, 3, 2, 2, 2, '#c23c3a'); v.box(-1, -2, 2, 1, 3, 4, '#c23c3a'); v.box(4, -2, 2, 1, 3, 4, '#c23c3a'); v.box(1, -3, 3, 2, 1, 2, '#ffb347', true); return;
+    case 'compass': v.box(0, -1, 3, 4, 1, 4, c); v.box(1, 0, 4, 2, 1, 2, '#f4f0e8'); v.set(2, 1, 4, '#c23c3a'); return;
     // Arco: vertical en la mano, con la cuerda
     case 'bow': for (let y = -10; y <= 10; y++) { const z = 4 + Math.round(3.5 * Math.cos((y / 10) * (Math.PI / 2))); v.set(1, y, z, c); v.set(2, y, z, shadeC(c, -0.15)); v.set(1, y, 4, '#e8e8e0'); } return;
     // Abanico abierto
@@ -756,6 +772,18 @@ function buildHumanoid(spec: ModelSpec) {
     if (hasAcc('hat')) { for (let x = -13; x <= 12; x++) for (let z = -13; z <= 12; z++) if (Math.hypot(x + 0.5, z + 0.5) <= 13.2 && (Math.abs(x + 0.5) > 8.5 || Math.abs(z + 0.5) > 8.5)) hd.set(x, 12, z, dark); }
     else hd.box(-9, 12, 9, 18, 1, 5, dark);
   }
+  // Sombreros y peinados de época (célebres)
+  if (hasAcc('bicorne')) { for (let x = -11; x <= 10; x++) { const top = 22 - Math.round(Math.abs(x + 0.5) * 0.45); for (let y = 14; y <= top; y++) for (let z = -2; z <= 1; z++) hd.set(x, y, z, acc); } hd.box(-2, 19, 2, 3, 3, 1, '#c23c3a'); hd.set(-1, 20, 3, '#f4f0e8'); }
+  if (hasAcc('tophat')) { for (let x = -11; x <= 10; x++) for (let z = -11; z <= 10; z++) if (Math.hypot(x + 0.5, z + 0.5) <= 11) hd.set(x, 15, z, acc); for (let y = 16; y <= 26; y++) for (let x = -7; x <= 6; x++) for (let z = -7; z <= 6; z++) if (Math.hypot(x + 0.5, z + 0.5) <= 7) hd.set(x, y, z, y === 17 ? '#3a2a2a' : acc); }
+  if (hasAcc('flowers')) { const fl = ['#e8323c', '#ffd23d', '#e86ab0', '#ff8a3a', '#3ec88a']; for (let k = 0; k < 9; k++) { const x = -8 + k * 2; hd.box(x, 14 + (k % 2), -3 + Math.abs(k - 4), 2, 2, 2, fl[k % fl.length]); } }
+  if (hasAcc('nemes')) { for (let x = -9; x <= 8; x++) for (let y = 4; y <= 16; y++) for (let z = -9; z <= 6; z++) { const side = Math.abs(x + 0.5) > 8 || y >= 15 || z <= -9; if (side && !(y < 9 && z > 2)) hd.set(x, y, z, (y % 2) ? acc : '#e8c040'); } for (let y = 0; y <= 8; y++) for (const x of [-10, 9]) for (let z = 1; z <= 4; z++) hd.set(x, y, z, (y % 2) ? acc : '#e8c040'); hd.box(-1, 15, 8, 2, 3, 1, '#e8c040', true); }
+  if (hasAcc('mascaypacha')) { for (let x = -9; x <= 8; x++) for (let z = -9; z <= 8; z++) if (Math.abs(x + 0.5) > 8 || Math.abs(z + 0.5) > 8) { hd.set(x, 12, z, '#e8c040'); hd.set(x, 13, z, (x + z) % 2 ? '#c23c3a' : '#e8c040'); } for (let x = -4; x <= 3; x++) for (let y = 9; y <= 11; y++) hd.set(x, y, 9, x % 2 ? '#c23c3a' : '#a82a2a'); for (const x of [-1, 0]) for (let y = 14; y <= 19; y++) hd.set(x, y, 7, y > 17 ? '#1a1a1a' : '#f4f0e8'); }
+  if (hasAcc('brush_mustache')) hd.box(-2, 3, 8, 4, 2, 1, hairC);
+  if (hasAcc('walrus')) { hd.box(-5, 2, 8, 10, 2, 1, hairC); hd.box(-6, 0, 8, 2, 2, 1, hairC); hd.box(4, 0, 8, 2, 2, 1, hairC); }
+  if (hasAcc('laurel')) for (let x = -9; x <= 8; x++) for (let z = -9; z <= 8; z++) if ((Math.abs(x + 0.5) > 8 || Math.abs(z + 0.5) > 8) && z < 5) hd.set(x, 13 + ((x + z) & 1), z, '#5a9a3a');
+  if (hasAcc('aviator')) { for (let x = -9; x <= 8; x++) for (let y = 9; y <= 17; y++) for (let z = -9; z <= 8; z++) { const shell = Math.abs(x + 0.5) > 8 || y >= 16 || z <= -9; if (shell && !(z > 4 && y < 15) && y <= 16) hd.set(x, y, z, '#5a3418'); } for (const x of [-10, 9]) hd.box(x, 2, -2, 1, 8, 4, '#5a3418'); }
+  if (hasAcc('headscarf')) for (let x = -9; x <= 8; x++) for (let y = 8; y <= 16; y++) for (let z = -9; z <= 8; z++) if ((Math.abs(x + 0.5) > 8 || y >= 16 || z <= -9) && !(z > 5 && y < 13)) hd.set(x, y, z, acc);
+  if (hasAcc('fur_hood')) { for (let x = -10; x <= 9; x++) for (let y = -1; y <= 18; y++) for (let z = -10; z <= 9; z++) { const d = Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5)); const ring = d > 8.5 || y >= 16; if (ring && !(z > 6 && y >= 0 && y <= 14 && Math.abs(x + 0.5) < 9)) hd.set(x, y, z, z > 6 ? '#e8e0d0' : shadeC(acc, -0.1)); } }
   if (hasAcc('visor')) for (let x = -8; x <= 7; x++) for (let y = 5; y <= 8; y++) hd.set(x, y, 8, y === 5 || y === 8 ? '#2a2a32' : (spec.eyes ?? '#ff3b3b'), y > 5 && y < 8);
   if (spec.gear?.helm) {
     // Casco: cubre de la frente para arriba, con visera y una cresta

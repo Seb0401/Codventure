@@ -1,3 +1,4 @@
+import { celebresPanel } from './celebres';
 // Pantallas fuera del mundo: título, nueva partida y el menú (grupo, mazo, inventario, opciones).
 import { CAREERS, careerById } from '../data/carreras';
 import { h, mount, bar, toast } from './dom';
@@ -56,16 +57,17 @@ export function newGameScreen(): Promise<{ name: string; career: string }> {
 
 /** Menú del juego (Tab): grupo, inventario y opciones. */
 export function openMenu(onQuit: () => void, onClose?: () => void) {
-  let tab: 'grupo' | 'mazo' | 'objetos' | 'opciones' = 'grupo';
+  let tab: 'grupo' | 'mazo' | 'celebres' | 'objetos' | 'opciones' = 'grupo';
   const body = h('div', { class: 'menu-body' });
   const tabs = h('div', { class: 'menu-tabs' });
   const close = () => { el.remove(); window.removeEventListener('keydown', onKey, true); onClose?.(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); } };
   const render = () => {
-    tabs.replaceChildren(...(['grupo', 'mazo', 'objetos', 'opciones'] as const).filter((t) => t !== 'mazo' || game.flag('u_mazo')).map((t) =>
-      h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'mazo' ? 'Mazo' : t === 'objetos' ? 'Objetos' : 'Opciones')));
+    tabs.replaceChildren(...(['grupo', 'mazo', 'celebres', 'objetos', 'opciones'] as const).filter((t) => (t !== 'mazo' || game.flag('u_mazo')) && (t !== 'celebres' || game.flag('zona:sala_ecos') || Object.keys(game.s.celebres ?? {}).length > 0)).map((t) =>
+      h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'mazo' ? 'Mazo' : t === 'celebres' ? 'Célebres' : t === 'objetos' ? 'Objetos' : 'Opciones')));
     if (tab === 'grupo') body.replaceChildren(...game.s.members.map(memberCard));
     else if (tab === 'mazo') body.replaceChildren(deckPanel());
+    else if (tab === 'celebres') body.replaceChildren(celebresPanel());
     else if (tab === 'objetos') body.replaceChildren(itemsPanel());
     else body.replaceChildren(optionsPanel(close, onQuit));
   };

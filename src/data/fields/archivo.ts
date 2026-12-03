@@ -1,6 +1,7 @@
 // El Archivo: el hub con los portales a cada campo. En el prototipo de acción es la zona de prueba: la Custodia,
 // estudiantes, errores y nulos que rondan, estantes y cofres secretos, misiones y el jefe Bucle Infinito en su arena.
 import type { FieldDef, ItemDef, MapDef, UnitDef, AbilityDef } from '../types';
+import { CELEB_ABILITIES, CELEB_CODEX, CELEB_MAPS, CELEB_QUESTS, CELEB_UNITS } from '../celebres';
 
 const abilities: AbilityDef[] = [
   { id: 'error_sintaxis', name: 'Error de sintaxis', field: 'archivo', description: 'Un garabato que no compila: confunde.', element: 'caos', kind: 'attack', shape: 'single', range: 1, power: 4, cost: 1, cooldown: 2, fx: 'slash', status: [{ id: 'confundido', turns: 1, chance: 0.35 }] },
@@ -157,6 +158,7 @@ const vestibulo: MapDef = {
     { unit: 'estudiante_c', lines: ['Hay estantes escondidos en las esquinas del Archivo.', 'Dibujé a la Custodia. No le digas.', 'Las ruinas del suroeste dan miedo.'] },
   ],
   entities: [
+    { kind: 'exit', id: 'puerta_ecos', x: 11, z: 3, zone: 'sala_ecos', to: [17, 9], label: 'La Sala de los Ecos', if: { flag: 'custodia_hablo' } },
     { kind: 'exit', id: 'salida_uls', x: 13, z: 15, field: 'programacion', zone: 'aulas_p3', to: [53, 18], label: 'Volver a la ULS', if: { flag: 'pc_vieja' } },
     {
       kind: 'npc', id: 'npc_custodia', x: 11, z: 9, unit: 'custodia',
@@ -302,8 +304,10 @@ export const ARCHIVO: FieldDef = {
   id: 'archivo', name: 'El Archivo', subtitle: 'Donde se guarda todo lo aprendido', color: '#b8893a',
   ui: { accent: '#b8893a', accent2: '#e8d8b0', font: 'Cinzel Decorative' },
   energyName: 'Concentración', coinName: 'Monedas',
-  units, abilities, items, maps: [vestibulo, arenaBucle],
+  units: [...units, ...CELEB_UNITS], abilities: [...abilities, ...CELEB_ABILITIES], items, maps: [vestibulo, arenaBucle, ...CELEB_MAPS],
+  celebrities: CELEB_CODEX,
   quests: [
+    ...CELEB_QUESTS,
     {
       id: 'archivo_corrupto', name: 'El Archivo corrompido', main: true, startIf: { flag: 'zona:vestibulo' },
       steps: [

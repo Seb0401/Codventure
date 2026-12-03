@@ -16,7 +16,9 @@ import { glyph } from '../ui/glyph';
 import { portrait } from '../ui/portrait';
 import { teach, LESSONS } from '../ui/tutorial';
 import { FORMS, formOf } from '../data/forms';
-import { animatePortal, buildEpicPortal, buildStairMark } from '../world/portal';
+import { animatePortal, buildEpicPortal, buildMirror, buildStairMark } from '../world/portal';
+import { careerById } from '../data/carreras';
+import { openSummon } from '../ui/celebres';
 import { FLOOR_H } from '../world/structures';
 import { buildPainting } from '../world/cave';
 import { showDialogue, dialogOpen } from '../ui/dialog';
@@ -107,7 +109,22 @@ export class Adventure {
       if (k === 'v') this.toggleCamera();
     };
     window.addEventListener('keydown', onKey);
+    // Cambió el célebre que te acompaña (menú o invocación): se cambia en el mapa sin recargar
+    const onComp = () => this.refreshCompanion();
+    window.addEventListener('codventure:companion', onComp);
+    this.dispose.push(() => window.removeEventListener('codventure:companion', onComp));
     this.dispose.push(() => window.removeEventListener('keydown', onKey), this.engine.add((dt, t) => this.update(dt, t)));
+  }
+
+  private refreshCompanion() {
+    if (!this.sim) return;
+    const old = this.sim.ally();
+    if (old) this.sim.bodies.splice(this.sim.bodies.indexOf(old), 1);
+    const comp = game.s.companion, p = this.sim.player;
+    if (comp && game.hasCeleb(comp)) this.sim.addAlly(`c_${comp}`, p.x + 0.7, p.z + 0.7, game.celebStats(comp), game.member('yo')!.level);
+    // El aura del célebre cambia tus stats
+    const st = game.stats(game.member('yo')!);
+    p.maxHp = st.hp; p.hp = Math.min(p.hp, p.maxHp); p.atk = st.atk; p.def = st.def; p.maxEnergy = st.energy;
   }
 
   /** Pausa (menús, diálogos, retos). */
@@ -143,8 +160,15 @@ export class Adventure {
     this.handKey = '';
     this.knownCards = game.cards();
     p.face = Math.PI;
+    this.sim.playerArea = careerById.get(game.s.career ?? '')?.area;
+    // El célebre que te acompaña
+    const comp = game.s.companion;
+    if (comp && game.hasCeleb(comp)) {
+      const cs = game.celebStats(comp);
+      this.sim.addAlly(`c_${comp}`, pos[0] + 0.7, pos[1] + 0.7, cs, me.level);
+    }
     this.spawnEnemies();
-    this.view = new ActionView(this.engine, this.map, (b) => (b.team === 'player' ? game.model('yo') : getUnit(b.defId).model));
+    this.view = new ActionView(this.engine, this.map, (b) => (b.team === 'player' && !b.ally ? game.model('yo') : getUnit(b.defId).model));
     this.engine.scene.add(this.view.root);
     mount(this.view.ui);
     this.applyCamera();
@@ -209,7 +233,7 @@ export class Adventure {
       switch (def.kind) {
         case 'npc': obj = buildCharacter(getUnit(def.unit).model); obj.rotation.y = def.facing ?? 0; break;
         case 'chest': obj = buildChest(); if (def.hidden) obj.scale.setScalar(0.6); break;
-        case 'sign': obj = def.model === 'oculto' ? new THREE.Group() : def.model === 'pintura' ? buildPainting(Number(def.id.slice(-1)) || 0, game.flag(def.id)) : buildSign(def.model ?? 'sign'); break;
+        case 'sign': obj = def.model === 'espejo' ? buildMirror(def.celebre ? getUnit(def.celebre).model : undefined, def.z > this.map.height / 2, !!def.celebre && game.hasCeleb(def.celebre.slice(2))) : def.model === 'oculto' ? new THREE.Group() : def.model === 'pintura' ? buildPainting(Number(def.id.slice(-1)) || 0, game.flag(def.id)) : buildSign(def.model ?? 'sign'); break;
         case 'exit': {
           if (def.look === 'escalera') { obj = buildStairMark(); break; }
           // Portal épico: del color del campo al que lleva (o violeta si lleva a una arena de jefe)
@@ -585,7 +609,9 @@ export class Adventure {
     await new Promise((r) => setTimeout(r, 1600));
     ko.remove();
     this.setBusy(true);
-    await run(ent.onWin, this.scriptHost());
+    // Vencer a un jefe da fichas de invocación (los ecos ya dan las suyas)
+    const extra = (ent.onWin ?? []).some((a) => 'fichas' in a) ? [] : [{ fichas: 2 }];
+    await run([...(ent.onWin ?? []), ...extra], this.scriptHost());
     this.setBusy(false);
     this.engine.applyTheme(this.def.theme);
     this.refreshEntities();
@@ -650,6 +676,7 @@ export class Adventure {
     return {
       combat: async () => 'win',
       zone: async (id, at) => { this.saveMember(); this.load(game.s.field, id, at); },
+      invocar: async () => { await openSummon(); },
       retos: async (r) => {
         const list = pickChallenges({ concepts: r.concepts, topics: r.topics }, r.count ?? 3);
         const res = await challengeRound(list, r.title ?? 'Retos', r.pass ?? Math.ceil(list.length / 2));
@@ -711,7 +738,7 @@ export class Adventure {
       if (i !== (cur ?? 0)) {
         game.s.quests[q.id] = i;
         audio.play('good');
-        if (i >= q.steps.length) void run(q.reward, this.scriptHost());
+        if (i >= q.steps.length) void run([...(q.reward ?? []), ...((q.reward ?? []).some((a) => 'fichas' in a) ? [] : [{ fichas: 1 }])], this.scriptHost());
         else toast(q.steps[i].text, { label: q.name, color: '#e8c070' });
       }
     }

@@ -30,4 +30,5 @@ export const RARITIES: { id: Rarity; name: string; color: string }[] = [
   { id: 'epico', name: 'Épico', color: '#b07aff' },
   { id: 'legendario', name: 'Legendario', color: '#ffb347' },
   { id: 'historico', name: 'Histórico', color: '#e8c070' },
+  { id: 'mito', name: 'Mito', color: '#ff6ad5' },
 ];

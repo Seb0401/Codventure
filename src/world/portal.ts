@@ -2,6 +2,8 @@
 // cielo y runas que orbitan. Sirven para las luces del Archivo hacia cada época y para las puertas de las arenas.
 // Si está cerrado, el remolino es estática gris y no hay columna de luz. `animatePortal` lo mueve cada cuadro.
 import * as THREE from 'three';
+import type { ModelSpec } from '../data/types';
+import { buildCharacter } from './models';
 
 const spiralCache = new Map<string, THREE.CanvasTexture>();
 
@@ -173,5 +175,33 @@ export function buildStairMark(): THREE.Group {
   }
   g.add(chev);
   g.userData.stair = { mat };
+  return g;
+}
+
+/**
+ * Espejo de la Sala de los Ecos: marco de piedra (dorado si el célebre ya está contigo), vidrio violeta que brilla y,
+ * delante, una estatuilla del célebre. `south`: está contra la pared sur (mira al norte).
+ */
+export function buildMirror(model: ModelSpec | undefined, south: boolean, owned: boolean): THREE.Group {
+  const g = new THREE.Group();
+  const frameC = owned ? '#e8c040' : '#5a4a3a';
+  const frame = new THREE.MeshLambertMaterial({ color: frameC });
+  const add = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
+  add(0.12, 2, 0.16, -0.5, 1, -0.38, frame); add(0.12, 2, 0.16, 0.5, 1, -0.38, frame);
+  add(1.12, 0.14, 0.16, 0, 2.02, -0.38, frame); add(1.12, 0.12, 0.2, 0, 0.06, -0.38, frame);
+  add(0.4, 0.14, 0.18, 0, 2.15, -0.38, frame);
+  const glass = new THREE.MeshBasicMaterial({ color: owned ? '#ffe9a8' : '#a070ff', transparent: true, opacity: 0.55, depthWrite: false });
+  const pane = add(0.88, 1.84, 0.04, 0, 1.04, -0.4, glass);
+  pane.castShadow = false;
+  pane.name = 'pane';
+  if (model) {
+    const statue = buildCharacter(model);
+    statue.scale.setScalar(0.5 * (model.scale ?? 1));
+    statue.position.set(0, 0.1, 0.05);
+    g.add(statue);
+  }
+  add(0.6, 0.1, 0.5, 0, 0.05, 0.05, new THREE.MeshLambertMaterial({ color: '#3a2e28' }));
+  g.rotation.y = south ? Math.PI : 0;
+  g.userData.mirror = { glass };
   return g;
 }

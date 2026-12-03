@@ -9,6 +9,7 @@ import { FIELDS, abilityById, conceptById, itemById, mapById, unitById } from '.
 import { ELEMENTS, STATUS_INFO } from '../src/data/elements';
 import { tileInfo } from '../src/world/map';
 import { STRUCTURE_KINDS } from '../src/world/structures';
+import { AREAS, ROLES } from '../src/data/celebres/areas';
 import type { Action, Condition, EntityDef, MapDef, Talk } from '../src/data/types';
 
 const errors: string[] = [];
@@ -67,12 +68,19 @@ function checkActions(list: Action[] | undefined, where: string, fieldId: string
     if ('learn' in a && !abilityById.has(a.learn)) err(`${where}: enseña «${a.learn}», que no existe`);
     if ('combat' in a) { for (const id of a.combat) if (!unitById.has(id)) err(`${where}: pelea contra «${id}», que no existe`); checkActions(a.onWin, where, fieldId); }
     if ('zone' in a && !mapById.has(`${fieldId}/${a.zone}`)) err(`${where}: lleva a la zona «${a.zone}», que no existe`);
+    if ('celebre' in a) {
+      const u = unitById.get(`c_${a.celebre}`);
+      if (!u?.celebre) err(`${where}: recluta al célebre «${a.celebre}», que no existe`);
+      else if (u.celebre.antagonist) err(`${where}: «${a.celebre}» es antagonista y no se recluta`);
+    }
+    if ('fichas' in a && (!Number.isInteger(a.fichas) || a.fichas <= 0)) err(`${where}: fichas debe ser un entero positivo`);
   }
 }
 function checkTalks(talks: Talk[], where: string, fieldId: string) {
   if (!talks.length) err(`${where}: no tiene charlas`);
   for (const t of talks) {
     checkCond(t.if, where);
+    for (const c of t.choices ?? []) checkActions(c.actions, where, fieldId);
     for (const l of [...t.lines, ...(t.choices ?? []).flatMap((c) => c.lines ?? [])]) {
       if (l.who !== 'narrador' && l.who !== 'yo' && !unitById.has(l.who)) err(`${where}: habla «${l.who}», que no existe`);
     }
@@ -164,6 +172,15 @@ function checkEntity(fieldId: string, e: EntityDef, where: string) {
       checkCond(e.sealedUnless, where);
       break;
   }
+}
+
+// Célebres: tipo, rol y habilidades de ataque para su eco
+for (const u of unitById.values()) {
+  if (!u.celebre || u.variantOf) continue;
+  const w = `célebre ${u.id}`;
+  if (!AREAS.some((x) => x.id === u.celebre!.area)) err(`${w}: área desconocida «${u.celebre.area}»`);
+  if (!ROLES.some((x) => x.id === u.celebre!.role)) err(`${w}: rol desconocido «${u.celebre.role}»`);
+  if (!u.abilities.some((id) => abilityById.get(id)?.kind === 'attack')) err(`${w}: necesita al menos un ataque (su eco pelea con ellos)`);
 }
 
 for (const f of FIELDS) {

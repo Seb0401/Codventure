@@ -12,13 +12,30 @@ import { buildPainting } from './world/cave';
 import { buildStructure } from './world/structures';
 import type { StructureDef } from './data/types';
 import { caveRock, glassTower, house, leafy, pine, ruin, torch, type PropModel } from './world/voxprops';
-import { h, mount } from './ui/dom';
+import { h, mount, toast } from './ui/dom';
+import { snapshot } from './ui/portrait';
+import { RARITIES } from './data/classes';
+import { areaById, roleById } from './data/celebres/areas';
 
-type Cat = 'personajes' | 'enemigos' | 'jefes' | 'objetos' | 'escenario';
+// ----- Aprobaciones: en desarrollo se guardan en docs/aprobaciones.json (vite.config.ts); si no, en el navegador -----
+type Aprob = { estado: 'aprobado' | 'cambiar'; nota?: string; nombre: string; fecha: string };
+const AKEY = 'codventure.aprobaciones';
+let aprob: Record<string, Aprob> = {};
+async function loadAprob() {
+  try { const r = await fetch('/__aprobaciones'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { aprob = await r.json(); return; } } catch { /* sin servidor */ }
+  try { aprob = JSON.parse(localStorage.getItem(AKEY) ?? '{}'); } catch { aprob = {}; }
+}
+async function saveAprob() {
+  try { localStorage.setItem(AKEY, JSON.stringify(aprob)); } catch { /* sin almacenamiento */ }
+  try { await fetch('/__aprobaciones', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aprob) }); } catch { /* solo local */ }
+}
+
+type Cat = 'personajes' | 'celebres' | 'enemigos' | 'jefes' | 'objetos' | 'escenario';
 interface Entry { id: string; name: string; sub: string; cat: Cat; build: () => THREE.Object3D; unit?: UnitDef; anim?: 'char' | 'portal' }
 
 const CATS: { id: Cat; name: string }[] = [
   { id: 'personajes', name: 'Personajes' },
+  { id: 'celebres', name: 'Célebres' },
   { id: 'enemigos', name: 'Monstruos' },
   { id: 'jefes', name: 'Jefes' },
   { id: 'objetos', name: 'Objetos' },
@@ -31,10 +48,11 @@ function entries(): Entry[] {
   const out: Entry[] = [];
   const seen = new Set<string>();
   for (const f of FIELDS) for (const u of f.units) {
-    if (seen.has(u.id)) continue;
+    if (seen.has(u.id) || u.variantOf) continue;
     seen.add(u.id);
-    const cat: Cat = u.boss ? 'jefes' : u.kind || u.xp ? 'enemigos' : 'personajes';
-    out.push({ id: u.id, name: u.name, sub: `${u.title} · ${getField(u.field).name}`, cat, unit: u, anim: 'char', build: () => buildCharacter(u.model) });
+    const cat: Cat = u.celebre ? 'celebres' : u.boss ? 'jefes' : u.kind || u.xp ? 'enemigos' : 'personajes';
+    const sub = u.celebre ? `${u.celebre.antagonist ? 'Antagonista' : RARITIES.find((r) => r.id === u.celebre!.rarity)?.name} · ${areaById.get(u.celebre.area)?.name} · ${roleById.get(u.celebre.role)?.name}` : `${u.title} · ${getField(u.field).name}`;
+    out.push({ id: u.id, name: u.name, sub, cat, unit: u, anim: 'char', build: () => buildCharacter(u.model) });
   }
   const obj = (id: string, name: string, sub: string, build: () => THREE.Object3D, anim?: Entry['anim']) => out.push({ id, name, sub, cat: 'objetos', build, anim });
   obj('cofre', 'Cofre', 'Madera', () => buildChest());
@@ -90,6 +108,29 @@ function entries(): Entry[] {
   st('pizarra', 'Pizarra', 'Mueble', { w: 4 });
   st('banca', 'Banca', 'Mueble', { w: 2 });
   return out;
+}
+
+/** Botones de aprobación de un modelo: Aprobar / Cambiar (con nota) / Quitar marca. */
+function aprobRow(e: Entry, onChange: () => void): HTMLElement {
+  const cur = aprob[e.id];
+  const row = h('div', { class: 'aprob-row' });
+  const set = (estado: Aprob['estado'] | null, nota?: string) => {
+    if (estado) aprob[e.id] = { estado, nota, nombre: e.name, fecha: new Date().toISOString().slice(0, 10) };
+    else delete aprob[e.id];
+    void saveAprob();
+    row.replaceWith(aprobRow(e, onChange));
+    onChange();
+    toast(estado === 'aprobado' ? `Aprobado: ${e.name}` : estado === 'cambiar' ? `Por cambiar: ${e.name}` : `Sin marca: ${e.name}`);
+  };
+  row.append(
+    h('button', { class: `btn small ok ${cur?.estado === 'aprobado' ? 'sel' : ''}`, onclick: () => set(cur?.estado === 'aprobado' ? null : 'aprobado') }, '✓ Aprobar'),
+    h('button', { class: `btn small ch ${cur?.estado === 'cambiar' ? 'sel' : ''}`, onclick: () => {
+      const nota = prompt(`¿Qué cambiarías de ${e.name}?`, cur?.nota ?? '');
+      if (nota !== null) set('cambiar', nota.trim() || undefined);
+    } }, '✎ Cambiar'),
+  );
+  if (cur?.nota) row.append(h('div', { class: 'aprob-nota small' }, `«${cur.nota}»`));
+  return row;
 }
 
 export function openGallery(engine: Engine) {
@@ -179,6 +220,11 @@ export function openGallery(engine: Engine) {
     if (compare) { info.replaceChildren(h('b', null, `${CATS.find((c) => c.id === cat)!.name}: ${shown.length} lado a lado`), h('p', { class: 'muted small' }, 'Sirve para comparar tamaños y siluetas.')); return; }
     const u = sel.unit;
     const rows: (HTMLElement | null)[] = [h('div', { class: 'gal-name' }, sel.name), h('div', { class: 'muted small' }, sel.sub), h('code', { class: 'gal-id' }, sel.id)];
+    rows.push(aprobRow(sel, () => renderInfo()));
+    if (u?.celebre) {
+      const c = u.celebre, a = areaById.get(c.area)!, ro = roleById.get(c.role)!;
+      rows.push(h('p', null, h('b', null, c.antagonist ? 'Antagonista histórico' : RARITIES.find((r) => r.id === c.rarity)?.name ?? ''), ` · ${a.icon} ${a.name} · ${ro.icon} ${ro.name} · ${c.years}`));
+    }
     if (u) {
       if (u.kind) rows.push(h('p', null, h('b', null, ENEMY_KINDS[u.kind].name), ` · ${ENEMY_KINDS[u.kind].tip}`));
       if (u.guard) rows.push(h('p', null, h('b', null, 'Guardia: '), `${u.guard.points} golpes de ${u.guard.breakBy.map((f) => FORMS[f].name.toLowerCase()).join(' o ')}`));
@@ -195,6 +241,7 @@ export function openGallery(engine: Engine) {
       t('Contorno', outline, () => { outline = !outline; applyOutline(); }),
       t('Comparar', compare, () => { compare = !compare; show(); }),
       t('Fondo oscuro', dark, () => { dark = !dark; setBg(); }),
+      h('button', { class: 'btn small vit-open', onclick: () => openVitrina() }, 'Vitrina'),
       h('a', { class: 'btn small', href: './' }, 'Volver al juego'),
     );
   };
@@ -202,9 +249,54 @@ export function openGallery(engine: Engine) {
     h('div', { class: 'gal-side' }, h('div', { class: 'gal-title' }, 'Galería de modelos'), tabs, search, list),
     h('div', { class: 'gal-top' }, toggles),
     info));
+  // ----- Vitrina: todos los modelos a la vez, en fotos, con aprobación -----
+  const openVitrina = () => {
+    let vcat: Cat | 'todos' = 'todos', vstate: 'todos' | 'pendiente' | 'aprobado' | 'cambiar' = 'todos';
+    const grid = h('div', { class: 'vit-grid' });
+    const head = h('div', { class: 'vit-head' });
+    const close = () => { ov.remove(); };
+    const count = () => ({ ok: all.filter((e) => aprob[e.id]?.estado === 'aprobado').length, ch: all.filter((e) => aprob[e.id]?.estado === 'cambiar').length });
+    const renderHead = () => {
+      const n = count();
+      head.replaceChildren(
+        h('b', null, 'Vitrina'), h('span', { class: 'muted small' }, ` ${all.length} modelos · ${n.ok} aprobados · ${n.ch} por cambiar · ${all.length - n.ok - n.ch} pendientes`),
+        h('div', { class: 'vit-filters' },
+          ...([['todos', 'Todos'], ...CATS.map((c) => [c.id, c.name])] as [Cat | 'todos', string][]).map(([id, name]) => h('button', { class: `btn small ${vcat === id ? 'sel' : ''}`, onclick: () => { vcat = id; renderHead(); renderGrid(); } }, name)),
+          h('span', { class: 'vit-sep' }),
+          ...([['todos', 'Todo'], ['pendiente', 'Pendientes'], ['aprobado', 'Aprobados'], ['cambiar', 'Por cambiar']] as const).map(([id, name]) => h('button', { class: `btn small ${vstate === id ? 'sel' : ''}`, onclick: () => { vstate = id; renderHead(); renderGrid(); } }, name))),
+        h('button', { class: 'btn small', onclick: close }, 'Cerrar'));
+    };
+    let job = 0;
+    const renderGrid = () => {
+      const list = all.filter((e) => (vcat === 'todos' || e.cat === vcat) && (vstate === 'todos' || (vstate === 'pendiente' ? !aprob[e.id] : aprob[e.id]?.estado === vstate)));
+      const cards = list.map((e) => {
+        const img = h('img', { class: 'vit-img', alt: e.name }) as HTMLImageElement;
+        const card = h('div', { class: `vit-card ${aprob[e.id]?.estado ?? 'pendiente'}` },
+          h('button', { class: 'vit-pic', title: 'Ver en 3D', onclick: () => { sel = e; cat = e.cat; compare = false; close(); renderTabs(); renderToggles(); show(); } }, img),
+          h('b', null, e.name), h('small', { class: 'muted' }, e.sub), h('code', null, e.id),
+          aprobRow(e, () => { card.className = `vit-card ${aprob[e.id]?.estado ?? 'pendiente'}`; renderHead(); }));
+        return { e, img, card };
+      });
+      grid.replaceChildren(...cards.map((c) => c.card));
+      // Las fotos se sacan de a pocas por cuadro (son muchas)
+      const my = ++job;
+      let i = 0;
+      const step = () => {
+        if (my !== job) return;
+        for (let k = 0; k < 4 && i < cards.length; k++, i++) cards[i].img.src = snapshot(cards[i].e.id, cards[i].e.build);
+        if (i < cards.length) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const ov = mount(h('div', { class: 'vitrina' }, head, grid));
+    renderHead();
+    renderGrid();
+  };
+
   renderTabs();
   renderToggles();
   show();
+  void loadAprob().then(() => renderInfo());
 
   engine.add((dt, t) => {
     for (const [i, s] of shown.entries()) {
