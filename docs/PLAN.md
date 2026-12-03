@@ -62,8 +62,10 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Sala de los Ecos (Archivo): un espejo por célebre, duelo contra su eco corrompido para liberarlo
 - [x] Invocación con fichas (se ganan jugando: jefes, misiones, ecos)
 - [x] Un célebre te acompaña y pelea según su rol; da un aura de stats
-- [ ] Ataque especial característico de cada jefe y fases con cambios (armadura, transformaciones)
-- [ ] Más célebres (según lo que se apruebe en la vitrina)
+- [x] Ataque especial característico y propio de cada jefe (lenguaje de especiales: lluvia, anillos, rayos que giran, embestidas, clones, tiempo lento, atracción, figuras en el suelo, armadura, secuaces)
+- [x] Fases que cambian a los grandes (Legendarios, Mitos, antagonistas y jefes del prólogo): transformación, armadura y arena peligrosa
+- [x] Segundo grupo: 27 célebres de computación moderna, ciencia y arte clásicos, y Perú y Latinoamérica
+- [ ] Revisar en la vitrina y rediseñar lo que se marque
 
 ## Etapa 4: Universidad, semestre 1 (Fundamentos de programación)
 - [ ] Mapa del campus (con apodos para el lugar si hace falta)

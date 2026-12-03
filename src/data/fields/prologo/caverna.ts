@@ -66,10 +66,13 @@ const units: UnitDef[] = [
     stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 },
     growth: { hp: 9, atk: 1.1, def: 0.5 },
     element: 'caos', resist: { logica: 1.4, caos: 0.5 }, abilities: ['estampida', 'polvareda'],
+    special: { name: 'La estampida', shout: '(El guanaco pintado sale corriendo de la roca)', color: '#e8a060', every: 10, steps: [
+      { kind: 'charge', times: 2, power: 7 }, { kind: 'rain', at: 2.8, count: 5, power: 5, target: 'self', radius: 3, color: '#b8502a' } ] },
     boss: true, xp: 70, coins: 30, kind: 'jefe',
     phases: [
       { atHp: 0.5, name: 'Todo al revés', text: 'El guanaco se rearma con los pasos cambiados y llama a sus revoltijos.', summon: ['revoltijo', 'polvo_olvido'],
-        arena: { sky: '#140a1a', fog: '#24102a', light: '#c89aff' } },
+        arena: { sky: '#140a1a', fog: '#24102a', light: '#c89aff' }, model: { body: '#7a2a8a', accent: '#c23cff', aura: '#c23cff' },
+        hazard: { name: 'Pintura que gotea', every: 4.5, count: 3, power: 5, color: '#b8502a' }  },
     ],
     bio: 'El guanaco de la pintura de la cacería. La Entropía lo despegó de la roca y le mezcló el cuerpo: corre sin saber hacia dónde.',
     lesson: 'Sin plan, la fuerza no alcanza: el guanaco embiste en línea recta y se cansa. La tribu lo cazaba con pasos en orden: encontrar, rodear, cerrar el paso.',

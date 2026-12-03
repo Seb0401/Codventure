@@ -6,9 +6,12 @@
 // Viven en el campo del Archivo, que guarda todo lo aprendido.
 import type { AbilityDef, CelebrityDef, EntityDef, MapDef, QuestDef, Talk, UnitDef } from '../types';
 import { AREAS, areaById, roleById, tierOf } from './areas';
-import { CELEBS, type CelebSpec } from './roster';
+import { CELEBS as CELEBS1, type CelebSpec } from './roster';
+import { CELEBS2 } from './roster2';
+import { ECO_EXTRA } from './specials';
 
-export { CELEBS };
+/** Todos los célebres (antagonistas al final: sus espejos quedan juntos). */
+export const CELEBS: CelebSpec[] = [...CELEBS1.filter((c) => !c.antagonist), ...CELEBS2, ...CELEBS1.filter((c) => c.antagonist)];
 export const celebUnitId = (id: string) => `c_${id}`;
 export const ecoUnitId = (id: string) => `eco_${id}`;
 export const ecoMapId = (id: string) => `eco_${id}`;
@@ -40,10 +43,11 @@ function ecoUnit(c: CelebSpec): UnitDef {
     id: ecoUnitId(c.id), name: c.antagonist ? `Eco de ${c.name}` : `${c.name} (eco corrompido)`, title: c.antagonist ? 'Una lección de la historia' : 'Corrompido por la Entropía',
     field: 'archivo', variantOf: celebUnitId(c.id),
     model: { ...c.model, eyes: c.antagonist ? '#ff3b3b' : '#c23cff', aura: c.antagonist ? '#6a1010' : '#c23cff' },
-    stats: { ...base, hp: scale(42 + base.hp * 0.4, k), atk: scale(base.atk * 0.85, k), def: scale(base.def * 0.6, k) },
+    stats: { ...base, hp: scale(42 + base.hp * 0.4, k), atk: scale(base.atk * (c.role === 'tirador' ? 0.72 : 0.85), k), def: scale(base.def * 0.6, k) },
     growth: { hp: scale(6, k), atk: 1, def: 0.5 },
     element: 'caos', abilities: attacks, boss: true, kind: 'jefe', xp: scale(70, k), coins: scale(25, k),
-    phases: [{ atHp: 0.5, name: c.antagonist ? 'El peso de la historia' : 'El eco se quiebra', text: c.antagonist ? 'Su sombra crece, pero ya no engaña a nadie.' : `La estática del eco de ${c.name} se agrieta: ¡ya casi!`, arena: { sky: '#1a1024', fog: '#2a1838', light: c.antagonist ? '#ff6a5a' : '#c89aff' } }],
+    special: c.special ?? ECO_EXTRA[c.id]?.special,
+    phases: c.phases ?? ECO_EXTRA[c.id]?.phases ?? [{ atHp: 0.5, name: c.antagonist ? 'El peso de la historia' : 'El eco se quiebra', text: c.antagonist ? 'Su sombra crece, pero ya no engaña a nadie.' : `La estática del eco de ${c.name} se agrieta: ¡ya casi!`, arena: { sky: '#1a1024', fog: '#2a1838', light: c.antagonist ? '#ff6a5a' : '#c89aff' } }],
     bio: c.antagonist ? c.bio : `El eco de ${c.name}, torcido por la Entropía. ${c.bio}`,
     lesson: c.antagonist ? c.freed : `Las ideas de ${c.name} se pueden torcer. Vencer al eco las libera.`,
     celebre: info(c),

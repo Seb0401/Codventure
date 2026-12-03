@@ -59,3 +59,9 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - **Combate:** `Sim.addAlly` agrega al compañero (equipo jugador, IA por rol: sigue, cura, potencia, dispara o va al frente; si cae, vuelve a los 8 s). Los enemigos atacan al más cercano, o al defensor si está cerca. `areaMult` aplica la ventaja de área en `damage`.
 - **Guardado:** `fichas`, `celebres` (estrellas por repetido) y `companion`. Acciones de guion `{ celebre }`, `{ fichas }`, `{ invocar: true }`.
 - **Vitrina:** botón Vitrina en la galería; fotos con `snapshot()` (ui/portrait.ts); aprobaciones vía `/__aprobaciones` (plugin de `vite.config.ts`, solo en desarrollo).
+
+## Ataques especiales y fases
+
+- `UnitDef.special` (`SpecialDef`: nombre, grito, color, cada cuántos segundos y piezas `SpecialStep`). La simulación (`startSpecial` / `runStep`) los arma con golpes avisados ('tiles', 'line'), proyectiles y cuerpos copia (`decoy`). Evento `special` → anuncio en grande (vista).
+- `BossPhase` suma `model` (transformación: evento `transform`, la vista rearma el modelo), `guard` (armadura), `hazard` (`HazardDef`: zonas que caen cerca del jugador cada tanto), `special` (cambia el especial) y `haste`.
+- Los especiales de los ecos están en `data/celebres/specials.ts` (primer grupo) o en el propio `CelebSpec` (`roster2.ts`). `validate` revisa piezas, secuaces y el orden de las fases.

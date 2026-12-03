@@ -111,3 +111,9 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Reclutar:** venciendo su eco corrompido o con invocación de fichas. Las fichas se ganan jugando; nunca dinero real.
 - **En combate:** un célebre te acompaña y pelea solo según su rol; da un aura de stats al protagonista.
 - **Aprobación de modelos:** la vitrina de la galería guarda Aprobado / Cambiar (con nota) en `docs/aprobaciones.json`.
+
+## Ataques especiales y fases de los jefes (2026-12-03)
+
+- **Cada jefe tiene un ataque especial propio**, con nombre, grito y patrón propios, anunciado en grande. Se arma con un lenguaje de piezas (`SpecialStep`): lluvia desde el cielo, anillos de proyectiles, rayos que giran, embestidas, clones, tiempo lento, atracción, figuras de casillas que explotan, armadura temporal, secuaces y curación.
+- **Fases completas solo para los grandes** (Legendarios, Mitos, antagonistas y jefes del prólogo y del Archivo): transformación (cambia el modelo), armadura (solo la rompen ciertas formas) y arena peligrosa (zonas que caen o se electrifican). Los demás tienen su especial y una fase simple.
+- Los especiales se ven enormes pero pegan algo menos (×0,62) y los rayos que giran tocan como mucho una vez por segundo: se esquivan.

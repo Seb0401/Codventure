@@ -3,7 +3,7 @@
 // su ficha en la Enciclopedia, su eco corrompido (jefe), su arena de duelo y su espejo en la Sala de los Ecos.
 // Los ANTAGONISTAS (Hitler, Stalin) nunca se reclutan: su eco es una lección sobre el daño que causaron. No llevan
 // símbolos de sus regímenes.
-import type { AbilityDef, AreaId, ModelSpec, Rarity, RoleId, Stats, StatusId } from '../types';
+import type { AbilityDef, AreaId, BossPhase, ModelSpec, Rarity, RoleId, SpecialDef, Stats, StatusId } from '../types';
 
 export interface CelebSpec {
   id: string;
@@ -22,23 +22,26 @@ export interface CelebSpec {
   freed: string;
   aura: Partial<Stats>;
   abilities: AbilityDef[];
+  /** Ataque especial de su eco y fases (si faltan, salen de specials.ts o una fase genérica). */
+  special?: SpecialDef;
+  phases?: BossPhase[];
 }
 
 // ----- Ayudas para escribir habilidades cortas -----
 type A = Partial<AbilityDef> & { id: string; name: string; description: string };
 const el = (area: AreaId) => (area === 'poder' ? 'fisico' : 'ingenio');
-const atk = (area: AreaId, a: A & { shape: AbilityDef['shape'] }): AbilityDef => {
+export const atk = (area: AreaId, a: A & { shape: AbilityDef['shape'] }): AbilityDef => {
   const out = { field: 'archivo', element: el(area), kind: 'attack', range: 1, power: 6, cost: 2, cooldown: 2, fx: 'bolt', ...a } as AbilityDef;
   // Los disparos a distancia recargan al menos 2 s (si no, el eco dispara sin parar)
   if (out.shape === 'single' && out.range >= 2) out.cooldown = Math.max(2, out.cooldown);
   return out;
 };
-const heal = (a: A): AbilityDef => ({ field: 'archivo', element: 'ingenio', kind: 'heal', shape: 'ally', range: 6, power: 10, cost: 2, cooldown: 3, fx: 'aura', color: '#6fdc8c', ...a } as AbilityDef);
-const buff = (a: A, status: StatusId): AbilityDef => ({ field: 'archivo', element: 'ingenio', kind: 'buff', shape: 'ally', range: 6, power: 0, cost: 2, cooldown: 4, fx: 'aura', status: [{ id: status, turns: 3, chance: 1 }], ...a } as AbilityDef);
-const st = (id: StatusId, chance = 0.4) => [{ id, turns: 1, chance }];
+export const heal = (a: A): AbilityDef => ({ field: 'archivo', element: 'ingenio', kind: 'heal', shape: 'ally', range: 6, power: 10, cost: 2, cooldown: 3, fx: 'aura', color: '#6fdc8c', ...a } as AbilityDef);
+export const buff = (a: A, status: StatusId): AbilityDef => ({ field: 'archivo', element: 'ingenio', kind: 'buff', shape: 'ally', range: 6, power: 0, cost: 2, cooldown: 4, fx: 'aura', status: [{ id: status, turns: 3, chance: 1 }], ...a } as AbilityDef);
+export const st = (id: StatusId, chance = 0.4) => [{ id, turns: 1, chance }];
 
 // Pieles y ropas que se repiten
-const SK = { claro: '#f0c8a8', medio: '#d8a882', trigo: '#c89070', moreno: '#a87050', oscuro: '#7a4a30' };
+export const SK = { claro: '#f0c8a8', medio: '#d8a882', trigo: '#c89070', moreno: '#a87050', oscuro: '#7a4a30' };
 
 export const CELEBS: CelebSpec[] = [
   // ===================== MITO =====================

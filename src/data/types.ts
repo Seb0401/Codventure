@@ -164,7 +164,48 @@ export interface BossPhase {
   heal?: number;
   status?: StatusApply[];
   arena?: { sky: string; fog: string; light: string };
+  /** Transformación: cambia el aspecto (se mezcla sobre su modelo). */
+  model?: Partial<ModelSpec>;
+  /** Armadura: guardia que solo rompen ciertas formas de ataque (no se rearma sola). */
+  guard?: GuardDef;
+  /** Arena peligrosa: zonas que caen o se electrifican cada tanto mientras dura la fase. */
+  hazard?: HazardDef;
+  /** Su ataque especial cambia (más fuerte, otro patrón). */
+  special?: SpecialDef;
+  /** Se vuelve más rápido (×). */
+  haste?: number;
 }
+
+/** Peligro de la arena: cada `every` s caen `count` zonas cerca del jugador (avisadas antes). */
+export interface HazardDef { name: string; every: number; count: number; power: number; color: string; radius?: number; status?: StatusApply[] }
+
+/**
+ * Pieza de un ataque especial. Se combinan para que cada jefe tenga el suyo (con nombre, grito y colores propios).
+ * `at`: segundos desde que empieza el especial.
+ * - rain: zonas que caen del cielo (alrededor del jugador, del jefe o de la arena).
+ * - ring: anillo de proyectiles hacia afuera, en oleadas (con giro entre oleadas).
+ * - beams: rayos que giran alrededor del jefe.
+ * - charge: embiste en línea recta hacia el jugador (avisado).
+ * - clones: copias que disparan y se rompen de un golpe.
+ * - slow: el tiempo del jugador se estira (va lento). pull: lo atrae hacia el jefe.
+ * - zones: una figura de casillas que explota (cruz, ajedrez, anillos, líneas, espiral, x).
+ * - shield: armadura temporal. summon: secuaces. heal: se cura una fracción.
+ */
+export type SpecialStep =
+  | { kind: 'rain'; at?: number; count: number; power: number; target?: 'player' | 'self' | 'arena'; radius?: number; size?: number; spread?: number; color?: string; status?: StatusApply[] }
+  | { kind: 'ring'; at?: number; count: number; power: number; speed?: number; waves?: number; gap?: number; spin?: number; color?: string }
+  | { kind: 'beams'; at?: number; count: number; power: number; len?: number; turn?: number; duration?: number; color?: string }
+  | { kind: 'charge'; at?: number; times: number; power: number; color?: string }
+  | { kind: 'clones'; at?: number; count: number; duration?: number }
+  | { kind: 'slow'; at?: number; duration: number }
+  | { kind: 'pull'; at?: number; duration: number; strength?: number }
+  | { kind: 'zones'; at?: number; pattern: 'cruz' | 'ajedrez' | 'anillos' | 'lineas' | 'espiral' | 'x'; power: number; delay?: number; color?: string; status?: StatusApply[] }
+  | { kind: 'shield'; at?: number; points: number; breakBy: AttackForm[] }
+  | { kind: 'summon'; at?: number; ids: string[] }
+  | { kind: 'heal'; at?: number; amount: number };
+
+/** Ataque especial característico de un jefe: se anuncia en grande y se repite cada `every` segundos. */
+export interface SpecialDef { name: string; shout: string; color: string; every: number; steps: SpecialStep[] }
 
 /**
  * Forma de un ataque: cómo pega, sin importar el campo. Las guardias de los enemigos se rompen con ciertas formas.
@@ -216,6 +257,8 @@ export interface UnitDef {
   traces?: TraceDef[];
   /** Examen del jefe en cada fase: conceptos de los que salen las preguntas. */
   exam?: string[];
+  /** Ataque especial característico (jefes). */
+  special?: SpecialDef;
   /** Célebre: tipo, rol y rareza (los reclutables, los antagonistas y sus ecos). */
   celebre?: CelebreInfo;
   /** Versión de otra unidad (el eco corrompido de un célebre): la galería no la repite. */

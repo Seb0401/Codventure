@@ -29,7 +29,13 @@ export class ActionView {
   hidePlayer = false;
   private trailT = 0;
 
-  constructor(private engine: Engine, private map: GameMap, private modelOf: (b: Body) => ModelSpec) {
+  /** Aspecto cambiado por una transformación de fase. */
+  private over = new Map<number, ModelSpec>();
+  private baseModel: (b: Body) => ModelSpec;
+  private modelOf = (b: Body): ModelSpec => this.over.get(b.id) ?? this.baseModel(b);
+
+  constructor(private engine: Engine, private map: GameMap, modelOf: (b: Body) => ModelSpec) {
+    this.baseModel = modelOf;
     this.root.add(this.traceGroup);
   }
 
@@ -324,6 +330,31 @@ export class ActionView {
   play(ev: SimEvent, sim: Sim) {
     const body = (id: number) => sim.bodies.find((b) => b.id === id);
     switch (ev.type) {
+      case 'special': {
+        // Anuncio en grande del ataque especial
+        const el = h('div', { class: 'special-banner', style: { '--sc': ev.color } }, h('b', null, ev.name), h('span', null, ev.shout));
+        this.ui.append(el);
+        setTimeout(() => el.remove(), 2400);
+        this.engine.rig.shake(0.35);
+        const b = body(ev.id);
+        if (b) this.ring(b.x, b.z, ev.color, 2.4);
+        break;
+      }
+      case 'transform': {
+        // Transformación: se rearma el modelo con lo nuevo, en el mismo lugar
+        const b = body(ev.id), v = b && this.bodies.get(b.id);
+        if (!b || !v) break;
+        this.over.set(b.id, { ...this.modelOf(b), ...ev.model });
+        const old = v.obj, obj = buildCharacter(this.over.get(b.id)!);
+        obj.position.copy(old.position); obj.rotation.copy(old.rotation);
+        const aura = old.getObjectByName('aura');
+        if (aura) obj.add(aura);
+        this.root.remove(old); this.root.add(obj);
+        v.obj = obj;
+        this.ring(b.x, b.z, '#ffffff', 2.8);
+        this.engine.rig.shake(0.5);
+        break;
+      }
       case 'damage': {
         const b = body(ev.id);
         if (!b) return;

@@ -59,10 +59,13 @@ const units: UnitDef[] = [
     stats: { hp: 72, atk: 8, def: 3, mov: 3, spd: 6, energy: 8 },
     growth: { hp: 10, atk: 1.2, def: 0.6 },
     element: 'caos', resist: { logica: 1.4, caos: 0.4 }, abilities: ['vuelta_eterna', 'iteracion'],
+    special: { name: 'for (;;)', shout: 'Otra vez. Y otra vez. Y otra vez…', color: '#c23cff', every: 10, steps: [
+      { kind: 'ring', count: 8, power: 4, waves: 4, gap: 0.5, spin: 0.39 }, { kind: 'zones', at: 1.6, pattern: 'anillos', power: 5 } ] },
     boss: true, xp: 80, coins: 40, kind: 'jefe',
     phases: [
       { atHp: 0.5, name: 'while (true)', text: 'El bucle se reinicia y llama a sus errores.', summon: ['bug_sintaxis', 'bug_sintaxis'],
-        arena: { sky: '#1a0a2a', fog: '#2a0a3a', light: '#c89aff' } },
+        arena: { sky: '#1a0a2a', fog: '#2a0a3a', light: '#c89aff' }, haste: 1.2, model: { aura: '#c23cff' },
+        hazard: { name: 'Iteraciones sueltas', every: 4, count: 3, power: 5, color: '#c23cff' }  },
     ],
     bio: 'Le falta la condición de salida. Lleva dando vueltas desde el primer programa.',
     lesson: 'Un bucle infinito repite sin fin porque su condición nunca se vuelve falsa. Siempre revisa que algo dentro del bucle acerque la salida (un i++ que falta, un i-- donde iba i++).',

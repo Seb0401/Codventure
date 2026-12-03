@@ -9,7 +9,7 @@
 // Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
 // (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId } from '../data/types';
+import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase } from '../data/types';
 import { areaMult } from '../data/celebres/areas';
 import { formOf } from '../data/forms';
 import { rand } from '../game/rng';
@@ -51,7 +51,7 @@ export interface Body {
   /** Destello al recibir un golpe (la vista lo usa). */
   flash: number;
   dead: boolean;
-  // ----- Célebre que acompaña -----
+  // ----- Célebre que acompaña (campos del cuerpo) -----
   ally?: boolean;
   role?: RoleId;
   /** Área (tipo) para las ventajas entre célebres. */
@@ -65,7 +65,13 @@ export interface Body {
   home?: [number, number];
   aggro?: boolean;
   /** Acción en curso: preparar un golpe (windup) o recuperarse. */
-  act?: { kind: 'windup' | 'recover' | 'trace'; t: number; ability?: string };
+  act?: { kind: 'windup' | 'recover' | 'trace' | 'special'; t: number; ability?: string };
+  /** Copia de un jefe (especial «clones»): se rompe de un golpe y no da botín. */
+  decoy?: boolean;
+  /** Peligro de arena activo (fase). */
+  hazard?: HazardDef;
+  /** Hasta cuándo no lo vuelve a tocar un rayo que gira. */
+  tickSafe?: number;
   /** Fases de jefe ya disparadas. */
   phaseIdx?: number;
   /** Rotación de patrones del jefe. */
@@ -105,6 +111,8 @@ export interface Strike {
   quiet?: boolean;
   /** Empuje al pegar. */
   push?: number;
+  /** Rayo que gira (especial): pega como mucho una vez por segundo a cada uno. */
+  tick?: boolean;
   status?: AbilityDef['status'];
   /** Multiplicador del golpe (combo, Definitiva). */
   mult?: number;
@@ -148,6 +156,8 @@ export type SimEvent =
   | { type: 'status'; id: number; text: string; color: string }
   | { type: 'pickup'; kind: Pickup['kind']; value: number; item?: string }
   | { type: 'phase'; id: number; name: string; text: string; arena?: { sky: string; fog: string; light: string } }
+  | { type: 'special'; id: number; name: string; shout: string; color: string }
+  | { type: 'transform'; id: number; model: Partial<ModelSpec> }
   /** El jefe pide examen: la aventura pausa y pregunta, y llama a examResult. */
   | { type: 'exam'; id: number }
   | { type: 'trace'; id: number; def: TraceDef }
@@ -193,6 +203,8 @@ const BOSS_HP = 14;
 export const HAND_SIZE = 3;
 /** Cámara lenta mientras dura un QTE. */
 const QTE_SLOWMO = 0.12;
+/** Los especiales y los peligros de la arena se ven enormes, pero pegan algo menos (se esquivan y no hay que temerles). */
+const SPECIAL_POWER = 0.62;
 /** Lo más que potencia un QTE perfecto. */
 export const QTE_BONUS = 0.6;
 
@@ -451,6 +463,7 @@ export class Sim {
     b.dead = true;
     b.act = undefined;
     this.events.push({ type: 'death', id: b.id });
+    if (b.decoy) return;
     if (b.ally) { b.back = 8; this.events.push({ type: 'status', id: this.player.id, text: `${b.name} cayó`, color: '#ff8a8a' }); return; }
     if (b.team !== 'enemy') return;
     this.ult = Math.min(100, this.ult + 8);
@@ -479,6 +492,16 @@ export class Sim {
     else this.examResult(b.id, true);
   }
 
+  /** Lo que trae la fase nueva: transformación, armadura, arena peligrosa y prisa. */
+  private applyPhase(b: Body, ph: BossPhase | undefined) {
+    if (!ph) return;
+    if (ph.model) this.events.push({ type: 'transform', id: b.id, model: ph.model });
+    if (ph.guard) { b.guard = b.guardMax = ph.guard.points; b.guardBy = ph.guard.breakBy; b.exposed = 0; b.guardBack = 12; this.events.push({ type: 'status', id: b.id, text: '¡Armadura!', color: '#8fd0ff' }); }
+    if (ph.hazard) { b.hazard = ph.hazard; b.cd.hazard = 2; this.events.push({ type: 'status', id: this.player.id, text: ph.hazard.name, color: ph.hazard.color }); }
+    if (ph.haste) b.speed *= ph.haste;
+    if (ph.special) b.cd.special = 2.5;
+  }
+
   /** Resultado del examen del jefe: aprobado, queda aturdido y pierde vida; si no, sigue invulnerable (se repite). */
   examResult(id: number, ok: boolean) {
     const b = this.bodies.find((x) => x.id === id);
@@ -490,6 +513,7 @@ export class Sim {
       b.flash = 0.3;
       b.hp = Math.max(1, b.hp - Math.round(b.maxHp * 0.08));
       this.events.push({ type: 'status', id: b.id, text: '¡Examen aprobado!', color: '#ffd23d' });
+      this.applyPhase(b, ph);
       for (const sid of ph?.summon ?? []) {
         const e = this.addEnemy(sid, b.x + (rand() - 0.5) * 3, b.z + (rand() - 0.5) * 3, Math.max(1, b.level - 1));
         e.aggro = true; e.xp = Math.round(e.xp / 2); e.coins = 0; e.drops = [];
@@ -577,7 +601,31 @@ export class Sim {
     else if (b.behavior === 'ranged' && d < want - 1) this.move(b, -Math.sin(b.face) * spd, -Math.cos(b.face) * spd);
   }
 
+  /** El especial vigente del jefe: el de su última fase que lo cambie, o el suyo. */
+  private specialOf(b: Body): SpecialDef | undefined {
+    const u = getUnit(b.defId);
+    for (let i = (b.phaseIdx ?? 0) - 1; i >= 0; i--) if (u.phases?.[i]?.special) return u.phases[i].special;
+    return u.special;
+  }
+
   private bossAi(b: Body, d: number, spd: number, ready: string[]) {
+    // Peligro de la arena (fase): zonas avisadas cerca del jugador
+    if (b.hazard && (b.cd.hazard ?? 0) <= 0) {
+      const hz = b.hazard, p = this.player;
+      b.cd.hazard = hz.every;
+      for (let k = 0; k < hz.count; k++) {
+        const x = p.x + (rand() - 0.5) * 7, z = p.z + (rand() - 0.5) * 7;
+        if (!this.grid.walkable(Math.round(x), Math.round(z))) continue;
+        this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'tiles', x, z, r: 0.5, tiles: [[Math.round(x), Math.round(z)]], power: hz.power * SPECIAL_POWER, t: 1.1, total: 1.1, color: hz.color, status: hz.status });
+      }
+    }
+    // Ataque especial característico
+    const sp = this.specialOf(b);
+    if (sp && d < 12) {
+      b.cd.special ??= 5;
+      if (b.cd.special <= 0) { b.cd.special = sp.every * 1.2; b.pattern = (b.pattern ?? 0) + 1; return this.startSpecial(b, sp); }
+    }
+
     const traces = getUnit(b.defId).traces ?? [];
     // Rotación: dos ataques normales y un trazado
     b.pattern ??= 0;
@@ -616,7 +664,142 @@ export class Sim {
     this.events.push({ type: 'cast', id: b.id, name: a.name, color });
   }
 
+  // ----- Ataques especiales de jefe -----
+
+  private startSpecial(b: Body, sp: SpecialDef) {
+    const end = Math.max(...sp.steps.map((st) => (st.at ?? 0) + this.stepLength(st)));
+    b.act = { kind: 'special', t: end + 0.6 };
+    this.events.push({ type: 'special', id: b.id, name: sp.name, shout: sp.shout, color: sp.color });
+    for (const st of sp.steps) this.later((st.at ?? 0) + 0.9, () => { if (!b.dead) this.runStep(b, st, sp.color); });
+  }
+
+  private stepLength(st: SpecialStep): number {
+    switch (st.kind) {
+      case 'rain': return (st.spread ?? 1.5) + 1;
+      case 'ring': return ((st.waves ?? 1) - 1) * (st.gap ?? 0.5) + 0.3;
+      case 'beams': return 0.8 + (st.duration ?? 3);
+      case 'charge': return st.times * 1.4;
+      case 'slow': case 'pull': return st.duration;
+      case 'zones': return (st.delay ?? 1.2) + 0.2;
+      default: return 0.5;
+    }
+  }
+
+  private zoneTiles(cx: number, cz: number, pattern: Extract<SpecialStep, { kind: 'zones' }>['pattern']): [number, number][] {
+    const out: [number, number][] = [];
+    for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) {
+      const r = Math.hypot(dx, dz);
+      let on = false;
+      if (pattern === 'cruz') on = (dx === 0 || dz === 0) && r > 0.5;
+      else if (pattern === 'x') on = Math.abs(dx) === Math.abs(dz) && r > 0.5;
+      else if (pattern === 'ajedrez') on = r <= 6 && (dx + dz + 20) % 2 === 0;
+      else if (pattern === 'anillos') on = r > 1 && Math.round(r) % 2 === 0;
+      else if (pattern === 'lineas') on = r <= 7 && (dz + 21) % 3 === 0;
+      else if (pattern === 'espiral') { const a = Math.atan2(dz, dx); const want = ((a + Math.PI) / (2 * Math.PI)) * 2.2 + 1; on = r > 1 && Math.abs(((r - want) % 2.2 + 2.2) % 2.2) < 0.7; }
+      const x = Math.round(cx) + dx, z = Math.round(cz) + dz;
+      if (on && this.grid.walkable(x, z)) out.push([x, z]);
+    }
+    return out;
+  }
+
+  private runStep(b: Body, st: SpecialStep, color: string) {
+    const p = this.player;
+    const c = ('color' in st && st.color) || color;
+    switch (st.kind) {
+      case 'rain': {
+        const n = st.count, spread = st.spread ?? 1.5, R = st.radius ?? 3.5;
+        for (let i = 0; i < n; i++) this.later((i / n) * spread, () => {
+          const o = st.target === 'self' || st.target === 'arena' ? b : p;
+          const rr = (st.target === 'arena' ? R * 2 : R) * (i % 3 === 0 && st.target !== 'arena' ? 0.25 : 1);
+          const x = o.x + (rand() - 0.5) * rr, z = o.z + (rand() - 0.5) * rr;
+          this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'tiles', x, z, r: st.size ?? 0.9, tiles: [[Math.round(x), Math.round(z)]], power: st.power * SPECIAL_POWER, t: 0.9, total: 0.9, color: c, status: st.status });
+        });
+        break;
+      }
+      case 'ring': {
+        const waves = st.waves ?? 1, v = st.speed ?? 4.5;
+        for (let w = 0; w < waves; w++) this.later(w * (st.gap ?? 0.5), () => {
+          if (b.dead) return;
+          for (let k = 0; k < st.count; k++) {
+            const a = (k / st.count) * Math.PI * 2 + w * (st.spin ?? 0.25);
+            this.projectiles.push({ id: uid(), team: 'enemy', owner: b.id, x: b.x, z: b.z, vx: Math.sin(a) * v, vz: Math.cos(a) * v, r: 0.24, life: 9 / v, power: st.power * SPECIAL_POWER, color: c });
+          }
+        });
+        break;
+      }
+      case 'beams': {
+        const len = st.len ?? 7, turn = st.turn ?? 0.9, dur = st.duration ?? 3, a0 = rand() * Math.PI * 2;
+        for (let k = 0; k < st.count; k++) this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'line', x: b.x, z: b.z, r: 0.45, dir: a0 + (k / st.count) * Math.PI * 2, len, power: 0, t: 0.8, total: 0.8, color: c });
+        for (let t = 0; t < dur; t += 0.3) this.later(0.8 + t, () => {
+          if (b.dead) return;
+          for (let k = 0; k < st.count; k++) {
+            const dir = a0 + (k / st.count) * Math.PI * 2 + turn * t;
+            this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'line', x: b.x, z: b.z, r: 0.45, dir, len, power: st.power * SPECIAL_POWER, t: 0.01, total: 0.01, color: c, tick: true });
+          }
+        });
+        break;
+      }
+      case 'charge': {
+        for (let i = 0; i < st.times; i++) this.later(i * 1.4, () => {
+          if (b.dead) return;
+          const dir = Math.atan2(p.x - b.x, p.z - b.z), tiles: [number, number][] = [];
+          for (let s = 1; s <= 8; s++) {
+            const x = Math.round(b.x + Math.sin(dir) * s), z = Math.round(b.z + Math.cos(dir) * s);
+            if (!this.grid.walkable(x, z)) break;
+            if (!tiles.some(([a, bb]) => a === x && bb === z)) tiles.push([x, z]);
+          }
+          b.face = dir;
+          this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'tiles', x: b.x, z: b.z, r: 0.5, tiles, power: st.power * SPECIAL_POWER, t: 0.75, total: 0.75, color: c, push: 2 });
+          for (let s = 0; s < 8; s++) this.later(0.72 + s * 0.03, () => { if (!b.dead) this.move(b, (Math.sin(dir) * tiles.length) / 8, (Math.cos(dir) * tiles.length) / 8); });
+        });
+        break;
+      }
+      case 'clones': {
+        for (let k = 0; k < st.count; k++) {
+          const a = (k / st.count) * Math.PI * 2;
+          const x = b.x + Math.sin(a) * 2.5, z = b.z + Math.cos(a) * 2.5;
+          if (!this.grid.walkable(Math.round(x), Math.round(z))) continue;
+          const e = this.addEnemy(b.defId, x, z, b.level);
+          e.boss = false; e.decoy = true; e.hp = e.maxHp = Math.max(1, Math.round(b.maxHp * 0.02)); e.r = 0.5;
+          e.xp = 0; e.coins = 0; e.drops = []; e.aggro = true; e.behavior = 'ranged'; e.atk = Math.round(b.atk * 0.6);
+          this.events.push({ type: 'summon', id: e.id });
+          this.later(st.duration ?? 8, () => { if (!e.dead) { e.dead = true; this.events.push({ type: 'death', id: e.id }); } });
+        }
+        break;
+      }
+      case 'slow': p.slow = Math.max(p.slow, st.duration); this.events.push({ type: 'status', id: p.id, text: 'El tiempo se estira…', color: c }); break;
+      case 'pull': {
+        const k = st.strength ?? 2.2;
+        for (let t = 0; t < st.duration; t += 0.05) this.later(t, () => {
+          if (b.dead || this.dash.t > 0) return;
+          const d = Math.max(0.6, dist(b, p));
+          this.move(p, ((b.x - p.x) / d) * k * 0.05, ((b.z - p.z) / d) * k * 0.05);
+        });
+        this.events.push({ type: 'status', id: p.id, text: '¡Te atrae!', color: c });
+        break;
+      }
+      case 'zones': {
+        const tiles = this.zoneTiles(b.x, b.z, st.pattern);
+        this.strikes.push({ id: uid(), team: 'enemy', owner: b.id, shape: 'tiles', x: b.x, z: b.z, r: 0.5, tiles, power: st.power * SPECIAL_POWER, t: st.delay ?? 1.2, total: st.delay ?? 1.2, color: c, status: st.status });
+        break;
+      }
+      case 'shield':
+        b.guard = b.guardMax = st.points; b.guardBy = st.breakBy; b.exposed = 0; b.guardBack = 9999;
+        this.events.push({ type: 'status', id: b.id, text: '¡Armadura!', color: '#8fd0ff' });
+        break;
+      case 'summon':
+        for (const sid of st.ids) {
+          const e = this.addEnemy(sid, b.x + (rand() - 0.5) * 3, b.z + (rand() - 0.5) * 3, Math.max(1, b.level - 1));
+          e.aggro = true; e.xp = Math.round(e.xp / 2); e.coins = 0; e.drops = [];
+          this.events.push({ type: 'summon', id: e.id });
+        }
+        break;
+      case 'heal': b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * st.amount)); this.events.push({ type: 'status', id: b.id, text: 'Se recupera', color: '#6fdc8c' }); break;
+    }
+  }
+
   // ----- Célebre que acompaña -----
+
 
   private allyAi(b: Body, dt: number) {
     const p = this.player;
@@ -929,6 +1112,8 @@ export class Sim {
       if (s.team === 'enemy' && s.shape === 'line' && s.power > 0) this.events.push({ type: 'beam', x: s.x, z: s.z, dir: s.dir ?? 0, len: s.len ?? 1, w: s.r, color: s.color });
       for (const b of this.bodies) {
         if (b.dead || b.team === s.team || !this.hits(s, b)) continue;
+        // Los rayos que giran pegan como mucho una vez por segundo a cada uno
+        if (s.tick) { if ((b.tickSafe ?? 0) > this.time) continue; b.tickSafe = this.time + 1; }
         this.damage(b, owner, s.power, s.mult ?? 1, s.ability, s.pierce);
         if (!b.dead && b.inv <= 0) for (const st of s.status ?? []) this.applyStatus(b, st);
       }

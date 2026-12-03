@@ -64,13 +64,16 @@ const units: UnitDef[] = [
   {
     id: 'noria_revuelta', name: 'La Noria revuelta', title: 'Gira sin condición de salida', field: 'prologo',
     model: { shape: 'monster', monster: 'noria', body: '#8a5a32', skin: '#c8946a', scale: 1.1 },
-    stats: { hp: 72, atk: 7, def: 4, mov: 3, spd: 6, energy: 8 },
+    stats: { hp: 66, atk: 7, def: 4, mov: 3, spd: 6, energy: 8 },
     growth: { hp: 11, atk: 1.2, def: 0.6 },
     element: 'caos', resist: { logica: 1.4, caos: 0.5 }, abilities: ['astillazo', 'cangilon', 'vuelta_sin_fin'],
+    special: { name: 'Una vuelta más', shout: 'Una vuelta más… una vuelta más… ¡UNA VUELTA MÁS!', color: '#5fc8f0', every: 10, steps: [
+      { kind: 'beams', count: 3, power: 4, turn: 0.9, duration: 3, color: '#5fc8f0' }, { kind: 'ring', at: 3.2, count: 10, power: 3, speed: 4 } ] },
     boss: true, xp: 110, coins: 50, kind: 'jefe',
     phases: [
       { atHp: 0.5, name: 'while (true)', text: 'La noria acelera y saca del río ábacos y números romanos.', summon: ['abaco_sin_fin', 'numero_romano'],
-        arena: { sky: '#1a2a3a', fog: '#2a2448', light: '#9ad8ff' } },
+        arena: { sky: '#1a2a3a', fog: '#2a2448', light: '#9ad8ff' }, haste: 1.1,
+        hazard: { name: 'El río se desborda', every: 5, count: 3, power: 5, color: '#5fc8f0', status: [{ id: 'ralentizado', turns: 1, chance: 0.6 }] }  },
     ],
     bio: 'Las norias subían agua del Tigris a los canales, vuelta tras vuelta. La Entropía le quitó a esta la condición de salida: ya no riega, solo gira.',
     lesson: 'Un bucle bien hecho repite y TERMINA: hace lo mismo mientras se cumpla una condición, y algo adentro la acerca al final (un contador que sube, el agua que se acaba). Sin eso, es un bucle infinito.',

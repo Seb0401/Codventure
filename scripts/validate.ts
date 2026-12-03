@@ -174,6 +174,20 @@ function checkEntity(fieldId: string, e: EntityDef, where: string) {
   }
 }
 
+// Jefes: ataque especial y fases
+for (const u of unitById.values()) {
+  const w = `jefe ${u.id}`;
+  const sps = [u.special, ...(u.phases ?? []).map((p) => p.special)].filter(Boolean);
+  for (const sp of sps) {
+    if (!sp!.steps.length) err(`${w}: el especial «${sp!.name}» no tiene piezas`);
+    if (sp!.every < 5) warn(`${w}: el especial «${sp!.name}» se repite muy seguido (${sp!.every} s)`);
+    for (const st of sp!.steps) if (st.kind === 'summon') for (const id of st.ids) if (!unitById.has(id)) err(`${w}: el especial llama a «${id}», que no existe`);
+  }
+  const hp = (u.phases ?? []).map((p) => p.atHp);
+  if (hp.some((v, i) => i > 0 && v >= hp[i - 1])) err(`${w}: las fases tienen que ir de más vida a menos`);
+  if (u.boss && !u.special && !u.variantOf) warn(`${w}: es jefe y no tiene ataque especial`);
+}
+
 // Célebres: tipo, rol y habilidades de ataque para su eco
 for (const u of unitById.values()) {
   if (!u.celebre || u.variantOf) continue;

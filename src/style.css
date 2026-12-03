@@ -592,3 +592,9 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .aprob-row .btn.ok.sel { background: #3ec88a; color: #10241a; }
 .aprob-row .btn.ch.sel { background: #ffb347; color: #2a1a08; }
 .aprob-nota { width: 100%; color: #ffd8a0; font-style: italic; }
+
+/* Anuncio del ataque especial de un jefe */
+.special-banner { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 20; animation: special-in 2.4s ease-out forwards; text-align: center; }
+.special-banner b { font: 900 clamp(26px, 5vw, 48px) var(--font-title, inherit); color: #fff; text-shadow: 0 0 18px var(--sc), 0 4px 0 rgba(0,0,0,.6); letter-spacing: 1px; }
+.special-banner span { font-size: 15px; color: var(--sc); background: rgba(0,0,0,.55); padding: 3px 10px; border-radius: 8px; font-style: italic; }
+@keyframes special-in { 0% { opacity: 0; transform: translateX(-50%) scale(1.6); } 12% { opacity: 1; transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px); } }

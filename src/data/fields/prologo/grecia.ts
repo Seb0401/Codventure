@@ -69,10 +69,12 @@ const units: UnitDef[] = [
     stats: { hp: 70, atk: 8, def: 3, mov: 3, spd: 6, energy: 8 },
     growth: { hp: 10, atk: 1.2, def: 0.6 },
     element: 'caos', resist: { logica: 1.4, caos: 0.5 }, abilities: ['zarpazo', 'enigma', 'aleteo'],
+    special: { name: 'El enigma imposible', shout: '¿Qué es lo que es y no es a la vez?', color: '#c23cff', every: 10, steps: [
+      { kind: 'beams', count: 3, power: 6, turn: 0.8, duration: 3 }, { kind: 'rain', at: 1.2, count: 4, power: 5, color: '#e8d0a0' } ] },
     boss: true, xp: 90, coins: 40, kind: 'jefe',
     phases: [
       { atHp: 0.5, name: 'La pregunta sin respuesta', text: 'La Esfinge mezcla sus enigmas y llama a falacias y contradicciones.', summon: ['falacia', 'contradiccion'],
-        arena: { sky: '#2a1a3a', fog: '#3a2448', light: '#c89aff' } },
+        arena: { sky: '#2a1a3a', fog: '#3a2448', light: '#c89aff' }, model: { accent: '#c23cff', aura: '#c23cff', eyes: '#c23cff' }, guard: { points: 4, breakBy: ['onda', 'proyectil'] }  },
     ],
     bio: 'En los mitos griegos, la Esfinge hacía enigmas a los viajeros. La Entropía le mezcló las preguntas: ahora ninguna tiene respuesta.',
     lesson: 'Un buen enigma, como una buena condición, se puede responder con razonamiento: de premisas verdaderas sale una conclusión verdadera. Si la regla está rota, ninguna respuesta sirve.',
