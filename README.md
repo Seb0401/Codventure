@@ -29,3 +29,14 @@ npm run simulate   # balance: cada pelea 200 veces con la IA
 ```
 
 Controles (PC): WASD o flechas para moverte; J o clic para atacar; Espacio o Shift para esquivar; 1-3 para jugar las cartas de la mano; F para la Definitiva; E para hablar o abrir; V para alternar la primera persona (ahí ← → o arrastrar giran la vista); Tab o M para el menú (ahí se arma el mazo); C para la Enciclopedia. En el celular: joystick donde apoyes el pulgar izquierdo y botones grandes a la derecha. En los QTE: Espacio/toque a ritmo, flechas o deslizar.
+
+## Publicar en Vercel
+
+El juego es una página estática (Vite): `vercel.json` ya tiene todo.
+
+1. En [vercel.com/new](https://vercel.com/new), importa este repositorio de GitHub (hay que darle a Vercel acceso al repositorio).
+2. No cambies nada: Vercel detecta Vite, instala con `npm ci`, compila con `npm run build` y publica la carpeta `dist`.
+3. Cada push a `main` publica una versión nueva; cada rama o PR tiene su vista previa.
+
+- Necesita Node 20.19 o más nuevo (está en `engines`).
+- La galería está en `/?galeria`. En la versión publicada, las aprobaciones de la vitrina se guardan solo en el navegador: `docs/aprobaciones.json` se escribe únicamente con `npm run dev` en tu PC.
