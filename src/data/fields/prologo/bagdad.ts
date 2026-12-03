@@ -17,10 +17,10 @@ const abilities: AbilityDef[] = [
 ];
 
 const items: ItemDef[] = [
-  { id: 'libro_calculo', name: 'Libro del cálculo indio', field: 'prologo', kind: 'reliquia', rarity: 'historico', color: '#2a9aa8',
+  { id: 'libro_calculo', name: 'Libro del cálculo indio', field: 'prologo', kind: 'reliquia', rarity: 'historico', color: '#2a9aa8', bonus: { atk: 1 }, perks: { xp: 0.2 },
     description: 'Un libro con las reglas para sumar, restar, multiplicar y dividir con diez cifras y el cero.',
     lore: 'Al-Juarismi escribió cómo calcular con las cifras indias (con el cero y el valor según la posición). Traducido al latín, empezaba «Dixit Algorizmi» («dijo Al-Juarismi»): de ahí la palabra «algoritmo».' },
-  { id: 'datiles', name: 'Dátiles', field: 'prologo', kind: 'consumible', description: 'Un puñado de los palmares del Tigris. Recupera 25 de vida.', heal: 25, color: '#a8502a' },
+  { id: 'datiles', name: 'Dátiles', field: 'prologo', kind: 'consumible', description: 'Un puñado de los palmares del Tigris. Recupera 25 de vida.', heal: 25, color: '#a8502a', price: 15 },
 ];
 
 const units: UnitDef[] = [

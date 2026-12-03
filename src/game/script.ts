@@ -12,6 +12,8 @@ export interface ScriptHost {
   retos(r: Extract<Action, { reto: unknown }>['reto']): Promise<boolean>;
   /** Abre la invocación de célebres (si el anfitrión la tiene). */
   invocar?(): Promise<void>;
+  /** Abre una tienda. */
+  tienda?(id: string): Promise<void>;
 }
 
 export function check(c: Condition | undefined): boolean {
@@ -56,6 +58,7 @@ export async function run(actions: Action[] | undefined, host: ScriptHost): Prom
       toast(r === 'nuevo' ? `¡${name} se une a ti!` : r === 'estrella' ? `${name}: +1 estrella` : `${name} ya está al máximo`, { label: 'Célebre' });
     } else if ('fichas' in a) { game.addFichas(a.fichas); toast(`+${a.fichas} ficha${a.fichas === 1 ? '' : 's'} de invocación`, { label: 'Ecos' }); }
     else if ('invocar' in a) await host.invocar?.();
+    else if ('tienda' in a) await host.tienda?.(a.tienda);
   }
   game.save();
 }

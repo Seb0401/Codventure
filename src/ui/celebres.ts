@@ -6,7 +6,11 @@ import { CELEBS, RECRUITABLE, celebUnitId } from '../data/celebres';
 import { RARITIES } from '../data/classes';
 import type { AbilityDef } from '../data/types';
 import { getAbility } from '../data/registry';
-import { game } from '../game/state';
+import { BOND_LEVELS, BOND_MAX, BOND_PERKS, BOND_TALK_MS, game } from '../game/state';
+import { showDialogue } from './dialog';
+import { RELIC_OF } from '../data/celebres/reliquias';
+import { ecoUnitId } from '../data/celebres';
+import { getItem } from '../data/registry';
 import { portrait } from './portrait';
 import { h, mount, toast } from './dom';
 
@@ -75,6 +79,8 @@ export function celebresPanel(): HTMLElement {
       c.antagonist ? h('p', { class: 'small cel-lesson' }, c.freed) : null,
       ...(c.antagonist ? [] : [h('div', { class: 'small' }, h('b', null, 'Te acompaña con: '), aura || 'nada extra'),
         st ? h('div', { class: 'small muted' }, `PV ${st.hp} · ATQ ${st.atk} · DEF ${st.def} · Estrellas extra ${game.s.celebres![id]}/${MAX_DUPES}`) : null,
+        owned ? bondBox(id, render) : null,
+        RELIC_OF[id] ? h('div', { class: 'small muted' }, `Su eco guarda una reliquia: ${getItem(RELIC_OF[id]).name}${game.count(RELIC_OF[id]) ? ' (ya la tienes)' : ''}.`) : null,
         h('div', { class: 'cel-abils' }, ...u.abilities.map((x) => abilityLine(getAbility(x)))),
         owned
           ? h('button', { class: 'btn', onclick: () => { game.s.companion = isComp ? undefined : id; game.save(); notify(); toast(isComp ? `${c.name} se queda en el Archivo.` : `${c.name} te acompaña.`); render(); } }, isComp ? 'Dejar en el Archivo' : 'Llevar conmigo')
@@ -84,6 +90,46 @@ export function celebresPanel(): HTMLElement {
   render();
   return wrap;
 }
+
+/** El vínculo con un célebre: nivel, qué da cada nivel y la charla (una cada BOND_TALK_MS de juego). */
+function bondBox(id: string, rerender: () => void) {
+  const lv = game.bondLevel(id), pts = game.bond(id), next = BOND_LEVELS[lv + 1];
+  const last = game.s.bondTalk?.[id], wait = last === undefined ? 0 : Math.max(0, last + BOND_TALK_MS - game.s.playMs);
+  const combo = getUnit(ecoUnitId(id)).special?.name ?? 'Sintonía';
+  const talk = async () => {
+    const c = CELEBS.find((x) => x.id === id)!, who = celebUnitId(id);
+    const own = getUnit(who).celebre?.bond?.[lv];
+    const facts = c.bio.split(/(?<=\.)\s+/).filter(Boolean);
+    const lines = own
+      ? [{ who, text: own }]
+      : [{ who, text: OPENERS[lv] }, { who: 'narrador', text: facts[lv % facts.length] }, ...(lv === 0 ? [{ who, text: c.quote }] : lv === BOND_MAX ? [{ who, text: c.freed }] : [])];
+    await showDialogue(lines);
+    game.s.bondTalk ??= {};
+    game.s.bondTalk[id] = game.s.playMs;
+    const up = game.addBond(id, 8);
+    if (up !== null) toast(`${c.name}: ${BOND_PERKS[up]}`, { label: `Vínculo nivel ${up}`, color: '#ff9ad0' });
+    game.save();
+    notify();
+    rerender();
+  };
+  return h('div', { class: 'bond-box' },
+    h('div', { class: 'bond-head' }, h('b', null, `Vínculo ${'♥'.repeat(lv)}${'♡'.repeat(BOND_MAX - lv)}`),
+      h('span', { class: 'small muted' }, next !== undefined ? ` ${pts}/${next} para el nivel ${lv + 1}` : ' Al máximo')),
+    h('div', { class: 'bar bond' }, h('div', { style: { width: `${next !== undefined ? ((pts - BOND_LEVELS[lv]) / (next - BOND_LEVELS[lv])) * 100 : 100}%` } })),
+    h('ol', { class: 'bond-perks small' }, ...BOND_PERKS.slice(1).map((t, i) => h('li', { class: i + 1 <= lv ? 'on' : '' }, i + 1 === 3 ? `Sintonía: «${combo}» juntos (R)` : t))),
+    h('div', { class: 'small muted' }, 'Sube peleando juntos (más con jefes) y conversando.'),
+    h('button', { class: 'btn small', disabled: wait > 0, onclick: () => void talk() }, wait > 0 ? `Conversar (en ${Math.ceil(wait / 60000)} min)` : 'Conversar'));
+}
+
+/** Cómo empieza cada charla cuando el célebre no tiene las suyas, según el nivel de vínculo. */
+const OPENERS = [
+  'Todavía no nos conocemos bien. Te cuento algo de mí.',
+  'Ya peleamos juntos un par de veces. ¿Sabías esto?',
+  'Hay cosas que no le cuento a cualquiera.',
+  'Contigo puedo hablar de lo difícil.',
+  'Me recuerdas a mí cuando empezaba.',
+  'Gracias por sacarme del espejo. Lo que aprendí, ahora también es tuyo.',
+];
 
 /** Saca un célebre al azar según la rareza (solo las rarezas ya desbloqueadas). */
 function roll(): string {

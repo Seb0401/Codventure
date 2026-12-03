@@ -3,8 +3,10 @@ import { celebresPanel } from './celebres';
 import { CAREERS, careerById } from '../data/carreras';
 import { h, mount, bar, toast } from './dom';
 import { icon } from './icons';
-import { game, MAX_ACTIVE, MAX_COPIES, MAX_DECK, MIN_DECK, xpToNext } from '../game/state';
-import { getAbility, getField, getItem, getUnit } from '../data/registry';
+import { game, MAX_ACTIVE, MAX_COPIES, MAX_DECK, MIN_DECK, RELIC_SLOTS, xpToNext } from '../game/state';
+import { perkLines } from './perks';
+import { RARITIES } from '../data/classes';
+import { getAbility, getField, getItem, getUnit, upgradeById } from '../data/registry';
 import { elementInfo } from '../data/elements';
 import { audio } from '../audio/audio';
 import { logo } from './logo';
@@ -150,13 +152,44 @@ function deckPanel() {
   return wrap;
 }
 
+/** Objetos: reliquias (se ponen hasta RELIC_SLOTS), consumibles (con el atajo G) y objetos clave. */
 function itemsPanel() {
-  const ids = Object.keys(game.s.inventory);
-  if (!ids.length) return h('p', { class: 'muted' }, 'No llevas nada.');
-  return h('div', { class: 'item-list' }, ...ids.map((id) => {
-    const it = getItem(id);
-    return h('div', { class: 'item-row' }, h('b', null, `${it.name} ×${game.count(id)}`), h('span', { class: 'muted' }, it.description));
-  }));
+  const wrap = h('div', { class: 'items-panel' });
+  const render = () => {
+    const ids = Object.keys(game.s.inventory).filter((id) => game.count(id) > 0);
+    const of = (k: string) => ids.filter((id) => getItem(id).kind === k);
+    const relics = of('reliquia'), cons = of('consumible'), rest = ids.filter((id) => !['reliquia', 'consumible'].includes(getItem(id).kind));
+    const worn = game.relics();
+    const relicRow = (id: string) => {
+      const it = getItem(id), on = worn.includes(id), lines = perkLines(it.bonus, it.perks);
+      return h('div', { class: `item-row relic ${on ? 'on' : ''}`, style: { '--rc': RARITIES.find((r) => r.id === it.rarity)?.color ?? '#c8b89a' } },
+        h('span', { class: 'shop-swatch', style: { background: it.color ?? '#888' } }),
+        h('div', { class: 'shop-info' }, h('b', null, it.name),
+          h('div', { class: 'small muted' }, it.description),
+          lines.length ? h('div', { class: 'small shop-perks' }, lines.join(' · ')) : h('div', { class: 'small muted' }, 'Sin efecto en combate: es un recuerdo.')),
+        h('button', { class: `btn small ${on ? 'sel' : ''}`, onclick: () => {
+          if (!game.toggleRelic(id)) return toast(`Llevas ${RELIC_SLOTS} reliquias: quita una primero.`);
+          game.save(); window.dispatchEvent(new Event('codventure:companion')); render();
+        } }, on ? 'Quitar' : 'Poner'));
+    };
+    wrap.replaceChildren(
+      h('h3', null, `Reliquias puestas ${worn.length}/${RELIC_SLOTS}`),
+      relics.length ? h('div', { class: 'item-list' }, ...relics.map(relicRow)) : h('p', { class: 'muted small' }, 'Todavía no tienes reliquias. Salen de cofres, de los ecos de los célebres y de las tiendas.'),
+      h('h3', null, 'Consumibles'),
+      h('p', { class: 'muted small' }, 'Se usan en plena pelea con G (o el botón +). Elige cuál va en el atajo.'),
+      cons.length ? h('div', { class: 'item-list' }, ...cons.map((id) => {
+        const it = getItem(id), q = game.s.quick === id;
+        return h('div', { class: 'item-row' }, h('span', { class: 'shop-swatch', style: { background: it.color ?? '#888' } }),
+          h('div', { class: 'shop-info' }, h('b', null, `${it.name} ×${game.count(id)}`), h('div', { class: 'small muted' }, it.description)),
+          h('button', { class: `btn small ${q ? 'sel' : ''}`, onclick: () => { game.s.quick = q ? undefined : id; game.save(); render(); } }, q ? 'En el atajo' : 'Al atajo'));
+      })) : h('p', { class: 'muted small' }, 'No llevas nada para comer.'),
+      ...(rest.length ? [h('h3', null, 'Otros')] : []),
+      ...rest.map((id) => { const it = getItem(id); return h('div', { class: 'item-row' }, h('b', null, `${it.name} ×${game.count(id)}`), h('span', { class: 'muted' }, it.description)); }),
+      h('h3', null, 'Mejoras'),
+      h('p', { class: 'muted small' }, Object.entries(game.s.upgrades ?? {}).filter(([, n]) => n).map(([id, n]) => `${upgradeById.get(id)?.name ?? id} ${n}`).join(' · ') || 'Se compran en las tiendas (la cafetería de la ULS, el Librero del Archivo).'));
+  };
+  render();
+  return wrap;
 }
 
 function optionsPanel(close: () => void, onQuit: () => void) {

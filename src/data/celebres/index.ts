@@ -9,6 +9,8 @@ import { AREAS, areaById, roleById, tierOf } from './areas';
 import { CELEBS as CELEBS1, type CelebSpec } from './roster';
 import { CELEBS2 } from './roster2';
 import { ECO_EXTRA } from './specials';
+import { RELIC_OF } from './reliquias';
+import { BOND_TALKS } from './vinculos';
 
 /** Todos los célebres (antagonistas al final: sus espejos quedan juntos). */
 export const CELEBS: CelebSpec[] = [...CELEBS1.filter((c) => !c.antagonist), ...CELEBS2, ...CELEBS1.filter((c) => c.antagonist)];
@@ -22,7 +24,7 @@ export const RECRUITABLE = CELEBS.filter((c) => !c.antagonist);
 const scale = (n: number, k: number) => Math.round(n * k);
 
 function info(c: CelebSpec): UnitDef['celebre'] {
-  return { area: c.area, role: c.role, rarity: c.rarity, years: c.years, antagonist: c.antagonist, quote: c.quote, corrupt: c.corrupt, freed: c.freed, aura: c.aura, codex: c.codex };
+  return { area: c.area, role: c.role, rarity: c.rarity, years: c.years, antagonist: c.antagonist, quote: c.quote, corrupt: c.corrupt, freed: c.freed, aura: c.aura, codex: c.codex, bond: c.bond ?? BOND_TALKS[c.id] };
 }
 
 function celebUnit(c: CelebSpec): UnitDef {
@@ -94,7 +96,7 @@ function ecoMap(c: CelebSpec, back: [number, number]): MapDef {
           : [{ who: ecoUnitId(c.id), text: c.corrupt }, { who: 'narrador', text: `Es el eco de ${c.name}, torcido por la Entropía. Si lo vences, queda libre.` }],
         onWin: c.antagonist
           ? [{ flag: `eco_${c.id}` }, { codex: `celebre:${c.codex ?? c.id}` }, { fichas: 3 }, { toast: `Lección: ${c.freed}` }]
-          : [{ flag: `eco_${c.id}` }, { celebre: c.id }, { fichas: 2 }],
+          : [{ flag: `eco_${c.id}` }, { celebre: c.id }, { fichas: 2 }, ...(RELIC_OF[c.id] ? [{ give: RELIC_OF[c.id] }] : [])],
       },
       ...recruit,
       { kind: 'exit', id: `salida_eco_${c.id}`, x: 8, z: 16, zone: 'sala_ecos', to: back, label: 'Volver a la Sala de los Ecos', lockedUnless: { flag: `eco_${c.id}` }, locked: 'El espejo no te deja salir hasta que el eco se calme.' },

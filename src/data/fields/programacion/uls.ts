@@ -4,7 +4,7 @@
 // Profesores y compañeros con APODOS PROVISIONALES (inventados): se cambian cuando lleguen los reales.
 // El ataque de cada profesor es el ataque firma de su curso (malla.ts). En el laboratorio hay una computadora vieja que
 // no debería estar ahí: abre la luz hacia el Archivo, y desde ahí empieza el viaje por la historia.
-import type { AbilityDef, MapDef, QuestDef, UnitDef } from '../../types';
+import type { AbilityDef, MapDef, QuestDef, ShopDef, UnitDef } from '../../types';
 
 const abilities: AbilityDef[] = [
   // Ataques firma de los cursos de primer ciclo (malla.ts)
@@ -20,6 +20,13 @@ const abilities: AbilityDef[] = [
 const student = { stats: { hp: 26, atk: 5, def: 3, mov: 3, spd: 6, energy: 5 }, element: 'ingenio' as const };
 
 const units: UnitDef[] = [
+  // ----- Cafetería -----
+  {
+    id: 'senora_cafe', name: 'La Señora del Café', title: 'Cafetería de la ULS', field: 'programacion',
+    model: { skin: '#b07a52', body: '#f4f0e8', legs: '#3a3a44', accent: '#c83a4a', hair: { style: 'bun', color: '#1a1410' }, top: 'shirt', accessories: ['headscarf'], mouth: 'smile', eyeShape: 'narrow', gear: { main: { shape: 'mug', color: '#f4f0e8' } } },
+    stats: { hp: 40, atk: 4, def: 4, mov: 3, spd: 4, energy: 6 }, element: 'ingenio', abilities: [],
+    bio: 'Se sabe el pedido de medio campus. Fía a los de primer ciclo en semana de parciales, pero solo una vez.',
+  },
   // ----- Profesores (apodos provisionales) -----
   {
     id: 'profe_pyc', name: 'Profe Punto y Coma', title: 'Introducción a la Programación', field: 'programacion',
@@ -264,6 +271,14 @@ const campus: MapDef = {
       talks: [{ lines: [{ who: 'narrador', text: '«Universidad La Salle», en letras de bronce sobre el sillar. Debajo, un horario pegado con cinta: Introducción a la Programación, 8:00, pabellón de aulas, segundo piso.' }] }] },
     { kind: 'sign', id: 'puerta_capilla', x: 25, z: 9, model: 'oculto',
       talks: [{ lines: [{ who: 'narrador', text: 'La puerta de madera de la capilla está entreabierta. Adentro huele a cera y a madera. Por un momento, el campus entero está en silencio.' }], actions: [{ heal: true }] }] },
+    { kind: 'npc', id: 'npc_senora_cafe', x: 8, z: 43, unit: 'senora_cafe', facing: 0,
+      talks: [
+        { if: { notFlag: 'cafe_conocida' }, once: 'cafe_conocida', lines: [
+          { who: 'senora_cafe', text: '¡Primer ciclo! Se te nota en la cara de perdido. Aquí se paga con créditos, los que ganas resolviendo cosas.' },
+          { who: 'senora_cafe', text: 'Y si quieres rendir más, también vendo «mejoras»: dormir bien, practicar, paciencia… Lo que ningún profe te vende.' },
+        ], actions: [{ tienda: 'cafeteria' }] },
+        { lines: [{ who: 'senora_cafe', text: '¿Lo de siempre, joven?' }], actions: [{ tienda: 'cafeteria' }] },
+      ] },
     { kind: 'sign', id: 'menu_cafeteria', x: 6, z: 44, model: 'oculto',
       talks: [{ lines: [{ who: 'narrador', text: 'MENÚ: café pasado, pan con chicharrón, queso helado (solo viernes). Abajo, a mano: «0 y 1 no son un precio».' }] }] },
     { kind: 'exit', id: 'subir_principal', x: 34, z: 48, zone: 'principal_p2', to: [35, 43], label: 'Subir a la biblioteca', look: 'escalera' },
@@ -613,3 +628,11 @@ const quests: QuestDef[] = [
 ];
 
 export const ULS = { units, abilities, maps: [campus, aulasP2, aulasP3, principalP2], quests };
+
+/** La cafetería: comida de Arequipa y mejoras básicas. */
+export const ULS_SHOPS: ShopDef[] = [{
+  id: 'cafeteria', name: 'Cafetería de la ULS', keeper: 'senora_cafe', greet: 'Pan con chicharrón recién salido. El queso helado, solo si hay.',
+  stock: [{ item: 'galleta' }, { item: 'cafe' }, { item: 'pan_chicharron' }, { item: 'queso_helado' }],
+  upgrades: ['m_vida', 'm_fuerza', 'm_defensa', 'm_concentracion'],
+}];
+

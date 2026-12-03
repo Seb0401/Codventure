@@ -3,7 +3,7 @@
 import type { CelebrityDef, FieldDef, ItemDef, LandmarkDef } from '../../types';
 import { CONCEPTS, TOPICS } from './conceptos';
 import { CHALLENGES } from './retos';
-import { ULS } from './uls';
+import { ULS, ULS_SHOPS } from './uls';
 
 const celebrities: CelebrityDef[] = [
   { id: 'lovelace', field: 'programacion', name: 'Ada Lovelace', years: '1815-1852', title: 'La primera programadora',
@@ -28,13 +28,15 @@ const landmarks: LandmarkDef[] = [
 ];
 
 const items: ItemDef[] = [
-  { id: 'nota_g', name: 'Nota G', field: 'programacion', kind: 'reliquia', rarity: 'historico', color: '#e8d8b0',
+  { id: 'pan_chicharron', name: 'Pan con chicharrón', field: 'programacion', kind: 'consumible', description: 'Con camote y salsa criolla. Recupera 45 de vida.', heal: 45, color: '#c87a3a', price: 22 },
+  { id: 'queso_helado', name: 'Queso helado', field: 'programacion', kind: 'consumible', description: 'El postre de Arequipa (no lleva queso). Recupera toda la concentración y 15 de vida.', heal: 15, energy: 'full', color: '#f4ecd0', price: 30 },
+  { id: 'nota_g', name: 'Nota G', field: 'programacion', kind: 'reliquia', rarity: 'historico', color: '#e8d8b0', bonus: { energy: 1 }, perks: { ult: 0.25 },
     description: 'La nota de Ada Lovelace con el primer programa publicado.',
     lore: 'En 1843, Lovelace publicó sus notas sobre la Máquina Analítica. La última, la Nota G, describe paso a paso cómo la máquina calcularía los números de Bernoulli: es considerado el primer programa publicado.' },
-  { id: 'polilla', name: 'La polilla del Mark II', field: 'programacion', kind: 'reliquia', rarity: 'historico', color: '#a89878',
+  { id: 'polilla', name: 'La polilla del Mark II', field: 'programacion', kind: 'reliquia', rarity: 'historico', color: '#a89878', perks: { crit: 0.08 },
     description: 'El «primer bug real», pegado en una bitácora.',
     lore: 'El 9 de septiembre de 1947, el equipo de la computadora Harvard Mark II encontró una polilla atrapada en un relé. La pegaron en la bitácora con la nota «primer caso real de bug encontrado». Grace Hopper hizo famosa la historia.' },
-  { id: 'abaco', name: 'Ábaco', field: 'programacion', kind: 'reliquia', rarity: 'raro', color: '#c8a070',
+  { id: 'abaco', name: 'Ábaco', field: 'programacion', kind: 'reliquia', rarity: 'raro', color: '#c8a070', perks: { coins: 0.25 },
     description: 'Cuentas que se deslizan: la calculadora más antigua.',
     lore: 'Usado durante miles de años en Mesopotamia, Grecia, Roma y China para sumar y restar moviendo cuentas. Es memoria y cálculo en una sola herramienta.' },
 ];
@@ -43,6 +45,6 @@ export const PROGRAMACION: FieldDef = {
   id: 'programacion', name: 'Programación', subtitle: 'Fundamentos en la ULS', color: '#5ec8ff',
   ui: { accent: '#3ec88a', accent2: '#bff0d8', font: 'JetBrains Mono' },
   energyName: 'Concentración', coinName: 'Créditos',
-  units: ULS.units, abilities: ULS.abilities, items, maps: ULS.maps, quests: ULS.quests,
+  units: ULS.units, abilities: ULS.abilities, items, maps: ULS.maps, quests: ULS.quests, shops: ULS_SHOPS,
   concepts: CONCEPTS, challenges: CHALLENGES, celebrities, landmarks, topics: TOPICS,
 };

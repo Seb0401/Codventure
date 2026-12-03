@@ -19,7 +19,7 @@ const abilities: AbilityDef[] = [
 ];
 
 const items: ItemDef[] = [
-  { id: 'organon', name: 'Rollo del Órganon', field: 'prologo', kind: 'reliquia', rarity: 'historico', color: '#ece6d8',
+  { id: 'organon', name: 'Rollo del Órganon', field: 'prologo', kind: 'reliquia', rarity: 'historico', color: '#ece6d8', perks: { guardBreak: 1, bossDmg: 0.1 },
     description: 'Un rollo con las reglas para razonar bien.',
     lore: 'El Órganon («herramienta») reúne las obras de lógica de Aristóteles. Sus seguidores lo llamaron así porque la lógica es la herramienta para pensar todo lo demás.' },
   { id: 'aceitunas', name: 'Aceitunas', field: 'prologo', kind: 'consumible', description: 'Un puñado del olivar del Liceo. Recupera 25 de vida.', heal: 25, color: '#6a7a3a' },

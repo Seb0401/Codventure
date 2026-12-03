@@ -8,8 +8,10 @@ Se responden antes de empezar cada etapa. Al responder, la decisión pasa a [DEC
 8. ~~Nombre~~: sale como **ULS**, lo más fiel posible. La web oficial solo muestra cuatro imágenes (fachada nueva, plaza-capilla aterrazada, patio interior y atrio), guardadas en `referencias/uls/` (solo local). Son **renders del proyecto de la nueva fachada**, no fotos: piedra clara tipo sillar, lamas verticales, columnas en V, vidrio, plaza en terrazas con jardineras que sube a la capilla (campanario oscuro con cruz), patio con césped, gradería de madera, espejo de agua y una escultura de anillo. Hay que confirmar si ya está construido así. Falta: fotos o un croquis del campus (planta y pisos), ¿qué lugares reales del campus van (pabellones, cafetería, laboratorio, biblioteca, canchas)? ¿Cuál es el recorrido de un día normal?
 9. ~~Lenguaje~~: **C++**. Falta: el sílabo o los temas exactos del curso, para ajustar los retos.
 
+13. **Cursos del primer año en el campus:** Fundamentos de programación y **Cálculo** (zonas y jefes). Sebastián pasará los apodos reales de profes y compañeros (pendiente de recibir).
+
 ## Antes de la etapa 5 (POO)
-10. ¿En qué lenguaje se vio POO? ¿Qué patrones de diseño se vieron?
+10. ~~Lenguaje de POO~~: **Java**. Falta: ¿qué patrones de diseño se vieron?
 
 ## Antes de la etapa 7 (Ciencia)
 11. ¿Qué campo va después de programación: Ciencia, Matemáticas, Historia...?

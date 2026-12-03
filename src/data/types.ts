@@ -324,6 +324,10 @@ export interface CelebreInfo {
   aura: Partial<Stats>;
   /** Entrada de la Enciclopedia si ya existe con otro id (lovelace, turing…). */
   codex?: string;
+  /** Charlas del vínculo, una por nivel (si faltan, cuenta su vida con la biografía). */
+  bond?: string[];
+  /** Nombre del ataque combinado (si falta, el de su especial). */
+  combo?: string;
 }
 
 export interface ItemDef {
@@ -339,6 +343,72 @@ export interface ItemDef {
   /** Reliquias: su historia real (la Máquina Analítica, la manzana de Newton…). */
   lore?: string;
   rarity?: Rarity;
+  /** Reliquias: efectos al llevarla puesta (hasta RELIC_SLOTS a la vez). */
+  perks?: RelicPerks;
+  /** Precio en la tienda (si se vende). */
+  price?: number;
+}
+
+/**
+ * Efectos de reliquias y mejoras. Son genéricos (sirven en cualquier campo): la historia la pone cada reliquia.
+ * Los porcentajes van como fracción (0,1 = +10 %).
+ */
+export interface RelicPerks {
+  /** Probabilidad extra de crítico. */
+  crit?: number;
+  /** Parte del daño que haces que te cura. */
+  lifesteal?: number;
+  /** Parte del daño que recibes que se devuelve. */
+  thorns?: number;
+  /** Poder de una onda al esquivar. */
+  dashNova?: number;
+  /** Vida al vencer a un enemigo. */
+  killHeal?: number;
+  /** Daño extra contra jefes. */
+  bossDmg?: number;
+  /** Daño extra con poca vida (menos del 35 %). */
+  lowHp?: number;
+  /** Concentración que se recupera más rápido. */
+  energy?: number;
+  /** La Definitiva carga más rápido. */
+  ult?: number;
+  /** Más monedas y más EXP del botín. */
+  coins?: number;
+  xp?: number;
+  /** Golpes que bloquea al entrar a cada zona. */
+  shield?: number;
+  /** Desgaste extra a las guardias (armaduras). */
+  guardBreak?: number;
+  /** El célebre que te acompaña pega más. */
+  allyPower?: number;
+  /** La Sintonía (ataque combinado) se llena más rápido. */
+  sync?: number;
+}
+
+/** Mejora permanente que se compra en la tienda, por niveles. */
+export interface UpgradeDef {
+  id: string;
+  name: string;
+  description: string;
+  /** Lo que suma cada nivel. */
+  stats?: Partial<Stats>;
+  perks?: RelicPerks;
+  max: number;
+  /** Precio del primer nivel; cada nivel cuesta `growth` veces el anterior. */
+  cost: number;
+  growth: number;
+}
+
+/** Una tienda: quién atiende, qué vende y si tiene mejoras. */
+export interface ShopDef {
+  id: string;
+  name: string;
+  /** Id de la unidad que atiende (para el retrato y el saludo). */
+  keeper: string;
+  greet: string;
+  stock: { item: string; price?: number; if?: Condition }[];
+  /** Ids de mejoras que ofrece. */
+  upgrades?: string[];
 }
 
 // ----- Conocimiento (etapa 2) -----
@@ -452,7 +522,9 @@ export type Action =
   /** Fichas de invocación (se ganan jugando, nunca con dinero). */
   | { fichas: number }
   /** Abre la invocación de célebres. */
-  | { invocar: true };
+  | { invocar: true }
+  /** Abre una tienda (ShopDef). */
+  | { tienda: string };
 
 export interface DialogueLine {
   /** Id de unidad, 'narrador' o 'yo' (el protagonista). */
@@ -584,6 +656,9 @@ export interface FieldDef {
   celebrities?: CelebrityDef[];
   landmarks?: LandmarkDef[];
   quests?: QuestDef[];
+  /** Tiendas y mejoras permanentes que se compran en ellas. */
+  shops?: ShopDef[];
+  upgrades?: UpgradeDef[];
   /** Temas en orden (para la Enciclopedia y los retos). */
   topics?: { id: string; name: string }[];
 }

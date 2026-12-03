@@ -2,6 +2,7 @@
 // El protagonista empieza solo con el golpe (y la esquiva). La Custodia le enseña su primera carta, la terminal de
 // práctica le da «¿Y si…?» y el resto llega subiendo de nivel: así se aprende de a poco. Nombres con chiste del campo.
 import type { AbilityDef, FieldDef, UnitDef } from '../types';
+import { UPGRADES } from '../mejoras';
 
 const abilities: AbilityDef[] = [
   { id: 'golpe', name: 'Golpe', field: 'comun', description: 'Un golpe sencillo a una casilla de distancia.', element: 'fisico', kind: 'attack', shape: 'single', range: 1, power: 4, cost: 0, cooldown: 0, fx: 'slash' },
@@ -30,5 +31,5 @@ export const COMUN: FieldDef = {
   id: 'comun', name: 'Común', subtitle: '', color: '#c8b89a',
   ui: { accent: '#b8893a', accent2: '#e8d8b0' },
   energyName: 'Concentración', coinName: 'Monedas',
-  units, abilities, items: [], maps: [],
+  units, abilities, items: [], maps: [], upgrades: UPGRADES,
 };

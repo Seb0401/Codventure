@@ -1,9 +1,9 @@
 // Estado de la partida y guardado local. Un solo jugador: el protagonista ('yo') y sus reclutas.
-import { abilityById, getUnit, itemById, unitById } from '../data/registry';
+import { abilityById, getUnit, itemById, unitById, upgradeById } from '../data/registry';
 
 /** Avisos al descubrir algo (la interfaz muestra un cartel). */
 export const discoverHooks: ((entry: string) => void)[] = [];
-import type { ModelSpec, Stats } from '../data/types';
+import type { ModelSpec, RelicPerks, Stats } from '../data/types';
 import { careerById } from '../data/carreras';
 
 /** Un miembro del grupo. La ficha (UnitDef) da la base; aquí va lo que cambia al jugar. */
@@ -54,7 +54,33 @@ export interface SaveData {
   celebres?: Record<string, number>;
   /** El célebre que te acompaña (id de roster, sin 'c_'). */
   companion?: string;
+  /** Reliquias puestas (hasta RELIC_SLOTS). */
+  relics?: string[];
+  /** Mejoras compradas: nivel de cada una. */
+  upgrades?: Record<string, number>;
+  /** Vínculo con cada célebre (puntos). */
+  bonds?: Record<string, number>;
+  /** Cuándo fue la última charla con cada célebre (playMs): una cada BOND_TALK_MS. */
+  bondTalk?: Record<string, number>;
+  /** Consumible del atajo rápido (G). */
+  quick?: string;
 }
+
+export const RELIC_SLOTS = 3;
+/** Puntos de vínculo para cada nivel (el 0 es el de partida). */
+export const BOND_LEVELS = [0, 20, 60, 130, 230, 380];
+export const BOND_MAX = BOND_LEVELS.length - 1;
+/** Minutos de juego entre charlas con el mismo célebre. */
+export const BOND_TALK_MS = 6 * 60 * 1000;
+/** Lo que da cada nivel de vínculo (texto para la interfaz; los números se usan abajo). */
+export const BOND_PERKS = [
+  'Recién llegado',
+  '+8 % a sus stats',
+  'Su aura vale ×1,5',
+  'Sintonía: ataque combinado (R)',
+  '+16 % a sus stats y vuelve más rápido',
+  'Su aura vale ×2 y la Sintonía pega más',
+];
 
 export const MAX_ACTIVE = 4;
 /** Límites del mazo: con menos de MIN_DECK la mano se quedaría vacía seguido. */
@@ -141,10 +167,52 @@ class Game {
     // La carrera (raza) del protagonista suma su rasgo
     const bonus = m.id === 'yo' ? careerById.get(this.s.career ?? '')?.trait.bonus : undefined;
     if (bonus) for (const k of Object.keys(bonus) as (keyof Stats)[]) st[k] += bonus[k] ?? 0;
-    // El célebre que te acompaña suma su aura
-    const aura = m.id === 'yo' && this.s.companion ? unitById.get(`c_${this.s.companion}`)?.celebre?.aura : undefined;
-    if (aura) for (const k of Object.keys(aura) as (keyof Stats)[]) st[k] = Math.max(1, st[k] + (aura[k] ?? 0));
+    if (m.id !== 'yo') return st;
+    // El célebre que te acompaña suma su aura (el vínculo la hace valer más)
+    const comp = this.s.companion;
+    const aura = comp ? unitById.get(`c_${comp}`)?.celebre?.aura : undefined;
+    if (aura) {
+      const lv = this.bondLevel(comp!), k = lv >= 5 ? 2 : lv >= 2 ? 1.5 : 1;
+      for (const key of Object.keys(aura) as (keyof Stats)[]) st[key] = Math.max(1, st[key] + Math.round((aura[key] ?? 0) * k));
+    }
+    // Reliquias puestas y mejoras compradas
+    const add = (b?: Partial<Stats>, n = 1) => { if (b) for (const key of Object.keys(b) as (keyof Stats)[]) st[key] += (b[key] ?? 0) * n; };
+    for (const id of this.relics()) add(itemById.get(id)?.bonus);
+    for (const [id, n] of Object.entries(this.s.upgrades ?? {})) add(upgradeById.get(id)?.stats, n);
     return st;
+  }
+
+  // ----- Reliquias y mejoras -----
+  relics(): string[] { return (this.s.relics ?? []).filter((id) => this.count(id) > 0); }
+  /** Pone o quita una reliquia. Devuelve false si no hay hueco. */
+  toggleRelic(id: string): boolean {
+    const cur = this.relics();
+    if (cur.includes(id)) { this.s.relics = cur.filter((x) => x !== id); return true; }
+    if (cur.length >= RELIC_SLOTS) return false;
+    this.s.relics = [...cur, id];
+    return true;
+  }
+  upgrade(id: string) { return this.s.upgrades?.[id] ?? 0; }
+  /** Todos los efectos juntos: reliquias puestas y mejoras. */
+  perks(): RelicPerks {
+    const out: Record<string, number> = {};
+    const add = (p?: RelicPerks, n = 1) => { if (p) for (const [k, v] of Object.entries(p)) out[k] = (out[k] ?? 0) + (v as number) * n; };
+    for (const id of this.relics()) add(itemById.get(id)?.perks);
+    for (const [id, n] of Object.entries(this.s.upgrades ?? {})) add(upgradeById.get(id)?.perks, n);
+    return out as RelicPerks;
+  }
+
+  // ----- Vínculos -----
+  bond(id: string) { return this.s.bonds?.[id] ?? 0; }
+  bondLevel(id: string) { const p = this.bond(id); let lv = 0; while (lv < BOND_MAX && p >= BOND_LEVELS[lv + 1]) lv++; return lv; }
+  /** Suma puntos de vínculo; devuelve el nivel nuevo si subió. */
+  addBond(id: string, n: number): number | null {
+    if (!this.hasCeleb(id)) return null;
+    const before = this.bondLevel(id);
+    this.s.bonds ??= {};
+    this.s.bonds[id] = Math.min(BOND_LEVELS[BOND_MAX], this.bond(id) + n);
+    const after = this.bondLevel(id);
+    return after > before ? after : null;
   }
 
   // ----- Célebres -----
@@ -164,7 +232,8 @@ class Game {
   /** Stats del célebre que acompaña: crece con tu nivel y con sus estrellas (+6 % cada una). */
   celebStats(id: string): Stats {
     const lv = this.member('yo')?.level ?? 1, stars = this.s.celebres?.[id] ?? 0;
-    const st = statsAt(`c_${id}`, lv), k = 1 + stars * 0.06;
+    const bl = this.bondLevel(id);
+    const st = statsAt(`c_${id}`, lv), k = (1 + stars * 0.06) * (1 + (bl >= 4 ? 0.16 : bl >= 1 ? 0.08 : 0)) * (1 + (this.perks().allyPower ?? 0));
     return { ...st, hp: Math.round(st.hp * k), atk: Math.round(st.atk * k), def: Math.round(st.def * k) };
   }
   abilities(m: MemberState) {
@@ -230,6 +299,8 @@ class Game {
   // ----- Inventario -----
   count(id: string) { return this.s.inventory[id] ?? 0; }
   give(id: string, n = 1) {
+    // Las reliquias son únicas: tenerla dos veces no suma nada
+    if (itemById.get(id)?.kind === 'reliquia' && this.count(id) > 0) return;
     this.s.inventory[id] = this.count(id) + n;
     if (itemById.get(id)?.kind === 'reliquia') this.discover(`reliquia:${id}`);
   }

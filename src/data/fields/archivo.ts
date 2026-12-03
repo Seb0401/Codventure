@@ -2,6 +2,7 @@
 // estudiantes, errores y nulos que rondan, estantes y cofres secretos, misiones y el jefe Bucle Infinito en su arena.
 import type { FieldDef, ItemDef, MapDef, UnitDef, AbilityDef } from '../types';
 import { CELEB_ABILITIES, CELEB_CODEX, CELEB_MAPS, CELEB_QUESTS, CELEB_UNITS } from '../celebres';
+import { CELEB_RELICS } from '../celebres/reliquias';
 
 const abilities: AbilityDef[] = [
   { id: 'error_sintaxis', name: 'Error de sintaxis', field: 'archivo', description: 'Un garabato que no compila: confunde.', element: 'caos', kind: 'attack', shape: 'single', range: 1, power: 4, cost: 1, cooldown: 2, fx: 'slash', status: [{ id: 'confundido', turns: 1, chance: 0.35 }] },
@@ -11,8 +12,10 @@ const abilities: AbilityDef[] = [
 ];
 
 const items: ItemDef[] = [
-  { id: 'cafe', name: 'Café', field: 'archivo', kind: 'consumible', description: 'Recupera 4 de Concentración.', energy: 4, color: '#8a5a32' },
-  { id: 'galleta', name: 'Galleta de la cafetería', field: 'archivo', kind: 'consumible', description: 'Recupera 20 de vida.', heal: 20, color: '#e8c070' },
+  { id: 'cafe', name: 'Café', field: 'archivo', kind: 'consumible', description: 'Recupera 4 de Concentración.', energy: 4, color: '#8a5a32', price: 12 },
+  { id: 'galleta', name: 'Galleta de la cafetería', field: 'archivo', kind: 'consumible', description: 'Recupera 20 de vida.', heal: 20, color: '#e8c070', price: 8 },
+  { id: 'tinta', name: 'Tinta de la memoria', field: 'archivo', kind: 'consumible', description: 'Un frasco de tinta que brilla. Recupera toda la vida.', heal: 'full', color: '#5a3a8a', price: 60 },
+  ...CELEB_RELICS,
 ];
 
 const units: UnitDef[] = [
@@ -23,6 +26,12 @@ const units: UnitDef[] = [
     growth: { hp: 4, atk: 1, def: 1, spd: 0.2 },
     element: 'ingenio', basic: 'golpe', abilities: ['apunte', 'subrayado'],
     bio: 'Cuida el Archivo desde antes de que existiera la escritura. Dice que no es tan vieja.',
+  },
+  {
+    id: 'librero', name: 'El Librero', title: 'Vende lo que el Archivo repite', field: 'archivo',
+    model: { skin: '#a8785a', body: '#4a5a3a', legs: '#2a2a1a', accent: '#e8c070', hair: { style: 'messy', color: '#c8c8c8' }, top: 'robe', accessories: ['glasses', 'beard'], mouth: 'smile', eyeShape: 'narrow', gear: { main: { shape: 'book', color: '#8a3a2a' } } },
+    stats: { hp: 30, atk: 4, def: 4, mov: 3, spd: 4, energy: 6 }, element: 'ingenio', abilities: [],
+    bio: 'Guarda las copias que sobran: cuando una idea se repite mucho en la historia, a él le llega un ejemplar. Las cambia por monedas.',
   },
   {
     id: 'bug_sintaxis', name: 'Bug de sintaxis', title: 'Error común', field: 'archivo',
@@ -161,6 +170,8 @@ const vestibulo: MapDef = {
     { unit: 'estudiante_c', lines: ['Hay estantes escondidos en las esquinas del Archivo.', 'Dibujé a la Custodia. No le digas.', 'Las ruinas del suroeste dan miedo.'] },
   ],
   entities: [
+    { kind: 'npc', id: 'npc_librero', x: 16, z: 12, unit: 'librero', facing: Math.PI, if: { flag: 'custodia_hablo' },
+      talks: [{ lines: [{ who: 'librero', text: '¿Buscas algo? Tengo copias de casi todo lo que se escribió dos veces.' }], actions: [{ tienda: 'tienda_archivo' }] }] },
     { kind: 'exit', id: 'puerta_ecos', x: 11, z: 3, zone: 'sala_ecos', to: [17, 9], label: 'La Sala de los Ecos', if: { flag: 'custodia_hablo' } },
     { kind: 'exit', id: 'salida_uls', x: 13, z: 15, field: 'programacion', zone: 'aulas_p3', to: [53, 18], label: 'Volver a la ULS', if: { flag: 'pc_vieja' } },
     {
@@ -309,6 +320,12 @@ export const ARCHIVO: FieldDef = {
   energyName: 'Concentración', coinName: 'Monedas',
   units: [...units, ...CELEB_UNITS], abilities: [...abilities, ...CELEB_ABILITIES], items, maps: [vestibulo, arenaBucle, ...CELEB_MAPS],
   celebrities: CELEB_CODEX,
+  shops: [{
+    id: 'tienda_archivo', name: 'Copias del Archivo', keeper: 'librero', greet: 'Todo lo que ves fue de alguien. Ahora puede ser tuyo, por unas monedas.',
+    stock: [{ item: 'galleta' }, { item: 'cafe' }, { item: 'tinta' }, { item: 'brujula_amundsen' }, { item: 'pinzon_darwin' }, { item: 'lampara_edison' },
+      { item: 'quipu', if: { flag: 'escena_caverna' } }],
+    upgrades: ['m_vida', 'm_fuerza', 'm_defensa', 'm_concentracion', 'm_critico', 'm_botin', 'm_equipo', 'm_sintonia'],
+  }],
   quests: [
     ...CELEB_QUESTS,
     {

@@ -117,3 +117,11 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Cada jefe tiene un ataque especial propio**, con nombre, grito y patrón propios, anunciado en grande. Se arma con un lenguaje de piezas (`SpecialStep`): lluvia desde el cielo, anillos de proyectiles, rayos que giran, embestidas, clones, tiempo lento, atracción, figuras de casillas que explotan, armadura temporal, secuaces y curación.
 - **Fases completas solo para los grandes** (Legendarios, Mitos, antagonistas y jefes del prólogo y del Archivo): transformación (cambia el modelo), armadura (solo la rompen ciertas formas) y arena peligrosa (zonas que caen o se electrifican). Los demás tienen su especial y una fase simple.
 - Los especiales se ven enormes pero pegan algo menos (×0,62) y los rayos que giran tocan como mucho una vez por segundo: se esquivan.
+
+## Profundidad: reliquias, tiendas, mejoras y vínculos (2026-12-03)
+
+- **Orden:** primero reliquias y equipo, tienda y mejoras, y vínculos. Después minijuegos (duelo de preguntas, ordenar o reparar, pesca de bugs) y mundo vivo con horario y eventos. Las escaleras de jefes quedan para más adelante.
+- **Reliquias:** equipables con límite de **3 a la vez**, permanentes. Cada una es un objeto real con su historia y un efecto que la recuerda (la manzana de Newton cae al esquivar, la bobina de Tesla da descargas a quien te pega). Salen de cofres, de los ecos de los célebres (la primera vez) y de tiendas.
+- **Tiendas y mejoras:** se paga con las monedas del juego (nunca dinero real). Mejoras permanentes por niveles (vida, ataque, defensa, concentración, crítico, botín, célebre, Sintonía).
+- **Vínculos:** con el célebre que te acompaña sube peleando juntos (más con jefes) y conversando (una charla cada 6 min de juego). Cinco niveles: stats, aura más fuerte, ataque combinado (Sintonía, tecla R) y más.
+- **Cursos del primer año en el campus:** Fundamentos de programación y Cálculo. POO (etapa 5) en **Java**. Los apodos reales de profes y compañeros los pasa Sebastián.

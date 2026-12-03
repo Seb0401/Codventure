@@ -25,6 +25,8 @@ export interface CelebSpec {
   /** Ataque especial de su eco y fases (si faltan, salen de specials.ts o una fase genérica). */
   special?: SpecialDef;
   phases?: BossPhase[];
+  /** Charlas del vínculo (una por nivel); si faltan, te cuenta su vida. */
+  bond?: string[];
 }
 
 // ----- Ayudas para escribir habilidades cortas -----

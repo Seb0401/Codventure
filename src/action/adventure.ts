@@ -7,7 +7,7 @@ import { GameMap } from '../world/map';
 import { animateCharacter, buildBeacon, buildCharacter, buildChest, buildPortal, buildSign } from '../world/models';
 import { FIELDS, getAbility, getField, getItem, getMap, getUnit } from '../data/registry';
 import type { Action, EntityDef, MapDef, QteKind, QuestDef } from '../data/types';
-import { game, xpToNext } from '../game/state';
+import { BOND_PERKS, game, xpToNext } from '../game/state';
 import { check, pickTalk, run, type ScriptHost } from '../game/script';
 import { pickChallenges, levelCap } from '../game/challenges';
 import { askChallenge, challengeRound, codeBlock } from '../ui/challenge';
@@ -19,6 +19,9 @@ import { FORMS, formOf } from '../data/forms';
 import { animatePortal, buildEpicPortal, buildMirror, buildStairMark } from '../world/portal';
 import { careerById } from '../data/carreras';
 import { openSummon } from '../ui/celebres';
+import { openShop } from '../ui/shop';
+import { celebById, ecoUnitId } from '../data/celebres';
+import { areaById } from '../data/celebres/areas';
 import { FLOOR_H } from '../world/structures';
 import { buildPainting } from '../world/cave';
 import { showDialogue, dialogOpen } from '../ui/dialog';
@@ -122,9 +125,51 @@ export class Adventure {
     if (old) this.sim.bodies.splice(this.sim.bodies.indexOf(old), 1);
     const comp = game.s.companion, p = this.sim.player;
     if (comp && game.hasCeleb(comp)) this.sim.addAlly(`c_${comp}`, p.x + 0.7, p.z + 0.7, game.celebStats(comp), game.member('yo')!.level);
-    // El aura del célebre cambia tus stats
+    // El aura del célebre, las reliquias y las mejoras cambian tus stats
     const st = game.stats(game.member('yo')!);
     p.maxHp = st.hp; p.hp = Math.min(p.hp, p.maxHp); p.atk = st.atk; p.def = st.def; p.maxEnergy = st.energy;
+    this.applyPerks(false);
+  }
+
+  /** Efectos de reliquias, mejoras y vínculo en la simulación. `zone`: al entrar a una zona (se rearma el escudo). */
+  private applyPerks(zone: boolean) {
+    const perks = game.perks(), comp = game.s.companion, lv = comp ? game.bondLevel(comp) : 0;
+    this.sim.perks = perks;
+    if (zone) this.sim.shield = Math.round(perks.shield ?? 0);
+    this.sim.syncOn = !!comp && game.hasCeleb(comp) && lv >= 3;
+    if (!this.sim.syncOn) this.sim.sync = 0;
+    this.sim.allyBack = lv >= 4 ? 5 : 8;
+    const area = comp ? celebById.get(comp)?.area : undefined;
+    this.controls.syncBtn.style.setProperty('--sc', area ? areaById.get(area)!.color : '#8fd0ff');
+  }
+
+  /** Ataque combinado con el célebre (Sintonía llena, vínculo 3+). */
+  private combined() {
+    const comp = game.s.companion;
+    if (!comp) return;
+    const c = celebById.get(comp)!, sp = getUnit(ecoUnitId(comp)).special;
+    const color = areaById.get(c.area)!.color, lv = game.bondLevel(comp);
+    if (!this.sim.combined(lv >= 5 ? 1.5 : 1.2, sp?.name ?? 'Sintonía', `${c.name} y ${game.s.name}, a la vez`, color)) return;
+    audio.play('power');
+    this.engine.rig.shake(0.5);
+  }
+
+  /** Usa el consumible del atajo (o el primero que cure si no hay elegido). */
+  private quickUse() {
+    const id = this.quickItem();
+    if (!id) { toast('No llevas nada para usar.'); return; }
+    const it = getItem(id), p = this.sim.player;
+    if (it.heal && p.hp >= p.maxHp && !it.energy) { toast('Ya tienes la vida llena.'); return; }
+    game.take(id);
+    if (it.heal) { const v = it.heal === 'full' ? p.maxHp : it.heal; p.hp = Math.min(p.maxHp, p.hp + v); this.view.popup(p.x, p.z, `+${Math.round(v)}`, 'small', '#7ee08a'); }
+    if (it.energy) p.energy = Math.min(p.maxEnergy, p.energy + (it.energy === 'full' ? p.maxEnergy : it.energy));
+    audio.play('good');
+    toast(it.name, { label: 'Usas' });
+  }
+  private quickItem(): string | undefined {
+    const q = game.s.quick;
+    if (q && game.count(q) > 0) return q;
+    return Object.keys(game.s.inventory).find((id) => getItem(id).kind === 'consumible' && game.count(id) > 0);
   }
 
   /** Pausa (menús, diálogos, retos). */
@@ -161,6 +206,7 @@ export class Adventure {
     this.knownCards = game.cards();
     p.face = Math.PI;
     this.sim.playerArea = careerById.get(game.s.career ?? '')?.area;
+    this.applyPerks(true);
     // El célebre que te acompaña
     const comp = game.s.companion;
     if (comp && game.hasCeleb(comp)) {
@@ -295,6 +341,8 @@ export class Adventure {
     } else if (!this.busy && !dialogOpen) {
       if (c.interact) void this.interact();
       if (c.ult && this.sim.ult >= 100 && game.flag('u_definitiva')) void this.ultimate();
+      if (c.sync && this.sim.sync >= 100) this.combined();
+      if (c.quick) this.quickUse();
       // Girar la cámara: Q/Z (y en primera persona ← →); el ratón capturado mueve la vista
       const rig = this.engine.rig;
       if (c.turn) rig.yawGoal += c.turn * dt * 2.6;
@@ -400,6 +448,9 @@ export class Adventure {
       const b = this.sim.bodies.find((x) => x.id === ev.id);
       if (!b || b.team !== 'enemy') return;
       game.s.kills[b.defId] = (game.s.kills[b.defId] ?? 0) + 1;
+      // Pelear juntos sube el vínculo con el célebre que te acompaña
+      const al = this.sim.ally(), comp = game.s.companion;
+      if (al && !al.dead && comp && !b.decoy) this.bondUp(comp, b.boss ? 12 : 1);
       game.discover(`bestia:${b.defId}`);
       audio.play('hit');
       const ent = this.spawnOf.get(b.id);
@@ -410,9 +461,13 @@ export class Adventure {
       if (b?.team === 'player') { this.combo.n = 0; this.els.combo.classList.remove('on'); }
       audio.play('hit');
     } else if (ev.type === 'pickup') {
-      if (ev.kind === 'xp') this.gainXp(ev.value);
-      else if (ev.kind === 'coin') { game.s.coins += ev.value; audio.play('coin'); }
+      if (ev.kind === 'xp') this.gainXp(Math.round(ev.value * (1 + (this.sim.perks.xp ?? 0))));
+      else if (ev.kind === 'coin') { game.s.coins += Math.round(ev.value * (1 + (this.sim.perks.coins ?? 0))); audio.play('coin'); }
       else if (ev.item) { game.give(ev.item); toast(getItem(ev.item).name, { label: 'Obtienes' }); }
+    } else if (ev.type === 'syncReady') {
+      const p = this.sim.player;
+      this.view.popup(p.x, p.z, '¡Sintonía lista! (R)', 'small', '#ff9ad0');
+      audio.play('event');
     } else if (ev.type === 'phase') {
       void this.bossPhase(ev.id, ev.name, ev.text, ev.arena);
     } else if (ev.type === 'exam') {
@@ -435,6 +490,16 @@ export class Adventure {
       if (ev.score >= 0.5) this.view.popup(p.x, p.z, `${getAbility(ev.ability).name} ×${mult.toFixed(1)}`, 'small', ev.score >= 0.95 ? '#ffd23d' : '#9fe8b0');
       if (ev.score >= 0.95) { this.engine.rig.shake(0.25); this.view.ring(p.x, p.z, '#ffd23d', 1.6); }
     }
+  }
+
+  /** Suma vínculo y avisa si subió de nivel. */
+  private bondUp(id: string, n: number) {
+    const lv = game.addBond(id, n);
+    if (lv === null) return;
+    const name = getUnit(`c_${id}`).name;
+    toast(`${name}: ${BOND_PERKS[lv]}`, { label: `Vínculo nivel ${lv}`, color: '#ff9ad0' });
+    audio.play('good');
+    this.refreshCompanion();
   }
 
   private gainXp(n: number) {
@@ -677,6 +742,7 @@ export class Adventure {
       combat: async () => 'win',
       zone: async (id, at) => { this.saveMember(); this.load(game.s.field, id, at); },
       invocar: async () => { await openSummon(); },
+      tienda: async (id) => { await openShop(id); this.refreshCompanion(); },
       retos: async (r) => {
         const list = pickChallenges({ concepts: r.concepts, topics: r.topics }, r.count ?? 3);
         const res = await challengeRound(list, r.title ?? 'Retos', r.pass ?? Math.ceil(list.length / 2));
@@ -773,6 +839,17 @@ export class Adventure {
     });
     this.controls.ultBtn.style.setProperty('--fill', `${this.sim.ult}%`);
     this.controls.ultBtn.classList.toggle('ready', this.sim.ult >= 100);
+    this.controls.syncBtn.style.setProperty('--fill', `${this.sim.sync}%`);
+    this.controls.syncBtn.classList.toggle('ready', this.sim.sync >= 100);
+    this.controls.syncBtn.style.display = this.sim.syncOn ? '' : 'none';
+    const qi = this.quickItem();
+    const qkey = qi ? `${qi}:${game.count(qi)}` : '';
+    if (this.controls.quickBtn.dataset.k !== qkey) {
+      this.controls.quickBtn.dataset.k = qkey;
+      this.controls.quickBtn.title = qi ? `${getItem(qi).name} (G)` : '';
+      this.controls.quickBtn.replaceChildren(...(qi ? [h('span', { style: { color: getItem(qi).color ?? '#fff' } }, '✚'), h('small', null, String(game.count(qi)))] : []));
+    }
+    this.controls.quickBtn.style.display = qi ? '' : 'none';
     const near = this.nearest();
     this.controls.interactBtn.classList.toggle('on', !!near && !this.busy);
     if (near) this.controls.interactBtn.textContent = near.def.kind === 'chest' ? 'Abrir' : near.def.kind === 'sign' ? 'Leer' : 'Hablar';

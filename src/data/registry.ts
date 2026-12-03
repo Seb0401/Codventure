@@ -3,7 +3,7 @@ import { COMUN } from './fields/comun';
 import { ARCHIVO } from './fields/archivo';
 import { PROGRAMACION } from './fields/programacion';
 import { PROLOGO } from './fields/prologo';
-import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, UnitDef } from './types';
+import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, ShopDef, UnitDef, UpgradeDef } from './types';
 
 export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION];
 
@@ -17,6 +17,8 @@ export const conceptById = new Map<string, ConceptDef>();
 export const challengeById = new Map<string, ChallengeDef>();
 export const celebrityById = new Map<string, CelebrityDef>();
 export const landmarkById = new Map<string, LandmarkDef>();
+export const shopById = new Map<string, ShopDef>();
+export const upgradeById = new Map<string, UpgradeDef>();
 
 for (const f of FIELDS) {
   for (const u of f.units) unitById.set(u.id, u);
@@ -27,6 +29,8 @@ for (const f of FIELDS) {
   for (const r of f.challenges ?? []) challengeById.set(r.id, r);
   for (const c of f.celebrities ?? []) celebrityById.set(c.id, c);
   for (const l of f.landmarks ?? []) landmarkById.set(l.id, l);
+  for (const t of f.shops ?? []) shopById.set(t.id, t);
+  for (const u of f.upgrades ?? []) upgradeById.set(u.id, u);
 }
 
 /** Todos los retos (de todos los campos). */
@@ -42,5 +46,6 @@ export const getField = (id: string) => need(fieldById, id, 'Campo');
 export const getUnit = (id: string) => need(unitById, id, 'Personaje');
 export const getAbility = (id: string) => need(abilityById, id, 'Habilidad');
 export const getItem = (id: string) => need(itemById, id, 'Objeto');
+export const getShop = (id: string) => need(shopById, id, 'Tienda');
 export const getConcept = (id: string) => need(conceptById, id, 'Concepto');
 export const getMap = (field: string, zone?: string) => need(mapById, `${field}/${zone ?? getField(field).maps[0].id}`, 'Mapa');

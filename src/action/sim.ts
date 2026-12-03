@@ -9,7 +9,7 @@
 // Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
 // (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase } from '../data/types';
+import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase, RelicPerks } from '../data/types';
 import { areaMult } from '../data/celebres/areas';
 import { formOf } from '../data/forms';
 import { rand } from '../game/rng';
@@ -164,6 +164,8 @@ export type SimEvent =
   | { type: 'traceStep'; line: number }
   | { type: 'summon'; id: number }
   | { type: 'ultReady' }
+  /** La Sintonía con el célebre está llena. */
+  | { type: 'syncReady' }
   /** Golpe a una guardia (`broke`: se rompió). */
   | { type: 'guard'; id: number; broke: boolean }
   /** Una carta especial pide su QTE: la aventura lo muestra y llama a resolveQte. */
@@ -256,6 +258,51 @@ export class Sim {
 
   /** Área de la carrera del protagonista. */
   playerArea?: AreaId;
+  /** Efectos de reliquias y mejoras. */
+  perks: RelicPerks = {};
+  /** Golpes que todavía bloquea el escudo de reliquia. */
+  shield = 0;
+  /** Sintonía con el célebre (0-100); solo se llena si el vínculo la abrió. */
+  sync = 0;
+  syncOn = false;
+  /** Segundos que tarda el célebre en volver (el vínculo lo acorta). */
+  allyBack = 8;
+  private stealAcc = 0;
+
+  private gainUlt(n: number) { this.ult = Math.min(100, this.ult + n * (1 + (this.perks.ult ?? 0))); }
+  private heal(b: Body, n: number) {
+    const v = Math.min(b.maxHp - b.hp, Math.round(n));
+    if (v <= 0) return;
+    b.hp += v;
+    this.events.push({ type: 'heal', id: b.id, amount: v });
+  }
+  private gainSync(n: number) {
+    if (!this.syncOn || this.sync >= 100) return;
+    const a = this.ally();
+    if (!a || a.dead) return;
+    this.sync = Math.min(100, this.sync + n * (1 + (this.perks.sync ?? 0)));
+    if (this.sync >= 100) this.events.push({ type: 'syncReady' });
+  }
+
+  /**
+   * Ataque combinado con el célebre: dos ondas (en ti y en él) que rompen guardias. `mult` sale del reto.
+   * Devuelve false si la Sintonía no está llena o el célebre no está en pie.
+   */
+  combined(mult: number, name: string, shout: string, color: string): boolean {
+    const a = this.ally(), p = this.player;
+    if (this.sync < 100 || !a || a.dead || p.dead) return false;
+    this.sync = 0;
+    const power = Math.round(16 + a.atk * 1.1);
+    for (const [o, x, z] of [[a, a.x, a.z], [p, p.x, p.z]] as const) {
+      this.strikes.push({ id: uid(), team: 'player', owner: o.id, shape: 'circle', x, z, r: 3, power, mult, t: 0.05, total: 0.05, color, quiet: true, push: 3, pierce: true });
+      this.events.push({ type: 'boom', x, z, r: 3, color });
+    }
+    this.events.push({ type: 'special', id: a.id, name, shout, color });
+    p.inv = Math.max(p.inv, 0.8);
+    a.inv = Math.max(a.inv, 0.8);
+    this.hitstop = 0.12;
+    return true;
+  }
 
   constructor(public grid: Grid) {}
 
@@ -403,17 +450,27 @@ export class Sim {
   private damage(target: Body, from: Body | null, power: number, mult = 1, ability?: string, pierce = false) {
     if (target.dead) return;
     if (target.inv > 0) { if (target.team === 'player') this.events.push({ type: 'dodge', id: target.id }); return; }
+    // Escudo de reliquia: bloquea los primeros golpes de la zona
+    if (target === this.player && this.shield > 0 && from?.team === 'enemy') {
+      this.shield--;
+      target.inv = 0.3;
+      this.events.push({ type: 'status', id: target.id, text: 'Escudo', color: '#8fd0ff' });
+      return;
+    }
     const a = ability ? getAbility(ability) : null;
+    const mine = !!from && from === this.player;
+    if (mine && target.boss && this.perks.bossDmg) mult *= 1 + this.perks.bossDmg;
+    if (mine && this.perks.lowHp && from!.hp < from!.maxHp * 0.35) mult *= 1 + this.perks.lowHp;
     // Guardia: la forma correcta la desgasta; las demás apenas hacen daño. Rota, el enemigo queda expuesto.
     if (target.team === 'enemy' && target.guardMax) {
       if ((target.guard ?? 0) > 0) {
         const form = a ? formOf(a) : 'golpe';
         if (pierce || target.guardBy?.includes(form)) {
-          target.guard = Math.max(0, (target.guard ?? 0) - (pierce || mult > 1.3 ? 2 : 1));
+          target.guard = Math.max(0, (target.guard ?? 0) - (pierce || mult > 1.3 ? 2 : 1) - (mine ? Math.round(this.perks.guardBreak ?? 0) : 0));
           this.events.push({ type: 'guard', id: target.id, broke: target.guard === 0 });
           if (target.guard === 0) {
             target.exposed = 5; target.guardBack = 9; target.stun = Math.max(target.stun, 1.6); target.act = undefined;
-            this.hitstop = 0.1; this.ult = Math.min(100, this.ult + 6);
+            this.hitstop = 0.1; this.gainUlt(6);
             this.events.push({ type: 'status', id: target.id, text: '¡Guardia rota!', color: '#8fd0ff' });
           }
         } else {
@@ -423,7 +480,7 @@ export class Sim {
       } else if ((target.exposed ?? 0) > 0) mult *= 1.5;
     }
     const resist = a ? (getUnit(target.defId).resist?.[a.element] ?? 1) : 1;
-    const crit = rand() < (a?.critChance ?? 0.06);
+    const crit = rand() < (a?.critChance ?? 0.06) + (mine ? this.perks.crit ?? 0 : 0);
     const atk = from ? from.atk : 6;
     // Ventaja de área (célebres y sus ecos; tu carrera también tiene área)
     const am = areaMult(from?.area ?? (from === this.player ? this.playerArea : undefined), target.area ?? (target === this.player ? this.playerArea : undefined));
@@ -440,9 +497,22 @@ export class Sim {
       target.kx += ((target.x - from.x) / d) * k;
       target.kz += ((target.z - from.z) / d) * k;
     }
+    // Robo de vida y espinas (reliquias)
+    if (mine && this.perks.lifesteal) {
+      this.stealAcc += amount * this.perks.lifesteal;
+      if (this.stealAcc >= 1) { const n = Math.floor(this.stealAcc); this.stealAcc -= n; this.heal(from!, n); }
+    }
+    if (target === this.player && from?.team === 'enemy' && this.perks.thorns && !from.dead && from.inv <= 0) {
+      const back = Math.max(1, Math.round((amount / HURT_PLAYER) * this.perks.thorns));
+      from.hp = Math.max(0, from.hp - back);
+      from.flash = 0.18;
+      this.events.push({ type: 'damage', id: from.id, amount: back, crit: false, mult: 1 });
+      if (from.hp <= 0) this.kill(from);
+    }
     if (target.team === 'enemy') {
+      this.gainSync(from?.ally ? 5 : mine ? 1.6 : 0);
       target.aggro = true;
-      this.ult = Math.min(100, this.ult + (crit ? 6 : 3.5));
+      this.gainUlt(crit ? 6 : 3.5);
       if (crit || amount >= target.maxHp * 0.25) this.hitstop = 0.06;
       // Interrumpe la preparación de un golpe si le pegan fuerte (no a los jefes)
       if (!target.boss && target.act?.kind === 'windup' && amount >= target.maxHp * 0.3) { target.act = { kind: 'recover', t: 0.4 }; target.stun = 0.3; }
@@ -464,9 +534,10 @@ export class Sim {
     b.act = undefined;
     this.events.push({ type: 'death', id: b.id });
     if (b.decoy) return;
-    if (b.ally) { b.back = 8; this.events.push({ type: 'status', id: this.player.id, text: `${b.name} cayó`, color: '#ff8a8a' }); return; }
+    if (b.ally) { b.back = this.allyBack; this.events.push({ type: 'status', id: this.player.id, text: `${b.name} cayó`, color: '#ff8a8a' }); return; }
     if (b.team !== 'enemy') return;
-    this.ult = Math.min(100, this.ult + 8);
+    this.gainUlt(8);
+    if (this.perks.killHeal && !this.player.dead) this.heal(this.player, this.perks.killHeal);
     // Botín: orbes de EXP y monedas que vuelan al jugador
     const n = Math.max(1, Math.min(6, Math.round(b.xp / 8)));
     for (let i = 0; i < n; i++) this.pickups.push({ id: uid(), x: b.x + (rand() - 0.5), z: b.z + (rand() - 0.5), kind: 'xp', value: Math.round(b.xp / n), t: 0 });
@@ -832,7 +903,7 @@ export class Sim {
       this.events.push({ type: 'cast', id: b.id, name: buffA.name, color: buffA.color ?? '#8fd0ff' });
       if (stt === 'protegido') { p.inv = Math.max(p.inv, 0.8); this.events.push({ type: 'status', id: p.id, text: 'Protegido', color: '#8fd0ff' }); }
       else if (stt === 'regenerando') { p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.15)); this.events.push({ type: 'status', id: p.id, text: 'Regenerando', color: '#6fdc8c' }); }
-      else { p.energy = Math.min(p.maxEnergy, p.energy + 2); this.ult = Math.min(100, this.ult + 8); this.events.push({ type: 'status', id: p.id, text: 'Potenciado', color: '#ffd23d' }); }
+      else { p.energy = Math.min(p.maxEnergy, p.energy + 2); this.gainUlt(8); this.events.push({ type: 'status', id: p.id, text: 'Potenciado', color: '#ffd23d' }); }
       return;
     }
     if (b.act) { b.act.t -= dt; if (b.act.t <= 0) b.act = undefined; return; }
@@ -911,7 +982,7 @@ export class Sim {
     if (i.dash) this.buf.dash = 0.15;
     this.combo.cd -= dt; this.combo.t -= dt; this.dash.cd -= dt;
     if (this.combo.t <= 0) this.combo.step = 0;
-    p.energy = Math.min(p.maxEnergy, p.energy + dt / ENERGY_REGEN);
+    p.energy = Math.min(p.maxEnergy, p.energy + (dt / ENERGY_REGEN) * (1 + (this.perks.energy ?? 0)));
     this.tickHand(dt);
     if (this.pending) return;
     if (p.stun > 0) return;
@@ -928,6 +999,11 @@ export class Sim {
       const dir = len > 0.1 ? Math.atan2(i.mx, i.mz) : p.face;
       this.dash = { t: DASH_TIME, cd: DASH_CD, dx: Math.sin(dir), dz: Math.cos(dir) };
       p.inv = Math.max(p.inv, DASH_INV);
+      // Reliquia: una onda al esquivar (solo si hay pelea cerca)
+      if (this.perks.dashNova && this.enemies().some((e) => dist(e, p) < 3)) {
+        this.strikes.push({ id: uid(), team: 'player', owner: p.id, shape: 'circle', x: p.x, z: p.z, r: 1.4, power: this.perks.dashNova, t: 0.05, total: 0.05, color: '#ffd23d', quiet: true, push: 2 });
+        this.events.push({ type: 'boom', x: p.x, z: p.z, r: 1.4, color: '#ffd23d' });
+      }
       p.face = dir;
       return;
     }

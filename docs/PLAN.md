@@ -80,9 +80,13 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [ ] Cierre del arco universitario y apertura del Archivo
 
 ## Etapa 6: Sistemas generales
-- [ ] Rarezas, reliquias, tiendas, mejoras
-- [ ] Vínculos, mundo vivo, minijuegos, escaleras de jefes
-- [ ] Balance con `simulate`
+- [x] Reliquias con efectos (3 puestas a la vez), tiendas (cafetería de la ULS y el Librero del Archivo), mejoras permanentes por niveles, consumibles en plena pelea (G)
+- [x] Vínculos con los célebres (5 niveles, charlas, ataque combinado «Sintonía» con R)
+- [ ] Mundo vivo: horario del día (los PNJ cambian de lugar) y eventos (examen sorpresa, feria)
+- [ ] Minijuegos: duelo de preguntas, ordenar o reparar, pesca de bugs
+- [ ] Escaleras de jefes
+- [ ] Vínculos con compañeros de la ULS (cuando lleguen los apodos)
+- [ ] Balance con `simulate` (reliquias y mejoras incluidas)
 
 ## Etapa 7: Primer campo cultural, Ciencia
 - [ ] Decidir qué mecánicas se adaptan y cuáles se eliminan

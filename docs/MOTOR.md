@@ -60,6 +60,14 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - **Guardado:** `fichas`, `celebres` (estrellas por repetido) y `companion`. Acciones de guion `{ celebre }`, `{ fichas }`, `{ invocar: true }`.
 - **Vitrina:** botón Vitrina en la galería; fotos con `snapshot()` (ui/portrait.ts); aprobaciones vía `/__aprobaciones` (plugin de `vite.config.ts`, solo en desarrollo).
 
+## Reliquias, tiendas, mejoras y vínculos
+
+- **Efectos:** `RelicPerks` (crítico, robo de vida, espinas, onda al esquivar, vida al vencer, daño a jefes, daño con poca vida, concentración, Definitiva, monedas, EXP, escudo por zona, rompe-guardias, fuerza del célebre, Sintonía). Los llevan las reliquias (`ItemDef.perks`) y las mejoras (`UpgradeDef`). `game.perks()` los suma; la aventura los pasa a `Sim.perks` al entrar a una zona o cambiar algo (evento `codventure:companion`).
+- **Datos:** reliquias de célebres en `data/celebres/reliquias.ts` (`RELIC_OF`: su eco la suelta), mejoras en `data/mejoras.ts` (campo común), tiendas en cada campo (`FieldDef.shops`); acción de guion `{ tienda: id }` abre `ui/shop.ts`.
+- **Guardado:** `relics` (puestas), `upgrades`, `bonds`, `bondTalk`, `quick` (consumible del atajo G).
+- **Vínculos:** `BOND_LEVELS` en `game/state.ts`. Nivel 1 y 4 suben stats del célebre, 2 y 5 su aura, 3 abre la Sintonía (`Sim.sync`, se llena con los golpes de los dos; `Sim.combined` lanza dos ondas con el nombre del especial de su eco), 4 lo hace volver antes. Charlas en `data/celebres/vinculos.ts`; si faltan, cuenta su vida con la biografía.
+- `validate` revisa efectos, precios, tiendas, mejoras, reliquias de ecos y charlas (una por nivel).
+
 ## Ataques especiales y fases
 
 - `UnitDef.special` (`SpecialDef`: nombre, grito, color, cada cuántos segundos y piezas `SpecialStep`). La simulación (`startSpecial` / `runStep`) los arma con golpes avisados ('tiles', 'line'), proyectiles y cuerpos copia (`decoy`). Evento `special` → anuncio en grande (vista).

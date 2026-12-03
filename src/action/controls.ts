@@ -16,6 +16,10 @@ export interface ControlState {
   dash: boolean;
   skill?: number;
   ult: boolean;
+  /** Ataque combinado con el célebre (R). */
+  sync: boolean;
+  /** Usar el consumible del atajo (G). */
+  quick: boolean;
   interact: boolean;
   /** Punto del suelo al que apunta el ratón (PC). */
   aim?: [number, number];
@@ -42,6 +46,8 @@ export class Controls {
   /** Botones de habilidad (la HUD les pone nombre, color y recarga). */
   skillBtns: HTMLButtonElement[] = [];
   ultBtn!: HTMLButtonElement;
+  syncBtn!: HTMLButtonElement;
+  quickBtn!: HTMLButtonElement;
   /** La próxima carta del mazo. */
   nextEl = h('div', { class: 't-next' });
   interactBtn!: HTMLButtonElement;
@@ -65,6 +71,8 @@ export class Controls {
       if (k === '2' || k === 'l') this.queued.skill = 1;
       if (k === '3' || k === 'i') this.queued.skill = 2;
       if (k === 'f') this.queued.ult = true;
+      if (k === 'r') this.queued.sync = true;
+      if (k === 'g') this.queued.quick = true;
       if (k === 'e' || k === 'enter') this.queued.interact = true;
     };
     const up = (e: KeyboardEvent) => this.held.delete(e.key.toLowerCase());
@@ -141,8 +149,10 @@ export class Controls {
     const dash = btn('t-dash', [icon('mov', { size: 24 })], () => { this.queued.dash = true; });
     this.skillBtns = [0, 1, 2].map((i) => btn(`t-skill s${i}`, [], () => { this.queued.skill = i; }));
     this.ultBtn = btn('t-ult', ['★'], () => { this.queued.ult = true; });
+    this.syncBtn = btn('t-sync', ['✦'], () => { this.queued.sync = true; });
+    this.quickBtn = btn('t-quick', ['+'], () => { this.queued.quick = true; });
     this.interactBtn = btn('t-interact', ['Hablar'], () => { this.queued.interact = true; });
-    this.el.append(zone, this.stickEl, h('div', { class: 'tbtns' }, attack, dash, ...this.skillBtns, this.nextEl, this.ultBtn), this.interactBtn);
+    this.el.append(zone, this.stickEl, h('div', { class: 'tbtns' }, attack, dash, ...this.skillBtns, this.nextEl, this.ultBtn, this.syncBtn, this.quickBtn), this.interactBtn);
     this.el.classList.toggle('touch', isTouch());
     mount(this.el);
   }
@@ -164,7 +174,7 @@ export class Controls {
     const look = this.lookAcc;
     this.lookAcc = [0, 0];
     const cursor = !this.fp && this.mouse.in && !isTouch() ? this.engine.pickGround(this.mouse.x, this.mouse.y) ?? undefined : undefined;
-    return { sx, sy, attack: !!q.attack || (this.attackHeld && this.enabled), dash: !!q.dash, skill: q.skill, ult: !!q.ult, interact: !!q.interact, aim: q.aim, turn, cursor, look };
+    return { sx, sy, attack: !!q.attack || (this.attackHeld && this.enabled), dash: !!q.dash, skill: q.skill, ult: !!q.ult, sync: !!q.sync, quick: !!q.quick, interact: !!q.interact, aim: q.aim, turn, cursor, look };
   }
 
   /** Pasa el movimiento de pantalla al suelo según hacia dónde mira la cámara. */

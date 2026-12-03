@@ -15,7 +15,7 @@ const abilities: AbilityDef[] = [
 ];
 
 const items: ItemDef[] = [
-  { id: 'mano_pintada', name: 'Mano pintada', field: 'prologo', kind: 'reliquia', rarity: 'historico', color: '#d8703a',
+  { id: 'mano_pintada', name: 'Mano pintada', field: 'prologo', kind: 'reliquia', rarity: 'historico', color: '#d8703a', perks: { shield: 1 },
     description: 'La silueta de una mano soplada en ocre sobre la roca.',
     lore: 'En muchas cuevas del mundo, también en el Perú, hay manos pintadas de hace miles de años: se apoyaba la mano en la roca y se soplaba pintura alrededor. Es una de las formas más antiguas de decir «estuve aquí».' },
   { id: 'charqui', name: 'Charqui', field: 'prologo', kind: 'consumible', description: 'Carne seca de la tribu. Recupera 25 de vida.', heal: 25, color: '#8a4a2a' },

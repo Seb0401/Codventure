@@ -5,7 +5,10 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { FIELDS, abilityById, conceptById, itemById, mapById, unitById } from '../src/data/registry';
+import { FIELDS, abilityById, conceptById, itemById, mapById, shopById, unitById, upgradeById } from '../src/data/registry';
+import { RELIC_OF } from '../src/data/celebres/reliquias';
+import { BOND_TALKS } from '../src/data/celebres/vinculos';
+import { BOND_MAX } from '../src/game/state';
 import { ELEMENTS, STATUS_INFO } from '../src/data/elements';
 import { tileInfo } from '../src/world/map';
 import { STRUCTURE_KINDS } from '../src/world/structures';
@@ -51,6 +54,37 @@ for (const u of unitById.values()) {
 }
 if (!unitById.has('yo')) err('falta la unidad «yo» (el protagonista)');
 
+// ----- Reliquias, tiendas, mejoras y vínculos -----
+const PERK_KEYS = new Set(['crit', 'lifesteal', 'thorns', 'dashNova', 'killHeal', 'bossDmg', 'lowHp', 'energy', 'ult', 'coins', 'xp', 'shield', 'guardBreak', 'allyPower', 'sync']);
+const checkPerks = (p: object | undefined, where: string) => { for (const [k, v] of Object.entries(p ?? {})) { if (!PERK_KEYS.has(k)) err(`${where}: efecto desconocido «${k}»`); if (typeof v !== 'number' || v <= 0) err(`${where}: el efecto «${k}» tiene que ser positivo`); } };
+for (const it of itemById.values()) {
+  checkPerks(it.perks, `objeto ${it.id}`);
+  if (it.perks && it.kind !== 'reliquia') err(`objeto ${it.id}: solo las reliquias tienen efectos`);
+  if (it.kind === 'consumible' && !it.heal && !it.energy) warn(`objeto ${it.id}: consumible que no cura nada`);
+}
+for (const u of upgradeById.values()) {
+  checkPerks(u.perks, `mejora ${u.id}`);
+  if (!u.stats && !u.perks) err(`mejora ${u.id}: no da nada`);
+  if (u.max < 1 || u.cost <= 0 || u.growth < 1) err(`mejora ${u.id}: nivel máximo, precio o crecimiento inválido`);
+}
+for (const t of shopById.values()) {
+  if (!unitById.has(t.keeper)) err(`tienda ${t.id}: la atiende «${t.keeper}», que no existe`);
+  for (const s of t.stock) {
+    const it = itemById.get(s.item);
+    if (!it) err(`tienda ${t.id}: vende «${s.item}», que no existe`);
+    else if (s.price === undefined && it.price === undefined) err(`tienda ${t.id}: «${s.item}» no tiene precio`);
+  }
+  for (const id of t.upgrades ?? []) if (!upgradeById.has(id)) err(`tienda ${t.id}: mejora «${id}», que no existe`);
+}
+for (const [c, it] of Object.entries(RELIC_OF)) {
+  if (!unitById.get(`c_${c}`)?.celebre) err(`reliquia de «${c}»: no es un célebre`);
+  if (itemById.get(it)?.kind !== 'reliquia') err(`reliquia de «${c}»: «${it}» no es una reliquia`);
+}
+for (const [c, lines] of Object.entries(BOND_TALKS)) {
+  if (!unitById.get(`c_${c}`)?.celebre) err(`vínculo de «${c}»: no es un célebre`);
+  if (lines.length !== BOND_MAX + 1) err(`vínculo de «${c}»: tiene ${lines.length} charlas y van ${BOND_MAX + 1} (una por nivel)`);
+}
+
 // ----- Guion -----
 function checkCond(c: Condition | undefined, where: string) {
   if (!c) return;
@@ -74,6 +108,7 @@ function checkActions(list: Action[] | undefined, where: string, fieldId: string
       else if (u.celebre.antagonist) err(`${where}: «${a.celebre}» es antagonista y no se recluta`);
     }
     if ('fichas' in a && (!Number.isInteger(a.fichas) || a.fichas <= 0)) err(`${where}: fichas debe ser un entero positivo`);
+    if ('tienda' in a && !shopById.has(a.tienda)) err(`${where}: abre la tienda «${a.tienda}», que no existe`);
   }
 }
 function checkTalks(talks: Talk[], where: string, fieldId: string) {
