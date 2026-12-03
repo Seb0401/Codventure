@@ -38,7 +38,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'bicho' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge';
+  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';

@@ -157,7 +157,7 @@ const vestibulo: MapDef = {
     { unit: 'estudiante_c', lines: ['Hay estantes escondidos en las esquinas del Archivo.', 'Dibujé a la Custodia. No le digas.', 'Las ruinas del suroeste dan miedo.'] },
   ],
   entities: [
-    { kind: 'exit', id: 'salida_uls', x: 13, z: 15, field: 'programacion', zone: 'campus', to: [40, 22], label: 'Volver a la ULS', if: { flag: 'pc_vieja' } },
+    { kind: 'exit', id: 'salida_uls', x: 13, z: 15, field: 'programacion', zone: 'aulas_p3', to: [53, 18], label: 'Volver a la ULS', if: { flag: 'pc_vieja' } },
     {
       kind: 'npc', id: 'npc_custodia', x: 11, z: 9, unit: 'custodia',
       talks: [
@@ -168,10 +168,16 @@ const vestibulo: MapDef = {
           { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar: eso ya lo viste en tu clase. Toma: otro concepto, la Secuencia. Pasos en orden, uno tras otro. Aquí lo llaman «Paso a Paso a Paso».' },
           { who: 'custodia', text: 'Empieza por el patio del este. Y cuando quieras practicar, la terminal de aquí al lado te espera.' },
         ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { flag: 'u_cartas' }] },
-        { if: { flag: 'escena_grecia' }, lines: [
-          { who: 'custodia', text: 'El plan y la condición, a salvo. Ya tienes con qué pensar.' },
-          { who: 'custodia', text: 'La Entropía habló de cuentas que se repiten sin fin… Eso es Bagdad. Esa luz todavía no se abre.' },
+        { if: { flag: 'escena_bagdad' }, lines: [
+          { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Con eso ya se puede escribir una receta que cualquiera siga… o una máquina.' },
+          { who: 'custodia', text: 'La Entropía habló de engranajes, vapor y niebla. Eso es Londres, en 1843. Esa luz todavía no se abre.' },
         ], actions: [{ heal: true }] },
+        { if: { all: [{ flag: 'escena_grecia' }, { notFlag: 'custodia_bagdad' }] }, lines: [
+          { who: 'custodia', text: 'El plan y la condición, a salvo. Ya tienes con qué pensar.' },
+          { who: 'custodia', text: 'Pero la Entropía habló de cuentas que se repiten sin fin. Eso es Bagdad, en el siglo IX: en la Casa de la Sabiduría, Al-Juarismi escribe cómo calcular paso a paso.' },
+          { who: 'custodia', text: 'Si sus recetas no saben cuándo parar, ninguna terminará nunca. Abrí otra luz en el atrio, al norte. Ve.' },
+        ], actions: [{ flag: 'custodia_bagdad' }, { heal: true }, { toast: 'Se abrió una luz hacia Bagdad' }] },
+        { if: { all: [{ flag: 'custodia_bagdad' }, { notFlag: 'escena_bagdad' }] }, lines: [{ who: 'custodia', text: 'La luz hacia Bagdad sigue abierta, al norte del atrio. Al-Juarismi te espera en la Casa de la Sabiduría.' }], actions: [{ heal: true }] },
         { if: { all: [{ flag: 'escena_caverna' }, { notFlag: 'custodia_grecia' }] }, lines: [
           { who: 'custodia', text: 'Pusiste en orden la primera idea. Siento el Archivo más firme bajo los pies.' },
           { who: 'custodia', text: 'Pero la Entropía no descansa: ahora tuerce la segunda. En Atenas, Aristóteles intenta escribir las reglas para pensar bien, y sus argumentos ya no se sostienen.' },
@@ -231,6 +237,10 @@ const vestibulo: MapDef = {
     {
       kind: 'exit', id: 'portal_caverna', x: 13, z: 11, field: 'prologo', zone: 'caverna', to: [5, 22], label: 'Luz hacia la caverna',
       if: { flag: 'custodia_entropia' },
+    },
+    {
+      kind: 'exit', id: 'portal_bagdad', x: 13, z: 7, field: 'prologo', zone: 'bagdad', to: [4, 30], label: 'Luz hacia Bagdad',
+      if: { flag: 'custodia_bagdad' },
     },
     {
       kind: 'exit', id: 'portal_grecia', x: 9, z: 11, field: 'prologo', zone: 'liceo', to: [5, 25], label: 'Luz hacia Grecia',

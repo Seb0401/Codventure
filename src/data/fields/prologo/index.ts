@@ -3,8 +3,9 @@
 import type { FieldDef } from '../../types';
 import { CAVERNA } from './caverna';
 import { GRECIA } from './grecia';
+import { BAGDAD } from './bagdad';
 
-const SCENES = [CAVERNA, GRECIA];
+const SCENES = [CAVERNA, GRECIA, BAGDAD];
 
 export const PROLOGO: FieldDef = {
   id: 'prologo', name: 'La Chispa', subtitle: 'Las primeras ideas, antes de que se borren', color: '#d8703a',

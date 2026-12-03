@@ -22,6 +22,7 @@ type Builder = (s: StructureDef) => Built;
 const SILLAR = '#ece2cc', SILLAR_D = '#d6c9ac', CONCRETE = '#f2efe8', WHITE = '#f6f2ea';
 const GLASS = '#36566a', GLASS_L = '#6d9cb2', RAIL = '#a9d2de', LAMA = '#c9c2b6', METAL = '#4a4a52', WOOD = '#b07a4a', WOOD_D = '#7a4a26';
 const LEAF = '#4f9a44', LEAF_D = '#3c7e36';
+const ADOBE = '#d8b088', ADOBE_L = '#ead2a8', TILE_BLUE = '#2a9aa8', GOLD = '#e8c040';
 
 // ----- Fachadas: piezas que se repiten en los edificios -----
 
@@ -348,6 +349,142 @@ const BUILDERS: Record<string, Builder> = {
     blockText(b, 'LA SALLE', W / 2 - textWidth('LA SALLE', px2) / 2, 0.35, 0.9, px2, bronze);
     for (let x = 0.8; x < W - 0.5; x += 1.6) b.add(x, 0, 0.95, 0.25, 0.08, 0.15, '#ffc870', { glow: true, noLine: true });
     return { blocks: b };
+  },
+
+  // ----- Bagdad, siglo IX -----
+
+  /**
+   * Sala con cúpulas (la Casa de la Sabiduría): muro de adobe con arcos apuntados hacia el sur, friso de azulejos
+   * y `h` cúpulas turquesa (por defecto, una cada 5 casillas) con remate dorado.
+   */
+  cupulas: (s) => {
+    const W = s.w ?? 15, D = s.d ?? 4, H = 3.2;
+    const b = new Blocks();
+    b.add(0, 0, 0, W, H, D - 0.6, ADOBE);
+    // Arcos apuntados (huecos oscuros con borde claro) y friso de azulejos
+    for (let x = 1; x < W - 1.2; x += 2) {
+      b.add(x, 0, D - 0.7, 1.2, 1.9, 0.15, '#3a2a20', { noLine: true });
+      for (let k = 0; k < 3; k++) b.add(x + 0.15 * (k + 1), 1.9 + k * 0.15, D - 0.7, 1.2 - 0.3 * (k + 1), 0.15, 0.15, '#3a2a20', { noLine: true });
+      b.add(x - 0.15, 0, D - 0.75, 0.15, 2.3, 0.2, ADOBE_L);
+    }
+    b.add(-0.1, H - 0.5, -0.1, W + 0.2, 0.3, D - 0.4, TILE_BLUE);
+    for (let x = 0; x < W; x += 0.5) b.add(x, H - 0.5, D - 0.52, 0.25, 0.3, 0.05, '#e8e0c8', { noLine: true });
+    b.add(-0.15, H - 0.2, -0.15, W + 0.3, 0.25, D - 0.3, ADOBE_L);
+    // Cúpulas: discos que se achican (en bloques), con tambor y remate
+    const n = s.h ?? Math.max(1, Math.round(W / 5));
+    for (let i = 0; i < n; i++) {
+      const cx = (W / n) * (i + 0.5), cz = (D - 0.6) / 2, R = Math.min(1.6, (D - 0.6) / 2, W / n / 2 - 0.1);
+      b.add(cx - R, H, cz - R, R * 2, 0.4, R * 2, ADOBE_L);
+      for (let k = 0; k < 7; k++) {
+        const r = R * Math.cos((k / 7) * (Math.PI / 2));
+        b.add(cx - r, H + 0.4 + k * 0.25, cz - r, r * 2, 0.25, r * 2, k % 2 ? TILE_BLUE : shadeC(TILE_BLUE, 0.06));
+      }
+      b.add(cx - 0.06, H + 2.2, cz - 0.06, 0.12, 0.5, 0.12, GOLD);
+      b.add(cx - 0.15, H + 2.5, cz - 0.15, 0.3, 0.2, 0.3, GOLD, { glow: true });
+    }
+    return { blocks: b };
+  },
+
+  /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
+  arcada: (s) => {
+    const L = s.d ?? 6;
+    const b = new Blocks();
+    b.add(0, 0, 0, 0.5, 2.6, L, ADOBE);
+    b.add(0.5, 2.1, 0, 0.9, 0.5, L, ADOBE_L);
+    for (let z = 0.4; z < L - 0.5; z += 1.5) {
+      b.add(1.15, 0, z, 0.3, 2.1, 0.3, ADOBE_L);
+      b.add(0.45, 0.4, z + 0.45, 0.06, 1.4, 0.6, TILE_BLUE, { noLine: true });
+    }
+    b.add(1.15, 0, L - 0.3, 0.3, 2.1, 0.3, ADOBE_L);
+    b.add(0, 2.6, 0, 1.45, 0.2, L, TILE_BLUE);
+    return { blocks: b };
+  },
+
+  /** Minarete en espiral (como el de Samarra): torre redonda que se achica, con la rampa que la rodea. */
+  minarete: (s) => {
+    const v = new Vox();
+    const R0 = 9, H = 66, c = s.color ?? '#d8a878', ramp = shadeC(c, -0.08);
+    for (let y = 0; y < H; y++) {
+      const r = R0 - (y / H) * 5.5;
+      for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) {
+        const d = Math.hypot(x, z);
+        if (d > r || d < r - 1.6) continue;
+        v.set(x + 10, y, z + 10, y % 6 === 0 ? ramp : c);
+      }
+      // La rampa: un escalón que sube dando vueltas
+      const a = (y / 14) * Math.PI * 2;
+      for (let k = 0; k < 2; k++) v.set(Math.round(Math.cos(a) * (r + 0.6 + k * 0.6)) + 10, y, Math.round(Math.sin(a) * (r + 0.6 + k * 0.6)) + 10, ramp);
+    }
+    v.box(7, H, 7, 7, 5, 7, c);
+    v.box(9, H + 5, 9, 3, 2, 3, '#e8c040', true);
+    return { v, res: 6 };
+  },
+
+  /** Palmera datilera: tronco curvo con anillos, penacho de hojas que caen y racimos de dátiles. */
+  palmera: (s) => {
+    const v = new Vox();
+    const H = 34 + ((s.x * 7 + s.z * 3) % 10), lean = ((s.x + s.z) % 2 ? 1 : -1);
+    let tx = 6, tz = 6;
+    for (let y = 0; y < H; y++) {
+      if (y > 8 && y % 7 === 0) tx += lean;
+      v.box(tx, y, tz, 2, 1, 2, y % 3 === 0 ? '#7a5a38' : '#9a7448');
+    }
+    const top = H;
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2 + (s.x % 3);
+      for (let i = 0; i < 10; i++) {
+        const x = tx + Math.round(Math.cos(a) * i), z = tz + Math.round(Math.sin(a) * i), y = top + 2 - Math.round((i * i) / 14);
+        v.set(x, y, z, i % 3 === 0 ? '#3f7a2e' : '#5aa040');
+        v.set(x + (Math.abs(Math.sin(a)) > 0.7 ? 1 : 0), y - 1, z + (Math.abs(Math.cos(a)) > 0.7 ? 1 : 0), '#4a8a36');
+      }
+    }
+    v.box(tx - 1, top - 2, tz - 1, 4, 2, 4, '#5aa040');
+    for (const [dx, dz] of [[-1, 1], [2, 0]]) v.box(tx + dx, top - 4, tz + dz, 1, 2, 1, '#a8502a');
+    return { v, res: FINE };
+  },
+
+  /** Puesto del zoco: postes, toldo a rayas del color `color` y mercadería (vasijas, alfombras, especias). */
+  puesto: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, c = s.color ?? '#c23c3a';
+    for (const x of [0, W - 2]) for (const z of [0, 10]) v.box(x, 0, z, 2, 20, 2, WOOD_D);
+    for (let x = -1; x < W + 1; x++) for (let z = -1; z < 13; z++) v.set(x, 20 + Math.floor((z + 1) / 5), z, Math.floor(x / 3) % 2 ? c : '#f4ecd8');
+    v.box(1, 0, 6, W - 2, 6, 5, WOOD);
+    const goods = ['#d8702a', '#e8c040', '#a8302a', '#6a8a3a', '#e8e0d0'];
+    for (let x = 2; x < W - 3; x += 4) { v.box(x, 6, 7, 3, 2, 3, goods[(x / 4) % goods.length | 0]); v.set(x + 1, 8, 8, shadeC(goods[(x / 4) % goods.length | 0], 0.15)); }
+    // Una alfombra colgando del frente y una vasija en el suelo
+    for (let y = 8; y < 18; y++) for (let x = 2; x < 9; x++) v.set(x, y, 12, (x + y) % 4 === 0 ? '#e8c040' : y % 5 === 0 ? '#2a4a8a' : '#8a2a2a');
+    v.box(W - 6, 0, 1, 4, 5, 4, '#b8683a'); v.box(W - 5, 5, 2, 2, 1, 2, '#9a5028');
+    return { v, res: FINE };
+  },
+
+  /** Fuente del patio: octógono de azulejos turquesa con agua que brilla y un surtidor. */
+  fuente: () => {
+    const v = new Vox();
+    for (let x = 0; x < 24; x++) for (let z = 0; z < 24; z++) {
+      const d = Math.max(Math.abs(x - 11.5), Math.abs(z - 11.5), (Math.abs(x - 11.5) + Math.abs(z - 11.5)) * 0.72);
+      if (d > 11.5) continue;
+      v.set(x, 0, z, ADOBE_L);
+      if (d > 10) { for (let y = 1; y < 5; y++) v.set(x, y, z, y === 4 ? '#e8e0c8' : TILE_BLUE); }
+      else v.set(x, 3, z, '#5fc8f0', true);
+    }
+    v.box(10, 3, 10, 4, 6, 4, ADOBE_L); v.box(11, 9, 11, 2, 4, 2, '#9fe8ff', true);
+    return { v, res: FINE };
+  },
+
+  /** Noria del canal: rueda de madera con cangilones sobre dos pilares (gira la de la jefa; esta, no). */
+  noria: (s) => {
+    const v = new Vox();
+    const R = 15, cx = 17, cy = 17;
+    for (const z of [0, 10]) v.box(cx - 2, 0, z, 4, cy + 2, 2, s.color ?? '#c8946a');
+    for (let a = 0; a < 360; a += 3) {
+      const t = (a * Math.PI) / 180;
+      for (const z of [3, 7]) v.set(cx + Math.round(Math.cos(t) * R), cy + Math.round(Math.sin(t) * R), z, WOOD);
+    }
+    for (let k = 0; k < 8; k++) { const t = (k / 8) * Math.PI * 2; for (let r = 1; r < R; r++) v.set(cx + Math.round(Math.cos(t) * r), cy + Math.round(Math.sin(t) * r), 5, WOOD_D); }
+    for (let k = 0; k < 12; k++) { const t = (k / 12) * Math.PI * 2; v.box(cx + Math.round(Math.cos(t) * (R + 1)) - 1, cy + Math.round(Math.sin(t) * (R + 1)) - 1, 3, 2, 2, 5, '#a87a4a'); }
+    v.box(cx - 1, cy - 1, 2, 3, 3, 7, '#4a3020');
+    return { v, res: FINE };
   },
 
   /** Escultura del anillo: un aro negro de pie sobre un pedestal de sillar. */

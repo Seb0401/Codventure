@@ -106,7 +106,7 @@ export class ActionView {
       if (aura) { aura.rotation.y = -obj.rotation.y + t * 0.8; aura.scale.setScalar(1 + Math.sin(t * 4) * 0.04 + (b.inv > 100 ? 0.25 : 0)); }
       const spin = obj.getObjectByName('spin');
       if (spin) {
-        if (this.modelOf(b).monster === 'ouroboros') spin.rotation.z += dt * (b.act ? 6 : 1.6);
+        if (this.modelOf(b).monster === 'ouroboros' || this.modelOf(b).monster === 'noria') spin.rotation.z += dt * (b.act ? 6 : 1.6);
         else { spin.rotation.y += dt * 2; spin.position.y += Math.sin(t * 3 + b.id) * 0.002; }
       }
       // Barra de vida de los enemigos comunes (solo si ya los golpeaste)

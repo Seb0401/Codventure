@@ -36,7 +36,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] La Entropía: su aspecto, sus monstruos y cómo corrompe cada época
 - [x] La caverna (el plan): la Pintora, tres pinturas para ordenar, Revoltijos y Polvo del olvido, jefe Revoltijo Mayor
 - [x] Grecia con Aristóteles (condicional): el Liceo, tres argumentos para enderezar, Falacias y Contradicciones, jefa Esfinge revuelta
-- [ ] Bagdad con Al-Juarismi (bucle): mapa corto, misión, maestro y jefe
+- [x] Bagdad con Al-Juarismi (bucle): la Casa de la Sabiduría, tres cuentas sin fin, Ábacos sin fin y Números romanos, jefa Noria revuelta
 - [ ] Lovelace (bloques): mapa corto, misión, maestra y jefe
 - [ ] Tutorial integrado en las primeras épocas
 

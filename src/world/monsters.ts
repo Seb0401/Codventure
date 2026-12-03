@@ -8,6 +8,8 @@
 //  - La Entropía: esfera oscura agrietada con un solo ojo, rodeada de pedazos de ideas robadas.
 //  - Grecia: Falacia (máscara de teatro partida, ríe y llora), Contradicción (columna rota que mira a dos lados) y la
 //    Esfinge revuelta (león con cabeza humana y alas, con signos de pregunta que giran).
+//  - Bagdad: Ábaco sin fin (sus cuentas corren sin parar), Número romano (bloque tallado, pesado) y la Noria revuelta
+//    (jefa: una noria del Tigris que gira sin condición de salida).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -423,7 +425,115 @@ function esfinge(spec: ModelSpec) {
   return { body, spin, height: 2.1 };
 }
 
-const BUILDERS = { pergamino, bicho, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge };
+// ----- Bagdad (el bucle) -----
+
+/**
+ * Ábaco sin fin (Cuenta sin fin): un ábaco de madera que camina sobre dos patas. Sus cuentas no paran de correr de
+ * un lado al otro: nunca llega a un resultado. Tira cuentas como proyectiles.
+ */
+function abaco(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#8a5a32', dark = spec.skin || '#5a3418';
+  const beads = ['#c23c3a', '#e8c040', '#2a8a8a', '#e8e0d0'];
+  // Marco: dos largueros y dos parantes, con varillas de metal
+  v.box(-9, 6, -1, 18, 2, 3, wood); v.box(-9, 22, -1, 18, 2, 3, wood);
+  v.box(-9, 6, -1, 2, 18, 3, dark); v.box(7, 6, -1, 2, 18, 3, dark);
+  for (let r = 0; r < 5; r++) {
+    const y = 9 + r * 3;
+    for (let x = -7; x < 7; x++) v.set(x, y, 0, '#a8a8b0');
+    // Cuentas corridas a lugares distintos en cada fila (el desorden)
+    const off = [1, -4, 3, -2, 0][r];
+    for (let k = 0; k < 4; k++) {
+      const x = off + k * 2 - 3;
+      if (x < -7 || x > 5) continue;
+      v.box(x, y - 1, -1, 2, 3, 3, k === 1 && r === 2 ? '#c23cff' : beads[(r + k) % 4], k === 1 && r === 2);
+    }
+  }
+  // Ojos en el larguero de arriba y boquita apurada
+  for (const s of [-1, 1]) { v.box(s * 3 - (s > 0 ? 1 : 0), 23, 2, 2, 2, 1, '#ffffff'); v.set(s * 3 - (s > 0 ? 0 : 1), 23, 3, '#1a1010'); }
+  v.box(-1, 21, 2, 2, 1, 1, '#1a1010');
+  // Patas
+  for (const s of [-1, 1]) { v.box(s * 5 - 1, 0, 0, 2, 6, 2, dark); v.box(s * 5 - 2, 0, 0, 4, 1, 3, dark); }
+  const body = v.mesh(S, [0, 0, 1]);
+  // Cuentas que dan vueltas sin parar encima (no llegan a ningún resultado)
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 7), 0, Math.round(Math.sin(a) * 7), 2, 2, 2, k % 3 === 0 ? '#c23cff' : beads[k % 4], k % 3 === 0); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 28 * S, 0);
+  return { body, spin, height: 1.4 };
+}
+
+/**
+ * Número romano: un bloque de piedra pesado, tallado con MMMDCCCLXXXVIII. Es fuerte pero lento: con números romanos
+ * casi no se puede calcular. Se lo rompe con ondas o proyectiles (acorazado).
+ */
+function romano(spec: ModelSpec) {
+  const v = new Vox();
+  const stone = spec.body || '#c8bca8', dark = spec.skin || '#8a7e6a', carve = '#4a3e30';
+  // Cuerpo: bloque ancho con hombros, más angosto abajo
+  v.box(-8, 8, -5, 16, 14, 10, stone);
+  v.box(-9, 18, -5, 18, 4, 10, stone);
+  v.box(-6, 4, -4, 12, 4, 8, dark);
+  // Letras romanas talladas en el pecho: M M M D C C C (en dos renglones)
+  const glyph: Record<string, string[]> = {
+    M: ['#.#', '###', '#.#'], D: ['##.', '#.#', '##.'], C: ['.##', '#..', '.##'], X: ['#.#', '.#.', '#.#'], I: ['.#.', '.#.', '.#.'],
+  };
+  const write = (txt: string, y0: number) => {
+    let x = -Math.floor((txt.length * 4 - 1) / 2);
+    for (const ch of txt) { glyph[ch].forEach((row, r) => [...row].forEach((b, k) => { if (b === '#') v.set(x + k, y0 + 2 - r, 5, carve); })); x += 4; }
+  };
+  write('MMMD', 14); write('CCXI', 10);
+  // Cabeza chica y ceñuda (le cuesta pensar)
+  v.box(-4, 22, -3, 8, 5, 6, stone);
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 24, 3, 1, 1, 1, '#ff5a3a', true); v.box(s * 2 - (s > 0 ? 0 : 2), 25, 3, 2, 1, 1, carve); }
+  // Brazos de columna y puños
+  for (const s of [-1, 1]) { v.box(s > 0 ? 9 : -12, 8, -2, 3, 12, 4, dark); v.box(s > 0 ? 9 : -13, 5, -3, 4, 4, 6, stone); }
+  // Piernas cortas
+  for (const s of [-1, 1]) v.box(s * 4 - 2, 0, -2, 4, 5, 5, dark);
+  // Grietas de estática
+  for (const [x, y] of [[-6, 19], [-5, 18], [6, 11], [7, 10]] as const) v.set(x, y, 5, '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.5 };
+}
+
+/**
+ * La Noria revuelta (jefa de Bagdad): una noria del Tigris que la Entropía dejó girando sin condición de salida.
+ * Rueda grande de madera con cangilones que chorrean, sobre patas de ladrillo; gira sin parar ('spin', eje z).
+ */
+function noria(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#8a5a32', brick = spec.skin || '#c8946a', water = '#5fc8f0';
+  // Patas de ladrillo y el eje
+  for (const z of [-7, 6]) { v.box(-3, 0, z, 6, 26, 2, brick); v.box(-4, 0, z - 1, 8, 2, 4, shadeBrick(brick)); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // La rueda (gira): aro doble, rayos y cangilones; con estática violeta en algunos
+  const g = new Vox();
+  const R = 17;
+  for (let a = 0; a < 360; a += 2) {
+    const t = (a * Math.PI) / 180, x = Math.round(Math.cos(t) * R), y = Math.round(Math.sin(t) * R);
+    for (const z of [-4, 3]) { g.set(x, y, z, wood); g.set(Math.round(Math.cos(t) * (R - 1)), Math.round(Math.sin(t) * (R - 1)), z, wood); }
+  }
+  for (let k = 0; k < 8; k++) {
+    const t = (k / 8) * Math.PI * 2;
+    for (let r = 2; r < R; r++) for (const z of [-4, 3]) g.set(Math.round(Math.cos(t) * r), Math.round(Math.sin(t) * r), z, k % 2 ? wood : '#6a4220');
+  }
+  for (let k = 0; k < 12; k++) {
+    const t = (k / 12) * Math.PI * 2, x = Math.round(Math.cos(t) * (R + 1)), y = Math.round(Math.sin(t) * (R + 1));
+    const st = k % 4 === 0;
+    g.box(x - 1, y - 1, -4, 3, 3, 8, st ? '#c23cff' : '#a87a4a', st);
+    g.box(x, y, -3, 1, 1, 6, water, true);
+  }
+  g.box(-2, -2, -6, 4, 4, 12, '#4a3020');
+  // Cara en el cubo central: ojos que giran con la rueda
+  for (const s of [-1, 1]) g.box(s * 4 - 1, 3, 4, 2, 2, 1, '#ffe680', true);
+  g.box(-3, -5, 4, 6, 1, 1, '#1a1010');
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 26 * S, 0);
+  return { body, spin, height: 3 };
+}
+const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
