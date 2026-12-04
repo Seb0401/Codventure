@@ -11,10 +11,11 @@ import { portrait } from './portrait';
 import { h, mount } from './dom';
 import { commandMatches } from '../game/terminal';
 import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
+import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata' } as const;
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -23,6 +24,8 @@ const RULES = {
   clase: 'Pasa el diagrama a código: toca cada hueco y elige la línea correcta (o usa 1-4). Al llenar todos, comprueba.',
   estructura: 'Llegan operaciones una por una. Las que meten algo se hacen solas; cuando toca sacar, toca (o elige con 1-9) el elemento que sale.',
   automata: 'El autómata lee la palabra letra por letra siguiendo las flechas. Si termina en un estado final (doble círculo), la acepta. ¿Acepta o rechaza? (A / R)',
+  planificador: 'Llegan procesos. Cada vez que la CPU queda libre, elige (o toca 1-9) el proceso que pondría el algoritmo. Se arma el diagrama de Gantt.',
+  er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
 
@@ -36,7 +39,8 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     await shell.intro();
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
-      : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -739,5 +743,133 @@ function dfaHueco(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
     sh.setKeys((e) => { const n = Number(e.key); if (n >= 1 && n <= d.states.length) void answer(d.states[n - 1]); });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), pic, clues, msg, pick);
+  });
+}
+
+// ----- Planificador de procesos -----
+
+async function planificador(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['planificador'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await cpuRound(sh, c, `Ronda ${i + 1} de ${list.length}`)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} rondas bien`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const CPU_COLORS = ['#e8a83a', '#5ab8d8', '#d84a8a', '#3ec88a', '#8a6ad8', '#e8323c'];
+
+function cpuRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.cpu!, plan = schedule(d);
+    const color = (id: string) => CPU_COLORS[d.procs.findIndex((p) => p.id === id) % CPU_COLORS.length];
+    const total = Math.max(...Object.values(plan.finish));
+    const left: Record<string, number> = Object.fromEntries(d.procs.map((p) => [p.id, p.dura]));
+    let k = 0, mistakes = 0, busy = false;
+    const done: { id: string; from: number; to: number }[] = [];
+    const gantt = h('div', { class: 'cpu-gantt' }), ready = h('div', { class: 'ch-options cpu-ready' }), msg = h('div', { class: 'ds-msg' });
+    const table = h('div', { class: 'cpu-procs' }, ...d.procs.map((p) => h('span', { style: { '--pc': color(p.id) } }, h('b', null, p.id), ` llega ${p.llega} · dura ${p.dura}`)));
+    const renderGantt = () => gantt.replaceChildren(...done.map((g) => h('div', { class: 'cpu-bar', style: { left: `${(g.from / total) * 100}%`, width: `${((g.to - g.from) / total) * 100}%`, '--pc': color(g.id) } }, g.id)),
+      h('div', { class: 'cpu-axis' }, '0', h('span', null, String(total))));
+    const run = (s: (typeof plan.steps)[number]) => { done.push({ id: s.pick, from: s.t, to: s.t + s.run }); left[s.pick] -= s.run; renderGantt(); };
+    const ask = async () => {
+      // Las decisiones con un solo proceso esperando se hacen solas
+      while (k < plan.steps.length && plan.steps[k].ready.length === 1) { run(plan.steps[k++]); await wait(350); }
+      if (k >= plan.steps.length) return finish();
+      const s = plan.steps[k];
+      msg.textContent = `t = ${s.t}: la CPU está libre. ¿Quién entra?`;
+      ready.replaceChildren(...s.ready.map((id, n) => h('button', { class: 'btn ch-opt', style: { '--pc': color(id) }, onclick: () => void choose(id) },
+        h('span', { class: 'kbd' }, String(n + 1)), h('b', null, id), h('small', null, ` le falta ${left[id]}`))));
+      busy = false;
+    };
+    const choose = async (id: string) => {
+      if (busy || k >= plan.steps.length) return;
+      busy = true;
+      const s = plan.steps[k], good = id === s.pick;
+      if (!good) mistakes++;
+      audio.play(good ? 'good' : 'bad');
+      msg.textContent = good ? `Entra ${s.pick}.` : `No: con ${ALGO_NAME[d.algo]} entra ${s.pick}.`;
+      ready.replaceChildren();
+      run(s);
+      k++;
+      await wait(good ? 500 : 1300);
+      void ask();
+    };
+    const finish = async () => {
+      sh.setKeys(null);
+      const decisions = plan.steps.filter((s) => s.ready.length > 1).length;
+      const ok = mistakes === 0 || (decisions >= 4 && mistakes <= 1);
+      recordChallenge(c, mistakes === 0);
+      msg.replaceChildren(h('div', { class: 'ch-verdict' }, mistakes === 0 ? '¡Planificación perfecta!' : ok ? 'Casi: un error, pero pasa' : `${mistakes} errores`),
+        h('div', null, `Espera promedio: ${Number(plan.avgWait.toFixed(2))} (${d.procs.map((p) => `${p.id} esperó ${plan.wait[p.id]}`).join(', ')})`),
+        h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => { const n = Number(e.key), s = plan.steps[k]; if (s && n >= 1 && n <= s.ready.length) void choose(s.ready[n - 1]); });
+    sh.body.replaceChildren(
+      h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, `${ALGO_NAME[d.algo]}${d.algo === 'rr' ? ` · quantum ${d.quantum}` : ''}`)),
+      h('div', { class: 'ch-prompt' }, c.prompt), table, gantt, msg, ready);
+    renderGantt();
+    void ask();
+  });
+}
+
+// ----- Entidad-relación -----
+
+async function entidadRelacion(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['er'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await erRound(sh, c, `Modelo ${i + 1} de ${list.length}`)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} modelos bien`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function erRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.er!;
+    const chosen: (Card | null)[] = d.rels.map(() => null);
+    let active = 0, checked = false;
+    const rows = h('div', { class: 'er-rels' }), foot = h('div'), result = h('div');
+    const ents = h('div', { class: 'er-ents' }, ...d.entities.map((e) => h('div', { class: 'er-ent' }, h('b', null, e.name),
+      ...e.attrs.map((a, i) => h('div', { class: i === 0 ? 'pk' : a.includes('(FK)') ? 'fk' : '' }, a)))));
+    const render = () => {
+      rows.replaceChildren(...d.rels.map((r, i) => {
+        const state = checked ? (chosen[i] === r.card ? 'good' : 'bad') : i === active ? 'now' : '';
+        return h('div', { class: `er-rel ${state}`, onclick: () => { if (!checked) { active = i; render(); } } },
+          h('span', { class: 'er-a' }, r.a), h('span', { class: 'er-verb' }, r.verb), h('span', { class: 'er-b' }, r.b),
+          h('span', { class: 'er-card' }, chosen[i] ?? '?'),
+          ...(i === active && !checked ? [h('div', { class: 'er-pick' }, ...CARDS.map((cd, n) => h('button', { class: `btn ch-opt ${chosen[i] === cd.id ? 'right' : ''}`, onclick: (ev: Event) => { ev.stopPropagation(); choose(cd.id); } },
+            h('span', { class: 'kbd' }, String(n + 1)), `${cd.id} · ${cd.name}`)))] : []),
+          ...(checked && chosen[i] !== r.card ? [h('div', { class: 'ch-solution' }, `Era ${r.card}. ${r.why ?? ''}`)] : []));
+      }));
+      foot.replaceChildren(...(!checked && chosen.every((x) => x) ? [h('button', { class: 'btn primary', onclick: () => void check() }, 'Comprobar')] : []));
+    };
+    const choose = (card: Card) => {
+      chosen[active] = card;
+      audio.play('click');
+      const next = chosen.findIndex((x) => !x);
+      active = next >= 0 ? next : active;
+      render();
+    };
+    const check = async () => {
+      checked = true;
+      sh.setKeys(null);
+      const wrong = d.rels.filter((r, i) => chosen[i] !== r.card).length;
+      const ok = wrong === 0 || (d.rels.length >= 4 && wrong <= 1);
+      recordChallenge(c, wrong === 0);
+      audio.play(ok ? 'good' : 'bad');
+      render();
+      result.replaceChildren(h('div', { class: 'ch-verdict' }, wrong === 0 ? '¡Modelo correcto!' : ok ? 'Casi: una mal, pero pasa' : `${wrong} relaciones mal`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => {
+      const n = Number(e.key);
+      if (!checked && n >= 1 && n <= CARDS.length) choose(CARDS[n - 1].id);
+      else if (!checked && e.key === 'Enter' && chosen.every((x) => x)) void check();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), ents, rows, result, foot);
+    render();
   });
 }

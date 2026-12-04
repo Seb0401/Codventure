@@ -1,6 +1,7 @@
 // Revisa que el contenido (src/data) esté bien armado: ids únicos, referencias que existen, mapas coherentes,
 // entidades sobre casillas caminables y guion que apunta a cosas reales. Uso: npm run validate
 import { checkDfa, checkDs } from '../src/game/estructuras';
+import { checkCpu, checkEr } from '../src/game/modelos';
 import { commandMatches } from '../src/game/terminal';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -295,6 +296,14 @@ for (const f of FIELDS) {
     if (r.kind === 'automata') {
       if (!r.dfa) err(`${w}: automata necesita dfa`);
       else for (const e of checkDfa(r.dfa)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'planificador') {
+      if (!r.cpu) err(`${w}: planificador necesita cpu`);
+      else for (const e of checkCpu(r.cpu)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'er') {
+      if (!r.er) err(`${w}: er necesita entidades y relaciones`);
+      else for (const e of checkEr(r.er)) err(`${w}: ${e}`);
     }
     if (r.kind === 'clase') {
       if (!r.uml || !r.code?.length || !r.blanks?.length) err(`${w}: clase necesita uml, code y blanks`);

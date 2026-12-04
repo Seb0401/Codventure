@@ -785,3 +785,28 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .dfa-clues span { font: 13px var(--font-mono, monospace); padding: 3px 8px; border-radius: 6px; }
 .dfa-clues .yes { background: rgba(62,200,138,0.2); }
 .dfa-clues .no { background: rgba(232,50,60,0.2); }
+
+/* Planificador de procesos */
+.cpu-procs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.cpu-procs span { font: 13px var(--font-mono, monospace); padding: 3px 8px; border-radius: 6px; border-left: 4px solid var(--pc); background: rgba(255,255,255,0.06); }
+.cpu-gantt { position: relative; height: 46px; margin: 10px 0 18px; border-radius: 8px; background: rgba(0,0,0,0.3); }
+.cpu-bar { position: absolute; top: 6px; height: 30px; border-radius: 5px; background: var(--pc); color: #111; font: 700 13px var(--font-mono, monospace); display: flex; align-items: center; justify-content: center; overflow: hidden; border-right: 2px solid rgba(0,0,0,0.35); animation: ds-in 0.3s; }
+.cpu-axis { position: absolute; left: 0; right: 0; bottom: -16px; display: flex; justify-content: space-between; font-size: 11px; opacity: 0.6; }
+.cpu-ready .ch-opt { border-left: 5px solid var(--pc); }
+/* Entidad-relación */
+.er-ents { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0; }
+.er-ent { min-width: 120px; border-radius: 8px; background: #fbf6ea; color: #2a241c; font: 13px var(--font-mono, monospace); overflow: hidden; }
+.er-ent b { display: block; padding: 5px 8px; background: #3a3228; color: #fbf6ea; text-align: center; }
+.er-ent div { padding: 2px 8px; }
+.er-ent .pk { text-decoration: underline; font-weight: 700; }
+.er-ent .fk { font-style: italic; color: #6a5a48; }
+.er-rels { display: flex; flex-direction: column; gap: 6px; }
+.er-rel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 2px solid transparent; cursor: pointer; }
+.er-rel.now { border-color: var(--c); }
+.er-rel.good { border-color: #3ec88a; }
+.er-rel.bad { border-color: #e8323c; }
+.er-a, .er-b { font-weight: 700; }
+.er-verb { font-style: italic; opacity: 0.8; }
+.er-verb::before { content: '◇ '; }
+.er-card { margin-left: auto; font: 700 15px var(--font-mono, monospace); padding: 2px 10px; border-radius: 6px; background: rgba(0,0,0,0.3); }
+.er-pick { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
