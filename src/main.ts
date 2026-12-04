@@ -8,7 +8,8 @@ import { discoverHooks, game, newSave } from './game/state';
 import { celebrityById, conceptById, getField, getMap, itemById, landmarkById, unitById } from './data/registry';
 import { showDialogue } from './ui/dialog';
 import { clearUi, h, toast } from './ui/dom';
-import { minigamePicker, newGameScreen, openMenu, titleScreen } from './ui/screens';
+import { newGameScreen, openMenu, titleScreen } from './ui/screens';
+import { bossPicker, mapPicker, minigamePicker, setupBossTest } from './ui/pruebas';
 import { careerById } from './data/carreras';
 import { openEncyclopedia } from './ui/encyclopedia';
 
@@ -75,10 +76,18 @@ async function toTitle() {
   const spin = engine.add((dt, t) => { engine.rig.yawGoal += dt * 0.08; bg.update(t); });
   let choice = await titleScreen();
   // Pruebas: se abren como página aparte (con un botón para volver al título)
-  while (choice === 'galeria' || choice === 'minijuegos') {
+  while (choice !== 'nueva' && choice !== 'continuar') {
     if (choice === 'galeria') { location.search = '?galeria'; return; }
-    const p = await minigamePicker();
-    if (p) { location.search = `?minijuego=${p.tipo}&campo=${p.campo}${p.corto ? '&corto' : ''}`; return; }
+    if (choice === 'minijuegos') {
+      const p = await minigamePicker();
+      if (p) { location.search = `?minijuego=${p.tipo}&campo=${p.campo}${p.corto ? '&corto' : ''}`; return; }
+    } else if (choice === 'mapas') {
+      const p = await mapPicker();
+      if (p) { location.search = `?prueba=${p.zona}&campo=${p.campo}`; return; }
+    } else {
+      const p = await bossPicker();
+      if (p) { location.search = `?jefe=${p.jefe}&nivel=${p.nivel}`; return; }
+    }
     choice = await titleScreen();
   }
   if (choice === 'nueva') {
@@ -114,7 +123,13 @@ const mj = qs.get('minijuego');
 // Botón para volver al título desde las pruebas
 const backToTitle = () => document.body.append(h('button', { class: 'btn small test-back', onclick: () => { location.search = ''; } }, '← Menú'));
 if (qs.has('galeria')) void import('./gallery').then((m) => m.openGallery(engine));
-else if (qs.has('prueba')) {
+else if (qs.has('jefe')) {
+  // ?jefe=profe_ping&nivel=7 — pelea de prueba en una arena (no se guarda)
+  setupBossTest(qs.get('jefe')!, Number(qs.get('nivel') ?? 5));
+  engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
+  backToTitle();
+  void startWorld();
+} else if (qs.has('prueba')) {
   // ?prueba=zona&hora=noche&flags=clase_1,pc_vieja&en=x,z — partida temporal para probar (no se guarda)
   game.noSave = true;
   game.s = newSave('Prueba');
@@ -128,6 +143,7 @@ else if (qs.has('prueba')) {
   if (en?.length === 2) game.s.pos = [en[0], en[1]];
   else game.s.pos = [...getMap(game.s.field, game.s.zone).spawn];
   engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
+  backToTitle();
   void startWorld();
 } else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas') {
   if (qs.has('campo')) game.s.field = qs.get('campo')!;

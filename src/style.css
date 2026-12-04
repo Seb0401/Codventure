@@ -843,3 +843,7 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .mg-picker-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; margin-bottom: 14px; }
 .mg-picker-field { font: inherit; padding: 6px 8px; border-radius: 8px; }
 .test-back { position: fixed; left: 12px; bottom: 12px; z-index: 1000; }
+.test-search { font: inherit; width: min(560px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 8px; margin: 10px 0; }
+.test-list { display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100vw - 32px)); max-height: 52vh; overflow-y: auto; margin-bottom: 12px; }
+.test-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; }
+.test-item small { font-size: 11px; }
