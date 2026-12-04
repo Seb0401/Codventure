@@ -43,6 +43,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 ## Etapa 3b: La ULS primero (primer día) y modelos
 - [x] Galería de modelos (`?galeria`): personajes, monstruos, jefes, objetos y escenario
 - [x] Galería con formas y fases de cada personaje, miniaturas, filtros y teclado; célebres rediseñados con peinados y ropa de época
+- [x] Simulación con semilla fija (`npm run simulate -- 60 <semilla>`): mismo código, mismo resultado
 - [x] Estilo vóxel con contorno negro (personajes, monstruos, objetos y props)
 - [ ] Rediseñar los modelos que se marquen al revisar la galería (hechos: Bug de sintaxis como escarabajo, guanaco del Revoltijo Mayor, cabeza del Bucle Infinito; objetos en la mano de profes y compañeros)
 - [x] Elegir carrera al empezar (carreras = razas; solo Software con contenido)

@@ -172,10 +172,10 @@ export const CELEBS2: CelebSpec[] = [
       atk('arte', { id: 'quinta', name: 'Quinta sinfonía', description: 'Ta-ta-ta-TAAN: tres notas y una fuerte.', shape: 'single', range: 5, power: 3, hits: 3, fx: 'bolt', color: '#c23c3a' }),
       atk('arte', { id: 'tempestad', name: 'La tempestad', description: 'Un acorde que sacude alrededor.', shape: 'around', area: 1.4, power: 6, fx: 'aura', color: '#8a8aff' }),
     ],
-    special: { name: 'Quinta sinfonía', shout: '¡TA-TA-TA-TAAAN!', color: '#c23c3a', every: 9, steps: [{ kind: 'ring', count: 6, power: 4, waves: 3, gap: 0.25, spin: 0 }, { kind: 'ring', at: 1.2, count: 12, power: 5, speed: 5 }] },
+    special: { name: 'Quinta sinfonía', shout: '¡TA-TA-TA-TAAAN!', color: '#c23c3a', every: 10.5, steps: [{ kind: 'ring', count: 6, power: 4, waves: 3, gap: 0.25, spin: 0 }, { kind: 'ring', at: 1.2, count: 10, power: 4, speed: 5 }] },
     phases: [{ atHp: 0.5, name: 'Novena sinfonía', text: 'Ya no oye nada: dirige un coro que solo él escucha.', arena: dark('#ffd23d'),
-      model: { aura: '#ffd23d', hair: { style: 'messy', color: '#e8e4dc' } }, haste: 1.15,
-      special: { name: 'Oda a la alegría', shout: '¡Abrazaos, millones!', color: '#ffd23d', every: 9, steps: [{ kind: 'zones', pattern: 'espiral', power: 6 }, { kind: 'ring', at: 1.3, count: 10, power: 4, waves: 2, gap: 0.6, spin: 0.31 }] } }],
+      model: { aura: '#ffd23d', hair: { style: 'wild', color: '#e8e4dc' } },
+      special: { name: 'Oda a la alegría', shout: '¡Abrazaos, millones!', color: '#ffd23d', every: 11, steps: [{ kind: 'zones', pattern: 'espiral', power: 6 }, { kind: 'ring', at: 1.3, count: 10, power: 4, waves: 2, gap: 0.6, spin: 0.31 }] } }],
   },
   {
     id: 'vangogh', name: 'Vincent van Gogh', title: 'El de la noche estrellada', years: '1853-1890', area: 'arte', role: 'atacante', rarity: 'legendario',

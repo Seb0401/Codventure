@@ -2,14 +2,22 @@
 // gana, cuánto tarda y con cuánta vida queda. El bot se acerca, ataca en combo, juega las cartas de su mano, esquiva
 // los avisos y resuelve los QTE con cierta probabilidad (`skill`): así se ve cómo le va a alguien que recién empieza
 // y a alguien hábil.
-// Uso: npm run simulate [-- veces]
+// Uso: npm run simulate [-- veces [semilla]]
 import { FIELDS } from '../src/data/registry';
 import { Sim, type Intent } from '../src/action/sim';
 import { statsAt } from '../src/game/state';
 import type { EntityDef, MapDef } from '../src/data/types';
 import { tileInfo } from '../src/world/map';
+import { seedRng } from '../src/game/rng';
 
 const RUNS = Number(process.argv[2]) || 60;
+// Semilla fija: el mismo código da el mismo resultado (sin ella, un caso al borde del rango sale bien o mal al azar).
+// Otra semilla: npm run simulate -- 60 <semilla>
+{
+  let a = Number(process.argv[3]) || 20261203;
+  seedRng(a * 7 + 1);
+  Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 const DT = 1 / 30;
 const MAX_TIME = 180;
 
