@@ -10,6 +10,8 @@
 //    Esfinge revuelta (león con cabeza humana y alas, con signos de pregunta que giran).
 //  - Bagdad: Ábaco sin fin (sus cuentas corren sin parar), Número romano (bloque tallado, pesado) y la Noria revuelta
 //    (jefa: una noria del Tigris que gira sin condición de salida).
+//  - Ciencia, Woolsthorpe 1666: Manzana que flota (una manzana enojada con su lunita en órbita; en grande, la forma
+//    del eco de Newton) y Prisma revuelto (un prisma de vidrio que abre un abanico de colores mal ordenado).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -531,9 +533,82 @@ function noria(spec: ModelSpec) {
   spin.position.set(0, 26 * S, 0);
   return { body, spin, height: 3 };
 }
+// ----- Ciencia: Woolsthorpe, 1666 (la gravedad y la luz) -----
+
+/**
+ * Manzana que flota: una manzana con un mordisco, tallo, hoja y cara enojada, con un gusano que se asoma. Una lunita
+ * gira a su alrededor: lo que cae y lo que orbita es la misma fuerza. En grande es la forma del eco de Newton.
+ */
+function manzana(spec: ModelSpec) {
+  const v = new Vox();
+  const red = spec.body || '#d83a2a', dark = new THREE.Color(red).offsetHSL(0, 0, -0.12).getHexString(), skin = spec.skin || '#f0e0b0';
+  const R = 8, cy = 9;
+  for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) for (let z = -R; z <= R; z++) {
+    // Algo achatada y con el hoyuelo de arriba
+    const d = Math.hypot(x, (y) * 1.12, z);
+    if (d > R) continue;
+    if (y > R * 0.72 && Math.hypot(x, z) < 2.5) continue;
+    // El mordisco, de lado
+    if (Math.hypot(x - 7, y - 1, z - 3) < 3.6) { if (Math.hypot(x - 7, y - 1, z - 3) > 2.6) v.set(x, y + cy, z, skin); continue; }
+    v.set(x, y + cy, z, (x + y * 3 + z * 7) % 9 === 0 ? `#${dark}` : red);
+  }
+  // Tallo y hoja
+  v.box(0, cy + 7, 0, 1, 4, 1, '#5a3a1a');
+  for (let k = 0; k < 4; k++) v.box(1 + k, cy + 9 + (k > 1 ? 1 : 0), 0, 1, 1, 2, '#4aa83a');
+  // Cara: ojos enojados y boca torcida
+  for (const s of [-1, 1]) {
+    v.box(s * 3 - (s > 0 ? 1 : 0), cy + 2, R - 1, 2, 2, 1, '#ffffff');
+    v.set(s * 3 - (s > 0 ? 0 : 0), cy + 2, R, spec.eyes ?? '#1a1a1a');
+    v.box(s * 3 - (s > 0 ? 1 : 0), cy + 4, R - 1, 2, 1, 1, '#4a1010');
+  }
+  v.box(-2, cy - 2, R - 1, 4, 1, 1, '#4a1010'); v.set(2, cy - 1, R - 1, '#4a1010');
+  // El gusano que se asoma por un agujerito
+  v.box(-6, cy + 3, 4, 2, 1, 2, '#e8c0a0'); v.box(-7, cy + 4, 5, 2, 2, 2, '#f0c8a8'); v.set(-7, cy + 5, 7, '#1a1a1a');
+  // Piecitos
+  for (const s of [-1, 1]) v.box(s * 3 - 1, 0, 0, 2, 2, 3, '#5a3a1a');
+  const body = v.mesh(S, [0, 0, 0]);
+  // La lunita en órbita
+  const g = new Vox();
+  g.box(12, 0, 0, 3, 3, 3, '#e8e4dc', true); g.set(13, 1, 3, '#b8b4ac');
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; if (k % 2) g.set(Math.round(Math.cos(a) * 13), 1, Math.round(Math.sin(a) * 13), '#8a7aff', true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, cy * S, 0);
+  return { body, spin, height: 1.1 };
+}
+
+/**
+ * Prisma revuelto: un prisma triangular de vidrio sobre dos patas. Debería abrir la luz blanca en sus siete colores,
+ * en orden; la Entropía se los desordenó, y el abanico de colores gira encima.
+ */
+function prisma(spec: ModelSpec) {
+  const v = new Vox();
+  const glass = spec.body || '#cfe8f5', edge = spec.accent ?? '#8ab0c8';
+  // Triángulo de frente (x, y), con profundidad z
+  for (let y = 0; y <= 16; y++) {
+    const half = Math.floor((16 - y) / 2);
+    for (let x = -half; x <= half; x++) for (let z = -4; z <= 4; z++) {
+      const border = Math.abs(x) === half || y === 0 || Math.abs(z) === 4;
+      if (!border && Math.abs(z) < 4) continue;
+      v.set(x, y + 4, z, border ? edge : glass);
+    }
+  }
+  // Ojos (dentro del vidrio, se ven por las caras)
+  for (const s of [-1, 1]) v.box(s * 2 - (s > 0 ? 1 : 0), 10, 4, 2, 2, 1, spec.eyes ?? '#ffffff', true);
+  v.box(-1, 7, 4, 3, 1, 1, '#3a4a5a');
+  for (const s of [-1, 1]) v.box(s * 4 - 1, 0, -1, 2, 4, 2, '#5a6a7a');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Abanico de colores, desordenado
+  const g = new Vox();
+  const cols = ['#e8323c', '#3a5aff', '#ffd23d', '#8a3aff', '#3ec84a', '#ff8a1a', '#3ac8e8'];
+  cols.forEach((c, i) => { const a = (i / cols.length) * Math.PI * 2; for (let r = 4; r < 9; r++) g.set(Math.round(Math.cos(a) * r), 0, Math.round(Math.sin(a) * r), c, true); });
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 24 * S, 0);
+  return { body, spin, height: 1.3 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

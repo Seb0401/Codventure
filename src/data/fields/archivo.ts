@@ -184,6 +184,12 @@ const vestibulo: MapDef = {
           { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar: eso ya lo viste en tu clase. Toma: otro concepto, la Secuencia. Pasos en orden, uno tras otro. Aquí lo llaman «Paso a Paso a Paso».' },
           { who: 'custodia', text: 'Empieza por el patio del este. Y cuando quieras practicar, la terminal de aquí al lado te espera.' },
         ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { flag: 'u_cartas' }] },
+        { if: { all: [{ flag: 'escena_bagdad' }, { notFlag: 'custodia_ciencia' }] }, lines: [
+          { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Las primeras ideas ya se sostienen solas.' },
+          { who: 'custodia', text: 'Pero la Entropía cambió de presa: ahora va por las leyes de la naturaleza. Si se tuercen, nada de lo que se mide tiene sentido.' },
+          { who: 'custodia', text: 'Inglaterra, 1666. Un joven llamado Isaac Newton mira caer una manzana en la granja de su madre… y las manzanas ya no caen. Abrí una luz azul en el atrio. Ve.' },
+        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrió una luz hacia Woolsthorpe, 1666' }] },
+        { if: { all: [{ flag: 'custodia_ciencia' }, { notFlag: 'newton_libre' }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666. Newton te espera junto a su huerto.' }], actions: [{ heal: true }] },
         { if: { flag: 'escena_bagdad' }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Con eso ya se puede escribir una receta que cualquiera siga… o una máquina.' },
           { who: 'custodia', text: 'La Entropía habló de engranajes, vapor y niebla. Eso es Londres, en 1843. Esa luz todavía no se abre.' },
@@ -261,6 +267,10 @@ const vestibulo: MapDef = {
     {
       kind: 'exit', id: 'portal_grecia', x: 9, z: 11, field: 'prologo', zone: 'liceo', to: [5, 25], label: 'Luz hacia Grecia',
       if: { flag: 'custodia_grecia' },
+    },
+    {
+      kind: 'exit', id: 'portal_ciencia', x: 9, z: 7, field: 'ciencia', zone: 'woolsthorpe', to: [3, 25], label: 'Luz hacia Woolsthorpe, 1666',
+      if: { flag: 'custodia_ciencia' },
     },
     {
       kind: 'exit', id: 'puerta_bucle', x: 7, z: 28, zone: 'arena_bucle', to: [10, 17], label: 'Puerta del Bucle',

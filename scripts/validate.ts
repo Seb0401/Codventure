@@ -2,6 +2,7 @@
 // entidades sobre casillas caminables y guion que apunta a cosas reales. Uso: npm run validate
 import { checkDfa, checkDs } from '../src/game/estructuras';
 import { checkCpu, checkEr, checkCapas } from '../src/game/modelos';
+import { checkTray } from '../src/game/fisica';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
 import { execFileSync } from 'node:child_process';
@@ -305,6 +306,10 @@ for (const f of FIELDS) {
     if (r.kind === 'sql') {
       if (!r.sql) err(`${w}: sql necesita tablas, consulta y huecos`);
       else for (const e of checkSql(r.sql)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'trayectoria') {
+      if (!r.tray) err(`${w}: trayectoria necesita tray`);
+      else for (const e of checkTray(r.tray)) err(`${w}: ${e}`);
     }
     if (r.kind === 'capas') {
       if (!r.capas) err(`${w}: capas necesita capas y piezas`);

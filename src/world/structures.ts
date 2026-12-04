@@ -385,6 +385,69 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * Casa de granja de piedra (Woolsthorpe, siglo XVII): dos pisos de piedra caliza, techo de pizarra a dos aguas
+   * (la cumbrera corre de este a oeste), chimeneas en los extremos, ventanas de cuarterones y la puerta al sur.
+   */
+  granja: (s) => {
+    const W = s.w ?? 9, D = s.d ?? 5, H = 3.6;
+    const b = new Blocks();
+    const STONE = ['#c8b898', '#bcac8c', '#d0c0a0'], SLATE = '#4a4a52', FRAME = '#e8e0d0';
+    for (let y = 0; y < H; y += 0.45) b.add(0, y, 0, W, 0.45, D, STONE[Math.floor(y / 0.45) % 3]);
+    // Cornisa entre pisos
+    b.add(-0.08, 1.75, -0.08, W + 0.16, 0.15, D + 0.16, shadeC(STONE[0], -0.08));
+    // Techo a dos aguas: capas que se angostan hacia la cumbrera
+    const steps = 6;
+    for (let k = 0; k < steps; k++) {
+      const inset = (D / 2 / steps) * k;
+      b.add(-0.25, H + k * 0.35, inset - 0.25, W + 0.5, 0.35, D - inset * 2 + 0.5, k % 2 ? SLATE : shadeC(SLATE, 0.05));
+    }
+    // Hastiales de piedra en los extremos (triángulos escalonados) y chimeneas
+    for (const x of [0, W - 0.5]) {
+      for (let k = 0; k < steps; k++) { const inset = (D / 2 / steps) * k; b.add(x, H + k * 0.35, inset, 0.5, 0.35, D - inset * 2, STONE[k % 3]); }
+      b.add(x - 0.1, H, D / 2 - 0.45, 0.7, steps * 0.35 + 0.9, 0.9, STONE[1]);
+      b.add(x - 0.15, H + steps * 0.35 + 0.9, D / 2 - 0.5, 0.8, 0.15, 1, shadeC(STONE[1], -0.1));
+    }
+    // Ventanas (dos filas) con marco claro y cuarterones
+    for (const y of [0.6, 2.3]) for (let x = 0.9; x < W - 1; x += 1.7) {
+      if (y < 1 && Math.abs(x + 0.4 - W / 2) < 0.9) continue;
+      b.add(x - 0.08, y - 0.08, D - 0.02, 0.96, 1.06, 0.06, FRAME, { noLine: true });
+      b.add(x, y, D + 0.02, 0.8, 0.9, 0.05, GLASS, { noLine: true });
+      b.add(x + 0.37, y, D + 0.05, 0.06, 0.9, 0.04, FRAME, { noLine: true });
+      b.add(x, y + 0.42, D + 0.05, 0.8, 0.06, 0.04, FRAME, { noLine: true });
+    }
+    // Puerta de madera al centro, con dintel de piedra
+    b.add(W / 2 - 0.55, 0, D - 0.02, 1.1, 1.7, 0.08, WOOD_D);
+    b.add(W / 2 - 0.7, 1.7, D - 0.05, 1.4, 0.2, 0.12, shadeC(STONE[0], -0.1));
+    b.add(W / 2 + 0.3, 0.8, D + 0.06, 0.1, 0.1, 0.06, GOLD, { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Granero de tablas oscuras con techo a dos aguas y un portón grande al sur (con heno asomando). */
+  granero: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4, H = 2.6;
+    const b = new Blocks();
+    const PLANK = ['#7a4a30', '#6a3e28', '#84523a'];
+    for (let x = 0; x < W; x += 0.5) b.add(x, 0, 0, 0.5, H, D, PLANK[Math.round(x * 2) % 3]);
+    const steps = 5;
+    for (let k = 0; k < steps; k++) {
+      const inset = (D / 2 / steps) * k;
+      b.add(-0.2, H + k * 0.3, inset - 0.2, W + 0.4, 0.3, D - inset * 2 + 0.4, k % 2 ? '#5a4a3a' : '#66544a');
+      for (const x of [0, W - 0.4]) b.add(x, H + k * 0.3, inset, 0.4, 0.3, D - inset * 2, PLANK[k % 3]);
+    }
+    // Portón con la cruz de refuerzo
+    const dx = W / 2 - 1;
+    b.add(dx, 0, D - 0.02, 2, 2, 0.08, '#4a2e1c');
+    b.add(dx, 0.95, D + 0.05, 2, 0.12, 0.05, '#c8b898', { noLine: true });
+    for (let k = 0; k < 8; k++) b.add(dx + k * 0.25, k * 0.25, D + 0.06, 0.25, 0.12, 0.04, '#c8b898', { noLine: true });
+    // Ventanuco del pajar con heno
+    b.add(W / 2 - 0.4, H - 0.1, D - 0.02, 0.8, 0.6, 0.08, '#2a1a10');
+    b.add(W / 2 - 0.35, H - 0.1, D + 0.02, 0.7, 0.25, 0.12, '#e8c870', { noLine: true });
+    // Fardos de heno al costado
+    for (const [x, y] of [[W + 0.1, 0], [W + 0.1, 0.5], [W + 0.6, 0]] as const) b.add(x, y, D - 1.2, 0.5, 0.5, 0.9, '#d8b860');
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

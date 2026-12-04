@@ -1,0 +1,24 @@
+// Ciencia: el primer campo cultural (modo Historia). Viajes a las épocas en que nacieron las grandes ideas de la
+// ciencia (Newton en 1666, Curie en 1898, Darwin en 1835…), una época por archivo; aquí se juntan. Se entra por una
+// luz del Archivo que se abre después del prólogo. Cada época: un mapa, su célebre que enseña, retos, un minijuego
+// propio y el eco del célebre como jefe, que se transforma en el monstruo de su concepto. Al vencerlo, queda libre.
+import type { FieldDef } from '../../types';
+import { NEWTON } from './newton';
+
+const EPOCAS = [NEWTON];
+
+export const CIENCIA: FieldDef = {
+  id: 'ciencia', name: 'Ciencia', subtitle: 'Las leyes de la naturaleza, donde nacieron', color: '#4a9ad8',
+  ui: { accent: '#4a9ad8', accent2: '#c8e4f8', font: 'Lora' },
+  energyName: 'Curiosidad', coinName: 'Monedas',
+  units: EPOCAS.flatMap((s) => s.units),
+  abilities: EPOCAS.flatMap((s) => s.abilities),
+  items: EPOCAS.flatMap((s) => s.items),
+  maps: EPOCAS.flatMap((s) => s.maps),
+  concepts: EPOCAS.flatMap((s) => s.concepts),
+  challenges: EPOCAS.flatMap((s) => s.challenges),
+  celebrities: EPOCAS.flatMap((s) => s.celebrities),
+  landmarks: EPOCAS.flatMap((s) => s.landmarks),
+  quests: EPOCAS.flatMap((s) => s.quests),
+  topics: [{ id: 'newton', name: 'Newton, 1666' }],
+};

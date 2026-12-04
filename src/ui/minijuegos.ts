@@ -13,10 +13,11 @@ import { commandMatches } from '../game/terminal';
 import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
+import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -28,6 +29,7 @@ const RULES = {
   planificador: 'Llegan procesos. Cada vez que la CPU queda libre, elige (o toca 1-9) el proceso que pondría el algoritmo. Se arma el diagrama de Gantt.',
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
+  trayectoria: 'Elige el ángulo (← →) y la fuerza (↑ ↓) y lanza con Enter. La manzana tiene que caer en la canasta: tienes cuatro intentos por tiro (dos en plena pelea), y cada intento deja su estela.',
   capas: 'Llegan piezas una por una. Mándalas a su capa o a su grupo tocándolo (o con 1-7). Lee bien cada pieza: algunas se parecen.',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
@@ -43,7 +45,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1005,3 +1007,102 @@ function capasRound(sh: Shell, c: ChallengeDef, label: string, short?: boolean):
     render();
   });
 }
+
+// ----- Trayectoria (Ciencia, física): ángulo y fuerza para que la manzana caiga en la canasta -----
+
+async function trayectoria(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['trayectoria'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await trayRound(sh, c, `Tiro ${i + 1} de ${list.length}`, opts.short ? 2 : 4)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} tiros en la canasta`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function trayRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.tray!;
+    const { angles, speeds } = trayOptions(d);
+    let ai = Math.floor(angles.length / 2), si = Math.floor(speeds.length / 3), left = tries, busy = false;
+    const trails: Shot[] = [];
+    // Escala: lo que entra en el dibujo (un poco más allá de la canasta y lo bastante alto)
+    const W = 640, H = 300, maxX = Math.max(d.target + 4, 10), maxY = Math.max(maxX * 0.45, (d.wall?.h ?? 0) + 2, (d.height ?? 0) + 3);
+    const px = (x: number) => 30 + (x / maxX) * (W - 50), py = (y: number) => H - 30 - (y / maxY) * (H - 50);
+    const cv = h('canvas', { class: 'tray-canvas', width: W, height: H }) as HTMLCanvasElement;
+    const ctx = cv.getContext('2d')!;
+    const read = h('div', { class: 'tray-read' }), msg = h('div', { class: 'ds-msg' });
+    const draw = (flight?: [number, number][]) => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = d.g < 3 ? '#1a1a2a' : '#cfe6f5'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = d.g < 3 ? '#8a8a94' : '#7aa850'; ctx.fillRect(0, py(0), W, H - py(0));
+      // Marcas cada 2 m
+      ctx.fillStyle = d.g < 3 ? '#d8d8e0' : '#2a3a1a'; ctx.font = '11px sans-serif';
+      for (let m = 0; m <= maxX; m += 2) { ctx.fillRect(px(m), py(0), 1, 5); ctx.fillText(`${m}`, px(m) - 3, py(0) + 17); }
+      // Plataforma de lanzamiento
+      if (d.height) { ctx.fillStyle = '#8a6a4a'; ctx.fillRect(px(0) - 14, py(d.height), 28, py(0) - py(d.height)); }
+      // Muro
+      if (d.wall) { ctx.fillStyle = '#6a5a4a'; ctx.fillRect(px(d.wall.x) - 5, py(d.wall.h), 10, py(0) - py(d.wall.h)); }
+      // Canasta
+      const half = (d.basket ?? 1.2) / 2;
+      ctx.fillStyle = '#a8783a'; ctx.fillRect(px(d.target - half), py(0) - 14, px(d.target + half) - px(d.target - half), 14);
+      ctx.fillStyle = '#c8985a'; ctx.fillRect(px(d.target - half), py(0) - 16, px(d.target + half) - px(d.target - half), 3);
+      // Estelas de los intentos anteriores
+      ctx.setLineDash([4, 5]); ctx.lineWidth = 2;
+      trails.forEach((t, i) => { ctx.strokeStyle = i === trails.length - 1 ? '#e8323c' : '#9a8a8a'; ctx.beginPath(); t.path.forEach(([x, y], k) => (k ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y)))); ctx.stroke(); });
+      ctx.setLineDash([]);
+      // Flecha de la dirección elegida
+      const a = (angles[ai] * Math.PI) / 180, len = 20 + speeds[si] * 2.2, x0 = px(0), y0 = py(d.height ?? 0);
+      ctx.strokeStyle = '#3a5aa8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a) * len, y0 - Math.sin(a) * len); ctx.stroke();
+      // La manzana (volando o lista)
+      const [mx, my] = flight?.[flight.length - 1] ?? [0, d.height ?? 0];
+      ctx.fillStyle = '#d83a2a'; ctx.beginPath(); ctx.arc(px(mx), py(my) - 6, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3a8a2a'; ctx.fillRect(px(mx) - 1, py(my) - 15, 3, 4);
+      read.replaceChildren(
+        h('span', null, 'Ángulo ', h('b', null, `${angles[ai]}°`), angles.length === 1 ? ' (fijo)' : ''),
+        h('span', null, 'Fuerza ', h('b', null, `${speeds[si]} m/s`), speeds.length === 1 ? ' (fija)' : ''),
+        h('span', null, `Gravedad: ${String(d.g).replace('.', ',')} m/s² (${d.where})`),
+        h('span', null, `Intentos: ${left}`));
+    };
+    const fire = async () => {
+      if (busy || left <= 0) return;
+      busy = true; left--;
+      const shot = shoot(d, angles[ai], speeds[si]);
+      // Animación: el camino en unos 0,9 s
+      const n = shot.path.length;
+      for (let k = 1; k <= 24; k++) { draw(shot.path.slice(0, Math.max(1, Math.round((k / 24) * n)))); await wait(35); }
+      trails.push(shot);
+      draw(shot.path);
+      audio.play(shot.hit ? 'good' : 'bad');
+      const m = Math.abs(shot.off).toFixed(1).replace('.', ',');
+      msg.replaceChildren(h('b', null, shot.hit ? '¡En la canasta!' : shot.blocked ? 'Chocó con el muro.' : shot.off < 0 ? `Le faltaron ${m} m.` : `Se pasó ${m} m.`),
+        shot.hit || left === 0 ? '' : ` Te quedan ${left} intento${left === 1 ? '' : 's'}.`);
+      busy = false;
+      if (shot.hit || left === 0) {
+        sh.setKeys(null);
+        recordChallenge(c, shot.hit && left === tries - 1);
+        msg.append(h('div', { class: 'ch-explain' }, c.explain));
+        await sh.button('Seguir');
+        res(shot.hit);
+      }
+    };
+    const move = (da: number, ds: number) => {
+      if (busy) return;
+      ai = Math.max(0, Math.min(angles.length - 1, ai + da));
+      si = Math.max(0, Math.min(speeds.length - 1, si + ds));
+      draw(trails[trails.length - 1]?.path);
+    };
+    sh.setKeys((e) => {
+      const k: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] };
+      if (k[e.key]) { e.preventDefault(); move(...k[e.key]); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void fire(); }
+    });
+    const ctl = (lbl: string, fn: () => void, off: boolean) => h('button', { class: 'btn small', disabled: off, onclick: fn }, lbl);
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), cv, read,
+      h('div', { class: 'tray-ctl' },
+        ctl(`− ${ANGLES.step}°`, () => move(-1, 0), angles.length === 1), ctl(`+ ${ANGLES.step}°`, () => move(1, 0), angles.length === 1),
+        ctl(`− ${SPEEDS.step} m/s`, () => move(0, -1), speeds.length === 1), ctl(`+ ${SPEEDS.step} m/s`, () => move(0, 1), speeds.length === 1),
+        h('button', { class: 'btn primary', onclick: () => void fire() }, '¡Lanzar!')),
+      msg);
+    draw();
+  });
+}
+
