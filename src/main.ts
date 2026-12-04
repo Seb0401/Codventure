@@ -7,8 +7,8 @@ import { Adventure } from './action/adventure';
 import { discoverHooks, game, newSave } from './game/state';
 import { celebrityById, conceptById, getField, getMap, itemById, landmarkById, unitById } from './data/registry';
 import { showDialogue } from './ui/dialog';
-import { clearUi, toast } from './ui/dom';
-import { newGameScreen, openMenu, titleScreen } from './ui/screens';
+import { clearUi, h, toast } from './ui/dom';
+import { minigamePicker, newGameScreen, openMenu, titleScreen } from './ui/screens';
 import { careerById } from './data/carreras';
 import { openEncyclopedia } from './ui/encyclopedia';
 
@@ -73,7 +73,14 @@ async function toTitle() {
   engine.rig.focus(30, 36, true);
   engine.rig.distGoal = 30;
   const spin = engine.add((dt, t) => { engine.rig.yawGoal += dt * 0.08; bg.update(t); });
-  const choice = await titleScreen();
+  let choice = await titleScreen();
+  // Pruebas: se abren como página aparte (con un botón para volver al título)
+  while (choice === 'galeria' || choice === 'minijuegos') {
+    if (choice === 'galeria') { location.search = '?galeria'; return; }
+    const p = await minigamePicker();
+    if (p) { location.search = `?minijuego=${p.tipo}&campo=${p.campo}${p.corto ? '&corto' : ''}`; return; }
+    choice = await titleScreen();
+  }
   if (choice === 'nueva') {
     const { name, career } = await newGameScreen();
     game.wipe();
@@ -104,6 +111,8 @@ window.addEventListener('beforeunload', () => { if (adventure) { adventure.saveM
 // ?minijuego=duelo|reparar|pesca|terminal|vista|clase|estructura|automata|planificador|er|sql|capas (&rival=excel&corto&campo=git) prueba un minijuego suelto
 const qs = new URLSearchParams(location.search);
 const mj = qs.get('minijuego');
+// Botón para volver al título desde las pruebas
+const backToTitle = () => document.body.append(h('button', { class: 'btn small test-back', onclick: () => { location.search = ''; } }, '← Menú'));
 if (qs.has('galeria')) void import('./gallery').then((m) => m.openGallery(engine));
 else if (qs.has('prueba')) {
   // ?prueba=zona&hora=noche&flags=clase_1,pc_vieja&en=x,z — partida temporal para probar (no se guarda)
@@ -124,6 +133,7 @@ else if (qs.has('prueba')) {
   if (qs.has('campo')) game.s.field = qs.get('campo')!;
   // &demo: aprieta Enter en la portada (para capturas sin manos)
   if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);
+  backToTitle();
   void import('./ui/minijuegos').then(async (m) => {
     for (;;) await m.playMinigame({ tipo: mj, rival: qs.get('rival') ?? undefined, skill: Number(qs.get('skill') ?? 0.5) }, { short: qs.has('corto') });
   });

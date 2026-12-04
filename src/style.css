@@ -835,3 +835,11 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .capas-layer.bad { border-color: #e8323c; border-left-color: var(--lc); }
 .capas-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
 .capas-chips span { font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--lc); color: #111; animation: ds-in 0.3s; }
+
+/* Pruebas desde el título (etapa de pruebas): galería y minijuegos */
+.title-tests { display: flex; gap: 8px; margin-top: 6px; }
+.title-tests .btn { flex: 1; }
+.mg-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; width: min(760px, calc(100vw - 32px)); margin: 14px 0; }
+.mg-picker-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; margin-bottom: 14px; }
+.mg-picker-field { font: inherit; padding: 6px 8px; border-radius: 8px; }
+.test-back { position: fixed; left: 12px; bottom: 12px; z-index: 1000; }

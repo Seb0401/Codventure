@@ -16,7 +16,7 @@ import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '..
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -28,7 +28,7 @@ const RULES = {
   planificador: 'Llegan procesos. Cada vez que la CPU queda libre, elige (o toca 1-9) el proceso que pondría el algoritmo. Se arma el diagrama de Gantt.',
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
-  capas: 'Llegan piezas una por una. Mándalas a su capa tocándola (o con 1-7). Cuidado: el orden de las capas importa.',
+  capas: 'Llegan piezas una por una. Mándalas a su capa o a su grupo tocándolo (o con 1-7). Lee bien cada pieza: algunas se parecen.',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
 
@@ -64,7 +64,7 @@ class Shell {
   };
   constructor(public def: MinigameDef, public opts: MinigameOpts) {
     const rival = def.rival ? getUnit(def.rival) : null;
-    this.head.append(h('div', { class: 'mg-title' }, h('small', null, NAMES[def.tipo]), h('b', null, opts.title ?? def.title ?? NAMES[def.tipo])),
+    this.head.append(h('div', { class: 'mg-title' }, h('small', null, MINIGAME_NAMES[def.tipo]), h('b', null, opts.title ?? def.title ?? MINIGAME_NAMES[def.tipo])),
       ...(rival ? [h('div', { class: 'mg-rival' }, h('img', { src: portrait(`npc:${rival.id}`, rival.model), alt: '' }), h('span', null, rival.name))] : []));
     this.box = h('div', { class: `panel mg mg-${def.tipo}`, style: { '--c': opts.color ?? 'var(--accent)' } }, this.head, this.body);
     this.el = mount(h('div', { class: 'modal ch-modal mg-modal' }, this.box));

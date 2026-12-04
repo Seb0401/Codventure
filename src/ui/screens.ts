@@ -6,25 +6,58 @@ import { icon } from './icons';
 import { game, MAX_ACTIVE, MAX_COPIES, MAX_DECK, MIN_DECK, RELIC_SLOTS, xpToNext } from '../game/state';
 import { perkLines } from './perks';
 import { RARITIES } from '../data/classes';
-import { getAbility, getField, getItem, getUnit, upgradeById } from '../data/registry';
+import { FIELDS, getAbility, getField, getItem, getUnit, upgradeById } from '../data/registry';
+import { MINIGAME_NAMES } from './minijuegos';
+import type { MinigameKind } from '../data/types';
 import { elementInfo } from '../data/elements';
 import { audio } from '../audio/audio';
 import { logo } from './logo';
 import { glyph } from './glyph';
 import { FORMS, formOf } from '../data/forms';
 
-/** Pantalla de título. Devuelve 'nueva' o 'continuar'. */
-export function titleScreen(): Promise<'nueva' | 'continuar'> {
+/** Pantalla de título. Devuelve 'nueva' o 'continuar' (o una de las pruebas: la galería o los minijuegos). */
+export function titleScreen(): Promise<'nueva' | 'continuar' | 'galeria' | 'minijuegos'> {
   return new Promise((res) => {
-    const go = (r: 'nueva' | 'continuar') => { el.remove(); res(r); };
+    const go = (r: 'nueva' | 'continuar' | 'galeria' | 'minijuegos') => { el.remove(); res(r); };
     const el = mount(h('div', { class: 'title-screen' },
       logo(),
       h('div', { class: 'logo-sub' }, 'Un RPG táctico para aprender cualquier campo del saber'),
       h('div', { class: 'menu-col' },
         game.hasSave() ? h('button', { class: 'btn primary', onclick: () => go('continuar') }, 'Continuar') : null,
         h('button', { class: `btn ${game.hasSave() ? '' : 'primary'}`, onclick: () => go('nueva') }, 'Nueva partida'),
+        // Mientras dure la etapa de pruebas
+        h('div', { class: 'title-tests' },
+          h('button', { class: 'btn small', onclick: () => go('galeria') }, 'Galería'),
+          h('button', { class: 'btn small', onclick: () => go('minijuegos') }, 'Minijuegos')),
       ),
       h('div', { class: 'title-foot muted' }, 'Prototipo de acción'),
+    ));
+  });
+}
+
+/** Prueba de minijuegos: cuál, de qué campo y si en versión corta. null = volver al título. */
+export function minigamePicker(): Promise<{ tipo: MinigameKind; campo: string; corto: boolean } | null> {
+  // El campo que mejor le queda a cada uno (sus retos están ahí)
+  const CAMPO: Partial<Record<MinigameKind, string>> = { terminal: 'git', vista: 'web', clase: 'java' };
+  const campos = FIELDS.filter((f) => !['comun', 'archivo', 'prologo'].includes(f.id));
+  return new Promise((res) => {
+    let tipo: MinigameKind = 'duelo', campo = 'programacion', corto = false;
+    const done = (v: { tipo: MinigameKind; campo: string; corto: boolean } | null) => { el.remove(); res(v); };
+    const grid = h('div', { class: 'mg-picker' });
+    const sel = h('select', { class: 'mg-picker-field', onchange: (e: Event) => { campo = (e.target as HTMLSelectElement).value; } },
+      ...campos.map((f) => h('option', { value: f.id }, f.name))) as HTMLSelectElement;
+    const render = () => grid.replaceChildren(...(Object.keys(MINIGAME_NAMES) as MinigameKind[]).map((k) =>
+      h('button', { class: `btn ${k === tipo ? 'primary' : ''}`, onclick: () => { tipo = k; campo = CAMPO[k] ?? 'programacion'; sel.value = campo; render(); } }, MINIGAME_NAMES[k])));
+    render();
+    const el = mount(h('div', { class: 'title-screen' },
+      h('h2', null, 'Probar minijuegos'),
+      grid,
+      h('div', { class: 'mg-picker-row' },
+        h('label', null, 'Campo ', sel),
+        h('label', null, h('input', { type: 'checkbox', onchange: (e: Event) => { corto = (e.target as HTMLInputElement).checked; } }), ' Versión corta (la de los jefes)')),
+      h('div', { class: 'menu-col' },
+        h('button', { class: 'btn primary', onclick: () => done({ tipo, campo, corto }) }, 'Jugar'),
+        h('button', { class: 'btn', onclick: () => done(null) }, 'Volver')),
     ));
   });
 }
