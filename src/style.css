@@ -846,4 +846,4 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .test-search { font: inherit; width: min(560px, calc(100vw - 32px)); padding: 8px 12px; border-radius: 8px; margin: 10px 0; }
 .test-list { display: flex; flex-direction: column; gap: 6px; width: min(560px, calc(100vw - 32px)); max-height: 52vh; overflow-y: auto; margin-bottom: 12px; }
 .test-item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; }
-.test-item small { font-size: 11px; }
+.test-item small { font-size: 11px; color: #e8dcc0; opacity: 0.8; }
