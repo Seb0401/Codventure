@@ -146,7 +146,7 @@ const units: UnitDef[] = [
   {
     id: 'piton_27', name: 'La Pitón 2.7', title: 'El espíritu de Python, atascado en la versión vieja', field: 'python',
     model: { shape: 'serpent', skin: '#b8b8a8', body: '#5a5a6a', accent: '#c8a030', eyes: '#ff5d3b', aura: '#c8a030', scale: 1.5 },
-    stats: { hp: 84, atk: 8, def: 3, mov: 3, spd: 6, energy: 8 }, growth: { hp: 10, atk: 1.2, def: 0.6 },
+    stats: { hp: 76, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, growth: { hp: 10, atk: 1.2, def: 0.6 },
     element: 'caos', resist: { logica: 1.4, caos: 0.4 }, abilities: ['py2_print', 'py2_division'],
     special: { name: 'from __past__ import todo', shout: '¡Lo viejo funciona! ¡No me actualicen!', color: '#c8a030', every: 10, steps: [
       { kind: 'ring', count: 8, power: 4, waves: 3, gap: 0.6 }, { kind: 'zones', at: 1.4, pattern: 'lineas', power: 5 }] },

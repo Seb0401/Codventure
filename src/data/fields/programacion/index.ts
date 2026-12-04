@@ -5,6 +5,7 @@ import { CONCEPTS, TOPICS } from './conceptos';
 import { CHALLENGES } from './retos';
 import { MINI_CHALLENGES } from './retos_minijuegos';
 import { ULS, ULS_SHOPS } from './uls';
+import { CURSO_ABILITIES, CURSO_CHALLENGES, CURSO_CONCEPTS, CURSO_MAPS, CURSO_QUESTS, CURSO_TOPICS, CURSO_UNITS } from './cursos';
 
 const celebrities: CelebrityDef[] = [
   { id: 'lovelace', field: 'programacion', name: 'Ada Lovelace', years: '1815-1852', title: 'La primera programadora',
@@ -46,6 +47,8 @@ export const PROGRAMACION: FieldDef = {
   id: 'programacion', name: 'Programación', subtitle: 'Fundamentos en la ULS', color: '#5ec8ff',
   ui: { accent: '#3ec88a', accent2: '#bff0d8', font: 'JetBrains Mono' },
   energyName: 'Concentración', coinName: 'Créditos', clock: true,
-  units: ULS.units, abilities: ULS.abilities, items, maps: ULS.maps, quests: ULS.quests, shops: ULS_SHOPS,
-  concepts: CONCEPTS, challenges: [...CHALLENGES, ...MINI_CHALLENGES], celebrities, landmarks, topics: TOPICS,
+  units: [...ULS.units, ...CURSO_UNITS], abilities: [...ULS.abilities, ...CURSO_ABILITIES], items, maps: [...ULS.maps, ...CURSO_MAPS],
+  quests: [...ULS.quests, ...CURSO_QUESTS], shops: ULS_SHOPS,
+  concepts: [...CONCEPTS, ...CURSO_CONCEPTS], challenges: [...CHALLENGES, ...MINI_CHALLENGES, ...CURSO_CHALLENGES], celebrities, landmarks,
+  topics: [...TOPICS, ...CURSO_TOPICS],
 };

@@ -237,7 +237,7 @@ const units: UnitDef[] = [
     ['html_etiquetas', 'html_atributos', 'html_listas', 'html_formularios', 'html_semantica'],
     'Una página hecha solo de <div>: no se sabe dónde está el título, el menú ni el pie. Tiene atrapado al espíritu de HTML.',
     'Con etiquetas que dicen qué es cada cosa (<h1>, <nav>, <ul>, <button>) la página se entiende: la lee mejor un buscador, un lector de pantalla y tu compañero.'),
-  boss(66, 'important_jefe', 'El !important', 'Gana siempre, sin razón', 'esfinge', { skin: '#d8e8f8', body: '#1572b6', accent: '#f8f8f8' },
+  boss(56, 'important_jefe', 'El !important', 'Gana siempre, sin razón', 'esfinge', { skin: '#d8e8f8', body: '#1572b6', accent: '#f8f8f8' },
     ['web_important', 'web_zindex'],
     { name: 'color: red !important', shout: '¡Mi regla gana! ¡Siempre! ¡Aunque no tenga sentido!', color: '#1572b6', every: 10, steps: [
       { kind: 'ring', count: 8, power: 4, waves: 3, gap: 0.6 }, { kind: 'zones', at: 1.4, pattern: 'lineas', power: 5 }] },

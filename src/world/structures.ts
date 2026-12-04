@@ -630,6 +630,16 @@ const BUILDERS: Record<string, Builder> = {
   },
 
   /** Banca de madera. */
+  /** Tabique bajo entre aulas de un piso alto (marca la pared sin tapar al jugador desde la cámara). w o d casillas. */
+  tabique: (s) => {
+    const W = s.w ?? 1, D = s.d ?? 1, H = 1.1;
+    const b = new Blocks();
+    b.add(0.1, 0, 0.1, W - 0.2, H, D - 0.2, WHITE);
+    b.add(0, H, 0, W, 0.12, D, SILLAR_D);
+    b.add(0.08, 0, 0.08, W - 0.16, 0.15, D - 0.16, SILLAR_D, { noLine: true });
+    return { blocks: b };
+  },
+
   banca: (s) => {
     const v = new Vox();
     const W = (s.w ?? 1) * FINE;

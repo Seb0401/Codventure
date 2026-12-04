@@ -189,7 +189,7 @@ const campus: MapDef = {
     { kind: 'principal', x: 3, z: 41, w: 36, d: 10, h: 4, stairs: [31, 3, 3, 4], doors: [[9, 0], [10, 0], [25, 0], [26, 0], [17, 9], [18, 9], [18, 1], [22, 1], [26, 1], [30, 1]] },
     { kind: 'atrio', x: 40, z: 41, w: 13, d: 11, doors: [[5, 0], [6, 0], [7, 0], [5, 10], [6, 10], [7, 10]] },
     { kind: 'admin', x: 54, z: 42, w: 8, d: 9 },
-    { kind: 'aulas', x: 42, z: 3, w: 19, d: 20, h: 4, stairs: [14, 3, 3, 4], doors: [[8, 19], [9, 19], [1, 5], [1, 14]] },
+    { kind: 'aulas', x: 42, z: 3, w: 19, d: 20, h: 5, stairs: [14, 3, 3, 4], doors: [[8, 19], [9, 19], [1, 5], [1, 14]] },
     { kind: 'capilla', x: 20, z: 2, w: 14, d: 8, y: 1.05 },
     { kind: 'muro', x: 12, z: 1, d: 26, h: 4.5 },
     { kind: 'letrero', x: 8, z: 52, w: 12 },
@@ -332,7 +332,7 @@ const campus: MapDef = {
 };
 
 /** Un piso alto: copia del tema y el campus debajo. */
-const upper = (id: string, name: string, level: number, rows: string[], spawn: [number, number]): Omit<MapDef, 'entities' | 'places' | 'structures'> => ({
+export const upper = (id: string, name: string, level: number, rows: string[], spawn: [number, number]): Omit<MapDef, 'entities' | 'places' | 'structures'> => ({
   id, name, rows, spawn, theme, below: { map: 'campus', level },
 });
 
@@ -604,7 +604,9 @@ const aulasP3: MapDef = {
       lockedUnless: { flag: 'clase_2' }, locked: 'La pantalla pide una clave. «Primero aprueba Introducción a la Computación.»' },
     { kind: 'exit', id: 'portal_archivo', x: 55, z: 19, field: 'archivo', zone: 'vestibulo', to: [11, 14], label: 'La luz de la computadora vieja', if: { flag: 'pc_vieja' } },
     { kind: 'sign', id: 'cuarto_piso', x: 56, z: 10, model: 'sign',
-      talks: [{ lines: [{ who: 'narrador', text: '«Cuarto piso: solo docentes». Alguien agregó con plumón: «y estudiantes de décimo ciclo».' }] }] },
+      talks: [{ lines: [{ who: 'narrador', text: '«4.º piso: aulas 401 a 403. 5.º piso: aulas 501 a 503». Alguien agregó con plumón: «Los finales son de verdad. Lleven pan con chicharrón».' }] }] },
+    { kind: 'exit', id: 'subir_aulas_3', x: 58, z: 5, zone: 'aulas_p4', to: [57, 11], label: 'Subir al 4.º piso', look: 'escalera',
+      lockedUnless: { flag: 'clase_2' }, locked: '«Aulas de segundo ciclo». Primero aprueba Introducción a la Computación.' },
     { kind: 'exit', id: 'bajar_aulas_3', x: 58, z: 10, zone: 'aulas_p2', to: [57, 4], label: 'Bajar al 2.º piso', look: 'escalera' },
   ],
 };

@@ -10,13 +10,17 @@ import type { EntityDef, MapDef } from '../src/data/types';
 import { tileInfo } from '../src/world/map';
 import { seedRng } from '../src/game/rng';
 
-const RUNS = Number(process.argv[2]) || 60;
-// Semilla fija: el mismo código da el mismo resultado (sin ella, un caso al borde del rango sale bien o mal al azar).
-// Otra semilla: npm run simulate -- 60 <semilla>
-{
-  let a = Number(process.argv[3]) || 20261203;
-  seedRng(a * 7 + 1);
-  Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const RUNS = Number(process.argv[2]) || 150;
+// Semilla fija por grupo (sale de su nombre): el mismo código da el mismo resultado, y agregar contenido nuevo no
+// mueve los resultados de los grupos que ya estaban. Otra semilla: npm run simulate -- 150 <semilla>
+const BASE = Number(process.argv[3]) || 20261203;
+let a = BASE;
+Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function reseed(key: string) {
+  let h = BASE;
+  for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  a = h;
+  seedRng((h >>> 0) * 7 + 1);
 }
 const DT = 1 / 30;
 const MAX_TIME = 180;
@@ -119,6 +123,7 @@ for (const f of FIELDS) for (const m of f.maps) for (const e of m.entities) {
   console.log(`${f.id}/${m.id} · ${e.id} (nv ${e.level}${e.boss ? ', jefe' : ''}): ${e.group.join(', ')}`);
   for (const [who, skill] of [['novato', 0.25], ['hábil', 0.75]] as const) {
     let wins = 0, time = 0, hp = 0, hits = 0, timeouts = 0;
+    reseed(`${f.id}/${m.id}/${e.id}/${who}`);
     for (let i = 0; i < RUNS; i++) {
       const r = fight(m, e, skill);
       if (r.win) { wins++; hp += r.hp; }
