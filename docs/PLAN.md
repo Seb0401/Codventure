@@ -95,7 +95,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Sistema: cada tecnología es un campo chico con su zona, conceptos, retos (en su lenguaje), enemigos y jefe; su espíritu se recluta y sube como un célebre (pestaña «Tecnologías»; el vínculo es su **maestría**, de Novato a Maestro, y sube también acertando sus retos). Resaltado de código por lenguaje y `npm run validate:py`
 - [x] Python: la Isla Python (Pip, la terminal, las ruinas del Zen, IndentationError, NoneType, KeyError y la Pitón 2.7), 12 conceptos y 41 retos; se entra por una computadora del laboratorio (después de la clase de la Profe Binaria)
 - [x] Git y terminal: el Árbol de las Ramas (main, login y arreglo; Commitín, Remota, la consola, Archivo sin seguimiento, HEAD desacoplado, Commit «asdf» y el Conflicto de Merge con fase de terminal), 11 conceptos (terminal, básico, ramas y merge, remoto y GitHub, deshacer) y 36 retos, con el equivalente de Windows. Minijuego nuevo: **la terminal** (misiones que se cumplen escribiendo comandos; pista a los 2 errores, solución al 3.º)
-- [ ] Web: HTML, CSS y JavaScript
+- [x] Web: la Ciudad de las Etiquetas (barrios HTML, CSS y JavaScript; Maqueta; jefes El Div Infinito, El !important y El Callback Infinito, que se liberan en orden), tres espíritus hermanos (HTML, CSS y JavaScript, cada uno con su maestría), 15 conceptos y 55 retos. Minijuego nuevo: **vista previa** (escribes o eliges el HTML o CSS que falta y la página cambia en vivo; se gana si se ve igual a la meta, comparando estilos calculados). `npm run validate:js`. Los jefes ahora esperan en su arena y se presentan al acercarte
 - [ ] Java (el de Lenguaje de Programación II)
 - [ ] Más cursos jugables de la malla (Lenguaje de Programación I, Cálculo I…), con sus clases, profes y retos
 

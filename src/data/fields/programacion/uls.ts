@@ -598,6 +598,8 @@ const aulasP3: MapDef = {
       lockedUnless: { flag: 'clase_2' }, locked: 'La pantalla pide una clave. «Primero aprueba Introducción a la Computación.»' },
     { kind: 'exit', id: 'pc_git', x: 52, z: 16, field: 'git', zone: 'arbol', to: [21, 33], label: 'Una computadora con una terminal abierta y un árbol de ramas',
       lockedUnless: { flag: 'clase_2' }, locked: 'La pantalla pide una clave. «Primero aprueba Introducción a la Computación.»' },
+    { kind: 'exit', id: 'pc_web', x: 48, z: 16, field: 'web', zone: 'ciudad', to: [23, 34], label: 'Una computadora con el navegador abierto en una ciudad',
+      lockedUnless: { flag: 'clase_2' }, locked: 'La pantalla pide una clave. «Primero aprueba Introducción a la Computación.»' },
     { kind: 'exit', id: 'portal_archivo', x: 55, z: 19, field: 'archivo', zone: 'vestibulo', to: [11, 14], label: 'La luz de la computadora vieja', if: { flag: 'pc_vieja' } },
     { kind: 'sign', id: 'cuarto_piso', x: 56, z: 10, model: 'sign',
       talks: [{ lines: [{ who: 'narrador', text: '«Cuarto piso: solo docentes». Alguien agregó con plumón: «y estudiantes de décimo ciclo».' }] }] },

@@ -1,7 +1,7 @@
 // Interfaz de los retos: opción múltiple, verdadero/falso, ordenar pasos y «¿Qué imprime?». Botones grandes
 // (se juega con el dedo) y atajos de teclado (1-4, V/F). Después de responder siempre se explica el porqué.
 import { h, mount } from './dom';
-import { fieldById, getConcept } from '../data/registry';
+import { conceptById, fieldById, getConcept } from '../data/registry';
 import type { ChallengeDef, CodeLang } from '../data/types';
 import { recordChallenge } from '../game/challenges';
 import { audio } from '../audio/audio';
@@ -20,8 +20,9 @@ const LANGS: Record<CodeLang, { kw: Set<string>; io: Set<string>; comment: strin
 };
 const TOKEN = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\d+(?:\.\d+)?)|([A-Za-z_][\w.-]*)/g;
 
-/** El lenguaje de un reto: el suyo, el de su campo o C++. */
-export const langOf = (c: { lang?: CodeLang; field?: string }): CodeLang => c.lang ?? (c.field ? fieldById.get(c.field)?.lang : undefined) ?? 'cpp';
+/** El lenguaje de un reto o concepto: el suyo, el de su concepto, el de su campo o C++. */
+export const langOf = (c: { lang?: CodeLang; field?: string; concept?: string }): CodeLang =>
+  c.lang ?? (c.concept ? conceptById.get(c.concept)?.lang : undefined) ?? (c.field ? fieldById.get(c.field)?.lang : undefined) ?? 'cpp';
 
 /** Resaltado mínimo: palabras clave, números, textos y comentarios. */
 function highlight(line: string, lang: CodeLang = 'cpp'): HTMLElement {

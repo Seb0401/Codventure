@@ -101,7 +101,7 @@ window.addEventListener('beforeunload', () => { if (adventure) { adventure.saveM
 (globalThis as unknown as Record<string, unknown>).codventure = { game, engine, THREE };
 
 // ?galeria abre la galería de modelos en vez del juego
-// ?minijuego=duelo|reparar|pesca|terminal (&rival=excel&corto&campo=git) prueba un minijuego suelto
+// ?minijuego=duelo|reparar|pesca|terminal|vista (&rival=excel&corto&campo=git) prueba un minijuego suelto
 const qs = new URLSearchParams(location.search);
 const mj = qs.get('minijuego');
 if (qs.has('galeria')) void import('./gallery').then((m) => m.openGallery(engine));
@@ -120,7 +120,7 @@ else if (qs.has('prueba')) {
   else game.s.pos = [...getMap(game.s.field, game.s.zone).spawn];
   engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
   void startWorld();
-} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal') {
+} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista') {
   if (qs.has('campo')) game.s.field = qs.get('campo')!;
   // &demo: aprieta Enter en la portada (para capturas sin manos)
   if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);

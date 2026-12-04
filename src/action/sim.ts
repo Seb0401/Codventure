@@ -351,7 +351,7 @@ export class Sim {
       hp, maxHp: hp, atk: Math.round(d.stats.atk + (g.atk ?? 1) * k), def: Math.round(d.stats.def + (g.def ?? 0.5) * k),
       speed: speedOf(d.stats.spd, true) * (d.boss ? 0.85 : 1), level, boss: !!d.boss, energy: 99, maxEnergy: 99, cd: {},
       inv: 0, stun: 0, slow: 0, burn: 0, kx: 0, kz: 0, flash: 0, dead: false,
-      behavior: d.boss ? 'boss' : ranged ? 'ranged' : 'melee', home: [x, z], aggro: !!d.boss,
+      behavior: d.boss ? 'boss' : ranged ? 'ranged' : 'melee', home: [x, z], aggro: false,
       xp: Math.round((d.xp ?? 10) * (1 + k * 0.25)), coins: Math.round((d.coins ?? 3) * (1 + k * 0.2)), drops: d.drops ?? [],
     };
     // Que no empiecen todos atacando a la vez
@@ -652,7 +652,8 @@ export class Sim {
     const p = this.targetFor(b);
     b.tgt = p.id;
     const d = dist(b, p);
-    if (!b.aggro && !p.dead && d < AGGRO) b.aggro = true;
+    // Los jefes esperan en su arena hasta que llegas (un poco más lejos que los demás)
+    if (!b.aggro && !p.dead && d < (b.boss ? AGGRO + 3 : AGGRO)) b.aggro = true;
     if (b.aggro && !b.boss && b.home && dist(b, { x: b.home[0], z: b.home[1] }) > LEASH) b.aggro = false;
     const spd = b.speed * (b.slow > 0 ? 0.55 : 1) * dt;
     if (b.act) {

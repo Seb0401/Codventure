@@ -69,7 +69,9 @@ export function recordChallenge(c: ChallengeDef, ok: boolean) {
   h.last = game.s.answered;
   game.discover(`concepto:${c.concept}`);
   // Maestría: acertar un reto de una tecnología hace crecer a su espíritu (si ya está contigo)
-  const tech = fieldById.get(c.field)?.tech;
+  const fd = fieldById.get(c.field);
+  const lang = c.lang ?? conceptById.get(c.concept)?.lang ?? fd?.lang;
+  const tech = (lang && fd?.techByLang?.[lang]) || fd?.tech;
   if (ok && tech && game.hasCeleb(tech)) {
     const up = game.addBond(tech, 2 + c.level);
     if (up !== null) toast(`${getUnit(`c_${tech}`).name} sube de maestría`, { label: `Maestría: ${MASTERY[up]}`, color: '#ffd43b' });

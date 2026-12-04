@@ -966,7 +966,9 @@ export class Adventure {
     this.controls.interactBtn.classList.toggle('on', !!near && !this.busy);
     if (near) this.controls.interactBtn.textContent = near.def.kind === 'chest' ? 'Abrir' : near.def.kind === 'sign' ? 'Leer' : 'Hablar';
     // Jefe
-    const boss = this.sim.enemies().find((b) => b.boss);
+    // El jefe se presenta (y sale su barra) cuando te acercas o te ataca, no apenas entras a la zona
+    const me = this.sim.player;
+    const boss = this.sim.enemies().find((b) => b.boss && (this.bossIntro || b.hp < b.maxHp || Math.hypot(b.x - me.x, b.z - me.z) < 11));
     if (boss) {
       if (!this.bossIntro) void this.introBoss(boss);
       this.els.boss.classList.add('on');

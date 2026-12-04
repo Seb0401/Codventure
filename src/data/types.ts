@@ -445,13 +445,15 @@ export interface ConceptDef {
   ability?: string;
   /** QTE de concepto que imita esta idea (ui/qte.ts): pasos en orden, repetir, elegir una rama. */
   qte?: 'orden' | 'repetir' | 'elegir';
+  /** Lenguaje del ejemplo (si falta, el del campo). Sus retos lo heredan. */
+  lang?: CodeLang;
 }
 
 /**
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -489,6 +491,14 @@ export interface ChallengeDef {
   tasks?: TerminalTask[];
   /** 'terminal': carpeta donde empieza (se muestra en el prompt). */
   cwd?: string;
+  /**
+   * 'vista' (minijuego de vista previa): la página fija. El pedazo que se edita va donde está la marca
+   * /*?*\/ (en css) o <!--?--> (en html). La meta es la página con `options[answer]`; se gana si lo escrito se ve
+   * igual (se comparan los estilos calculados, así que cualquier forma equivalente vale). `start` es lo que trae el
+   * editor al empezar.
+   */
+  page?: { html: string; css: string };
+  start?: string;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -582,7 +592,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */
@@ -727,6 +737,8 @@ export interface FieldDef {
   lang?: CodeLang;
   /** Campo de una tecnología: su espíritu (id de célebre-tecnología) sube de maestría con sus retos. */
   tech?: string;
+  /** Campo con varias tecnologías (la Web): qué espíritu sube según el lenguaje del reto. */
+  techByLang?: Partial<Record<CodeLang, string>>;
   units: UnitDef[];
   abilities: AbilityDef[];
   items: ItemDef[];

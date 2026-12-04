@@ -722,3 +722,16 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .term-prompt { color: #6fdc8c; font: 14px var(--font-mono); white-space: nowrap; }
 .term-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #e8f2e8; font: 14px var(--font-mono); caret-color: #6fdc8c; }
 @media (max-width: 600px) { .term-prompt { font-size: 12px; } .term-screen { height: 160px; font-size: 13px; } }
+
+/* ----- Minijuego: vista previa ----- */
+.pv-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pv-panes small { display: block; margin-bottom: 4px; opacity: .75; font-weight: 700; }
+.pv-frame { height: 150px; border-radius: 8px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .15); background: #fff; }
+.pv-frame.shake { animation: pv-shake .35s; border-color: #ff8a8a; }
+@keyframes pv-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.pv-editor { width: 100%; box-sizing: border-box; resize: vertical; min-height: 64px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .2); background: #0f1117; color: #e8eef8; font: 14px/1.4 var(--font-mono); }
+.pv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-chips .mono, .pv-sol { font-family: var(--font-mono); white-space: pre-wrap; text-align: left; }
+.pv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pv-info { flex: 1; }
+@media (max-width: 600px) { .pv-frame { height: 120px; } }

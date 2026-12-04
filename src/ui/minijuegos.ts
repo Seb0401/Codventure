@@ -13,12 +13,13 @@ import { commandMatches } from '../game/terminal';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal' } as const;
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
   pesca: 'Pasan líneas flotando. Atrapa las que tienen error (tócalas) y deja ir las que están bien.',
   terminal: 'Escribe los comandos que pide cada misión y aprieta Enter. Si te trabas, la terminal te da una pista.',
+  vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
 
 const shuffle = <T>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -30,7 +31,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
   try {
     await shell.intro();
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
-      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -45,7 +46,8 @@ class Shell {
   private keys: ((e: KeyboardEvent) => void) | null = null;
   private onKey = (e: KeyboardEvent) => {
     // Lo que se escribe en un campo de texto llega al campo (el propio campo frena que siga hacia el juego)
-    if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     e.stopPropagation(); this.keys?.(e);
   };
   constructor(public def: MinigameDef, public opts: MinigameOpts) {
@@ -349,5 +351,103 @@ function terminalRound(sh: Shell, c: ChallengeDef, label: string): Promise<{ cle
       h('div', { class: 'term-row' }, promptEl, input, hint));
     showGoal();
     setTimeout(() => input.focus(), 60);
+  });
+}
+
+// ----- Vista previa en vivo (HTML y CSS) -----
+
+/** La página con el pedazo puesto en su marca (sin scripts ni atributos on…: solo se dibuja). */
+export function fillPage(c: ChallengeDef, piece: string) {
+  const p = c.page!;
+  const clean = (x: string) => x.replace(/<\s*script[\s\S]*?(<\/\s*script\s*>|$)/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  return { css: p.css.split(SLOT_CSS).join(piece).replace(/<\/?style/gi, ''), html: clean(p.html.split(SLOT_HTML).join(piece)) };
+}
+export const SLOT_CSS = '/*?*/';
+export const SLOT_HTML = '<!--?-->';
+
+/** Dibuja la página dentro de un shadow root: sus estilos no se escapan al juego. */
+export function renderPage(host: HTMLElement, page: { html: string; css: string }) {
+  const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>:host{all:initial;display:block;contain:content;overflow:hidden;background:#fff;color:#222;font:14px/1.35 system-ui,sans-serif}
+    .pv{padding:10px;min-height:100%;box-sizing:border-box} .pv *{box-sizing:border-box} ${page.css}</style><div class="pv">${page.html}</div>`;
+}
+
+const LOOK = ['color', 'background-color', 'font-size', 'font-weight', 'font-style', 'text-align', 'text-decoration-line', 'text-transform', 'display',
+  'flex-direction', 'justify-content', 'align-items', 'flex-wrap', 'row-gap', 'column-gap', 'grid-template-columns', 'width', 'height',
+  'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'border-top-width', 'border-top-style', 'border-top-color', 'border-left-width', 'border-top-left-radius', 'list-style-type', 'opacity', 'visibility'];
+const ATTRS = ['href', 'src', 'alt', 'type', 'placeholder', 'value'];
+
+/** ¿Se ven igual? Mismos elementos, mismos textos y atributos, y los mismos estilos calculados. */
+export function sameLook(a: HTMLElement, b: HTMLElement): boolean {
+  const ea = [...a.shadowRoot!.querySelectorAll('.pv *')], eb = [...b.shadowRoot!.querySelectorAll('.pv *')];
+  if (ea.length !== eb.length) return false;
+  const own = (el: Element) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent!.trim()).join(' ').replace(/\s+/g, ' ');
+  return ea.every((x, i) => {
+    const y = eb[i];
+    if (x.tagName !== y.tagName || own(x) !== own(y)) return false;
+    if (ATTRS.some((at) => (x.getAttribute(at) ?? '') !== (y.getAttribute(at) ?? ''))) return false;
+    const sa = getComputedStyle(x), sb = getComputedStyle(y);
+    return LOOK.every((p) => sa.getPropertyValue(p) === sb.getPropertyValue(p));
+  });
+}
+
+async function vista(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['vista'] }, opts.short ? 1 : 3);
+  let solved = 0;
+  for (const [i, c] of list.entries()) if (await vistaRound(sh, c, `Página ${i + 1} de ${list.length}`)) solved++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${solved} de ${list.length} páginas iguales a la meta`));
+  return list.length > 0 && solved >= Math.ceil(list.length * 0.6);
+}
+
+function vistaRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const answer = c.options![c.answer as number];
+    const inCss = c.page!.css.includes(SLOT_CSS);
+    const goal = h('div', { class: 'pv-frame' }), mine = h('div', { class: 'pv-frame' });
+    const editor = h('textarea', { class: 'pv-editor', spellcheck: 'false', autocapitalize: 'off', rows: 3, 'aria-label': 'Tu código' }) as HTMLTextAreaElement;
+    editor.value = c.start ?? '';
+    const info = h('div', { class: 'pv-info' }, 'Intentos: 3');
+    let tries = 3, done = false, timer = 0;
+    const draw = () => renderPage(mine, fillPage(c, editor.value));
+    editor.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(draw, 120); });
+    editor.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); check(); }
+    });
+    // El código fijo, con la marca donde va lo tuyo
+    const ctx = (inCss ? c.page!.css : c.page!.html).split('\n').map((l) => l.replace(inCss ? SLOT_CSS : SLOT_HTML, inCss ? '/* ← lo tuyo va aquí */' : '<!-- ← lo tuyo va aquí -->'));
+    const chips = h('div', { class: 'pv-chips' }, ...shuffle(c.options!).map((o) =>
+      h('button', { class: 'btn small mono', onclick: () => { editor.value = o; draw(); editor.focus(); } }, o)));
+    const checkBtn = h('button', { class: 'btn primary', onclick: () => check() }, 'Comprobar');
+    const finish = async (ok: boolean) => {
+      done = true;
+      editor.disabled = true; checkBtn.remove(); chips.remove();
+      recordChallenge(c, ok);
+      audio.play(ok ? 'good' : 'bad');
+      if (!ok) { editor.value = answer; draw(); }
+      info.replaceChildren(h('div', { class: 'ch-verdict' }, ok ? '¡Igual a la meta!' : 'Así era:'), ...(ok ? [] : [h('code', { class: 'pv-sol' }, answer)]), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(ok);
+    };
+    function check() {
+      if (done) return;
+      draw();
+      if (sameLook(goal, mine)) { void finish(true); return; }
+      tries--;
+      audio.play('bad');
+      mine.classList.remove('shake'); void mine.offsetWidth; mine.classList.add('shake');
+      if (tries <= 0) void finish(false);
+      else info.textContent = `Todavía no se ve igual. Intentos: ${tries}`;
+    }
+    sh.body.replaceChildren(
+      h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt),
+      h('div', { class: 'pv-panes' }, h('div', null, h('small', null, 'Meta'), goal), h('div', null, h('small', null, 'Tu página'), mine)),
+      codeBlock(ctx, { lang: inCss ? 'css' : 'html' }),
+      editor, chips, h('div', { class: 'pv-row' }, info, checkBtn));
+    renderPage(goal, fillPage(c, answer));
+    draw();
+    setTimeout(() => editor.focus(), 60);
   });
 }

@@ -287,6 +287,13 @@ for (const f of FIELDS) {
       if (!r.options || r.options.length < 2 || typeof r.answer !== 'number' || r.answer >= r.options.length) err(`${w}: reparar necesita arreglos (options) y cuál es el bueno`);
       else if (r.code && r.bug !== undefined && r.options[r.answer] === r.code[r.bug]) err(`${w}: el arreglo es igual a la línea con error`);
     }
+    if (r.kind === 'vista') {
+      const marks = (r.page?.css.split('/*?*/').length ?? 1) - 1 + (r.page?.html.split('<!--?-->').length ?? 1) - 1;
+      if (!r.page) err(`${w}: vista necesita la página (page)`);
+      else if (marks !== 1) err(`${w}: la página de vista necesita una sola marca /*?*/ o <!--?--> (tiene ${marks})`);
+      if (!r.options?.length || typeof r.answer !== 'number' || !r.options[r.answer]) err(`${w}: vista necesita opciones y la respuesta`);
+      else if (new Set(r.options.map((o) => o.replace(/\s+/g, ''))).size !== r.options.length) err(`${w}: vista tiene opciones repetidas`);
+    }
     if (r.kind === 'terminal') {
       if (!r.tasks?.length) err(`${w}: terminal necesita misiones (tasks)`);
       for (const [k, t] of (r.tasks ?? []).entries()) {
@@ -413,37 +420,41 @@ else {
   console.log(`C++: ${n} programas comprobados (${compiled} compilados ahora, el resto ya estaba en caché) con ${cc}`);
 }
 
-// ----- Python: con --py se ejecuta cada «¿Qué imprime?» y cada «reparar» ya arreglado (python, sin ejecutables nuevos) -----
-if (process.argv.includes('--py')) {
-  let py: string | null = null;
-  for (const cmd of ['python', 'python3', 'py']) { try { execFileSync(cmd, ['--version'], { stdio: 'ignore', windowsHide: true }); py = cmd; break; } catch { /* no está */ } }
-  if (!py) warn('no hay python: no se comprobaron los retos de Python');
-  else {
-    let n = 0;
-    const runPy = (src: string) => {
-      try { return { ok: true, out: execFileSync(py!, ['-c', src], { stdio: 'pipe', timeout: 10000, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }).toString('utf8').split(String.fromCharCode(13)).join('') }; }
-      catch (e) { const er = e as { stderr?: Buffer; message: string }; return { ok: false, out: '', error: (er.stderr?.toString() || er.message).trim().split(String.fromCharCode(10)).slice(-1)[0] }; }
-    };
-    for (const f of FIELDS) for (const r of f.challenges ?? []) {
-      if ((r.lang ?? f.lang) !== 'python' || !r.code || !r.options || typeof r.answer !== 'number') continue;
-      if (r.kind === 'imprime') {
-        n++;
-        const res = runPy(r.code.join(String.fromCharCode(10)));
-        const want = r.options[r.answer] === '(nada)' ? '' : r.options[r.answer];
-        if (!res.ok) err(`reto ${r.id}: falla en python: ${res.error}`);
-        else if (res.out.trim() !== want.trim()) err(`reto ${r.id}: imprime «${res.out.trim()}» y la respuesta dice «${want}»`);
-        else if (r.options.some((o, i) => i !== r.answer && o.trim() === res.out.trim())) err(`reto ${r.id}: hay otra opción igual a la salida`);
-      } else if (r.kind === 'reparar' && r.bug !== undefined) {
-        n++;
-        const broken = runPy(r.code.join(String.fromCharCode(10)));
-        const res = runPy(r.code.map((l, k) => (k === r.bug ? r.options![r.answer as number] : l)).join(String.fromCharCode(10)));
-        if (!res.ok) err(`reto ${r.id}: el código arreglado falla en python: ${res.error}`);
-        // El código con el error tiene que fallar o dar otra cosa (si no, no hay nada que reparar)
-        else if (broken.ok && broken.out === res.out && !/while/.test(r.code.join(' '))) err(`reto ${r.id}: el código con el error funciona igual que el arreglado`);
-      }
+// ----- Python y JavaScript: con --py / --js se ejecuta cada «¿Qué imprime?» y cada «reparar» ya arreglado
+// (con python o node, sin crear ejecutables) -----
+const RUNNERS = [
+  { lang: 'python', flag: '--py', name: 'Python', cmds: ['python', 'python3', 'py'], arg: '-c' },
+  { lang: 'js', flag: '--js', name: 'JavaScript', cmds: ['node'], arg: '-e' },
+] as const;
+for (const R of RUNNERS) {
+  if (!process.argv.includes(R.flag)) continue;
+  let exe: string | null = null;
+  for (const cmd of R.cmds) { try { execFileSync(cmd, ['--version'], { stdio: 'ignore', windowsHide: true }); exe = cmd; break; } catch { /* no está */ } }
+  if (!exe) { warn(`no hay ${R.cmds[0]}: no se comprobaron los retos de ${R.name}`); continue; }
+  let n = 0;
+  const run = (src: string) => {
+    try { return { ok: true, out: execFileSync(exe!, [R.arg, src], { stdio: 'pipe', timeout: 10000, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }).toString('utf8').split(String.fromCharCode(13)).join('') }; }
+    catch (e) { const er = e as { stderr?: Buffer; message: string }; return { ok: false, out: '', error: (er.stderr?.toString() || er.message).trim().split(String.fromCharCode(10)).filter((l) => /Error/.test(l)).slice(-1)[0] ?? 'error' }; }
+  };
+  for (const f of FIELDS) for (const r of f.challenges ?? []) {
+    if ((r.lang ?? conceptById.get(r.concept)?.lang ?? f.lang) !== R.lang || !r.code || !r.options || typeof r.answer !== 'number') continue;
+    if (r.kind === 'imprime') {
+      n++;
+      const res = run(r.code.join(String.fromCharCode(10)));
+      const want = r.options[r.answer] === '(nada)' ? '' : r.options[r.answer];
+      if (!res.ok) err(`reto ${r.id}: falla en ${R.name}: ${res.error}`);
+      else if (res.out.trim() !== want.trim()) err(`reto ${r.id}: imprime «${res.out.trim()}» y la respuesta dice «${want}»`);
+      else if (r.options.some((o, i) => i !== r.answer && o.trim() === res.out.trim())) err(`reto ${r.id}: hay otra opción igual a la salida`);
+    } else if (r.kind === 'reparar' && r.bug !== undefined) {
+      n++;
+      const broken = run(r.code.join(String.fromCharCode(10)));
+      const res = run(r.code.map((l, k) => (k === r.bug ? r.options![r.answer as number] : l)).join(String.fromCharCode(10)));
+      if (!res.ok) err(`reto ${r.id}: el código arreglado falla en ${R.name}: ${res.error}`);
+      // El código con el error tiene que fallar o dar otra cosa (si no, no hay nada que reparar)
+      else if (broken.ok && broken.out === res.out && !/while/.test(r.code.join(' '))) err(`reto ${r.id}: el código con el error funciona igual que el arreglado`);
     }
-    console.log(`Python: ${n} programas comprobados con ${py}`);
   }
+  console.log(`${R.name}: ${n} programas comprobados con ${exe}`);
 }
 
 // ----- Resumen -----
