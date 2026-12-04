@@ -1,7 +1,7 @@
 // Malla de Ingeniería de Software (ULS, plan 24): diez ciclos, con créditos y prerrequisitos.
 // Cada curso de carrera trae su ataque firma: el que usa el profesor que lo dicta (y que el protagonista puede aprender
-// al aprobarlo). Los nombres siguen la regla de «chistes del campo». Los de ciencias y humanidades quedan sin ataque
-// por ahora (se agregan cuando haya profesores de esos cursos).
+// al aprobarlo). Los nombres siguen la regla de «chistes del campo». Los de ciencias ya tienen profe y ataque; los de
+// humanidades quedan sin ataque por ahora.
 import type { AttackForm, CourseDef, QteKind } from '../../types';
 
 type Sig = [name: string, form: AttackForm, qte: QteKind, text: string];
@@ -11,22 +11,22 @@ const rows: [code: string, name: string, credits: number, area: CourseDef['area'
   // Ciclo 1
   ['3.1.1.24', 'Introducción a la Programación', 4, 'carrera', null, ['Hola, Mundo', 'proyectil', 'secuencia', 'El primer programa de todos, lanzado con orgullo: escribe las letras en orden.']],
   ['3.1.2.24', 'Introducción a la Computación', 3, 'carrera', null, ['Todo es 0 y 1', 'rafaga', 'ritmo', 'Ráfaga de bits: golpe en los unos, silencio en los ceros.']],
-  ['3.1.3.24', 'Algebra y Geometría', 4, 'ciencias'],
+  ['3.1.3.24', 'Algebra y Geometría', 4, 'ciencias', null, ['a² + b² = c²', 'rayo', 'trazar', 'El golpe sigue la hipotenusa: la línea más corta.']],
   ['3.1.4.24', 'Comunicación I', 3, 'humanidades'],
   ['3.1.5.24', 'Metodología del Estudio', 3, 'humanidades'],
   ['3.1.6.24', 'Expresión Artística', 3, 'humanidades'],
   // Ciclo 2
   ['3.2.1.24', 'Lenguaje de Programación I', 4, 'carrera', 'Introducción a la Programación', ['Segmentation Fault', 'estallido', 'cargar', 'Toca memoria que no es suya y todo revienta. Suelta antes de pasarte del límite.']],
   ['3.2.2.24', 'Introducción a la Ingeniería de Software', 3, 'carrera', 'Introducción a la Computación', ['Funciona en mi máquina', 'onda', 'elegir' as QteKind, 'Una onda de excusas que empuja todo lejos.']],
-  ['3.2.3.24', 'Cálculo I', 4, 'ciencias', 'Algebra y Geometría'],
-  ['3.2.4.24', 'Algebra Lineal', 4, 'ciencias'],
+  ['3.2.3.24', 'Cálculo I', 4, 'ciencias', 'Algebra y Geometría', ['Tiende a infinito', 'proyectil', 'cargar', 'Se acerca, se acerca… Suelta antes de llegar al límite.']],
+  ['3.2.4.24', 'Algebra Lineal', 4, 'ciencias', null, ['Eliminación gaussiana', 'onda', 'secuencia', 'Ceros debajo de la diagonal… y alrededor.']],
   ['3.2.5.24', 'Economía Política', 3, 'humanidades'],
   ['3.2.6.24', 'Comunicación II', 3, 'humanidades', 'Comunicación I'],
   ['3.2.7.24', 'Doctrina Social de la Iglesia', 3, 'humanidades'],
   // Ciclo 3
   ['3.3.1.24', 'Lenguaje de Programación II', 4, 'carrera', 'Lenguaje de Programación I', ['new Clase()', 'golpe', 'secuencia', 'Instancia un golpe desde el molde: constructor, atributos y ¡pum!']],
   ['3.3.2.24', 'Fundamentos de Diseño de Software', 3, 'carrera', 'Introducción a la Ingeniería de Software', ['Diagrama UML', 'rayo', 'trazar', 'Dibuja las cajitas y las flechas: el rayo sigue el diagrama.']],
-  ['3.3.3.24', 'Cálculo II', 4, 'ciencias', 'Cálculo I'],
+  ['3.3.3.24', 'Cálculo II', 4, 'ciencias', 'Cálculo I', ['Área bajo la curva', 'estallido', 'trazar', 'Infinitos rectangulitos que caen juntos.']],
   ['3.3.4.24', 'Matemática Discreta y logica computacional', 4, 'carrera', 'Algebra Lineal', ['Tabla de verdad', 'rafaga', 'memoria', 'V, F, F, V: recuerda la tabla y cada fila es un golpe.']],
   ['3.3.5.24', 'Informática', 3, 'carrera', null, ['¿Probaste reiniciarlo?', 'onda', 'cargar', 'Apaga y prende todo lo que hay alrededor.']],
   ['3.3.6.24', 'Formación Cristiana', 3, 'humanidades'],
@@ -34,23 +34,23 @@ const rows: [code: string, name: string, credits: number, area: CourseDef['area'
   // Ciclo 4
   ['3.4.1.24', 'Análisis y Diseño de Algoritmos', 4, 'carrera', 'Lenguaje de Programación II', ['O(log n)', 'rayo', 'blancos', 'Parte el problema a la mitad una y otra vez: cada blanco es la mitad del anterior.']],
   ['3.4.2.24', 'Estructura de Datos', 4, 'carrera', 'Lenguaje de Programación I', ['Push y Pop', 'proyectil', 'memoria', 'Apila proyectiles y los dispara al revés: el último en entrar es el primero en salir.']],
-  ['3.4.3.24', 'Ecuaciones Diferenciales', 4, 'ciencias', 'Cálculo II'],
+  ['3.4.3.24', 'Ecuaciones Diferenciales', 4, 'ciencias', 'Cálculo II', ['Crecimiento exponencial', 'rafaga', 'ritmo', 'Cada golpe trae más golpes.']],
   ['3.4.4.24', 'Teoría de la Computación', 3, 'carrera', 'Matemática Discreta y logica computacional', ['Máquina de Turing', 'rayo', 'secuencia', 'Lee, escribe y mueve la cinta: el rayo avanza celda por celda.']],
-  ['3.4.5.24', 'Algebra Abstracta', 3, 'ciencias', 'Algebra Lineal'],
+  ['3.4.5.24', 'Algebra Abstracta', 3, 'ciencias', 'Algebra Lineal', ['Elemento neutro', 'onda', 'memoria', 'Una onda que no cambia nada… salvo tu vida.']],
   ['3.4.6.24', 'Liderazgo y Trabajo en Equipo', 3, 'humanidades'],
   ['3.4.7.24', 'Derechos Humanos', 3, 'humanidades'],
   // Ciclo 5
   ['3.5.1.24', 'Sistemas Operativos', 3, 'carrera', 'Análisis y Diseño de Algoritmos', ['kill -9', 'golpe', 'ritmo', 'Termina el proceso sin preguntar. Al compás del planificador.']],
   ['3.5.2.24', 'Base de Datos I', 4, 'carrera', 'Estructura de Datos', ['DROP TABLE', 'estallido', 'trazar', 'Borra la tabla entera de un plumazo. Ojalá haya respaldo.']],
   ['3.5.3.24', 'Métodos de Software', 3, 'carrera', 'Fundamentos de Diseño de Software', ['Daily de 15 minutos', 'onda', 'ritmo', 'Una reunión que dura una hora y aturde a todos alrededor.']],
-  ['3.5.4.24', 'Métodos Numéricos', 3, 'ciencias', 'Ecuaciones Diferenciales'],
+  ['3.5.4.24', 'Métodos Numéricos', 3, 'ciencias', 'Ecuaciones Diferenciales', ['Error de redondeo', 'rafaga', 'blancos', '0.1 + 0.2 = 0.30000000000000004.']],
   ['3.5.5.24', 'Compiladores', 4, 'carrera', 'Teoría de la Computación', ['Error en la línea 1', 'rayo', 'blancos', 'Señala el error exacto… o eso cree: apunta a los blancos que parpadean.']],
   ['3.5.6.24', 'Requisitos y métodos formales de Software', 3, 'carrera', 'Algebra Abstracta', ['El cliente cambió de idea', 'proyectil', 'elegir' as QteKind, 'Un requisito que cambia de rumbo a medio camino.']],
   // Ciclo 6
   ['3.6.1.24', 'Redes y Comunicación de Datos', 3, 'carrera', 'Sistemas Operativos', ['Ping de la muerte', 'proyectil', 'ritmo', 'Paquetes al compás: ¿responde? ¿responde? ¿responde?']],
   ['3.6.2.24', 'Base de Datos II', 4, 'carrera', 'Base de Datos I', ['JOIN a todos', 'onda', 'memoria', 'Une las tablas de todo lo que hay cerca y les pega juntos.']],
   ['3.6.3.24', 'Evaluación de mejora y procesos de Software', 4, 'carrera', 'Métodos de Software', ['Nivel de madurez 5', 'golpe', 'cargar', 'Cinco niveles de proceso cargados en un solo golpe.']],
-  ['3.6.4.24', 'Estadística y Probabilidades', 4, 'ciencias', 'Cálculo II'],
+  ['3.6.4.24', 'Estadística y Probabilidades', 4, 'ciencias', 'Cálculo II', ['Distribución normal', 'estallido', 'blancos', 'Una campana: casi todo cae en el centro.']],
   ['3.6.5.24', 'Arquitectura de Software', 3, 'carrera', 'Requisitos y métodos formales de Software', ['Microservicios', 'rafaga', 'secuencia', 'Diez golpes chiquitos que se hablan por API.']],
   ['3.6.6.24', 'Inglés Aplicado', 3, 'humanidades', 'Liderazgo y Trabajo en Equipo'],
   // Ciclo 7

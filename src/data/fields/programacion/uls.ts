@@ -1,6 +1,7 @@
 // La ULS, primer día de clases: el juego empieza aquí. El campus sigue los renders del campus nuevo y el terreno
 // real (ver el comentario del mapa más abajo). Los edificios tienen pisos: el aula está en el 2.º piso del pabellón
-// de aulas, el laboratorio en el 3.º y la biblioteca en el 2.º del pabellón principal.
+// de aulas, el laboratorio en el 3.º y la biblioteca en el 2.º del pabellón principal (en el 3.º y el 4.º están las
+// aulas de ciencias, en cursos.ts).
 // Profesores y compañeros con APODOS PROVISIONALES (inventados): se cambian cuando lleguen los reales.
 // El ataque de cada profesor es el ataque firma de su curso (malla.ts). En el laboratorio hay una computadora vieja que
 // no debería estar ahí: abre la luz hacia el Archivo, y desde ahí empieza el viaje por la historia.
@@ -706,8 +707,8 @@ const principalP2: MapDef = {
     },
     { kind: 'sign', id: 'terminal_biblio', x: 18, z: 44, model: 'terminal',
       talks: [{ lines: [{ who: 'narrador', text: 'Catálogo de la biblioteca. Búsqueda: «cómo aprobar Programación». Resultados: 0. Sugerencia: «practicar».' }] }] },
-    { kind: 'sign', id: 'tercer_piso', x: 36, z: 43, model: 'sign',
-      talks: [{ lines: [{ who: 'narrador', text: '«Tercer piso: en remodelación». Se oye un taladro. O un compilador.' }] }] },
+    { kind: 'exit', id: 'subir_principal_2', x: 36, z: 48, zone: 'principal_p3', to: [35, 43], label: 'Subir a las aulas de ciencias', look: 'escalera',
+      lockedUnless: { flag: 'clase_1' }, locked: '«Aulas de ciencias». Primero ve a tu primera clase: aula 201, pabellón de aulas.' },
     { kind: 'exit', id: 'bajar_principal', x: 34, z: 43, zone: 'campus', to: [35, 49], label: 'Bajar a la cafetería', look: 'escalera' },
   ],
 };

@@ -1,4 +1,5 @@
-// Cursos de carrera de los ciclos 2 a 6 (malla.ts), en los pisos 4.º a 9.º del pabellón de aulas.
+// Cursos de carrera de los ciclos 2 a 6 (malla.ts), en los pisos 4.º a 9.º del pabellón de aulas, y los ocho cursos
+// de ciencias (Álgebra y Geometría a Estadística) en los pisos 3.º y 4.º del pabellón principal.
 // Cada curso es una clase (lección y retos con su profe) y un examen final: el profe pelea como jefe y, al aprobar,
 // enseña el ataque firma de su curso. Profes con APODOS PROVISIONALES (inventados): se cambian cuando lleguen los reales.
 // Lenguaje de Programación I usa los conceptos de C++ que ya están (punteros, structs, archivos); Lenguaje de
@@ -25,6 +26,14 @@ export const CURSO_TOPICS = [
   { id: 'bd2', name: 'Bases de datos avanzadas' },
   { id: 'procesos_sw', name: 'Mejora de procesos de software' },
   { id: 'arquitectura', name: 'Arquitectura de software' },
+  { id: 'algebra_geometria', name: 'Álgebra y geometría' },
+  { id: 'calculo1', name: 'Cálculo I' },
+  { id: 'algebra_lineal', name: 'Álgebra lineal' },
+  { id: 'calculo2', name: 'Cálculo II' },
+  { id: 'ecuaciones_dif', name: 'Ecuaciones diferenciales' },
+  { id: 'algebra_abstracta', name: 'Álgebra abstracta' },
+  { id: 'metodos_numericos', name: 'Métodos numéricos' },
+  { id: 'estadistica', name: 'Estadística y probabilidades' },
 ];
 
 const c = (id: string, topic: string, name: string, summary: string, example?: string[]): ConceptDef =>
@@ -167,6 +176,55 @@ export const CURSO_CONCEPTS: ConceptDef[] = [
   c('microservicios_arq', 'arquitectura', 'Monolito y microservicios', 'Un monolito es un solo programa grande. Con microservicios, el sistema se parte en servicios chicos que se hablan por la red: se escalan por separado, pero coordinarlos cuesta.'),
   c('api_rest', 'arquitectura', 'APIs REST', 'Una forma de que los sistemas se hablen por HTTP: cada cosa es un recurso con su dirección (/alumnos/42) y se usa GET para leer, POST para crear, PUT para cambiar y DELETE para borrar.'),
   c('acoplamiento', 'arquitectura', 'Acoplamiento y cohesión', 'Bajo acoplamiento: que las partes dependan poco unas de otras. Alta cohesión: que cada parte haga una sola cosa bien. Así un cambio no rompe todo lo demás.'),
+  // Álgebra y Geometría
+  c('recta_pendiente', 'algebra_geometria', 'Pendiente de una recta', 'Cuánto sube una recta por cada paso a la derecha: (y₂ − y₁) / (x₂ − x₁). Positiva sube, negativa baja, cero es horizontal. Rectas con la misma pendiente son paralelas.'),
+  c('ecuacion_recta', 'algebra_geometria', 'Ecuación de la recta', 'y = mx + b: m es la pendiente y b el punto donde la recta corta al eje y. Con dos puntos o con un punto y la pendiente, ya se puede escribir.'),
+  c('sistema_2x2', 'algebra_geometria', 'Sistemas de ecuaciones', 'Dos ecuaciones con dos incógnitas: dos rectas. Si se cruzan, hay una solución; si son paralelas, ninguna; si son la misma, infinitas. Se resuelven por sustitución, igualación o reducción.'),
+  c('conicas', 'algebra_geometria', 'Cónicas', 'Las figuras que salen al cortar un cono: circunferencia (x² + y² = r²), elipse, parábola (y = x²) e hipérbola. Las órbitas de los planetas son elipses; el chorro de una pileta, una parábola.'),
+  c('vectores_plano', 'algebra_geometria', 'Vectores en el plano', 'Una flecha con tamaño y dirección: (3, 4). Se suman componente a componente y su largo es √(x² + y²). Sirven para fuerzas, velocidades y posiciones en un videojuego.'),
+  // Cálculo I
+  c('limite', 'calculo1', 'Límites', 'A qué valor se acerca una función cuando x se acerca a un punto, aunque no llegue nunca. 1/x tiende a 0 cuando x crece sin fin.'),
+  c('continuidad', 'calculo1', 'Continuidad', 'Una función es continua si se puede dibujar sin levantar el lápiz: el límite en cada punto coincide con el valor de la función.'),
+  c('derivada', 'calculo1', 'Derivada', 'Qué tan rápido cambia una función en un punto: la pendiente de la recta tangente. Si f es la posición, f′ es la velocidad.'),
+  c('reglas_derivacion', 'calculo1', 'Reglas de derivación', 'La potencia (xⁿ da n·xⁿ⁻¹), la suma, el producto, el cociente y la cadena (derivada de afuera por derivada de adentro). Con ellas se deriva casi todo.'),
+  c('max_min', 'calculo1', 'Máximos y mínimos', 'Donde la derivada vale 0, la función deja de subir o bajar: ahí puede haber un máximo o un mínimo. Sirve para optimizar: el menor costo, la mayor ganancia.'),
+  // Álgebra Lineal
+  c('matriz', 'algebra_lineal', 'Matrices', 'Una tabla de números con filas y columnas (primero filas: una de 2 × 3 tiene 2 filas). La identidad, con unos en la diagonal, es el 1 de las matrices.'),
+  c('producto_matrices', 'algebra_lineal', 'Producto de matrices', 'Fila por columna: se multiplican uno a uno y se suman. Solo se puede si las columnas de la primera son tantas como las filas de la segunda, y en general A·B no es B·A.'),
+  c('determinante', 'algebra_lineal', 'Determinante', 'Un número que se saca de una matriz cuadrada. En 2 × 2: ad − bc. Si da 0, la matriz aplasta el plano y no tiene inversa.'),
+  c('gauss', 'algebra_lineal', 'Eliminación de Gauss', 'Resolver un sistema haciendo ceros debajo de la diagonal con operaciones de filas, y luego despejar de abajo hacia arriba. Una fila 0 = 5 dice que no hay solución.'),
+  c('matriz_inversa', 'algebra_lineal', 'Matriz inversa', 'La matriz que deshace a otra: A·A⁻¹ = I. Existe solo si el determinante no es 0. Con ella, el sistema A·x = b se resuelve como x = A⁻¹·b.'),
+  // Cálculo II
+  c('integral_indefinida', 'calculo2', 'Integral indefinida', 'Lo contrario de derivar: buscar una función cuya derivada sea la dada. ∫ 2x dx = x² + C, y la C está porque las constantes desaparecen al derivar.'),
+  c('integral_definida', 'calculo2', 'Integral definida', 'El área bajo la curva entre a y b (la de abajo del eje cuenta negativa). Se piensa como sumar muchísimos rectángulos finitos.'),
+  c('teorema_fundamental', 'calculo2', 'Teorema fundamental del cálculo', 'Derivar e integrar son inversas. Para calcular ∫ de a a b de f, basta una primitiva F: F(b) − F(a).'),
+  c('sustitucion_partes', 'calculo2', 'Sustitución y por partes', 'Dos técnicas para integrar: sustitución (cambiar variable cuando aparece una función y su derivada) y por partes (para productos como x·eˣ).'),
+  c('series', 'calculo2', 'Series', 'Sumar infinitos términos. Algunas convergen a un número (1 + ½ + ¼ + … = 2) y otras crecen sin fin, como la armónica 1 + ½ + ⅓ + …'),
+  // Ecuaciones Diferenciales
+  c('edo_que_es', 'ecuaciones_dif', 'Ecuación diferencial', 'Una ecuación donde la incógnita es una función y aparece con sus derivadas: describe cómo cambia algo. Con ellas se modelan poblaciones, circuitos, resortes y epidemias.'),
+  c('edo_orden', 'ecuaciones_dif', 'Orden de una ecuación', 'El orden lo da la derivada más alta que aparece: y′ = 3y es de primer orden; y″ + y = 0, de segundo (un resorte).'),
+  c('variables_separables', 'ecuaciones_dif', 'Variables separables', 'Si se puede dejar todo lo de y a un lado y todo lo de x al otro (dy/y = x dx), basta integrar los dos lados.'),
+  c('crecimiento_exp', 'ecuaciones_dif', 'Crecimiento y decaimiento', 'y′ = k·y: mientras más hay, más rápido cambia. Su solución es y = C·eᵏˣ. Con k positivo crece (bacterias, interés); con k negativo decae (un café que se enfría, la radiactividad).'),
+  c('condicion_inicial', 'ecuaciones_dif', 'Condición inicial', 'Una ecuación diferencial tiene una familia de soluciones con una constante C. Saber dónde empieza todo, por ejemplo y(0) = 5, elige una sola.'),
+  // Álgebra Abstracta
+  c('operacion_binaria', 'algebra_abstracta', 'Operación binaria', 'Una regla que toma dos elementos de un conjunto y da otro. Es cerrada si el resultado sigue en el conjunto: la suma de naturales sí; la resta no (3 − 5 no es natural).'),
+  c('grupo', 'algebra_abstracta', 'Grupo', 'Un conjunto con una operación que cumple cuatro reglas: cerrada, asociativa, con elemento neutro y con inverso para cada elemento. Los enteros con la suma son un grupo.'),
+  c('neutro_inverso', 'algebra_abstracta', 'Neutro e inverso', 'El neutro no cambia nada (a + 0 = a; a · 1 = a). El inverso de a es el que lo devuelve al neutro: −a en la suma, 1/a en la multiplicación.'),
+  c('grupo_abeliano', 'algebra_abstracta', 'Grupo abeliano', 'Un grupo donde el orden no importa: a·b = b·a. La suma de enteros lo es; los giros de un cubo de Rubik, no.'),
+  c('aritmetica_modular', 'algebra_abstracta', 'Aritmética modular', 'Contar como un reloj: al llegar a n se vuelve a 0. 10 + 5 módulo 12 es 3. Es la base de la criptografía y de los dígitos de control.'),
+  // Métodos Numéricos
+  c('error_numerico', 'metodos_numericos', 'Error absoluto y relativo', 'Absoluto: cuánto te equivocaste (|real − medido|). Relativo: ese error comparado con el valor real. Equivocarse en 1 metro es poco en una carretera y mucho en una mesa.'),
+  c('punto_flotante', 'metodos_numericos', 'Punto flotante', 'La computadora guarda los decimales en binario con cifras limitadas, y 0.1 no se puede guardar exacto: 0.1 + 0.2 da 0.30000000000000004. Por eso se comparan con una tolerancia.'),
+  c('biseccion', 'metodos_numericos', 'Bisección', 'Para hallar dónde f(x) = 0: si f cambia de signo entre a y b, hay una raíz en medio. Se parte el intervalo a la mitad y se repite. Lento, pero nunca falla.'),
+  c('newton_raphson', 'metodos_numericos', 'Newton-Raphson', 'Hallar raíces con la recta tangente: x₁ = x₀ − f(x₀) / f′(x₀). Muy rápido cuando arranca cerca, pero puede perderse si la derivada es casi 0.'),
+  c('trapecio', 'metodos_numericos', 'Integración numérica', 'Cuando no hay primitiva, se aproxima el área: la regla del trapecio une puntos con rectas y suma trapecios; Simpson usa parábolas y se equivoca menos.'),
+  // Estadística y Probabilidades
+  c('tipos_variable', 'estadistica', 'Tipos de variable', 'Cualitativa: categorías (la carrera, el color). Cuantitativa discreta: se cuenta (hermanos, goles). Cuantitativa continua: se mide (estatura, tiempo).'),
+  c('tendencia_central', 'estadistica', 'Media, mediana y moda', 'La media suma y divide; la mediana es el dato del medio, ya ordenados; la moda, el que más se repite. La mediana no se deja mover por un valor extremo.'),
+  c('dispersion', 'estadistica', 'Varianza y desviación', 'Qué tan separados están los datos de la media. Dos cursos con promedio 14 pueden ser muy distintos: uno parejo y otro con notas de 5 a 20.'),
+  c('probabilidad', 'estadistica', 'Probabilidad', 'Casos favorables entre casos posibles, de 0 (imposible) a 1 (seguro). Sacar par con un dado: 3 de 6, o sea ½. La moneda no tiene memoria.'),
+  c('prob_condicional', 'estadistica', 'Probabilidad condicional', 'La probabilidad de algo sabiendo que ya pasó otra cosa: P(A | B). Si sacas una carta sin devolverla, la siguiente cambia.'),
+  c('distribucion_normal', 'estadistica', 'Distribución normal', 'La campana: muchos datos cerca de la media y pocos en los extremos (estaturas, errores de medición). Cerca del 68 % cae a menos de una desviación de la media.'),
   c('seguridad_basica', 'informatica', 'Seguridad básica', 'Contraseñas largas y distintas para cada sitio, verificación en dos pasos, y desconfiar de correos que piden tu clave con urgencia (phishing).'),
 ];
 
@@ -508,6 +566,147 @@ export const CURSO_CHALLENGES: ChallengeDef[] = [
       { text: 'Cobrar con la tarjeta', layer: 1, why: 'Nunca en el cliente: cualquiera podría hacer trampa.' }, { text: 'Calcular el precio final con descuentos', layer: 1, why: 'Si lo calcula el navegador, se puede alterar.' },
       { text: 'Guardar el pedido', layer: 2, why: 'Persistencia.' }, { text: 'El índice por código de producto', layer: 2, why: 'Para buscar rápido.' }] },
     explain: 'Regla de oro: no confíes en el cliente. Lo importante se decide en el servidor.' }),
+  // Álgebra y Geometría
+  r({ id: 'ayg_o1', concept: 'recta_pendiente', kind: 'opcion', level: 1, prompt: '¿Cuál es la pendiente de la recta que pasa por (1, 2) y (3, 6)?', options: ['2', '4', '1/2', '3'], answer: 0, explain: '(6 − 2) / (3 − 1) = 4 / 2 = 2: sube 2 por cada paso a la derecha.' }),
+  r({ id: 'ayg_o2', concept: 'ecuacion_recta', kind: 'opcion', level: 1, prompt: '¿Dónde corta al eje y la recta y = 3x − 5?', options: ['En −5', 'En 3', 'En 5', 'En 0'], answer: 0, explain: 'Con x = 0 queda y = −5. El 3 es la pendiente.' }),
+  r({ id: 'ayg_v1', concept: 'recta_pendiente', kind: 'vf', level: 1, prompt: 'Dos rectas con la misma pendiente y distinto corte con el eje y son paralelas.', answer: true, explain: 'Suben igual y nunca se cruzan.' }),
+  r({ id: 'ayg_v2', concept: 'recta_pendiente', kind: 'vf', level: 2, prompt: 'Las rectas y = 2x + 1 y y = −½x + 3 son perpendiculares.', answer: true, explain: 'Las pendientes multiplicadas dan −1: 2 · (−½) = −1.' }),
+  r({ id: 'ayg_o3', concept: 'sistema_2x2', kind: 'opcion', level: 2, prompt: 'x + y = 10 y x − y = 2. ¿Cuánto valen x e y?', options: ['x = 6, y = 4', 'x = 4, y = 6', 'x = 5, y = 5', 'x = 8, y = 2'], answer: 0, explain: 'Sumando las dos: 2x = 12, x = 6; y = 10 − 6 = 4.' }),
+  r({ id: 'ayg_o4', concept: 'conicas', kind: 'opcion', level: 2, prompt: '¿Qué es x² + y² = 25?', options: ['Una circunferencia de radio 5', 'Una parábola', 'Una recta', 'Una circunferencia de radio 25'], answer: 0, explain: 'x² + y² = r², así que r = √25 = 5.' }),
+  r({ id: 'ayg_o5', concept: 'vectores_plano', kind: 'opcion', level: 1, prompt: 'u = (1, 2) y v = (3, −1). ¿Cuánto es u + v?', options: ['(4, 1)', '(3, −2)', '(2, 3)', '(4, 3)'], answer: 0, explain: 'Componente a componente: (1 + 3, 2 − 1).' }),
+  r({ id: 'ayg_o6', concept: 'vectores_plano', kind: 'opcion', level: 2, prompt: '¿Cuánto mide el vector (3, 4)?', options: ['5', '7', '12', '25'], answer: 0, explain: '√(3² + 4²) = √25 = 5. El triángulo de lados 3, 4 y 5, otra vez.' }),
+  r({ id: 'ayg_ord1', concept: 'sistema_2x2', kind: 'ordenar', level: 2, prompt: 'Resuelve 2x + y = 7 y x − y = 2 por sustitución. Ordena los pasos.', steps: ['Despejar x de la segunda: x = 2 + y', 'Reemplazar en la primera: 2(2 + y) + y = 7', 'Resolver: 4 + 3y = 7, así que y = 1', 'Volver: x = 2 + 1 = 3', 'Comprobar: 2·3 + 1 = 7'], explain: 'Despejar, reemplazar, resolver, volver y comprobar.' }),
+  r({ id: 'ayg_c1', concept: 'conicas', kind: 'capas', level: 2, prompt: '¿Qué figura dibuja cada ecuación?',
+    capas: { layers: ['Recta', 'Circunferencia', 'Parábola', 'Elipse'], items: [
+      { text: 'y = 2x + 3', layer: 0, why: 'Sin cuadrados: siempre una recta.' }, { text: 'x + y = 7', layer: 0, why: 'Grado 1, otra recta.' },
+      { text: 'x² + y² = 9', layer: 1, why: 'x² e y² con el mismo número delante: centro (0, 0) y radio 3.' }, { text: '(x − 1)² + (y + 2)² = 4', layer: 1, why: 'Centro (1, −2) y radio 2.' },
+      { text: 'y = x²', layer: 2, why: 'Solo una de las variables al cuadrado.' }, { text: 'y = x² − 4x + 1', layer: 2, why: 'Otra parábola, corrida.' },
+      { text: 'x²/9 + y²/4 = 1', layer: 3, why: 'Los dos al cuadrado, sumando, con distinto número debajo.' }] },
+    explain: 'Mirar los cuadrados basta: ninguno, recta; uno, parábola; los dos iguales, circunferencia; los dos distintos y sumando, elipse.' }),
+  // Cálculo I
+  r({ id: 'c1_o1', concept: 'limite', kind: 'opcion', level: 1, prompt: '¿A qué tiende 2x + 1 cuando x tiende a 3?', options: ['7', '6', 'Infinito', 'No existe'], answer: 0, explain: 'Es continua: basta reemplazar, 2·3 + 1 = 7.' }),
+  r({ id: 'c1_o2', concept: 'limite', kind: 'opcion', level: 1, prompt: '¿A qué tiende 1/x cuando x se hace enorme?', options: ['A 0', 'A 1', 'A infinito', 'A −1'], answer: 0, explain: '1/1000, 1/1 000 000… cada vez más cerca de 0, sin llegar.' }),
+  r({ id: 'c1_o3', concept: 'limite', kind: 'opcion', level: 2, prompt: '¿A qué tiende (x² − 4) / (x − 2) cuando x tiende a 2?', options: ['4', '0', '2', 'No existe'], answer: 0, explain: 'Se factoriza: (x − 2)(x + 2) / (x − 2) = x + 2, que tiende a 4. El 0/0 era solo una trampa.' }),
+  r({ id: 'c1_v1', concept: 'continuidad', kind: 'vf', level: 1, prompt: 'Una función es continua en un tramo si se puede dibujar ahí sin levantar el lápiz.', answer: true, explain: 'Sin saltos ni huecos.' }),
+  r({ id: 'c1_o4', concept: 'derivada', kind: 'opcion', level: 1, prompt: '¿Qué mide la derivada de una función en un punto?', options: ['Qué tan rápido cambia: la pendiente de la tangente', 'El área bajo la curva', 'Su valor más alto', 'Dónde corta al eje x'], answer: 0, explain: 'Si f es la posición, f′ es la velocidad.' }),
+  r({ id: 'c1_v2', concept: 'derivada', kind: 'vf', level: 2, prompt: 'Si f′(x) > 0 en un intervalo, f crece en ese intervalo.', answer: true, explain: 'Pendiente positiva: sube.' }),
+  r({ id: 'c1_o5', concept: 'reglas_derivacion', kind: 'opcion', level: 1, prompt: 'La derivada de x³ es…', options: ['3x²', 'x²', '3x³', 'x⁴/4'], answer: 0, explain: 'Regla de la potencia: el exponente baja y se le resta uno. x⁴/4 sería integrar.' }),
+  r({ id: 'c1_o6', concept: 'reglas_derivacion', kind: 'opcion', level: 2, prompt: 'La derivada de sen(x²) es…', options: ['2x·cos(x²)', 'cos(x²)', 'cos(2x)', '2x·sen(x²)'], answer: 0, explain: 'Regla de la cadena: la derivada de afuera (cos) por la de adentro (2x).' }),
+  r({ id: 'c1_o7', concept: 'max_min', kind: 'opcion', level: 2, prompt: '¿Dónde tiene su mínimo f(x) = x² − 6x?', options: ['En x = 3', 'En x = 6', 'En x = 0', 'En x = −3'], answer: 0, explain: 'f′(x) = 2x − 6 vale 0 en x = 3.' }),
+  r({ id: 'c1_c1', concept: 'max_min', kind: 'capas', level: 2, prompt: '¿Qué hace la función en cada punto? Mira el signo de la derivada.',
+    capas: { layers: ['Crece', 'Decrece', 'Se detiene (f′ = 0)'], items: [
+      { text: 'f′(2) = 5', layer: 0, why: 'Pendiente positiva.' }, { text: 'f′(−1) = −3', layer: 1, why: 'Pendiente negativa.' },
+      { text: 'f′(4) = 0', layer: 2, why: 'Ahí puede haber un máximo o un mínimo.' }, { text: 'f(x) = x² en x = 3', layer: 0, why: 'f′(3) = 6.' },
+      { text: 'f(x) = x² en x = −3', layer: 1, why: 'f′(−3) = −6.' }, { text: 'f(x) = x² en x = 0', layer: 2, why: 'El fondo de la parábola.' },
+      { text: 'f(x) = −2x, en cualquier punto', layer: 1, why: 'Pendiente −2 siempre.' }] },
+    explain: 'El signo de la derivada lo dice todo: positiva sube, negativa baja, cero se detiene.' }),
+  // Álgebra Lineal
+  r({ id: 'al_o1', concept: 'matriz', kind: 'opcion', level: 1, prompt: 'Una matriz de 2 × 3 tiene…', options: ['2 filas y 3 columnas', '3 filas y 2 columnas', '6 filas', '2 filas y 2 columnas'], answer: 0, explain: 'Primero filas, después columnas.' }),
+  r({ id: 'al_o2', concept: 'matriz', kind: 'opcion', level: 1, prompt: '¿Qué le pasa a una matriz al multiplicarla por la identidad?', options: ['Queda igual', 'Se vuelve cero', 'Se invierte', 'Se duplica'], answer: 0, explain: 'La identidad es el 1 de las matrices.' }),
+  r({ id: 'al_o3', concept: 'producto_matrices', kind: 'opcion', level: 2, prompt: 'A es de 2 × 3 y B de 3 × 4. ¿De qué tamaño es A·B?', options: ['2 × 4', '3 × 3', '2 × 3', 'No se pueden multiplicar'], answer: 0, explain: 'Los números de adentro coinciden (3 y 3); los de afuera dan el tamaño.' }),
+  r({ id: 'al_v1', concept: 'producto_matrices', kind: 'vf', level: 2, prompt: 'Con matrices, A·B siempre es igual a B·A.', answer: false, explain: 'En general no: el orden importa.' }),
+  r({ id: 'al_o4', concept: 'determinante', kind: 'opcion', level: 1, prompt: '¿Cuál es el determinante de [[2, 1], [4, 3]]?', options: ['2', '10', '6', '−2'], answer: 0, explain: 'ad − bc = 2·3 − 1·4 = 2.' }),
+  r({ id: 'al_o5', concept: 'gauss', kind: 'opcion', level: 2, prompt: 'Al reducir un sistema por Gauss queda la fila [0 0 | 5]. ¿Qué significa?', options: ['Que el sistema no tiene solución', 'Que tiene infinitas soluciones', 'Que x = 5', 'Que hay que dividir entre 0'], answer: 0, explain: 'Esa fila dice 0 = 5: imposible. Con [0 0 | 0] habría infinitas.' }),
+  r({ id: 'al_o6', concept: 'matriz_inversa', kind: 'opcion', level: 2, prompt: 'Una matriz cuadrada tiene inversa si y solo si…', options: ['Su determinante no es 0', 'Es simétrica', 'Todos sus números son positivos', 'Tiene ceros en la diagonal'], answer: 0, explain: 'Determinante 0: la matriz aplasta el plano y no hay forma de deshacerlo.' }),
+  r({ id: 'al_ord1', concept: 'gauss', kind: 'ordenar', level: 2, prompt: 'Resolver un sistema por eliminación de Gauss. Ordena los pasos.', steps: ['Escribir la matriz aumentada del sistema', 'Hacer ceros debajo del primer pivote', 'Hacer ceros debajo del segundo pivote', 'Despejar la última variable', 'Sustituir hacia arriba para hallar las demás'], explain: 'Primero se escalona; después se despeja de abajo hacia arriba.' }),
+  r({ id: 'al_c1', concept: 'matriz_inversa', kind: 'capas', level: 2, prompt: '¿Tiene inversa? Saca el determinante de cada matriz (ad − bc).',
+    capas: { layers: ['Tiene inversa (det ≠ 0)', 'No tiene inversa (det = 0)'], items: [
+      { text: '[[1, 0], [0, 1]]', layer: 0, why: 'La identidad: det 1.' }, { text: '[[2, 4], [1, 2]]', layer: 1, why: '2·2 − 4·1 = 0: una fila es el doble de la otra.' },
+      { text: '[[3, 1], [2, 1]]', layer: 0, why: '3 − 2 = 1.' }, { text: '[[0, 0], [5, 7]]', layer: 1, why: 'Una fila de ceros.' },
+      { text: '[[1, 2], [3, 4]]', layer: 0, why: '4 − 6 = −2.' }, { text: '[[6, 3], [4, 2]]', layer: 1, why: '12 − 12 = 0.' }] },
+    explain: 'Si el determinante es 0, la matriz pierde información y no se puede deshacer.' }),
+  // Cálculo II
+  r({ id: 'c2_o1', concept: 'integral_indefinida', kind: 'opcion', level: 1, prompt: '∫ 2x dx =', options: ['x² + C', '2x² + C', 'x + C', '2 + C'], answer: 0, explain: '¿Qué da 2x al derivarse? x². La C, porque las constantes se pierden al derivar.' }),
+  r({ id: 'c2_o2', concept: 'integral_definida', kind: 'opcion', level: 1, prompt: 'Si f es positiva, ¿qué mide la integral de f entre a y b?', options: ['El área bajo la curva entre a y b', 'La pendiente en a', 'El máximo de f', 'El largo de la curva'], answer: 0, explain: 'Sumar muchísimos rectángulos finitos bajo la curva.' }),
+  r({ id: 'c2_o3', concept: 'teorema_fundamental', kind: 'opcion', level: 2, prompt: '¿Cuánto da la integral de 3x² entre 0 y 2?', options: ['8', '12', '6', '4'], answer: 0, explain: 'Una primitiva es x³: 2³ − 0³ = 8.' }),
+  r({ id: 'c2_v1', concept: 'teorema_fundamental', kind: 'vf', level: 1, prompt: 'Derivar e integrar son operaciones inversas.', answer: true, explain: 'Es el teorema fundamental del cálculo.' }),
+  r({ id: 'c2_o4', concept: 'sustitucion_partes', kind: 'opcion', level: 2, prompt: '¿Qué técnica conviene para ∫ x·eˣ dx?', options: ['Integración por partes', 'La regla de la potencia', 'Derivar primero', 'Ninguna: no tiene primitiva'], answer: 0, explain: 'Un producto de dos tipos de función: por partes, con u = x.' }),
+  r({ id: 'c2_o5', concept: 'series', kind: 'opcion', level: 2, prompt: '1 + ½ + ¼ + ⅛ + … (para siempre) suma…', options: ['2', 'Infinito', '1', '1,875'], answer: 0, explain: 'Serie geométrica de razón ½: 1 / (1 − ½) = 2. Cada término tapa la mitad de lo que falta.' }),
+  r({ id: 'c2_v2', concept: 'series', kind: 'vf', level: 2, prompt: 'La serie armónica 1 + ½ + ⅓ + ¼ + … suma un número finito.', answer: false, explain: 'Crece sin límite, aunque muy despacio.' }),
+  r({ id: 'c2_c1', concept: 'series', kind: 'capas', level: 2, prompt: '¿La serie converge (suma un número) o diverge?',
+    capas: { layers: ['Converge', 'Diverge'], items: [
+      { text: '1 + ½ + ¼ + ⅛ + …', layer: 0, why: 'Geométrica de razón ½: suma 2.' }, { text: '1 + ¼ + ⅑ + 1/16 + … (1/n²)', layer: 0, why: 'Suma π²/6.' },
+      { text: '1 + ½ + ⅓ + ¼ + … (1/n)', layer: 1, why: 'La armónica: crece sin fin.' }, { text: '1 + 2 + 3 + 4 + …', layer: 1, why: 'Los términos ni siquiera se achican.' },
+      { text: '1 + 2 + 4 + 8 + …', layer: 1, why: 'Razón 2: cada término es más grande.' }, { text: '1 − 1 + 1 − 1 + …', layer: 1, why: 'Oscila entre 1 y 0, no se decide.' },
+      { text: '0,1 + 0,01 + 0,001 + …', layer: 0, why: '0,111… = 1/9.' }] },
+    explain: 'Si los términos no tienden a 0, diverge seguro. Si tienden a 0, hay que mirar más: la armónica igual diverge.' }),
+  // Ecuaciones Diferenciales
+  r({ id: 'edo_o1', concept: 'edo_que_es', kind: 'opcion', level: 1, prompt: '¿Qué es una ecuación diferencial?', options: ['Una ecuación con una función desconocida y sus derivadas', 'Una ecuación con dos incógnitas', 'Una resta de dos ecuaciones', 'Una integral definida'], answer: 0, explain: 'La incógnita no es un número: es una función.' }),
+  r({ id: 'edo_o2', concept: 'edo_orden', kind: 'opcion', level: 1, prompt: '¿De qué orden es y″ + 3y′ − y = 0?', options: ['Segundo', 'Primero', 'Tercero', 'Cero'], answer: 0, explain: 'El orden lo da la derivada más alta: y″.' }),
+  r({ id: 'edo_o3', concept: 'crecimiento_exp', kind: 'opcion', level: 2, prompt: '¿Cuál es la solución de y′ = 2y?', options: ['y = C·e²ˣ', 'y = x²', 'y = 2x + C', 'y = C·eˣ'], answer: 0, explain: 'La función cuya derivada es el doble de sí misma: e²ˣ, por cualquier constante.' }),
+  r({ id: 'edo_o4', concept: 'crecimiento_exp', kind: 'opcion', level: 1, prompt: 'Unas bacterias se duplican cada hora. ¿Qué modelo sirve?', options: ['Crecimiento exponencial: y′ = k·y', 'Una recta', 'Una parábola', 'Ninguno'], answer: 0, explain: 'Mientras más bacterias hay, más rápido aparecen nuevas.' }),
+  r({ id: 'edo_o5', concept: 'crecimiento_exp', kind: 'opcion', level: 2, prompt: 'Un café se enfría rápido al principio y cada vez más lento. ¿Por qué?', options: ['El ritmo depende de la diferencia con el ambiente, que se achica', 'Porque el aire se calienta mucho', 'Porque la taza se rompe', 'Es al azar'], answer: 0, explain: 'Ley de enfriamiento: T′ = −k(T − T ambiente), un decaimiento exponencial.' }),
+  r({ id: 'edo_o6', concept: 'variables_separables', kind: 'opcion', level: 2, prompt: '¿Cómo se resuelve dy/dx = x·y?', options: ['Se separa: dy/y = x dx, y se integran los dos lados', 'Se derivan los dos lados', 'Se despeja x', 'No tiene solución'], answer: 0, explain: 'Queda ln|y| = x²/2 + C, o sea y = C·e^(x²/2).' }),
+  r({ id: 'edo_v1', concept: 'condicion_inicial', kind: 'vf', level: 2, prompt: 'Sin condición inicial, una ecuación diferencial de primer orden tiene infinitas soluciones.', answer: true, explain: 'Una familia con una constante C; la condición inicial elige una.' }),
+  r({ id: 'edo_o7', concept: 'condicion_inicial', kind: 'opcion', level: 2, prompt: 'y′ = 3 con y(0) = 5. ¿Cuánto vale y(2)?', options: ['11', '6', '15', '5'], answer: 0, explain: 'y = 3x + C y la condición da C = 5: y(2) = 6 + 5 = 11.' }),
+  r({ id: 'edo_c1', concept: 'edo_orden', kind: 'capas', level: 2, prompt: '¿De qué orden es cada ecuación?',
+    capas: { layers: ['Primer orden', 'Segundo orden', 'Tercer orden'], items: [
+      { text: 'y′ = 3y', layer: 0, why: 'Solo aparece y′.' }, { text: 'dy/dx = x²', layer: 0, why: 'Otra forma de escribir y′.' },
+      { text: 'y″ + y = 0', layer: 1, why: 'Un resorte que oscila: aparece y″.' }, { text: 'm·x″ = −k·x', layer: 1, why: 'Fuerza igual a masa por aceleración, y la aceleración es la segunda derivada.' },
+      { text: 'y‴ − y′ = 0', layer: 2, why: 'y‴: tres derivadas.' }, { text: 'T′ = −k(T − 20)', layer: 0, why: 'El café que se enfría.' }] },
+    explain: 'El orden es la derivada más alta que aparece.' }),
+  // Álgebra Abstracta
+  r({ id: 'aa_o1', concept: 'grupo', kind: 'opcion', level: 1, prompt: '¿Qué necesita un conjunto con una operación para ser un grupo?', options: ['Ser cerrada y asociativa, con neutro e inverso para cada elemento', 'Solo tener números', 'Que la operación sea la suma', 'Ser finito'], answer: 0, explain: 'Las cuatro reglas. Que sea conmutativa no hace falta.' }),
+  r({ id: 'aa_v1', concept: 'grupo', kind: 'vf', level: 2, prompt: 'Los naturales (0, 1, 2…) con la suma forman un grupo.', answer: false, explain: 'Falta el inverso: ningún natural sumado a 3 da 0.' }),
+  r({ id: 'aa_o2', concept: 'neutro_inverso', kind: 'opcion', level: 1, prompt: 'En los enteros con la suma, ¿cuál es el elemento neutro?', options: ['0', '1', '−1', 'No tiene'], answer: 0, explain: 'a + 0 = a, siempre.' }),
+  r({ id: 'aa_o3', concept: 'neutro_inverso', kind: 'opcion', level: 1, prompt: 'En los enteros con la suma, ¿cuál es el inverso de 7?', options: ['−7', '1/7', '0', '7'], answer: 0, explain: '7 + (−7) = 0, el neutro. 1/7 sería el inverso en la multiplicación.' }),
+  r({ id: 'aa_o4', concept: 'operacion_binaria', kind: 'opcion', level: 2, prompt: '¿Es la resta una operación cerrada en los naturales?', options: ['No: 3 − 5 no es natural', 'Sí, siempre', 'Solo con números pares', 'Solo con números impares'], answer: 0, explain: 'El resultado se sale del conjunto.' }),
+  r({ id: 'aa_o5', concept: 'grupo_abeliano', kind: 'opcion', level: 2, prompt: 'Un grupo es abeliano si…', options: ['a·b = b·a para todo a y b', 'Tiene un solo elemento', 'No tiene neutro', 'Es infinito'], answer: 0, explain: 'Abeliano es conmutativo: el orden no importa.' }),
+  r({ id: 'aa_v2', concept: 'grupo_abeliano', kind: 'vf', level: 2, prompt: 'En un cubo de Rubik, hacer el giro A y luego el B siempre da lo mismo que B y luego A.', answer: false, explain: 'Los giros del cubo forman un grupo que no es abeliano.' }),
+  r({ id: 'aa_o6', concept: 'aritmetica_modular', kind: 'opcion', level: 1, prompt: '¿Cuánto es 10 + 5 en un reloj de 12 horas (módulo 12)?', options: ['3', '15', '5', '12'], answer: 0, explain: '15 − 12 = 3: las 10 más 5 horas son las 3.' }),
+  r({ id: 'aa_o7', concept: 'aritmetica_modular', kind: 'opcion', level: 2, prompt: '¿Cuánto es 4 · 5 módulo 7?', options: ['6', '20', '2', '3'], answer: 0, explain: '20 = 2·7 + 6: sobra 6.' }),
+  r({ id: 'aa_c1', concept: 'grupo', kind: 'capas', level: 2, prompt: '¿Es un grupo o no? Revisa las cuatro reglas.',
+    capas: { layers: ['Es un grupo', 'No es un grupo'], items: [
+      { text: 'Enteros con la suma', layer: 0, why: 'Neutro 0 e inverso −a.' }, { text: 'Naturales con la suma', layer: 1, why: 'No hay inversos.' },
+      { text: 'Enteros con la multiplicación', layer: 1, why: 'El 2 no tiene inverso entero (½ no es entero).' }, { text: 'Racionales sin el 0, con la multiplicación', layer: 0, why: 'El inverso de a es 1/a.' },
+      { text: '{0, 1, 2, 3, 4} con la suma módulo 5', layer: 0, why: 'Un reloj de 5: el inverso de 2 es 3.' }, { text: 'Textos con la concatenación', layer: 1, why: 'El neutro es el texto vacío, pero «hola» no tiene inverso.' }] },
+    explain: 'La regla que más falla es la del inverso.' }),
+  r({ id: 'aa_c2', concept: 'neutro_inverso', kind: 'capas', level: 2, prompt: '¿Cuál es el elemento neutro de cada operación?',
+    capas: { layers: ['El 0', 'El 1 (o la identidad)', 'El texto vacío', 'No tiene'], items: [
+      { text: 'Suma de enteros', layer: 0, why: 'a + 0 = a.' }, { text: 'Multiplicación de racionales', layer: 1, why: 'a · 1 = a.' },
+      { text: 'Concatenar textos', layer: 2, why: '"hola" + "" = "hola".' }, { text: 'Suma de vectores', layer: 0, why: 'El vector (0, 0).' },
+      { text: 'Multiplicación de matrices 2 × 2', layer: 1, why: 'La identidad hace de 1.' }, { text: 'Resta de enteros', layer: 3, why: 'a − 0 = a, pero 0 − a no es a: tiene que servir por los dos lados.' }] },
+    explain: 'El neutro no cambia nada, ni por la izquierda ni por la derecha.' }),
+  // Métodos Numéricos
+  r({ id: 'mn_o1', concept: 'error_numerico', kind: 'opcion', level: 1, prompt: 'El valor real es 2 y se midió 2,1. ¿Cuál es el error relativo?', options: ['5 %', '0,1 %', '10 %', '2,1 %'], answer: 0, explain: 'Error absoluto 0,1; relativo 0,1 / 2 = 0,05 = 5 %.' }),
+  r({ id: 'mn_o2', concept: 'punto_flotante', kind: 'opcion', level: 1, prompt: 'En casi todos los lenguajes, 0.1 + 0.2 == 0.3 da…', options: ['false', 'true', 'Un error', '0.3'], answer: 0, explain: '0.1 no se guarda exacto en binario: la suma da 0.30000000000000004.' }),
+  r({ id: 'mn_v1', concept: 'punto_flotante', kind: 'vf', level: 2, prompt: 'Para comparar decimales en un programa, conviene revisar si |a − b| es menor que una tolerancia pequeña.', answer: true, explain: 'Comparar con == falla por los errores de redondeo.' }),
+  r({ id: 'mn_o3', concept: 'biseccion', kind: 'opcion', level: 2, prompt: 'f(1) = −2 y f(3) = 4. Por bisección, ¿dónde se evalúa primero?', options: ['En x = 2', 'En x = 1', 'En x = 3', 'En x = 0'], answer: 0, explain: 'En el medio. Como f cambia de signo entre 1 y 3, ahí hay una raíz.' }),
+  r({ id: 'mn_o4', concept: 'newton_raphson', kind: 'opcion', level: 2, prompt: '¿Qué usa Newton-Raphson en cada paso?', options: ['La recta tangente: x₁ = x₀ − f(x₀) / f′(x₀)', 'El punto medio del intervalo', 'Un número al azar', 'El área bajo la curva'], answer: 0, explain: 'Sigue la tangente hasta el eje x y repite desde ahí.' }),
+  r({ id: 'mn_v2', concept: 'newton_raphson', kind: 'vf', level: 2, prompt: 'Newton-Raphson suele llegar más rápido que la bisección, pero puede fallar si la derivada es casi 0.', answer: true, explain: 'Una tangente casi horizontal lo manda lejísimos.' }),
+  r({ id: 'mn_o5', concept: 'trapecio', kind: 'opcion', level: 2, prompt: '¿Cómo aproxima una integral la regla del trapecio?', options: ['Une los puntos con rectas y suma las áreas de los trapecios', 'Con un solo rectángulo enorme', 'Derivando la función', 'Con números al azar'], answer: 0, explain: 'Más trapecios, menos error.' }),
+  r({ id: 'mn_ord1', concept: 'biseccion', kind: 'ordenar', level: 2, prompt: 'Método de bisección. Ordena los pasos.', steps: ['Tomar un intervalo [a, b] donde f cambia de signo', 'Calcular el punto medio m', 'Evaluar f(m)', 'Quedarse con la mitad donde f sigue cambiando de signo', 'Repetir hasta que el intervalo sea muy chico'], explain: 'Cada vuelta parte el error a la mitad.' }),
+  r({ id: 'mn_c1', concept: 'trapecio', kind: 'capas', level: 2, prompt: '¿Para qué sirve cada método?',
+    capas: { layers: ['Hallar raíces (f(x) = 0)', 'Integrar', 'Interpolar (pasar por puntos)'], items: [
+      { text: 'Bisección', layer: 0, why: 'Parte el intervalo a la mitad.' }, { text: 'Newton-Raphson', layer: 0, why: 'Con la tangente.' },
+      { text: 'Secante', layer: 0, why: 'Como Newton, pero sin derivada.' }, { text: 'Regla del trapecio', layer: 1, why: 'Suma trapecios.' },
+      { text: 'Regla de Simpson', layer: 1, why: 'Suma pedazos de parábola.' }, { text: 'Polinomio de Lagrange', layer: 2, why: 'El polinomio que pasa por todos los puntos.' },
+      { text: 'Diferencias divididas', layer: 2, why: 'Otra forma de armar ese polinomio.' }] },
+    explain: 'Tres problemas clásicos: dónde se anula, cuánta área hay y qué pasa entre los puntos medidos.' }),
+  // Estadística y Probabilidades
+  r({ id: 'es_o1', concept: 'tendencia_central', kind: 'opcion', level: 1, prompt: 'Notas: 10, 12, 12, 14, 17. ¿Cuál es la mediana?', options: ['12', '13', '14', '10'], answer: 0, explain: 'El dato del medio, con los datos ordenados.' }),
+  r({ id: 'es_o2', concept: 'tendencia_central', kind: 'opcion', level: 1, prompt: '¿Cuál es la media de 4, 8 y 12?', options: ['8', '24', '12', '6'], answer: 0, explain: '(4 + 8 + 12) / 3 = 8.' }),
+  r({ id: 'es_o3', concept: 'tendencia_central', kind: 'opcion', level: 2, prompt: 'En una empresa, nueve ganan 2000 y el dueño 50 000. ¿Qué representa mejor el sueldo típico?', options: ['La mediana', 'La media', 'El máximo', 'La suma'], answer: 0, explain: 'La media (6800) se va arriba por un solo valor extremo; la mediana (2000) no.' }),
+  r({ id: 'es_o4', concept: 'dispersion', kind: 'opcion', level: 2, prompt: 'Dos cursos tienen promedio 14. En A todas las notas están entre 13 y 15; en B, entre 5 y 20. ¿Cuál tiene más desviación estándar?', options: ['B', 'A', 'Igual', 'No se puede saber'], answer: 0, explain: 'Sus notas están más lejos de la media.' }),
+  r({ id: 'es_o5', concept: 'probabilidad', kind: 'opcion', level: 1, prompt: 'Lanzas un dado. ¿Qué probabilidad hay de sacar par?', options: ['1/2', '1/6', '1/3', '2/3'], answer: 0, explain: '3 casos favorables (2, 4 y 6) de 6.' }),
+  r({ id: 'es_v1', concept: 'probabilidad', kind: 'vf', level: 2, prompt: 'Si una moneda salió cara 5 veces seguidas, es más probable que la próxima salga sello.', answer: false, explain: 'La moneda no tiene memoria: sigue siendo ½.' }),
+  r({ id: 'es_o6', concept: 'prob_condicional', kind: 'opcion', level: 2, prompt: 'De 4 cartas (2 rojas y 2 negras) sacas dos sin devolver. La primera fue roja. ¿Qué probabilidad hay de que la segunda sea roja?', options: ['1/3', '1/2', '1/4', '2/3'], answer: 0, explain: 'Queda 1 roja entre 3 cartas.' }),
+  r({ id: 'es_o7', concept: 'distribucion_normal', kind: 'opcion', level: 1, prompt: '¿Qué forma tiene la distribución normal?', options: ['Una campana simétrica alrededor de la media', 'Una recta que sube', 'Una U', 'Una escalera'], answer: 0, explain: 'Muchos datos en el centro y pocos en los extremos.' }),
+  r({ id: 'es_v2', concept: 'distribucion_normal', kind: 'vf', level: 2, prompt: 'En una distribución normal, cerca del 68 % de los datos está a menos de una desviación estándar de la media.', answer: true, explain: 'Y cerca del 95 % a menos de dos.' }),
+  r({ id: 'es_c1', concept: 'tipos_variable', kind: 'capas', level: 1, prompt: '¿Qué tipo de variable es cada una?',
+    capas: { layers: ['Cualitativa', 'Cuantitativa discreta', 'Cuantitativa continua'], items: [
+      { text: 'La carrera que estudias', layer: 0, why: 'Una categoría.' }, { text: 'Tu color favorito', layer: 0, why: 'Otra categoría.' },
+      { text: 'Número de hermanos', layer: 1, why: 'Se cuenta: 0, 1, 2…' }, { text: 'Goles en un partido', layer: 1, why: 'No hay medio gol.' },
+      { text: 'Estatura', layer: 2, why: 'Se mide: 1,68 m, 1,685 m…' }, { text: 'Tiempo en llegar a la ULS', layer: 2, why: 'Se mide, con todos los decimales que quieras.' },
+      { text: 'Talla de polo (S, M, L)', layer: 0, why: 'Son categorías, aunque tengan orden.' }] },
+    explain: 'Cualitativa: categorías. Discreta: se cuenta. Continua: se mide.' }),
+  r({ id: 'es_c2', concept: 'probabilidad', kind: 'capas', level: 2, prompt: '¿Qué tan probable es cada cosa?',
+    capas: { layers: ['Imposible (0)', 'Poco probable', 'Mitad y mitad (½)', 'Muy probable', 'Seguro (1)'], items: [
+      { text: 'Sacar 7 con un dado', layer: 0, why: 'El dado llega hasta 6.' }, { text: 'Sacar 6 con un dado', layer: 1, why: '1 de 6.' },
+      { text: 'Cara al lanzar una moneda', layer: 2, why: '1 de 2.' }, { text: 'Sacar par con un dado', layer: 2, why: '3 de 6.' },
+      { text: 'No sacar 6 con un dado', layer: 3, why: '5 de 6.' }, { text: 'Sacar un número del 1 al 6 con un dado', layer: 4, why: 'Pase lo que pase.' },
+      { text: 'Que en un salón de 30 dos cumplan años el mismo día', layer: 3, why: 'Cerca del 70 %: la paradoja del cumpleaños.' }] },
+    explain: 'La probabilidad va de 0 a 1: casos favorables entre casos posibles.' }),
   r({ id: 'inf_v3', concept: 'seguridad_basica', kind: 'vf', level: 1, prompt: 'Usar la misma contraseña en todos los sitios es seguro si es larga.', answer: false, explain: 'Si se filtra en un sitio, entran a todos.' }),
 ];
 
@@ -543,6 +742,23 @@ export const CURSO_ABILITIES: AbilityDef[] = [
   { id: 'rollback', name: 'ROLLBACK', field: 'programacion', description: 'Deshace el último golpe que recibió: se cura un poco.', element: 'logica', kind: 'heal', shape: 'self', range: 0, power: 8, cost: 3, cooldown: 3, fx: 'heal', color: '#3a7ab8' },
   { id: 'no_conformidad', name: 'No conformidad', field: 'programacion', description: 'Un hallazgo de auditoría, en línea recta.', element: 'ingenio', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#8a6ad8' },
   { id: 'acoplamiento_alto', name: 'Acoplamiento alto', field: 'programacion', description: 'Todo depende de todo: el golpe salpica alrededor.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 2, power: 5, cost: 2, cooldown: 2, fx: 'aura', color: '#3ec88a' },
+  // Ciencias
+  { id: 'pitagoras', name: 'a² + b² = c²', icon: 'lanza', field: 'programacion', description: 'El golpe sigue la hipotenusa: la línea más corta. Traza la figura en el QTE.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 7, cost: 2, cooldown: 2, fx: 'beam', qte: 'trazar', qteFigura: 'v', color: '#e8a83a' },
+  { id: 'pendiente_negativa', name: 'Pendiente negativa', field: 'programacion', description: 'Todo va cuesta abajo.', element: 'logica', kind: 'attack', shape: 'single', range: 4, power: 5, cost: 2, cooldown: 1, fx: 'bolt', color: '#e8a83a' },
+  { id: 'tiende_infinito', name: 'Tiende a infinito', icon: 'proyectil', field: 'programacion', description: 'Se acerca, se acerca, se acerca… Carga y suelta antes de llegar al límite.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 10, cost: 3, cooldown: 2, fx: 'bolt', qte: 'cargar', color: '#5ab8d8' },
+  { id: 'regla_cadena', name: 'Regla de la cadena', field: 'programacion', description: 'La derivada de afuera por la de adentro: dos golpes encadenados.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 2, cost: 2, cooldown: 1, fx: 'slash', color: '#5ab8d8' },
+  { id: 'gauss_jordan', name: 'Eliminación gaussiana', icon: 'onda', field: 'programacion', description: 'Hace ceros debajo de la diagonal… y alrededor. Escribe las teclas en orden.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 2, power: 6, cost: 3, cooldown: 2, fx: 'aura', qte: 'secuencia', color: '#3ec88a' },
+  { id: 'determinante_cero', name: 'Determinante cero', field: 'programacion', description: 'Te aplasta a una dimensión menos. Puede dejarte aturdido.', element: 'logica', kind: 'attack', shape: 'single', range: 4, power: 5, cost: 2, cooldown: 2, fx: 'bolt', status: [{ id: 'aturdido', turns: 1, chance: 0.25 }], color: '#3ec88a' },
+  { id: 'area_curva', name: 'Área bajo la curva', icon: 'estallido', field: 'programacion', description: 'Suma infinitos rectangulitos y los deja caer juntos. Traza la curva en el QTE.', element: 'logica', kind: 'attack', shape: 'area', range: 3, area: 1, power: 7, cost: 3, cooldown: 2, fx: 'blast', qte: 'trazar', qteFigura: 'circulo', color: '#8a6ad8' },
+  { id: 'serie_divergente', name: 'Serie divergente', field: 'programacion', description: '1 + 2 + 3 + … y no para.', element: 'caos', kind: 'attack', shape: 'single', range: 3, power: 2, hits: 3, cost: 2, cooldown: 2, fx: 'bolt', color: '#8a6ad8' },
+  { id: 'crecimiento_exp', name: 'Crecimiento exponencial', icon: 'triple', field: 'programacion', description: 'Cada golpe trae más golpes. Al compás.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 3, cost: 2, cooldown: 1, fx: 'slash', qte: 'ritmo', color: '#d84a8a' },
+  { id: 'condicion_inicial', name: 'Condición inicial', field: 'programacion', description: 'Vuelve a y(0): se cura un poco.', element: 'logica', kind: 'heal', shape: 'self', range: 0, power: 8, cost: 3, cooldown: 3, fx: 'heal', color: '#d84a8a' },
+  { id: 'elemento_neutro', name: 'Elemento neutro', icon: 'onda', field: 'programacion', description: 'Una onda que no cambia nada… salvo tu vida. Recuerda la tabla del grupo.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 2, power: 6, cost: 3, cooldown: 2, fx: 'aura', qte: 'memoria', color: '#e8c040' },
+  { id: 'modulo_n', name: 'Módulo n', field: 'programacion', description: 'Da la vuelta como un reloj y vuelve a pegar, en línea recta.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#e8c040' },
+  { id: 'error_redondeo', name: 'Error de redondeo', icon: 'triple', field: 'programacion', description: '0.1 + 0.2 = 0.30000000000000004: errores chiquitos que se acumulan. Afina los blancos.', element: 'caos', kind: 'attack', shape: 'single', range: 4, power: 4, hits: 2, cost: 2, cooldown: 2, fx: 'bolt', qte: 'blancos', color: '#c87a3a' },
+  { id: 'newton_raphson', name: 'Newton-Raphson', field: 'programacion', description: 'Sigue la tangente y cae justo en la raíz.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 5, cost: 2, cooldown: 2, fx: 'bolt', color: '#c87a3a' },
+  { id: 'distribucion_normal', name: 'Distribución normal', icon: 'estallido', field: 'programacion', description: 'Una campana: casi todo cae en el centro. Afina los blancos.', element: 'logica', kind: 'attack', shape: 'area', range: 4, area: 1, power: 7, cost: 3, cooldown: 2, fx: 'blast', qte: 'blancos', color: '#5a8ad8' },
+  { id: 'p_valor', name: 'p < 0,05', field: 'programacion', description: 'Resultado significativo: duele de verdad.', element: 'logica', kind: 'attack', shape: 'single', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'bolt', color: '#5a8ad8' },
   { id: 'tabla_verdad', name: 'Tabla de verdad', icon: 'triple', field: 'programacion', description: 'V, F, F, V: recuerda la tabla y cada fila es un golpe.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 4, cost: 2, cooldown: 1, fx: 'slash', qte: 'memoria', color: '#3ec88a' },
   // Solo de los profes en el examen
   { id: 'puntero_colgante', name: 'Puntero colgante', field: 'programacion', description: 'Apunta a memoria que ya se liberó: el rayo pega donde no debería.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#e8323c' },
@@ -792,6 +1008,110 @@ export const CURSO_UNITS: UnitDef[] = [
     bio: 'Grande, tranquilo y difícil de mover. Defiende el monolito bien hecho («un buen monolito le gana a diez microservicios mal hechos»), aunque enseña los dos.',
     lesson: 'La arquitectura es cómo se reparte un sistema en partes y cómo se hablan. Bien repartido, un cambio toca una sola parte; mal repartido, rompe todo.',
   },
+  {
+    id: 'profe_hipotenusa', name: 'La Profe Hipotenusa', title: 'Algebra y Geometría', field: 'programacion',
+    model: { skin: '#d8a882', body: '#5a3a6a', legs: '#2a2a34', accent: '#e8a83a', hair: { style: 'bob', color: '#2a1a12' }, top: 'vest', accessories: ['glasses', 'earrings'], accessoryColor: '#e8a83a', mouth: 'smile', lashes: true, gear: { main: { shape: 'compass', color: '#c8c8d0' } } },
+    stats: { hp: 62, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 80, coins: 40,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['pitagoras', 'pendiente_negativa'],
+    special: { name: 'Tres, cuatro, cinco', shout: '¡Triángulo rectángulo! ¡Catetos por todos lados!', color: '#e8a83a', every: 10, steps: [
+      { kind: 'beams', count: 3, power: 4, duration: 3 }, { kind: 'ring', at: 1.2, count: 6, power: 3 }] },
+    phases: [{ atHp: 0.5, name: 'Cortes del cono', text: 'La profe corta un cono con el compás: «¿Qué figura sale? ¿Recta, circunferencia, parábola o elipse?»', minijuego: 'capas',
+      arena: { sky: '#1a140a', fog: '#2a2010', light: '#e8a83a' }, haste: 1.1 }],
+    exam: ['recta_pendiente', 'ecuacion_recta', 'sistema_2x2', 'conicas', 'vectores_plano'],
+    bio: 'Lleva un compás en el bolsillo como otros llevan lapicero. Todo lo explica con un triángulo: «el café es un cateto, la fila de la cafetería el otro».',
+    lesson: 'Con un plano y dos ejes, las figuras se vuelven ecuaciones: una recta es y = mx + b, una circunferencia es x² + y² = r², y dos rectas que se cruzan son un sistema.',
+  },
+  {
+    id: 'profe_limite', name: 'El Profe Límite', title: 'Cálculo I', field: 'programacion',
+    model: { skin: '#c89070', body: '#2a4a6a', legs: '#2a2a34', accent: '#5ab8d8', hair: { style: 'receding', color: '#5a5a58' }, top: 'shirt', accessories: ['mustache'], mouth: 'smirk', brow: 'raised', gear: { main: { shape: 'chalk', color: '#f4f0e8' } } },
+    stats: { hp: 62, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 80, coins: 40,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['tiende_infinito', 'regla_cadena'],
+    special: { name: 'Asíntota', shout: '¡Se acerca, se acerca… y nunca llega!', color: '#5ab8d8', every: 10, steps: [
+      { kind: 'zones', pattern: 'lineas', power: 5 }, { kind: 'charge', at: 1.4, times: 2, power: 4 }] },
+    phases: [{ atHp: 0.5, name: 'Épsilon y delta', text: '«Para todo épsilon existe un delta». El profe saca la tiza: duelo de cálculo.', minijuego: 'duelo',
+      arena: { sky: '#0a1420', fog: '#10202e', light: '#5ab8d8' }, haste: 1.1 }],
+    exam: ['limite', 'continuidad', 'derivada', 'reglas_derivacion', 'max_min'],
+    bio: 'Nunca termina una frase: se acerca, se acerca, y cuando ya casi… cambia de tema. Dice que llegar no importa, que lo importante es a dónde tiendes.',
+    lesson: 'El cálculo estudia el cambio. El límite dice a dónde se acerca una función; la derivada, qué tan rápido cambia; y donde la derivada vale 0 están los máximos y los mínimos.',
+  },
+  {
+    id: 'profe_matriz', name: 'La Profe Matriz', title: 'Algebra Lineal', field: 'programacion',
+    model: { skin: '#e0b894', body: '#2a5a3a', legs: '#2a2a34', accent: '#3ec88a', hair: { style: 'ponytail', color: '#1a1410' }, top: 'jacket', accessories: ['glasses'], accessoryColor: '#3ec88a', mouth: 'serious', lashes: true, gear: { main: { shape: 'book', color: '#3ec88a' } } },
+    stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 80, coins: 40,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['gauss_jordan', 'determinante_cero'],
+    special: { name: 'Matriz identidad', shout: '¡Unos en la diagonal, ceros en todo lo demás!', color: '#3ec88a', every: 10, steps: [
+      { kind: 'zones', pattern: 'cruz', power: 5 }, { kind: 'zones', at: 1.4, pattern: 'ajedrez', power: 4 }] },
+    phases: [{ atHp: 0.5, name: 'Rango completo', text: 'La profe escribe matrices en el aire: «¿Cuáles tienen inversa? Saque el determinante».', minijuego: 'capas',
+      arena: { sky: '#0a1a10', fog: '#102a18', light: '#3ec88a' }, haste: 1.1 }],
+    exam: ['matriz', 'producto_matrices', 'determinante', 'gauss', 'matriz_inversa'],
+    bio: 'Ordena todo en filas y columnas: los libros, el almuerzo, a los alumnos en el salón. Si alguien se sienta fuera de su casilla, lo nota.',
+    lesson: 'Una matriz es una tabla de números que transforma cosas: gira, estira, aplasta. Con ella se resuelven muchos sistemas a la vez, y el determinante dice si se puede deshacer.',
+  },
+  {
+    id: 'profe_integral', name: 'El Profe Integral', title: 'Cálculo II', field: 'programacion',
+    model: { skin: '#b07850', body: '#3a2a5a', legs: '#2a2a2a', accent: '#8a6ad8', hair: { style: 'slick', color: '#1a1410' }, top: 'coat', build: 'slim', height: 1.1, accessories: ['scarf'], accessoryColor: '#8a6ad8', mouth: 'smile', gear: { main: { shape: 'chalk', color: '#f4f0e8' } } },
+    stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 95, coins: 45,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['area_curva', 'serie_divergente'],
+    special: { name: 'Suma de Riemann', shout: '¡Rectángulos! ¡Más rectángulos! ¡Infinitos rectángulos!', color: '#8a6ad8', every: 10, steps: [
+      { kind: 'zones', pattern: 'lineas', power: 5 }, { kind: 'ring', at: 1.2, count: 8, power: 3 }] },
+    phases: [{ atHp: 0.5, name: 'Converge o diverge', text: 'El profe escribe sumas que no terminan nunca: «¿Llegan a algún lado, o no?»', minijuego: 'capas',
+      arena: { sky: '#100a1a', fog: '#1a1028', light: '#8a6ad8' }, haste: 1.1 }],
+    exam: ['integral_indefinida', 'integral_definida', 'teorema_fundamental', 'sustitucion_partes', 'series'],
+    bio: 'Alto y flaco, con una bufanda larguísima: parece el símbolo de la integral. Dice que todo se puede sumar, hasta lo infinito, si se suma con cuidado.',
+    lesson: 'Integrar es sumar muchísimas partes chiquitas para hallar un total: un área, una distancia, un volumen. Y es lo contrario de derivar.',
+  },
+  {
+    id: 'profe_diferencial', name: 'La Profe Diferencial', title: 'Ecuaciones Diferenciales', field: 'programacion',
+    model: { skin: '#c89070', body: '#f4f0e8', legs: '#3a3a44', accent: '#d84a8a', hair: { style: 'curly', color: '#3a1a12' }, top: 'labcoat', accessories: ['goggles'], accessoryColor: '#d84a8a', mouth: 'grin', lashes: true, gear: { main: { shape: 'flask', color: '#d84a8a' } } },
+    stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 110, coins: 55,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['crecimiento_exp', 'condicion_inicial'],
+    special: { name: 'Epidemia', shout: '¡Cada contagiado contagia a dos! ¡Y esos a dos más!', color: '#d84a8a', every: 10, steps: [
+      { kind: 'ring', count: 6, power: 3 }, { kind: 'ring', at: 1, count: 10, power: 3 }] },
+    phases: [{ atHp: 0.5, name: 'Modelo', text: 'La profe deja de pelear y empieza a medir: «¿Cómo cambia? Si sabe eso, sabe todo». Duelo de ecuaciones.', minijuego: 'duelo',
+      arena: { sky: '#1a0a14', fog: '#2a1020', light: '#d84a8a' }, haste: 1.15 }],
+    exam: ['edo_que_es', 'edo_orden', 'variables_separables', 'crecimiento_exp', 'condicion_inicial'],
+    bio: 'Modela todo: cuánto se enfría su café, cuánto crece la fila del comedor, cuándo se acaba la tiza. Y casi siempre acierta.',
+    lesson: 'Una ecuación diferencial dice cómo cambia algo en vez de decir cuánto vale. Resolverla es encontrar la función, y la condición inicial dice desde dónde se parte.',
+  },
+  {
+    id: 'profe_grupo', name: 'El Profe Grupo', title: 'Algebra Abstracta', field: 'programacion',
+    model: { skin: '#e0b894', body: '#2a2a3a', legs: '#2a2a2a', accent: '#e8c040', hair: { style: 'wild', color: '#8a8a88' }, top: 'turtleneck', accessories: ['full_beard'], mouth: 'smile', brow: 'thick', gear: { main: { shape: 'gear', color: '#e8c040' } } },
+    stats: { hp: 66, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 110, coins: 55,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['elemento_neutro', 'modulo_n'],
+    special: { name: 'Simetrías del cubo', shout: '¡Gira! ¡Gira otra vez! ¡El orden importa!', color: '#e8c040', every: 10, steps: [
+      { kind: 'beams', count: 4, power: 4, duration: 3 }, { kind: 'zones', at: 1.4, pattern: 'cruz', power: 4 }] },
+    phases: [{ atHp: 0.5, name: 'Axiomas', text: '«Cerrada, asociativa, neutro e inverso. Si falta una, no es grupo». El profe reparte estructuras para revisar.', minijuego: 'capas',
+      arena: { sky: '#14120a', fog: '#201c10', light: '#e8c040' }, haste: 1.1 }],
+    exam: ['operacion_binaria', 'grupo', 'neutro_inverso', 'grupo_abeliano', 'aritmetica_modular'],
+    bio: 'Arma el cubo de Rubik con una mano mientras explica con la otra. Para él, los números son lo de menos: lo que importa son las reglas del juego.',
+    lesson: 'El álgebra abstracta olvida qué son las cosas y mira solo las reglas: con qué se operan, qué las deja igual y qué las deshace. Las mismas reglas aparecen en los relojes, los giros y la criptografía.',
+  },
+  {
+    id: 'profe_redondeo', name: 'La Profe Redondeo', title: 'Métodos Numéricos', field: 'programacion',
+    model: { skin: '#b07a52', body: '#3a4a5a', legs: '#2a2a34', accent: '#c87a3a', hair: { style: 'bun', color: '#1a1410' }, top: 'suit', accessories: ['glasses'], accessoryColor: '#c87a3a', mouth: 'serious', lashes: true, gear: { main: { shape: 'laptop', color: '#5a5a62' } } },
+    stats: { hp: 60, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 125, coins: 60,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['error_redondeo', 'newton_raphson'],
+    special: { name: 'Iteración', shout: '¡Otra vuelta! ¡Y otra! ¡Hasta que el error sea menor que la tolerancia!', color: '#c87a3a', every: 10, steps: [
+      { kind: 'zones', pattern: 'lineas', power: 4 }, { kind: 'ring', at: 1.4, count: 6, power: 3 }] },
+    phases: [{ atHp: 0.5, name: 'Tolerancia', text: '«Ningún resultado es exacto: la pregunta es cuánto se equivoca». Duelo de métodos.', minijuego: 'duelo',
+      arena: { sky: '#1a120a', fog: '#281a10', light: '#c87a3a' }, haste: 1.15 }],
+    exam: ['error_numerico', 'punto_flotante', 'biseccion', 'newton_raphson', 'trapecio'],
+    bio: 'Pone las notas con todos los decimales: «usted sacó 13,49999999. No, no se redondea».',
+    lesson: 'Cuando una ecuación no se puede resolver a mano, se aproxima: se repite un paso sencillo hasta que el error sea tan chico como haga falta. La computadora hace las vueltas; uno decide cuándo parar.',
+  },
+  {
+    id: 'profe_campana', name: 'El Profe Campana', title: 'Estadística y Probabilidades', field: 'programacion',
+    model: { skin: '#d8a882', body: '#4a3a2a', legs: '#2a2a2a', accent: '#5a8ad8', hair: { style: 'sidepart', color: '#3a2a1a' }, top: 'vest', build: 'broad', accessories: ['bowtie', 'glasses'], accessoryColor: '#5a8ad8', mouth: 'grin', gear: { main: { shape: 'clipboard', color: '#f4f0e8' } } },
+    stats: { hp: 70, atk: 8, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 140, coins: 70,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['distribucion_normal', 'p_valor'],
+    special: { name: 'Ley de los grandes números', shout: '¡Mil lanzamientos! ¡Diez mil! ¡Al final todo se acerca a la media!', color: '#5a8ad8', every: 10, steps: [
+      { kind: 'zones', pattern: 'ajedrez', power: 5 }, { kind: 'ring', at: 1.2, count: 8, power: 4 }] },
+    phases: [{ atHp: 0.5, name: 'Muestra', text: 'El profe saca una encuesta: «Con datos, no con corazonadas». Duelo de estadística.', minijuego: 'duelo',
+      arena: { sky: '#0a101a', fog: '#10182a', light: '#5a8ad8' }, haste: 1.1 }],
+    exam: ['tipos_variable', 'tendencia_central', 'dispersion', 'probabilidad', 'prob_condicional', 'distribucion_normal'],
+    bio: 'Apuesta con sus alumnos y siempre gana: sabe cuántos de cada salón cumplen años el mismo día. Desconfía de cualquier frase que empiece con «todos».',
+    lesson: 'La estadística resume muchos datos en pocos números (la media, la mediana, la desviación) y la probabilidad mide lo que todavía no pasó. Juntas sirven para decidir con datos.',
+  },
 ];
 
 // ----- Aulas: clase y examen de cada curso -----
@@ -804,6 +1124,8 @@ interface Curso {
   profe: string;
   aula: string;
   x: number; z: number;
+  /** Hacia dónde mira el profe (si falta, al sur). */
+  facing?: number;
   level: number;
   /** Ataque firma que enseña al aprobar. */
   firma: string;
@@ -1050,6 +1372,109 @@ const CURSOS: Curso[] = [
     intro: [{ who: 'profe_monolito', text: 'Examen final. Bien acoplado, bien cohesionado. ¡Empiece!' }],
     practica: { text: 'Le dejé sistemas para repartir en capas.', tipo: 'capas', title: 'Repartir en capas', concepts: ['arquitectura_capas', 'mvc', 'cliente_servidor'] },
   },
+  {
+    k: 'ayg', profe: 'profe_hipotenusa', aula: 'Aula P301', x: 7, z: 47, facing: Math.PI, level: 3, firma: 'pitagoras',
+    clase: [
+      { who: 'profe_hipotenusa', text: 'Álgebra y Geometría. Una recta, un círculo, un triángulo: todo eso se puede escribir como una ecuación.' },
+      { who: 'profe_hipotenusa', text: 'Hoy: pendientes, la ecuación de la recta, sistemas de dos ecuaciones, las cónicas y los vectores.' },
+      { who: 'profe_hipotenusa', text: 'Y cuando dude, dibuje. Un buen dibujo vale más que tres páginas de cuentas. Preguntas.' },
+    ],
+    reto: { topics: ['algebra_geometria'] },
+    final: 'El final de Álgebra y Geometría. Traiga compás. ¿Empezamos?',
+    intro: [{ who: 'profe_hipotenusa', text: 'Examen final. La distancia más corta entre usted y el aprobado es una recta.' }],
+    practica: { text: 'Duelo de geometría: rectas, cónicas y vectores.', tipo: 'duelo', title: 'Duelo de geometría', concepts: ['recta_pendiente', 'ecuacion_recta', 'sistema_2x2', 'conicas', 'vectores_plano'] },
+  },
+  {
+    k: 'calc1', profe: 'profe_limite', aula: 'Aula P302', x: 14, z: 47, facing: Math.PI, level: 3, firma: 'tiende_infinito',
+    req: { flag: 'aprobado_ayg', text: 'Cálculo I se lleva después de Álgebra y Geometría. Apruebe con la Profe Hipotenusa, en el aula P301, al lado.' },
+    clase: [
+      { who: 'profe_limite', text: 'Cálculo I. ¿A qué velocidad va un auto justo en este instante? Para eso se inventó el cálculo.' },
+      { who: 'profe_limite', text: 'Límites, para acercarnos sin llegar; derivadas, para medir el cambio; y máximos y mínimos, para encontrar lo mejor.' },
+      { who: 'profe_limite', text: 'Preguntas… se acercan… se acercan…' },
+    ],
+    reto: { topics: ['calculo1'] },
+    final: 'El final de Cálculo I. ¿Listo? Se acerca… se acerca…',
+    intro: [{ who: 'profe_limite', text: 'Examen final. El límite de su paciencia cuando x tiende a mí.' }],
+    practica: { text: 'Duelo de cálculo: límites y derivadas.', tipo: 'duelo', title: 'Duelo de derivadas', concepts: ['limite', 'continuidad', 'derivada', 'reglas_derivacion', 'max_min'] },
+  },
+  {
+    k: 'alin', profe: 'profe_matriz', aula: 'Aula P303', x: 22, z: 47, facing: Math.PI, level: 3, firma: 'gauss_jordan',
+    req: { flag: 'clase_2', text: 'Álgebra Lineal es de segundo ciclo. Primero termine el primero: le falta la clase de la Profe Binaria, en el laboratorio del pabellón de aulas.' },
+    clase: [
+      { who: 'profe_matriz', text: 'Álgebra Lineal. Cuando hay cien ecuaciones con cien incógnitas, se ordenan en una tabla: una matriz.' },
+      { who: 'profe_matriz', text: 'Hoy: matrices, cómo se multiplican, el determinante, la eliminación de Gauss y la inversa.' },
+      { who: 'profe_matriz', text: 'Fila por columna, siempre. Preguntas.' },
+    ],
+    reto: { topics: ['algebra_lineal'] },
+    final: 'El final de Álgebra Lineal. Ordene sus filas. ¿Empezamos?',
+    intro: [{ who: 'profe_matriz', text: 'Examen final. Determinante distinto de cero, por favor.' }],
+    practica: { text: 'Duelo de matrices.', tipo: 'duelo', title: 'Duelo de matrices', concepts: ['matriz', 'producto_matrices', 'determinante', 'gauss', 'matriz_inversa'] },
+  },
+  {
+    k: 'calc2', profe: 'profe_integral', aula: 'Aula P304', x: 29, z: 47, facing: Math.PI, level: 4, firma: 'area_curva',
+    req: { flag: 'aprobado_calc1', text: 'Cálculo II se lleva después de Cálculo I. Apruebe con el Profe Límite, en el aula P302.' },
+    clase: [
+      { who: 'profe_integral', text: 'Cálculo II. En Cálculo I partieron las cosas en pedacitos; ahora las vamos a juntar.' },
+      { who: 'profe_integral', text: 'Integrales para sumar áreas, el teorema fundamental que une todo, técnicas para integrar y series que no terminan nunca.' },
+      { who: 'profe_integral', text: 'Todo se puede sumar, hasta lo infinito. Con cuidado. Preguntas.' },
+    ],
+    reto: { topics: ['calculo2'] },
+    final: 'El final de Cálculo II. Sume todo lo que aprendió. ¿Empezamos?',
+    intro: [{ who: 'profe_integral', text: 'Examen final. Más una constante C.' }],
+    practica: { text: 'Duelo de integrales y series.', tipo: 'duelo', title: 'Duelo de integrales', concepts: ['integral_indefinida', 'integral_definida', 'teorema_fundamental', 'sustitucion_partes', 'series'] },
+  },
+  {
+    k: 'edo', profe: 'profe_diferencial', aula: 'Aula P401', x: 7, z: 47, facing: Math.PI, level: 5, firma: 'crecimiento_exp',
+    req: { flag: 'aprobado_calc2', text: 'Ecuaciones Diferenciales se lleva después de Cálculo II. Apruebe con el Profe Integral, en el aula P304, un piso abajo.' },
+    clase: [
+      { who: 'profe_diferencial', text: 'Ecuaciones Diferenciales. Casi nunca sabemos cuánto vale algo; sabemos cómo cambia. Con eso basta.' },
+      { who: 'profe_diferencial', text: 'Hoy: qué es una ecuación diferencial, su orden, cómo separar variables, el crecimiento exponencial y la condición inicial.' },
+      { who: 'profe_diferencial', text: 'Bacterias, cafés que se enfrían, resortes… todo es una ecuación. Preguntas.' },
+    ],
+    reto: { topics: ['ecuaciones_dif'] },
+    final: 'El final de Ecuaciones Diferenciales. Condición inicial: usted, con la vida llena. ¿Empezamos?',
+    intro: [{ who: 'profe_diferencial', text: 'Examen final. Veamos cómo cambia su vida con el tiempo.' }],
+    practica: { text: 'Duelo de ecuaciones diferenciales.', tipo: 'duelo', title: 'Duelo de modelos', concepts: ['edo_que_es', 'edo_orden', 'variables_separables', 'crecimiento_exp', 'condicion_inicial'] },
+  },
+  {
+    k: 'aabs', profe: 'profe_grupo', aula: 'Aula P402', x: 14, z: 47, facing: Math.PI, level: 5, firma: 'elemento_neutro',
+    req: { flag: 'aprobado_alin', text: 'Álgebra Abstracta se lleva después de Álgebra Lineal. Apruebe con la Profe Matriz, en el aula P303, un piso abajo.' },
+    clase: [
+      { who: 'profe_grupo', text: 'Álgebra Abstracta. Hoy olvidamos qué son los números y miramos solo las reglas del juego.' },
+      { who: 'profe_grupo', text: 'Operaciones, grupos, el neutro y el inverso, cuándo importa el orden, y la aritmética del reloj.' },
+      { who: 'profe_grupo', text: 'Las mismas reglas están en los relojes, en los giros del cubo y en las contraseñas. Preguntas.' },
+    ],
+    reto: { topics: ['algebra_abstracta'] },
+    final: 'El final de Álgebra Abstracta. Cerrada, asociativa, neutro, inverso. ¿Empezamos?',
+    intro: [{ who: 'profe_grupo', text: 'Examen final. Usted más yo, módulo aprobado.' }],
+    practica: { text: 'Le dejé estructuras para revisar: ¿son grupos o no?', tipo: 'capas', title: 'Revisar grupos', concepts: ['grupo', 'neutro_inverso'] },
+  },
+  {
+    k: 'mnum', profe: 'profe_redondeo', aula: 'Aula P403', x: 22, z: 47, facing: Math.PI, level: 6, firma: 'error_redondeo',
+    req: { flag: 'aprobado_edo', text: 'Métodos Numéricos se lleva después de Ecuaciones Diferenciales. Apruebe con la Profe Diferencial, en el aula P401.' },
+    clase: [
+      { who: 'profe_redondeo', text: 'Métodos Numéricos. La mayoría de las ecuaciones de verdad no se pueden resolver a mano. Se aproximan.' },
+      { who: 'profe_redondeo', text: 'Hoy: errores, cómo guarda la computadora los decimales, bisección, Newton-Raphson y cómo integrar con trapecios.' },
+      { who: 'profe_redondeo', text: 'Ningún resultado es exacto: la pregunta es cuánto se equivoca. Preguntas.' },
+    ],
+    reto: { topics: ['metodos_numericos'] },
+    final: 'El final de Métodos Numéricos. Tolerancia: 0,001. ¿Empezamos?',
+    intro: [{ who: 'profe_redondeo', text: 'Examen final. Itere hasta aprobar.' }],
+    practica: { text: 'Duelo de métodos numéricos.', tipo: 'duelo', title: 'Duelo de métodos', concepts: ['error_numerico', 'punto_flotante', 'biseccion', 'newton_raphson', 'trapecio'] },
+  },
+  {
+    k: 'est', profe: 'profe_campana', aula: 'Aula P404', x: 29, z: 47, facing: Math.PI, level: 7, firma: 'distribucion_normal',
+    req: { flag: 'aprobado_calc2', text: 'Estadística se lleva después de Cálculo II. Apruebe con el Profe Integral, en el aula P304, un piso abajo.' },
+    clase: [
+      { who: 'profe_campana', text: 'Estadística y Probabilidades. ¿Cuántos de ustedes cumplen años el mismo día? Apuesto a que alguno.' },
+      { who: 'profe_campana', text: 'Hoy: tipos de variable, media, mediana y moda, la dispersión, la probabilidad y la famosa campana.' },
+      { who: 'profe_campana', text: 'Con datos, no con corazonadas. Preguntas.' },
+    ],
+    reto: { topics: ['estadistica'] },
+    final: 'El final de Estadística. Probabilidad de aprobar: depende de usted. ¿Empezamos?',
+    intro: [{ who: 'profe_campana', text: 'Examen final. Usted está a dos desviaciones de la media. Veamos hacia qué lado.' }],
+    practica: { text: 'Le dejé datos para clasificar.', tipo: 'capas', title: 'Clasificar datos', concepts: ['tipos_variable', 'probabilidad'] },
+  },
 ];
 
 const unitName = (id: string) => CURSO_UNITS.find((u) => u.id === id)!.name;
@@ -1075,7 +1500,7 @@ function cursoEntities(cu: Curso): EntityDef[] {
         onLose: [{ toast: '«Siga practicando.»' }] }] },
   );
   return [
-    { kind: 'npc', id: `npc_${profe}`, x: cu.x, z: cu.z, unit: profe, facing: 0,
+    { kind: 'npc', id: `npc_${profe}`, x: cu.x, z: cu.z, unit: profe, facing: cu.facing ?? 0,
       if: { all: [DIA, { any: [{ notFlag: `examen_${k}` }, { flag: `aprobado_${k}` }] }] }, talks },
     { kind: 'enemy', id: `final_${k}`, x: cu.x, z: cu.z, group: [profe], level: cu.level, boss: true,
       if: { all: [{ flag: `examen_${k}` }, { notFlag: `aprobado_${k}` }] }, intro: cu.intro,
@@ -1137,12 +1562,62 @@ const PISOS = [
   { id: 'aulas_p8', name: 'ULS: aulas, 8.º piso', n: '8.º', cursos: CURSOS.slice(12, 15) },
   { id: 'aulas_p9', name: 'ULS: aulas, 9.º piso', n: '9.º', cursos: CURSOS.slice(15, 18) },
 ];
-const zoneOf = (cu: Curso) => PISOS.find((p) => p.cursos.includes(cu))!.id;
+// ----- Pabellón principal, pisos 3.º y 4.º: los cursos de ciencias -----
+// Cuatro aulas en fila, con la puerta al balcón que da al patio (al norte) y la escalera al este, sobre la de la
+// biblioteca. La pizarra está al fondo (sur) y el profe mira hacia la puerta.
+const SALAS = [[4, 10], [12, 17], [19, 25], [27, 32]];
 
-export const CURSO_MAPS: MapDef[] = PISOS.map((p, i) => piso(p.id, p.name, i + 3, p.cursos, [
-  { kind: 'exit', id: `bajar_${p.id}`, x: 58, z: 10, zone: i ? PISOS[i - 1].id : 'aulas_p3', to: [57, 4], label: `Bajar al ${i ? PISOS[i - 1].n : '3.er'} piso`, look: 'escalera' },
-  ...(PISOS[i + 1] ? [{ kind: 'exit' as const, id: `subir_${p.id}`, x: 58, z: 5, zone: PISOS[i + 1].id, to: [57, 11] as [number, number], label: `Subir al ${PISOS[i + 1].n} piso`, look: 'escalera' as const, ...LOCK }] : []),
-]));
+function cienciasRows(): string[] {
+  const W = 64, H = 63;
+  const g: string[][] = Array.from({ length: H }, () => Array(W).fill('x'));
+  for (let z = 41; z <= 50; z++) for (let x = 3; x <= 38; x++) g[z][x] = z === 41 || z === 50 || x === 3 || x === 38 ? 'k' : 'o';
+  for (let x = 4; x <= 37; x++) g[41][x] = 'o';
+  for (let x = 4; x <= 33; x++) g[42][x] = 'k';
+  for (const [a, b] of SALAS) g[42][Math.floor((a + b) / 2)] = 'o';
+  for (const x of [11, 18, 26, 33]) for (let z = 42; z <= 49; z++) g[z][x] = 'k';
+  for (let z = 44; z <= 47; z++) for (let x = 34; x <= 36; x++) g[z][x] = 'k';
+  return g.map((r) => r.join(''));
+}
+
+const PISO_C = cienciasRows();
+
+function pisoCiencias(id: string, name: string, level: number, cursos: Curso[], extra: EntityDef[]): MapDef {
+  const muros: [number, number][] = [];
+  for (let x = 4; x <= 33; x++) if (PISO_C[42][x] === 'k') { const last = muros[muros.length - 1]; if (last && last[0] + last[1] === x) last[1]++; else muros.push([x, 1]); }
+  return {
+    ...upper(id, name, level, PISO_C, [35, 43]),
+    structures: [
+      ...cursos.map((cu) => ({ kind: 'pizarra', x: cu.x - 1, z: 49, w: 3, rot: 2, solid: true })),
+      ...cursos.flatMap((cu) => [cu.x - 2, cu.x + 2].map((x) => ({ kind: 'pupitre', x, z: 44, rot: 2, solid: true }))),
+      ...muros.map(([x, w]) => ({ kind: 'tabique', x, z: 42, w, d: 1 })),
+      ...[11, 18, 26, 33].map((x) => ({ kind: 'tabique', x, z: 43, w: 1, d: 7 })),
+    ],
+    places: cursos.map((cu) => ({ id: `aula_${cu.k}`, name: cu.aula, text: `${unitName(cu.profe).replace(/^(El|La) /, '')}: ${CURSO_UNITS.find((u) => u.id === cu.profe)!.title}.`, x: cu.x, z: cu.z - 2, r: 3 })),
+    wanderers: [{ unit: 'estudiante_b', lines: ['Antes aquí era el «tercer piso en remodelación». Ahora son las aulas de ciencias.', 'Cálculo es como el gimnasio: si no practicas, no sirve de nada mirar.'] }],
+    entities: [...cursos.flatMap(cursoEntities), ...extra],
+  };
+}
+
+const CIENCIAS = [
+  { id: 'principal_p3', name: 'ULS: pabellón principal, 3.er piso (ciencias)', cursos: CURSOS.slice(18, 22) },
+  { id: 'principal_p4', name: 'ULS: pabellón principal, 4.º piso (ciencias)', cursos: CURSOS.slice(22, 26) },
+];
+
+const zoneOf = (cu: Curso) => [...PISOS, ...CIENCIAS].find((p) => p.cursos.includes(cu))!.id;
+
+export const CURSO_MAPS: MapDef[] = [
+  ...PISOS.map((p, i) => piso(p.id, p.name, i + 3, p.cursos, [
+    { kind: 'exit', id: `bajar_${p.id}`, x: 58, z: 10, zone: i ? PISOS[i - 1].id : 'aulas_p3', to: [57, 4], label: `Bajar al ${i ? PISOS[i - 1].n : '3.er'} piso`, look: 'escalera' },
+    ...(PISOS[i + 1] ? [{ kind: 'exit' as const, id: `subir_${p.id}`, x: 58, z: 5, zone: PISOS[i + 1].id, to: [57, 11] as [number, number], label: `Subir al ${PISOS[i + 1].n} piso`, look: 'escalera' as const, ...LOCK }] : []),
+  ])),
+  pisoCiencias(CIENCIAS[0].id, CIENCIAS[0].name, 2, CIENCIAS[0].cursos, [
+    { kind: 'exit', id: 'bajar_principal_3', x: 34, z: 43, zone: 'principal_p2', to: [35, 48], label: 'Bajar a la biblioteca', look: 'escalera' },
+    { kind: 'exit', id: 'subir_principal_3', x: 36, z: 48, zone: 'principal_p4', to: [35, 43], label: 'Subir al 4.º piso', look: 'escalera' },
+  ]),
+  pisoCiencias(CIENCIAS[1].id, CIENCIAS[1].name, 3, CIENCIAS[1].cursos, [
+    { kind: 'exit', id: 'bajar_principal_4', x: 34, z: 43, zone: 'principal_p3', to: [35, 48], label: 'Bajar al 3.er piso', look: 'escalera' },
+  ]),
+];
 
 const pasos = (cursos: Curso[]) => cursos.map((cu) => ({ text: `Aprueba ${CURSO_UNITS.find((u) => u.id === cu.profe)!.title} (${cu.aula})`, done: { flag: `aprobado_${cu.k}` },
   target: `npc_${cu.profe}`, zone: zoneOf(cu) }));
@@ -1152,4 +1627,5 @@ export const CURSO_QUESTS: QuestDef[] = [
   { id: 'cuarto_ciclo', name: 'Cuarto ciclo', startIf: { flag: 'aprobado_lp1' }, steps: pasos(CURSOS.slice(6, 9)), reward: [{ fichas: 3 }, { coins: 150 }] },
   { id: 'quinto_ciclo', name: 'Quinto ciclo', startIf: { flag: 'aprobado_ed' }, steps: pasos(CURSOS.slice(9, 14)), reward: [{ fichas: 4 }, { coins: 200 }] },
   { id: 'sexto_ciclo', name: 'Sexto ciclo', startIf: { flag: 'aprobado_so' }, steps: pasos(CURSOS.slice(14, 18)), reward: [{ fichas: 4 }, { coins: 250 }] },
+  { id: 'ciencias', name: 'Las ciencias de la carrera', startIf: { flag: 'clase_1' }, steps: pasos(CURSOS.slice(18, 26)), reward: [{ fichas: 5 }, { coins: 300 }] },
 ];
