@@ -26,18 +26,18 @@ const items: ItemDef[] = [
 const units: UnitDef[] = [
   {
     id: 'aljuarismi', name: 'Al-Juarismi', title: 'Sabio de la Casa de la Sabiduría', field: 'prologo',
-    model: { skin: '#c08a62', body: '#2a6a8a', legs: '#e8dcc0', accent: '#e8c040', hair: { style: 'buzz', color: '#2a1a12' }, top: 'robe', accessories: ['beard', 'hat'], accessoryColor: '#f4ecd8', mouth: 'smile', eyeShape: 'narrow', brow: 'thick', gear: { main: { shape: 'book', color: '#2a9aa8' } } },
+    model: { skin: '#c08a62', body: '#2a6a8a', legs: '#e8dcc0', accent: '#e8c040', hair: { style: 'receding', color: '#2a1a12' }, top: 'hanfu', accessories: ['turban', 'long_beard'], accessoryColor: '#f4ecd8', mouth: 'smile', eyeShape: 'narrow', brow: 'thick', gear: { main: { shape: 'book', color: '#2a9aa8' } } },
     stats: { hp: 30, atk: 5, def: 4, mov: 3, spd: 5, energy: 6 }, element: 'logica', abilities: [],
     bio: 'Matemático de la Casa de la Sabiduría. Escribe recetas para calcular: pasos claros, en orden, que se repiten hasta llegar al resultado.',
   },
   {
     id: 'escriba', name: 'Escriba', title: 'Copia libros día y noche', field: 'prologo',
-    model: { skin: '#b07850', body: '#e8dcc0', legs: '#a89878', hair: { style: 'curly', color: '#1a120c' }, top: 'robe', accessories: ['hat'], accessoryColor: '#2a9aa8', mouth: 'neutral', gear: { main: { shape: 'book', color: '#a8302a' } } },
+    model: { skin: '#b07850', body: '#e8dcc0', legs: '#a89878', accent: '#2a9aa8', hair: { style: 'cropcurl', color: '#1a120c' }, top: 'hanfu', accessories: ['headscarf', 'goatee'], accessoryColor: '#2a9aa8', mouth: 'neutral', gear: { main: { shape: 'quill', color: '#f4ecd8' }, off: { shape: 'book', color: '#a8302a' } } },
     stats: { hp: 20, atk: 4, def: 3, mov: 3, spd: 5, energy: 4 }, element: 'logica', abilities: [], bio: 'Traduce del griego, del persa y del sánscrito al árabe.',
   },
   {
     id: 'mercader', name: 'Mercader del zoco', title: 'Cuenta todo dos veces', field: 'prologo',
-    model: { skin: '#c89070', body: '#a8302a', legs: '#4a3a2a', hair: { style: 'buzz', color: '#1a120c' }, top: 'robe', accessories: ['beard', 'hat'], accessoryColor: '#e8c040', mouth: 'grin' },
+    model: { skin: '#c89070', body: '#a8302a', legs: '#4a3a2a', accent: '#e8c040', hair: { style: 'receding', color: '#1a120c' }, top: 'vest', pattern: { kind: 'zigzag', colors: ['#a8302a', '#e8c040'] }, accessories: ['turban', 'full_beard'], accessoryColor: '#e8c040', build: 'fat', mouth: 'grin', gear: { main: { shape: 'scroll', color: '#e8dcc0' } } },
     stats: { hp: 20, atk: 4, def: 3, mov: 3, spd: 5, energy: 4 }, element: 'ingenio', abilities: [], bio: 'Vende especias y discute precios. Con números romanos tardaba horas; con las cifras nuevas, minutos.',
   },
   {

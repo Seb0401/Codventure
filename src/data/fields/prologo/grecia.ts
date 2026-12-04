@@ -28,18 +28,18 @@ const items: ItemDef[] = [
 const units: UnitDef[] = [
   {
     id: 'aristoteles', name: 'Aristóteles', title: 'Maestro del Liceo', field: 'prologo',
-    model: { skin: '#d8a882', body: '#ece6d8', legs: '#c8c0b0', accent: '#3a5aa8', hair: { style: 'buzz', color: '#b8b0a8' }, top: 'robe', accessories: ['beard'], mouth: 'smile', eyeShape: 'narrow', brow: 'thick' },
+    model: { skin: '#d8a882', body: '#ece6d8', legs: '#d8a882', accent: '#3a5aa8', hair: { style: 'receding', color: '#b8b0a8' }, top: 'toga', accessories: ['full_beard'], boots: '#8a6a4a', mouth: 'smile', eyeShape: 'narrow', brow: 'thick', gear: { main: { shape: 'scroll', color: '#e8dcb8' } } },
     stats: { hp: 30, atk: 5, def: 4, mov: 3, spd: 5, energy: 6 }, element: 'logica', abilities: [],
     bio: 'Enseña caminando por los jardines del Liceo. Dice que pensar bien se aprende como cualquier oficio: con reglas y práctica.',
   },
   {
     id: 'alumno_liceo', name: 'Alumno del Liceo', title: 'Peripatético', field: 'prologo',
-    model: { skin: '#c89070', body: '#d8c8a8', legs: '#a89878', hair: { style: 'curly', color: '#2a1a12' }, top: 'robe', mouth: 'neutral' },
+    model: { skin: '#c89070', body: '#d8c8a8', legs: '#c89070', accent: '#a8302a', hair: { style: 'cropcurl', color: '#2a1a12' }, top: 'toga', boots: '#8a6a4a', mouth: 'neutral', gear: { main: { shape: 'scroll', color: '#e8dcb8' } } },
     stats: { hp: 20, atk: 4, def: 3, mov: 3, spd: 5, energy: 4 }, element: 'logica', abilities: [], bio: 'Aprende caminando detrás del maestro.',
   },
   {
     id: 'alumna_liceo', name: 'Alumna del Liceo', title: 'Pregunta todo', field: 'prologo',
-    model: { skin: '#d8a882', body: '#a8c0d8', legs: '#8898a8', hair: { style: 'bun', color: '#3a2216' }, top: 'robe', mouth: 'smile' },
+    model: { skin: '#d8a882', body: '#a8c0d8', legs: '#a8c0d8', accent: '#e8c040', hair: { style: 'updo', color: '#3a2216' }, top: 'dress', accessories: ['laurel'], mouth: 'smile', lashes: true },
     stats: { hp: 20, atk: 4, def: 3, mov: 3, spd: 5, energy: 4 }, element: 'logica', abilities: [], bio: 'Siempre tiene un «¿y por qué?» listo.',
   },
   {

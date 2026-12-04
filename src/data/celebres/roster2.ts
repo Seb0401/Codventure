@@ -32,6 +32,7 @@ export const CELEBS2: CelebSpec[] = [
     ],
     special: { name: 'World Wide Web', shout: 'Todo enlazado con todo…', color: '#5e8aff', every: 10, steps: [{ kind: 'beams', count: 6, power: 5, len: 8, turn: 0.5, duration: 3 }, { kind: 'zones', at: 1.5, pattern: 'anillos', power: 5 }] },
     phases: [{ atHp: 0.5, name: 'Enlaces rotos', text: 'La red se llena de páginas que no existen.', arena: dark('#5e8aff'),
+      model: { top: 'bodysuit', body: '#1e2a4a', pattern: { kind: 'check', colors: ['#1e2a4a', '#3a5aa8'] }, accessories: ['visor'], eyes: '#5e8aff', aura: '#5e8aff' },
       hazard: { name: 'Error 404', every: 3.5, count: 4, power: 5, color: '#ff5d6c', status: [{ id: 'confundido', turns: 1, chance: 0.4 }] } }],
   },
   {
@@ -158,6 +159,7 @@ export const CELEBS2: CelebSpec[] = [
     ],
     special: { name: 'Pasteurización', shout: '¡A calentar todo!', color: '#ff8a3a', every: 11, steps: [{ kind: 'zones', pattern: 'anillos', power: 7, color: '#ff8a3a' }, { kind: 'heal', at: 1.6, amount: 0.05 }] },
     phases: [{ atHp: 0.5, name: 'Cultivo', text: 'Abre sus frascos: los microbios llenan la arena.', arena: dark('#a8e070'),
+      model: { top: 'labcoat', body: '#f4f4f0', accent: '#1e1e24', accessories: ['full_beard', 'goggles'], accessoryColor: '#a8e070', aura: '#a8e070' },
       hazard: { name: 'Microbios', every: 3.5, count: 4, power: 5, color: '#a8e070', status: [{ id: 'corroido', turns: 2, chance: 0.5 }] } }],
   },
   {
@@ -187,7 +189,7 @@ export const CELEBS2: CelebSpec[] = [
     ],
     special: { name: 'La noche estrellada', shout: '(El cielo se arremolina)', color: '#ffd23d', every: 10, steps: [{ kind: 'zones', pattern: 'espiral', power: 7, color: '#5e8aff' }, { kind: 'rain', at: 1.2, count: 8, power: 5, target: 'arena', radius: 5 }] },
     phases: [{ atHp: 0.5, name: 'Remolino', text: 'Se vuelve parte del cuadro: pinceladas azules y amarillas giran a su alrededor.', arena: { sky: '#0e1a3a', fog: '#1a2a5a', light: '#ffd23d' },
-      model: { aura: '#5e8aff', body: '#1e3a7a' }, haste: 1.2,
+      model: { aura: '#5e8aff', pattern: { kind: 'zigzag', colors: ['#1e3a7a', '#ffd23d'] }, accessories: ['full_beard', 'flowers'] }, haste: 1.2,
       hazard: { name: 'Estrellas que caen', every: 3, count: 3, power: 5, color: '#ffd23d' } }],
   },
   {
@@ -202,6 +204,7 @@ export const CELEBS2: CelebSpec[] = [
     ],
     special: { name: 'Teatro del Globo', shout: '¡El mundo entero es un escenario!', color: '#b07aff', every: 10, steps: [{ kind: 'clones', count: 2, duration: 7 }, { kind: 'slow', at: 0.3, duration: 1.6 }, { kind: 'zones', at: 0.8, pattern: 'anillos', power: 6 }] },
     phases: [{ atHp: 0.5, name: 'El rey Lear', text: 'Una tormenta se desata en el escenario.', arena: { sky: '#0e0e1a', fog: '#1a1a2a', light: '#c8c8ff' },
+      model: { top: 'robe', body: '#4a2a5a', cape: '#6a2a8a', accessories: ['collar', 'goatee', 'crown'], aura: '#c8c8ff' },
       hazard: { name: 'Tormenta', every: 3, count: 4, power: 5, color: '#c8c8ff' } }],
   },
   {
@@ -240,7 +243,7 @@ export const CELEBS2: CelebSpec[] = [
     ],
     special: { name: 'El mito de la caverna', shout: 'Solo ves sombras…', color: '#5a5a7a', every: 10, steps: [{ kind: 'clones', count: 3, duration: 6 }, { kind: 'slow', at: 0.2, duration: 2 }] },
     phases: [{ atHp: 0.5, name: 'La luz del sol', text: 'Sale de la caverna: la luz enceguece.', arena: { sky: '#f0e8d0', fog: '#e8dcc0', light: '#fff4c8' },
-      model: { aura: '#fff4c8', eyes: '#fff4c8' },
+      model: { aura: '#fff4c8', eyes: '#fff4c8', body: '#fff8e0', accessories: ['long_beard', 'laurel'] },
       special: { name: 'La idea del Bien', shout: '¡Mira el sol!', color: '#fff4c8', every: 9, steps: [{ kind: 'beams', count: 8, power: 5, len: 7, turn: 0.4, duration: 2.5 }] } }],
   },
   // ===================== PERÚ Y LATINOAMÉRICA =====================
@@ -271,7 +274,7 @@ export const CELEBS2: CelebSpec[] = [
     ],
     special: { name: 'Seré millones', shout: '¡Volveré y seré millones!', color: '#c23c3a', every: 10, steps: [{ kind: 'clones', count: 4, duration: 7 }, { kind: 'charge', at: 0.6, times: 1, power: 8 }] },
     phases: [{ atHp: 0.5, name: 'Sangarará', text: 'El campo de batalla arde.', arena: { sky: '#1a0a0a', fog: '#2a1010', light: '#ff8a3a' }, haste: 1.2,
-      model: { aura: '#c23c3a' }, hazard: { name: 'Fuego', every: 3, count: 3, power: 6, color: '#ff8a3a', status: [{ id: 'quemado', turns: 1, chance: 0.5 }] } }],
+      model: { aura: '#c23c3a', cape: '#c23c3a', accessories: ['mascaypacha'], accessoryColor: '#c23c3a' }, hazard: { name: 'Fuego', every: 3, count: 3, power: 6, color: '#ff8a3a', status: [{ id: 'quemado', turns: 1, chance: 0.5 }] } }],
   },
   {
     id: 'bolivar', name: 'Simón Bolívar', title: 'El Libertador', years: '1783-1830', area: 'poder', role: 'atacante', rarity: 'legendario',

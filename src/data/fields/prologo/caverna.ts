@@ -25,18 +25,18 @@ const STATIC_EYES = '#c23cff';
 const units: UnitDef[] = [
   {
     id: 'pintora', name: 'La Pintora', title: 'Guarda los planes de la tribu', field: 'prologo',
-    model: { skin: '#a8704a', body: '#9a5a32', legs: '#5a3a22', accent: '#d8703a', hair: { style: 'long', color: '#1a1210' }, top: 'robe', accessories: ['headband', 'earrings'], mouth: 'smile', eyeShape: 'narrow' },
+    model: { skin: '#a8704a', body: '#9a5a32', legs: '#a8704a', accent: '#d8703a', hair: { style: 'braids', color: '#1a1210' }, top: 'tunic', accessories: ['headband', 'earrings'], accessoryColor: '#d8703a', boots: '#6a4a2a', mouth: 'smile', eyeShape: 'narrow', gear: { main: { shape: 'brush', color: '#d8703a' } } },
     stats: { hp: 30, atk: 5, def: 4, mov: 3, spd: 5, energy: 6 }, element: 'ingenio', abilities: [],
     bio: 'Pinta en la roca lo que la tribu no debe olvidar: dónde está el agua, cuándo vuelve la manada y cómo cazarla sin que nadie salga herido.',
   },
   {
     id: 'cazador', name: 'Cazador de la tribu', title: 'Lleva la soga del chaku', field: 'prologo',
-    model: { skin: '#9a6040', body: '#7a4a2a', legs: '#4a2a1a', hair: { style: 'messy', color: '#1a1210' }, top: 'robe', accessories: ['headband'], mouth: 'serious' },
+    model: { skin: '#9a6040', body: '#7a4a2a', legs: '#9a6040', accent: '#c8a070', hair: { style: 'pageboy', color: '#1a1210' }, top: 'tunic', accessories: ['headband'], accessoryColor: '#c23c3a', boots: '#5a3a20', build: 'broad', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'spear', color: '#8a7a68' } } },
     stats: { hp: 24, atk: 6, def: 3, mov: 3, spd: 6, energy: 4 }, element: 'fisico', abilities: [], bio: 'Sabe leer huellas, pero sin la pintura no recuerda el orden del plan.',
   },
   {
     id: 'cazadora', name: 'Cazadora de la tribu', title: 'La más rápida', field: 'prologo',
-    model: { skin: '#b07850', body: '#8a5a3a', legs: '#4a2a1a', hair: { style: 'twin', color: '#221410' }, top: 'robe', accessories: ['earrings'], mouth: 'smile' },
+    model: { skin: '#b07850', body: '#8a5a3a', legs: '#b07850', accent: '#e8c070', hair: { style: 'ponytail', color: '#221410' }, top: 'tunic', accessories: ['earrings'], boots: '#5a3a20', build: 'slim', mouth: 'smile', gear: { main: { shape: 'whip', color: '#c8a070' } } },
     stats: { hp: 24, atk: 6, def: 3, mov: 3, spd: 7, energy: 4 }, element: 'fisico', abilities: [], bio: 'Corre delante de la manada para cerrarle el paso.',
   },
   {

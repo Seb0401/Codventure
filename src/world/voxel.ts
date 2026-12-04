@@ -1108,7 +1108,7 @@ function buildHumanoid(spec: ModelSpec) {
   if (hasAcc('mascaypacha')) { for (let x = -9; x <= 8; x++) for (let z = -9; z <= 8; z++) if (Math.abs(x + 0.5) > 8 || Math.abs(z + 0.5) > 8) { hd.set(x, 12, z, '#e8c040'); hd.set(x, 13, z, (x + z) % 2 ? '#c23c3a' : '#e8c040'); } for (let x = -4; x <= 3; x++) for (let y = 9; y <= 11; y++) hd.set(x, y, 9, x % 2 ? '#c23c3a' : '#a82a2a'); for (const x of [-1, 0]) for (let y = 14; y <= 19; y++) hd.set(x, y, 7, y > 17 ? '#1a1a1a' : '#f4f0e8'); }
   if (hasAcc('brush_mustache')) hd.box(-2, 3, 8, 4, 2, 1, hairC);
   if (hasAcc('walrus')) { hd.box(-5, 2, 8, 10, 2, 1, hairC); hd.box(-6, 0, 8, 2, 2, 1, hairC); hd.box(4, 0, 8, 2, 2, 1, hairC); }
-  if (hasAcc('laurel')) for (let x = -9; x <= 8; x++) for (let z = -9; z <= 8; z++) if ((Math.abs(x + 0.5) > 8 || Math.abs(z + 0.5) > 8) && z < 5) hd.set(x, 13 + ((x + z) & 1), z, '#5a9a3a');
+  if (hasAcc('laurel')) for (let x = -10; x <= 9; x++) for (let z = -10; z <= 9; z++) if ((Math.abs(x + 0.5) > 9 || Math.abs(z + 0.5) > 9) && z < 6) { hd.set(x, 14 + ((x + z) & 1), z, (x + z) % 3 ? '#5a9a3a' : '#7aba4a'); hd.set(x, 16, z, '#5a9a3a'); }
   if (hasAcc('aviator')) { for (let x = -9; x <= 8; x++) for (let y = 9; y <= 17; y++) for (let z = -9; z <= 8; z++) { const shell = Math.abs(x + 0.5) > 8 || y >= 16 || z <= -9; if (shell && !(z > 4 && y < 15) && y <= 16) hd.set(x, y, z, '#5a3418'); } for (const x of [-10, 9]) hd.box(x, 2, -2, 1, 8, 4, '#5a3418'); }
   if (hasAcc('headscarf')) for (let x = -9; x <= 8; x++) for (let y = 8; y <= 16; y++) for (let z = -9; z <= 8; z++) if ((Math.abs(x + 0.5) > 8 || y >= 16 || z <= -9) && !(z > 5 && y < 13)) hd.set(x, y, z, acc);
   if (hasAcc('fur_hood')) {
