@@ -104,6 +104,8 @@ function fight(map: MapDef, e: Extract<EntityDef, { kind: 'enemy' }>, skill: num
         for (let k = 0; k < 3 && !ok; k++) { ok = Math.random() < 0.5 + skill * 0.4; sim.examResult(ev.id, ok); }
         if (!ok) sim.examResult(ev.id, true);
       }
+      // Minijuego en plena pelea: lo gana con la misma probabilidad que un examen
+      if (ev.type === 'minigame') sim.minigameResult(ev.id, Math.random() < 0.45 + skill * 0.45);
     }
     t += DT;
   }

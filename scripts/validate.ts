@@ -109,6 +109,17 @@ function checkActions(list: Action[] | undefined, where: string, fieldId: string
     }
     if ('fichas' in a && (!Number.isInteger(a.fichas) || a.fichas <= 0)) err(`${where}: fichas debe ser un entero positivo`);
     if ('tienda' in a && !shopById.has(a.tienda)) err(`${where}: abre la tienda «${a.tienda}», que no existe`);
+    if ('reto' in a) { checkActions(a.onPass, where, fieldId); checkActions(a.onFail, where, fieldId); }
+    if ('minijuego' in a) {
+      const m = a.minijuego;
+      if (m.rival && !unitById.has(m.rival)) err(`${where}: minijuego contra «${m.rival}», que no existe`);
+      for (const c of m.concepts ?? []) if (!conceptById.has(c)) err(`${where}: minijuego con concepto desconocido «${c}»`);
+      if (m.skill !== undefined && (m.skill < 0 || m.skill > 1)) err(`${where}: la habilidad del rival va de 0 a 1`);
+      const kinds = m.tipo === 'duelo' ? ['opcion', 'vf', 'imprime'] : [m.tipo];
+      const field = FIELDS.find((f) => f.id === fieldId);
+      if (!(field?.challenges ?? []).some((r) => kinds.includes(r.kind))) err(`${where}: minijuego «${m.tipo}» sin retos de ese tipo en el campo`);
+      checkActions(a.onWin, where, fieldId); checkActions(a.onLose, where, fieldId);
+    }
   }
 }
 function checkTalks(talks: Talk[], where: string, fieldId: string) {
@@ -256,6 +267,17 @@ for (const f of FIELDS) {
     if (r.kind === 'vf' && typeof r.answer !== 'boolean') err(`${w}: verdadero/falso sin respuesta booleana`);
     if (r.kind === 'ordenar' && (!r.steps || r.steps.length < 2)) err(`${w}: ordenar necesita al menos 2 pasos`);
     if (r.kind === 'imprime' && !r.code?.length) err(`${w}: «¿Qué imprime?» sin código`);
+    if (r.kind === 'reparar') {
+      if (!r.code?.length || r.bug === undefined || r.bug < 0 || r.bug >= r.code.length) err(`${w}: reparar necesita código y la línea del error (bug)`);
+      if (!r.options || r.options.length < 2 || typeof r.answer !== 'number' || r.answer >= r.options.length) err(`${w}: reparar necesita arreglos (options) y cuál es el bueno`);
+      else if (r.code && r.bug !== undefined && r.options[r.answer] === r.code[r.bug]) err(`${w}: el arreglo es igual a la línea con error`);
+    }
+    if (r.kind === 'pesca') {
+      if (!r.code || r.code.length < 4) err(`${w}: pesca necesita al menos 4 líneas`);
+      if (!r.bugs?.length || r.bugs.some((b) => b < 0 || b >= (r.code?.length ?? 0))) err(`${w}: pesca necesita las líneas con error (bugs) dentro del código`);
+      else if (r.bugs.length >= (r.code?.length ?? 0)) err(`${w}: pesca necesita también líneas buenas`);
+      if (r.why && r.why.length !== r.bugs?.length) err(`${w}: pesca tiene ${r.why.length} explicaciones para ${r.bugs?.length} errores`);
+    }
   }
   // Ids de retos únicos
   const ids = (f.challenges ?? []).map((r) => r.id);
@@ -283,7 +305,7 @@ for (const u of unitById.values()) {
 
 // ----- C++: con g++ se compila y ejecuta cada «¿Qué imprime?», cada trazado y cada código de Depurar corregido -----
 function gpp(): string | null {
-  for (const cmd of ['g++', 'g++.exe']) { try { execFileSync(cmd, ['--version'], { stdio: 'ignore' }); return cmd; } catch { /* no está */ } }
+  for (const cmd of ['g++', 'g++.exe']) { try { execFileSync(cmd, ['--version'], { stdio: 'ignore', windowsHide: true }); return cmd; } catch { /* no está */ } }
   return null;
 }
 const PRE = '#include <bits/stdc++.h>\nusing namespace std;\n';
@@ -306,14 +328,17 @@ function compileAndRun(cc: string, src: string): { ok: boolean; out: string; err
   const file = join(dir, 'a.cpp'), exe = join(dir, process.platform === 'win32' ? 'a.exe' : 'a.out');
   writeFileSync(file, src);
   try {
-    execFileSync(cc, ['-std=c++17', '-O0', '-o', exe, file], { stdio: 'pipe' });
+    execFileSync(cc, ['-std=c++17', '-O0', '-o', exe, file], { stdio: 'pipe', windowsHide: true });
     // Sin retornos de carro (Windows) y con tiempo de sobra: el antivirus revisa cada ejecutable nuevo
-    const out = execFileSync(exe, { stdio: 'pipe', timeout: 20000 }).toString().split(String.fromCharCode(13)).join('');
+    const out = execFileSync(exe, { stdio: 'pipe', timeout: 20000, cwd: dir, windowsHide: true }).toString().split(String.fromCharCode(13)).join('');
     return { ok: true, out };
   } catch (e) {
     const er = e as { stderr?: Buffer; message: string };
     return { ok: false, out: '', error: (er.stderr?.toString() || er.message).split('\n').slice(0, 3).join(' ') };
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally {
+    // El antivirus a veces retiene el ejecutable un momento: se reintenta y, si sigue bloqueado, se deja (no rompe la validación)
+    try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* lo borra Windows después */ }
+  }
 }
 const wrapMain = (code: string[]) => (code.some((l) => /\bmain\s*\(/.test(l)) ? PRE + code.join('\n') : `${PRE}int main() {\n${code.join('\n')}\n}`);
 // Solo con --cpp (npm run validate:cpp): compilar crea ejecutables temporales y algunos antivirus los vigilan
@@ -332,6 +357,14 @@ else {
     else if (res.out.trim() !== want.trim()) err(`reto ${r.id}: imprime «${res.out}» y la respuesta dice «${want}»`);
     // Ninguna otra opción puede ser también la salida
     else if (r.options.some((o, i) => i !== r.answer && o.trim() === res.out.trim())) err(`reto ${r.id}: hay otra opción igual a la salida`);
+  }
+  // Reparar: el código ya arreglado tiene que compilar y correr
+  for (const f of FIELDS) for (const r of f.challenges ?? []) {
+    if (f.id !== 'programacion' || r.kind !== 'reparar' || !r.code || r.bug === undefined || !r.options || typeof r.answer !== 'number') continue;
+    n++;
+    const fixed = r.code.map((l, k) => (k === r.bug ? r.options![r.answer as number] : l));
+    const res = runCpp(cc, wrapMain(fixed));
+    if (!res.ok) err(`reto ${r.id}: el código arreglado no compila o falla: ${res.error}`);
   }
   for (const u of unitById.values()) {
     for (const t of u.traces ?? []) {

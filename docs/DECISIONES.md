@@ -126,6 +126,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Vínculos:** con el célebre que te acompaña sube peleando juntos (más con jefes) y conversando (una charla cada 6 min de juego). Cinco niveles: stats, aura más fuerte, ataque combinado (Sintonía, tecla R) y más.
 - **Cursos del primer año en el campus:** Fundamentos de programación y Cálculo. POO (etapa 5) en **Java**. Los apodos reales de profes y compañeros los pasa Sebastián.
 
+## Minijuegos (2026-12-03)
+- **Tres minijuegos**, todos del banco de retos del campo (sirven en cualquier campo): **duelo de preguntas** contra un rival con corazones, tiempo y rapidez propia; **reparar** (tocar la línea con el error y elegir el arreglo, mezclado con ordenar pasos); **pesca de bugs** (pasan líneas flotando, se atrapan las que tienen error).
+- **Dónde:** en retos de compañeros y profes (acción `minijuego`) y **en las peleas**: una fase de jefe puede pedir un minijuego en vez de examen, y un especial puede tener el paso `minijuego`. Ganar aturde al jefe y le rompe la armadura; perder cuesta un golpe.
+- **Temas de Fundamentos ya vistos en clase:** básico (variables, tipos, cin/cout, operadores, if/else, switch), bucles y funciones (for, while, do-while, por valor y referencia, recursión), arreglos y cadenas (matrices, string, búsqueda, burbuja y selección), punteros y structs (new/delete, struct, archivos).
+- **Mundo vivo:** reloj del juego (un día ≈ 20 minutos reales).
+
 ## Aspecto de los célebres (2026-12-03)
 - Cada célebre se parece a sus retratos reales: peinado, barba y ropa de su época (levita, uniforme, toga, unku, hanfu, dhoti, jubón…). Lo reconocible va en silueta y color, no en detalle fino.
 - La galería abre en Célebres y muestra todas las formas de cada uno (normal, eco y fases), porque por ahora los jefes importantes son los célebres.

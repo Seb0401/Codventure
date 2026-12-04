@@ -3,6 +3,7 @@
 import type { CelebrityDef, FieldDef, ItemDef, LandmarkDef } from '../../types';
 import { CONCEPTS, TOPICS } from './conceptos';
 import { CHALLENGES } from './retos';
+import { MINI_CHALLENGES } from './retos_minijuegos';
 import { ULS, ULS_SHOPS } from './uls';
 
 const celebrities: CelebrityDef[] = [
@@ -46,5 +47,5 @@ export const PROGRAMACION: FieldDef = {
   ui: { accent: '#3ec88a', accent2: '#bff0d8', font: 'JetBrains Mono' },
   energyName: 'Concentración', coinName: 'Créditos',
   units: ULS.units, abilities: ULS.abilities, items, maps: ULS.maps, quests: ULS.quests, shops: ULS_SHOPS,
-  concepts: CONCEPTS, challenges: CHALLENGES, celebrities, landmarks, topics: TOPICS,
+  concepts: CONCEPTS, challenges: [...CHALLENGES, ...MINI_CHALLENGES], celebrities, landmarks, topics: TOPICS,
 };

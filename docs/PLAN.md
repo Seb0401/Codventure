@@ -85,7 +85,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Reliquias con efectos (3 puestas a la vez), tiendas (cafetería de la ULS y el Librero del Archivo), mejoras permanentes por niveles, consumibles en plena pelea (G)
 - [x] Vínculos con los célebres (5 niveles, charlas, ataque combinado «Sintonía» con R)
 - [ ] Mundo vivo: horario del día (los PNJ cambian de lugar) y eventos (examen sorpresa, feria)
-- [ ] Minijuegos: duelo de preguntas, ordenar o reparar, pesca de bugs
+- [x] Minijuegos: duelo de preguntas (contra Excel), reparar u ordenar (Profe Punto y Coma), pesca de bugs (Pixel); en las peleas, como fase del jefe (Bucle Infinito) o paso de especial. Temas de Fundamentos ampliados (cin/cout, do-while, referencia, matrices, string, búsqueda, ordenamiento, punteros, new/delete, struct, archivos)
 - [ ] Escaleras de jefes
 - [ ] Vínculos con compañeros de la ULS (cuando lleguen los apodos)
 - [ ] Balance con `simulate` (reliquias y mejoras incluidas)

@@ -661,3 +661,40 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
   .gal-forms { left: 12px; top: 130px; }
   .gal-info { bottom: 12px; max-height: 30vh; }
 }
+
+/* ----- Minijuegos ----- */
+.mg-modal { z-index: 56; }
+.mg { width: min(680px, 100%); max-height: calc(100vh - 24px); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-top: 4px solid var(--c); }
+.mg.ok { border-color: var(--good); }
+.mg.bad { border-color: var(--bad); }
+.mg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mg-title { display: flex; flex-direction: column; }
+.mg-title small { color: var(--c); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.mg-title b { font-size: 20px; }
+.mg-rival { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.mg-rival img { width: 48px; height: 48px; border-radius: 10px; background: rgba(255, 255, 255, .06); image-rendering: pixelated; }
+.mg-body { display: flex; flex-direction: column; gap: 10px; }
+.mg-rules { font-size: 15px; line-height: 1.5; opacity: .9; }
+.mg-foot { display: flex; justify-content: flex-end; }
+.mg-score { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 15px; }
+.mg-me { color: var(--good); }
+.mg-them { color: var(--bad); }
+.mg-timer { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.mg-timer i { display: block; height: 100%; width: 100%; background: var(--c); }
+.mg-note { min-height: 20px; font-weight: 600; }
+.mg .code.pickable .cl { cursor: pointer; }
+.mg .code.pickable .cl:hover { background: rgba(255, 210, 61, .15); }
+.mg .code .cl.active { background: rgba(255, 210, 61, .2); }
+.mg .code .cl.wrong { background: rgba(255, 93, 108, .3); }
+.mg-pond { position: relative; height: 260px; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #123a55, #0a2236); box-shadow: inset 0 0 30px rgba(0, 0, 0, .5); }
+.mg-fish { position: absolute; left: 100%; white-space: nowrap; padding: 8px 12px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(10, 20, 30, .85); color: #e8f2ff; font: 600 14px var(--font-mono); cursor: pointer; transition: opacity .4s, transform .4s; }
+.mg-fish:hover { border-color: #ffd23d; }
+.mg-fish.caught { background: rgba(111, 220, 140, .5); transform: scale(1.15); opacity: 0; }
+.mg-fish.oops { background: rgba(255, 93, 108, .5); transform: translateY(10px); opacity: 0; }
+.mg-catch { display: flex; flex-direction: column; gap: 6px; }
+.mg-bug { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .04); border-left: 3px solid var(--bad); }
+.mg-bug.ok { border-left-color: var(--good); }
+.mg-bug code { font-family: var(--font-mono); }
+.mg-bug span { font-size: 13px; opacity: .85; }
+@media (max-width: 600px) { .mg-pond { height: 220px; } .mg-fish { font-size: 12px; } }
+.mg .ch-prompt .ch-concept { margin-left: 8px; vertical-align: middle; }

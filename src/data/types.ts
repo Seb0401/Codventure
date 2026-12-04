@@ -185,6 +185,8 @@ export interface BossPhase {
   hazard?: HazardDef;
   /** Su ataque especial cambia (más fuerte, otro patrón). */
   special?: SpecialDef;
+  /** El examen de esta fase es un minijuego (en vez de una pregunta). */
+  minijuego?: MinigameKind;
   /** Se vuelve más rápido (×). */
   haste?: number;
 }
@@ -215,7 +217,9 @@ export type SpecialStep =
   | { kind: 'zones'; at?: number; pattern: 'cruz' | 'ajedrez' | 'anillos' | 'lineas' | 'espiral' | 'x'; power: number; delay?: number; color?: string; status?: StatusApply[] }
   | { kind: 'shield'; at?: number; points: number; breakBy: AttackForm[] }
   | { kind: 'summon'; at?: number; ids: string[] }
-  | { kind: 'heal'; at?: number; amount: number };
+  | { kind: 'heal'; at?: number; amount: number }
+  /** El jefe te reta a un minijuego corto en plena pelea: si ganas, queda aturdido y sin armadura; si no, te golpea. */
+  | { kind: 'minijuego'; at?: number; tipo: MinigameKind; concepts?: string[] };
 
 /** Ataque especial característico de un jefe: se anuncia en grande y se repite cada `every` segundos. */
 export interface SpecialDef { name: string; shout: string; color: string; every: number; steps: SpecialStep[] }
@@ -443,7 +447,11 @@ export interface ConceptDef {
   qte?: 'orden' | 'repetir' | 'elegir';
 }
 
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime';
+/**
+ * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
+ * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
+ */
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca';
 
 /** Un reto (pregunta). */
 export interface ChallengeDef {
@@ -462,6 +470,11 @@ export interface ChallengeDef {
   answer?: number | boolean;
   /** 'ordenar': los pasos en el orden correcto (se muestran mezclados). */
   steps?: string[];
+  /** 'reparar': índice de la línea de `code` que tiene el error; `options` son arreglos posibles de esa línea. */
+  bug?: number;
+  /** 'pesca': índices de las líneas de `code` que tienen error, y por qué está mal cada una (mismo orden). */
+  bugs?: number[];
+  why?: string[];
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -537,7 +550,30 @@ export type Action =
   /** Abre la invocación de célebres. */
   | { invocar: true }
   /** Abre una tienda (ShopDef). */
-  | { tienda: string };
+  | { tienda: string }
+  /** Un minijuego (duelo de preguntas, reparar u ordenar, pesca de bugs). */
+  | { minijuego: MinigameDef; onWin?: Action[]; onLose?: Action[] };
+
+/**
+ * Minijuegos (sirven en cualquier campo, salen del banco de retos):
+ * - duelo: preguntas contra un rival que también responde (con su rapidez y su puntería); gana quien deja sin
+ *   corazones al otro.
+ * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
+ * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
+ */
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca';
+export interface MinigameDef {
+  tipo: MinigameKind;
+  /** Contra quién (unidad): pone cara y nombre al reto. */
+  rival?: string;
+  /** Duelo: 0..1, cuánto acierta y qué tan rápido responde el rival. */
+  skill?: number;
+  concepts?: string[];
+  topics?: string[];
+  /** Dificultad máxima de los retos (por defecto, la del nivel). */
+  level?: 1 | 2 | 3;
+  title?: string;
+}
 
 export interface DialogueLine {
   /** Id de unidad, 'narrador' o 'yo' (el protagonista). */

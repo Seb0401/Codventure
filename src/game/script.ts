@@ -14,6 +14,8 @@ export interface ScriptHost {
   invocar?(): Promise<void>;
   /** Abre una tienda. */
   tienda?(id: string): Promise<void>;
+  /** Juega un minijuego; true si se ganó. */
+  minijuego?(m: Extract<Action, { minijuego: unknown }>['minijuego']): Promise<boolean>;
 }
 
 export function check(c: Condition | undefined): boolean {
@@ -59,6 +61,10 @@ export async function run(actions: Action[] | undefined, host: ScriptHost): Prom
     } else if ('fichas' in a) { game.addFichas(a.fichas); toast(`+${a.fichas} ficha${a.fichas === 1 ? '' : 's'} de invocación`, { label: 'Ecos' }); }
     else if ('invocar' in a) await host.invocar?.();
     else if ('tienda' in a) await host.tienda?.(a.tienda);
+    else if ('minijuego' in a) {
+      const ok = (await host.minijuego?.(a.minijuego)) ?? false;
+      await run(ok ? a.onWin : a.onLose, host);
+    }
   }
   game.save();
 }

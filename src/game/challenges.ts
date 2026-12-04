@@ -1,7 +1,7 @@
 // Motor de retos: elige preguntas y guarda cómo te fue. Repaso espaciado sencillo: lo que nunca viste o fallaste
 // sale más; lo que acertaste hace poco, menos. La dificultad sube con el nivel (al inicio, solo retos fáciles).
 import { ALL_CHALLENGES, conceptById } from '../data/registry';
-import type { ChallengeDef } from '../data/types';
+import type { ChallengeDef, ChallengeKind } from '../data/types';
 import { rand } from './rng';
 import { game } from './state';
 
@@ -11,7 +11,11 @@ export interface ChallengeQuery {
   /** Dificultad máxima (por defecto, según el nivel del protagonista). */
   maxLevel?: 1 | 2 | 3;
   exclude?: string[];
+  /** Qué tipos (por defecto, las preguntas: sin los de minijuego). */
+  kinds?: ChallengeKind[];
 }
+
+const QUESTIONS: ChallengeKind[] = ['opcion', 'vf', 'ordenar', 'imprime'];
 
 /** Dificultad que toca según el nivel: 1-2 fácil, 3-5 media, después difícil. */
 export function levelCap(): 1 | 2 | 3 {
@@ -30,12 +34,15 @@ function weight(c: ChallengeDef): number {
 
 export function pickChallenges(q: ChallengeQuery, n: number): ChallengeDef[] {
   const cap = q.maxLevel ?? levelCap();
-  let pool = ALL_CHALLENGES.filter((c) => c.level <= cap && !q.exclude?.includes(c.id)
+  const kinds = q.kinds ?? QUESTIONS;
+  const bank = ALL_CHALLENGES.filter((c) => kinds.includes(c.kind));
+  let pool = bank.filter((c) => c.level <= cap && !q.exclude?.includes(c.id)
     && (!q.concepts?.length || q.concepts.includes(c.concept))
     && (!q.topics?.length || q.topics.includes(conceptById.get(c.concept)?.topic ?? '')));
   // Si el filtro deja pocos, se relaja la dificultad
-  if (pool.length < n) pool = ALL_CHALLENGES.filter((c) => (!q.concepts?.length || q.concepts.includes(c.concept)) && !q.exclude?.includes(c.id));
-  if (!pool.length) pool = ALL_CHALLENGES.filter((c) => c.level === 1);
+  if (pool.length < n) pool = bank.filter((c) => (!q.concepts?.length || q.concepts.includes(c.concept)) && !q.exclude?.includes(c.id));
+  if (pool.length < n) pool = bank.filter((c) => !q.exclude?.includes(c.id));
+  if (!pool.length) pool = bank.filter((c) => c.level === 1);
   const out: ChallengeDef[] = [];
   const left = [...pool];
   while (out.length < n && left.length) {

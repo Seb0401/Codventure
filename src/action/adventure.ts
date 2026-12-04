@@ -6,7 +6,7 @@ import type { Engine } from '../engine/engine';
 import { GameMap } from '../world/map';
 import { animateCharacter, buildBeacon, buildCharacter, buildChest, buildPortal, buildSign } from '../world/models';
 import { FIELDS, getAbility, getField, getItem, getMap, getUnit } from '../data/registry';
-import type { Action, EntityDef, MapDef, QteKind, QuestDef } from '../data/types';
+import type { Action, EntityDef, MapDef, MinigameKind, QteKind, QuestDef } from '../data/types';
 import { BOND_PERKS, game, xpToNext } from '../game/state';
 import { check, pickTalk, run, type ScriptHost } from '../game/script';
 import { pickChallenges, levelCap } from '../game/challenges';
@@ -20,6 +20,7 @@ import { animatePortal, buildEpicPortal, buildMirror, buildStairMark } from '../
 import { careerById } from '../data/carreras';
 import { openSummon } from '../ui/celebres';
 import { openShop } from '../ui/shop';
+import { playMinigame } from '../ui/minijuegos';
 import { celebById, ecoUnitId } from '../data/celebres';
 import { areaById } from '../data/celebres/areas';
 import { FLOOR_H } from '../world/structures';
@@ -472,6 +473,8 @@ export class Adventure {
       void this.bossPhase(ev.id, ev.name, ev.text, ev.arena);
     } else if (ev.type === 'exam') {
       void this.exam(ev.id);
+    } else if (ev.type === 'minigame') {
+      void this.bossMinigame(ev.id, ev.tipo, ev.concepts);
     } else if (ev.type === 'trace') {
       this.els.trace.replaceChildren(h('div', { class: 'label' }, `Trazado en vivo · ${ev.def.name}`), codeBlock(ev.def.code),
         h('div', { class: 'small muted' }, 'x, y = la casilla del jefe. y crece hacia abajo de la arena.'));
@@ -643,12 +646,36 @@ export class Adventure {
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 2000);
   }
 
+  /** El jefe reta a un minijuego corto en plena pelea (paso de especial). */
+  private async bossMinigame(id: number, tipo: MinigameKind, concepts?: string[]) {
+    const b = this.sim.bodies.find((x) => x.id === id);
+    if (!b) return;
+    this.setBusy(true);
+    await new Promise((r) => setTimeout(r, 500));
+    const u = getUnit(b.defId);
+    const ok = await playMinigame({ tipo, rival: b.defId, skill: 0.55, concepts: concepts ?? u.exam }, { short: true, title: `${u.name} te reta`, color: '#c23cff' });
+    this.sim.minigameResult(id, ok);
+    for (const ev of this.sim.drain()) this.onEvent(ev);
+    this.setBusy(false);
+  }
+
   /** Examen del jefe: invulnerable hasta acertar. Cada fallo cuesta un poco de vida. */
   private async exam(id: number) {
     const b = this.sim.bodies.find((x) => x.id === id);
     if (!b) return;
     this.setBusy(true);
     await new Promise((r) => setTimeout(r, 900));
+    // La fase pide un minijuego en vez de una pregunta: ganarlo rompe el escudo; perderlo cuesta un golpe
+    const ph = getUnit(b.defId).phases?.[(b.phaseIdx ?? 1) - 1];
+    if (ph?.minijuego) {
+      const u = getUnit(b.defId);
+      const ok = await playMinigame({ tipo: ph.minijuego, rival: b.defId, skill: 0.55, concepts: u.exam }, { short: true, title: `${u.name}: ${ph.name}`, color: '#c23cff' });
+      if (!ok) { this.sim.examResult(id, false); for (const ev of this.sim.drain()) this.onEvent(ev); }
+      this.sim.examResult(id, true);
+      for (const ev of this.sim.drain()) this.onEvent(ev);
+      this.setBusy(false);
+      return;
+    }
     if (!game.flag('tut:examen')) await teach('examen');
     const concepts = getUnit(b.defId).exam;
     const seen: string[] = [];
@@ -743,6 +770,7 @@ export class Adventure {
       zone: async (id, at) => { this.saveMember(); this.load(game.s.field, id, at); },
       invocar: async () => { await openSummon(); },
       tienda: async (id) => { await openShop(id); this.refreshCompanion(); },
+      minijuego: async (m) => playMinigame(m),
       retos: async (r) => {
         const list = pickChallenges({ concepts: r.concepts, topics: r.topics }, r.count ?? 3);
         const res = await challengeRound(list, r.title ?? 'Retos', r.pass ?? Math.ceil(list.length / 2));

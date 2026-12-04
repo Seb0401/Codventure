@@ -9,7 +9,7 @@
 // Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
 // (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase, RelicPerks } from '../data/types';
+import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase, RelicPerks, MinigameKind } from '../data/types';
 import { areaMult } from '../data/celebres/areas';
 import { formOf } from '../data/forms';
 import { rand } from '../game/rng';
@@ -160,6 +160,8 @@ export type SimEvent =
   | { type: 'transform'; id: number; model: Partial<ModelSpec> }
   /** El jefe pide examen: la aventura pausa y pregunta, y llama a examResult. */
   | { type: 'exam'; id: number }
+  /** El jefe reta a un minijuego en plena pelea: la aventura pausa, lo juega y llama a minigameResult. */
+  | { type: 'minigame'; id: number; tipo: MinigameKind; concepts?: string[] }
   | { type: 'trace'; id: number; def: TraceDef }
   | { type: 'traceStep'; line: number }
   | { type: 'summon'; id: number }
@@ -559,7 +561,7 @@ export class Sim {
     this.strikes = this.strikes.filter((s) => s.owner !== b.id);
     this.trace = null;
     this.events.push({ type: 'phase', id: b.id, name: ph.name, text: ph.text, arena: ph.arena });
-    if (getUnit(b.defId).exam?.length) this.events.push({ type: 'exam', id: b.id });
+    if (getUnit(b.defId).exam?.length || ph.minijuego) this.events.push({ type: 'exam', id: b.id });
     else this.examResult(b.id, true);
   }
 
@@ -866,6 +868,28 @@ export class Sim {
         }
         break;
       case 'heal': b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * st.amount)); this.events.push({ type: 'status', id: b.id, text: 'Se recupera', color: '#6fdc8c' }); break;
+      case 'minijuego':
+        // Nadie pega mientras se juega: el jefe queda quieto e invulnerable hasta el resultado
+        b.inv = 999; b.act = undefined;
+        this.strikes = this.strikes.filter((s) => s.owner !== b.id);
+        this.events.push({ type: 'minigame', id: b.id, tipo: st.tipo, concepts: st.concepts });
+        break;
+    }
+  }
+
+  /** Resultado del minijuego del jefe: ganado, queda aturdido, sin armadura y pierde vida; perdido, te golpea. */
+  minigameResult(id: number, ok: boolean) {
+    const b = this.bodies.find((x) => x.id === id);
+    if (!b || b.dead) return;
+    b.inv = 0;
+    if (ok) {
+      b.stun = 3.5; b.flash = 0.3;
+      if (b.guard) { b.guard = 0; b.exposed = 6; b.guardBack = 9; this.events.push({ type: 'guard', id: b.id, broke: true }); }
+      b.hp = Math.max(1, b.hp - Math.round(b.maxHp * 0.08));
+      this.events.push({ type: 'status', id: b.id, text: '¡Reto ganado!', color: '#ffd23d' });
+    } else {
+      this.damage(this.player, b, 6);
+      this.events.push({ type: 'status', id: b.id, text: 'Reto perdido', color: '#ff5d6c' });
     }
   }
 

@@ -72,7 +72,7 @@ const units: UnitDef[] = [
       { kind: 'ring', count: 8, power: 4, waves: 4, gap: 0.5, spin: 0.39 }, { kind: 'zones', at: 1.6, pattern: 'anillos', power: 5 } ] },
     boss: true, xp: 80, coins: 40, kind: 'jefe',
     phases: [
-      { atHp: 0.5, name: 'while (true)', text: 'El bucle se reinicia y llama a sus errores.', summon: ['bug_sintaxis', 'bug_sintaxis'],
+      { atHp: 0.5, name: 'while (true)', text: 'El bucle se reinicia y llama a sus errores. ¡Arregla su código para detenerlo!', summon: ['bug_sintaxis', 'bug_sintaxis'], minijuego: 'reparar',
         arena: { sky: '#1a0a2a', fog: '#2a0a3a', light: '#c89aff' }, haste: 1.2, model: { aura: '#c23cff' },
         hazard: { name: 'Iteraciones sueltas', every: 4, count: 3, power: 5, color: '#c23cff' }  },
     ],

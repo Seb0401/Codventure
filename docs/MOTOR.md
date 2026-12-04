@@ -35,11 +35,12 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 ## Conocimiento
 
 - **Conceptos** por tema, con explicación y ejemplo; **retos** de opción múltiple, verdadero/falso, ordenar pasos y «¿Qué imprime?» (C++). El motor de retos elige según el nivel (fáciles al inicio) y repasa lo que fallaste o no viste.
+- **Minijuegos** (`src/ui/minijuegos.ts`): duelo, reparar y pesca. Retos propios: `reparar` (`code`, `bug` = línea mala, `options` = arreglos) y `pesca` (`code` = líneas sueltas, `bugs`, `why`). Se lanzan con la acción `{ minijuego: { tipo, rival, skill, concepts }, onWin, onLose }`, con `minijuego: 'reparar'` en una fase de jefe o con el paso de especial `{ kind: 'minijuego', tipo }`. Para probarlos sueltos: `?minijuego=duelo&rival=excel` (`&corto` versión de pelea).
 - **Enciclopedia:** conceptos (con tus aciertos), célebres, reliquias y lugares, y bestiario (cada monstruo explica su concepto).
 
 ## Pruebas
 
-- `npm run validate`: ids, referencias, mapas (entidades caminables y alcanzables), guion, misiones, retos y conceptos. Con `npm run validate:cpp` (y g++ instalado) además **compila y ejecuta** cada «¿Qué imprime?», cada trazado de jefe y cada código de Depurar corregido. Los resultados se guardan en caché (`node_modules/.cache/codventure-cpp.json`): solo se compila lo nuevo o lo cambiado. Para compilar, crea ejecutables temporales (`codv-*/a.exe`) que borra al terminar.
+- `npm run validate`: ids, referencias, mapas (entidades caminables y alcanzables), guion, misiones, retos y conceptos. Con `npm run validate:cpp` (y g++ instalado) además **compila y ejecuta** cada «¿Qué imprime?», cada trazado de jefe, cada código de Depurar corregido y cada reto de reparar ya arreglado. Los resultados se guardan en caché (`node_modules/.cache/codventure-cpp.json`): solo se compila lo nuevo o lo cambiado. Para compilar, crea ejecutables temporales (`codv-*/a.exe`, sin ventana) que borra al terminar; algunos antivirus los marcan como sospechosos, por eso no corre en la validación normal.
 - `npm run simulate [veces]`: un bot juega cada grupo de enemigos como novato (esquiva poco) y como hábil, y mide victorias, duración y golpes recibidos.
 - En el navegador, `globalThis.codventure` da acceso al estado (`game`, `engine`, `adventure`).
 

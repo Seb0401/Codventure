@@ -1,0 +1,262 @@
+// Minijuegos: duelo de preguntas, reparar (u ordenar) y pesca de bugs. Salen del banco de retos de cada campo, así
+// que sirven igual en programación que en ciencia o historia: lo que cambia son los datos (retos 'reparar' y 'pesca').
+// Se juegan en un reto de un compañero o profe (acción `minijuego`) o en plena pelea (paso de especial o fase).
+// `short`: versión corta para la pelea (una ronda, menos tiempo).
+import type { ChallengeDef, MinigameDef } from '../data/types';
+import { getConcept, getUnit } from '../data/registry';
+import { pickChallenges, recordChallenge } from '../game/challenges';
+import { audio } from '../audio/audio';
+import { askChallenge, codeBlock } from './challenge';
+import { portrait } from './portrait';
+import { h, mount } from './dom';
+
+export interface MinigameOpts { short?: boolean; title?: string; color?: string }
+
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs' } as const;
+const RULES = {
+  duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
+  reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
+  pesca: 'Pasan líneas flotando. Atrapa las que tienen error (tócalas) y deja ir las que están bien.',
+} as const;
+
+const shuffle = <T>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Juega un minijuego y devuelve si se ganó. */
+export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): Promise<boolean> {
+  const shell = new Shell(def, opts);
+  try {
+    await shell.intro();
+    const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts) : await fishing(shell, def, opts);
+    await shell.verdict(ok);
+    return ok;
+  } finally { shell.close(); }
+}
+
+/** El marco común: título, rival, cuerpo y teclas (se limpian al cerrar). */
+class Shell {
+  box: HTMLElement;
+  body = h('div', { class: 'mg-body' });
+  head = h('div', { class: 'mg-head' });
+  private el: HTMLElement;
+  private keys: ((e: KeyboardEvent) => void) | null = null;
+  private onKey = (e: KeyboardEvent) => { e.stopPropagation(); this.keys?.(e); };
+  constructor(public def: MinigameDef, public opts: MinigameOpts) {
+    const rival = def.rival ? getUnit(def.rival) : null;
+    this.head.append(h('div', { class: 'mg-title' }, h('small', null, NAMES[def.tipo]), h('b', null, opts.title ?? def.title ?? NAMES[def.tipo])),
+      ...(rival ? [h('div', { class: 'mg-rival' }, h('img', { src: portrait(`npc:${rival.id}`, rival.model), alt: '' }), h('span', null, rival.name))] : []));
+    this.box = h('div', { class: `panel mg mg-${def.tipo}`, style: { '--c': opts.color ?? 'var(--accent)' } }, this.head, this.body);
+    this.el = mount(h('div', { class: 'modal ch-modal mg-modal' }, this.box));
+    window.addEventListener('keydown', this.onKey, true);
+  }
+  setKeys(fn: ((e: KeyboardEvent) => void) | null) { this.keys = fn; }
+  /** Un botón grande que se aprieta con Enter o Espacio. */
+  button(label: string): Promise<void> {
+    return new Promise((res) => {
+      const b = h('button', { class: 'btn primary big', onclick: () => { this.setKeys(null); res(); } }, label);
+      this.body.append(h('div', { class: 'mg-foot' }, b));
+      this.setKeys((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } });
+      setTimeout(() => (b as HTMLButtonElement).focus(), 30);
+    });
+  }
+  async intro() {
+    this.body.replaceChildren(h('p', { class: 'mg-rules' }, RULES[this.def.tipo]));
+    await this.button(this.opts.short ? '¡Acepto el reto!' : '¡Empezar!');
+  }
+  async verdict(ok: boolean) {
+    audio.play(ok ? 'good' : 'bad');
+    this.box.classList.add(ok ? 'ok' : 'bad');
+    const rival = this.def.rival ? getUnit(this.def.rival).name : '';
+    this.body.prepend(h('div', { class: 'ch-verdict big' }, ok ? '¡Ganaste!' : rival ? `Ganó ${rival}` : 'Esta vez no'));
+    await this.button('Continuar');
+  }
+  close() { window.removeEventListener('keydown', this.onKey, true); this.el.remove(); }
+}
+
+// ----- Duelo de preguntas -----
+
+async function duel(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const rivalName = def.rival ? getUnit(def.rival).name : 'Tu rival';
+  const skill = def.skill ?? 0.5;
+  const lives = opts.short ? 1 : 3;
+  let me = lives, them = lives, round = 0;
+  const seen: string[] = [];
+  const hearts = (n: number) => '♥'.repeat(n) + '♡'.repeat(lives - n);
+  while (me > 0 && them > 0 && round < 9) {
+    round++;
+    const [c] = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, exclude: seen, kinds: ['opcion', 'vf', 'imprime'] }, 1);
+    if (!c) break;
+    seen.push(c.id);
+    const limit = opts.short ? 15 : 20;
+    // El rival responde más rápido y mejor cuanto más hábil es
+    const rivalAt = (12 - skill * 7) * (0.75 + Math.random() * 0.5);
+    const rivalRight = Math.random() < 0.45 + skill * 0.45;
+    const score = h('div', { class: 'mg-score' }, h('span', { class: 'mg-me' }, `Tú ${hearts(me)}`), h('span', null, `Ronda ${round}`), h('span', { class: 'mg-them' }, `${hearts(them)} ${rivalName}`));
+    const bar = h('div', { class: 'mg-timer' }, h('i'));
+    const note = h('div', { class: 'mg-note' });
+    const opts2 = h('div', { class: `ch-options ${c.kind === 'vf' ? 'two' : ''}` });
+    sh.body.replaceChildren(score, bar, h('div', { class: 'ch-prompt' }, c.prompt), c.code ? codeBlock(c.code) : '', opts2, note);
+    const result = await new Promise<'me' | 'them' | 'wrong' | 'time'>((res) => {
+      let done = false, rivalOut = false;
+      const t0 = performance.now();
+      const finish = (r: 'me' | 'them' | 'wrong' | 'time') => { if (done) return; done = true; cancelAnimationFrame(raf); res(r); };
+      const choices: [string, boolean][] = c.kind === 'vf' ? [['Verdadero', c.answer === true], ['Falso', c.answer === false]]
+        : shuffle(c.options!.map((o, i) => [o, i === c.answer] as [string, boolean]));
+      const btns = choices.map(([label, right], k) => h('button', { class: `btn ch-opt ${c.kind === 'imprime' ? 'mono' : ''}`, onclick: (e: Event) => {
+        if (done) return;
+        (e.currentTarget as HTMLElement).classList.add(right ? 'right' : 'wrong');
+        finish(right ? 'me' : 'wrong');
+      } }, h('span', { class: 'kbd' }, c.kind === 'vf' ? (k ? 'F' : 'V') : String(k + 1)), label));
+      opts2.replaceChildren(...btns);
+      sh.setKeys((e) => {
+        const n = c.kind === 'vf' ? ({ v: 1, f: 2 } as Record<string, number>)[e.key.toLowerCase()] : Number(e.key);
+        if (n >= 1 && n <= btns.length) (btns[n - 1] as HTMLButtonElement).click();
+      });
+      let raf = 0;
+      const tick = () => {
+        const t = (performance.now() - t0) / 1000;
+        (bar.firstChild as HTMLElement).style.width = `${Math.max(0, 100 - (t / limit) * 100)}%`;
+        if (!rivalOut && t >= rivalAt) {
+          if (rivalRight) { finish('them'); return; }
+          rivalOut = true;
+          note.textContent = `${rivalName} respondió mal. ¡Ahora es tuya!`;
+        }
+        if (t >= limit) { finish('time'); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    sh.setKeys(null);
+    const ok = result === 'me';
+    recordChallenge(c, ok);
+    if (ok) them--; else me--;
+    audio.play(ok ? 'good' : 'bad');
+    // Marcar la correcta y explicar
+    opts2.querySelectorAll('.ch-opt').forEach((b) => (b as HTMLButtonElement).disabled = true);
+    const rightLabel = c.kind === 'vf' ? (c.answer ? 'Verdadero' : 'Falso') : c.options![c.answer as number];
+    opts2.querySelectorAll('.ch-opt').forEach((b) => { if (b.textContent?.slice(1) === rightLabel) b.classList.add('right'); });
+    note.replaceChildren(
+      h('div', { class: 'ch-verdict' }, ok ? '¡Le ganaste de mano!' : result === 'them' ? `${rivalName} respondió primero` : result === 'time' ? 'Se acabó el tiempo' : 'No era esa'),
+      h('div', { class: 'ch-explain' }, c.explain));
+    await sh.button(me > 0 && them > 0 ? 'Siguiente' : 'Ver resultado');
+  }
+  return them < me || them === 0;
+}
+
+// ----- Reparar (y ordenar) -----
+
+async function repair(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const n = opts.short ? 1 : 3;
+  const fixes = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['reparar'] }, n);
+  // Fuera de la pelea, una de las rondas es ordenar los pasos (si hay)
+  const order = opts.short ? [] : pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['ordenar'] }, 1);
+  const rounds: ChallengeDef[] = order.length && fixes.length >= n ? [...fixes.slice(0, n - 1), order[0]] : fixes;
+  let won = 0;
+  for (const [i, c] of shuffle(rounds).entries()) {
+    const label = `Ronda ${i + 1} de ${rounds.length} · llevas ${won}`;
+    if (c.kind === 'ordenar') {
+      sh.body.replaceChildren(h('div', { class: 'mg-score' }, label));
+      if (await askChallenge(c, { title: 'Ordena los pasos', color: sh.opts.color })) won++;
+      continue;
+    }
+    if (await repairRound(sh, c, label)) won++;
+  }
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${won} de ${rounds.length} arreglados`));
+  return won >= Math.ceil(rounds.length * 0.6);
+}
+
+function repairRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const step = h('div', { class: 'mg-note' }, 'Paso 1: toca la línea con el error.');
+    const opts = h('div', { class: 'ch-options' });
+    let picked = -1;
+    const showCode = () => codeBlock(c.code!, { active: picked, onLine: picked < 0 ? pickLine : undefined });
+    let code = showCode();
+    const end = async (ok: boolean) => {
+      recordChallenge(c, ok);
+      audio.play(ok ? 'good' : 'bad');
+      const fixed = [...c.code!]; fixed[c.bug!] = c.options![c.answer as number];
+      step.replaceChildren(h('div', { class: 'ch-verdict' }, ok ? '¡Arreglado!' : 'Todavía tiene el error'),
+        h('div', { class: 'ch-explain' }, c.explain), h('div', { class: 'small muted' }, 'Así queda bien:'), codeBlock(fixed, { active: c.bug }));
+      opts.replaceChildren();
+      await sh.button('Seguir');
+      res(ok);
+    };
+    function pickLine(i: number) {
+      picked = i;
+      const nc = showCode(); code.replaceWith(nc); code = nc;
+      if (i !== c.bug) { code.querySelectorAll('.cl')[i]?.classList.add('wrong'); void end(false); return; }
+      step.textContent = 'Paso 2: ¿cómo queda bien esa línea?';
+      const order = shuffle(c.options!.map((_, k) => k));
+      const btns = order.map((k, j) => h('button', { class: 'btn ch-opt mono', onclick: (e: Event) => {
+        sh.setKeys(null);
+        (e.currentTarget as HTMLElement).classList.add(k === c.answer ? 'right' : 'wrong');
+        void end(k === c.answer);
+      } }, h('span', { class: 'kbd' }, String(j + 1)), c.options![k]));
+      opts.replaceChildren(...btns);
+      sh.setKeys((e) => { const n = Number(e.key); if (n >= 1 && n <= btns.length) (btns[n - 1] as HTMLButtonElement).click(); });
+    }
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label), h('div', { class: 'ch-prompt' }, c.prompt, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)), code, step, opts);
+    sh.setKeys((e) => { const n = Number(e.key); if (picked < 0 && n >= 1 && n <= c.code!.length) pickLine(n - 1); });
+  });
+}
+
+// ----- Pesca de bugs -----
+
+interface Fish { text: string; bad: boolean; why?: string; from: ChallengeDef; el?: HTMLElement; x: number; lane: number; state: 'swim' | 'caught' | 'gone' | 'oops' }
+
+async function fishing(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const sets = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['pesca'] }, opts.short ? 1 : 2);
+  const fish: Fish[] = shuffle(sets.flatMap((c) => c.code!.map((text, i) => {
+    const k = c.bugs!.indexOf(i);
+    return { text, bad: k >= 0, why: k >= 0 ? c.why?.[k] : undefined, from: c, x: 0, lane: 0, state: 'swim' as const };
+  })));
+  const total = fish.filter((f) => f.bad).length;
+  const pond = h('div', { class: 'mg-pond' });
+  const hud = h('div', { class: 'mg-score' });
+  let caught = 0, oops = 0;
+  const showHud = () => hud.replaceChildren(h('span', null, `🐛 ${caught} de ${total}`), h('span', { class: oops ? 'mg-them' : '' }, `Errores: ${oops}`));
+  showHud();
+  sh.body.replaceChildren(hud, h('div', { class: 'ch-prompt' }, sets[0]?.prompt ?? 'Atrapa las líneas con error'), pond);
+  const LANES = 4, SPEED = opts.short ? 0.2 : 0.16; // fracción del ancho por segundo
+  const gap = opts.short ? 1.1 : 1.35;
+  await new Promise<void>((res) => {
+    let t = 0, last = performance.now(), next = 0, spawned = 0;
+    const lanes = Array<number>(LANES).fill(-9);
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+      if (spawned < fish.length && t >= next) {
+        const f = fish[spawned++];
+        // El carril que se usó hace más tiempo (para que no se pisen)
+        f.lane = lanes.indexOf(Math.min(...lanes)); lanes[f.lane] = t;
+        f.x = 1;
+        f.el = h('button', { class: `mg-fish ${f.from.code ? 'mono' : ''}`, style: { top: `${8 + f.lane * 23}%` }, onclick: () => {
+          if (f.state !== 'swim') return;
+          if (f.bad) { f.state = 'caught'; caught++; audio.play('good'); f.el!.classList.add('caught'); }
+          else { f.state = 'oops'; oops++; audio.play('bad'); f.el!.classList.add('oops'); }
+          showHud();
+          setTimeout(() => f.el?.remove(), 500);
+        } }, f.text);
+        pond.append(f.el);
+        next = t + gap * (0.8 + Math.random() * 0.4);
+      }
+      for (const f of fish) {
+        if (!f.el || f.state !== 'swim') continue;
+        f.x -= SPEED * dt;
+        f.el.style.left = `${f.x * 100}%`;
+        if (f.x < -0.9) { f.state = 'gone'; f.el.remove(); }
+      }
+      if (spawned >= fish.length && fish.every((f) => f.state !== 'swim')) { res(); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  // Cada set cuenta como un reto: bien si se pescaron todos sus bugs sin tocar líneas buenas
+  for (const c of sets) recordChallenge(c, fish.filter((f) => f.from === c).every((f) => (f.bad ? f.state === 'caught' : f.state !== 'oops')));
+  const ok = caught >= Math.ceil(total * 0.6) && oops <= Math.max(1, Math.floor(total / 2));
+  sh.body.replaceChildren(hud, h('div', { class: 'mg-catch' }, h('b', null, 'Los bugs que pasaron:'),
+    ...fish.filter((f) => f.bad).map((f) => h('div', { class: `mg-bug ${f.state === 'caught' ? 'ok' : 'miss'}` },
+      h('code', null, f.text), h('span', null, `${f.state === 'caught' ? '✓' : '✗'} ${f.why ?? ''}`)))));
+  await wait(150);
+  return ok;
+}

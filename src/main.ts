@@ -101,5 +101,14 @@ window.addEventListener('beforeunload', () => { if (adventure) { adventure.saveM
 (globalThis as unknown as Record<string, unknown>).codventure = { game, engine, THREE };
 
 // ?galeria abre la galería de modelos en vez del juego
-if (new URLSearchParams(location.search).has('galeria')) void import('./gallery').then((m) => m.openGallery(engine));
-else void toTitle();
+// ?minijuego=duelo|reparar|pesca (&rival=excel&corto) prueba un minijuego suelto
+const qs = new URLSearchParams(location.search);
+const mj = qs.get('minijuego');
+if (qs.has('galeria')) void import('./gallery').then((m) => m.openGallery(engine));
+else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca') {
+  // &demo: aprieta Enter en la portada (para capturas sin manos)
+  if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);
+  void import('./ui/minijuegos').then(async (m) => {
+    for (;;) await m.playMinigame({ tipo: mj, rival: qs.get('rival') ?? undefined, skill: Number(qs.get('skill') ?? 0.5) }, { short: qs.has('corto') });
+  });
+} else void toTitle();
