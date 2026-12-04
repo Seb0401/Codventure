@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate.ts",
     "validate:cpp": "tsx scripts/validate.ts --cpp",
+    "validate:py": "tsx scripts/validate.ts --py",
     "simulate": "tsx scripts/simulate.ts",
     "gen-icon": "tsx scripts/gen-icon.ts"
   },

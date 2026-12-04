@@ -132,6 +132,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Temas de Fundamentos ya vistos en clase:** básico (variables, tipos, cin/cout, operadores, if/else, switch), bucles y funciones (for, while, do-while, por valor y referencia, recursión), arreglos y cadenas (matrices, string, búsqueda, burbuja y selección), punteros y structs (new/delete, struct, archivos).
 - **Mundo vivo:** reloj del juego (un día ≈ 20 minutos reales).
 
+## Tecnologías (2026-12-03)
+- **Se dominan como un célebre:** cada tecnología tiene un espíritu que se libera venciendo al jefe de su zona, te acompaña y sube de nivel. Su vínculo se llama **maestría** (Novato, Aprendiz, Competente, Avanzado, Experto, Maestro) y sube peleando juntos, conversando y acertando sus retos. No salen en la invocación ni en la Sala de los Ecos.
+- **Una zona por tecnología:** cada una es un campo chico propio (Isla Python…), con su lenguaje para el código de los retos. Se entra por las computadoras del laboratorio de la ULS.
+- **Orden:** Python, Git y terminal, Web (HTML, CSS y JavaScript) y Java. Después, más cursos jugables de la malla.
+- **Escaleras de jefes:** desafíos por área (cuando toque).
+
 ## Mundo vivo (2026-12-03)
 - **Cuatro franjas** de unos 5 minutos: mañana, mediodía, tarde y noche. La luz cambia con la hora (adentro se nota menos).
 - **El reloj corre al explorar:** se detiene en diálogos, retos, menús y peleas. Descansar (gradería, el vigilante) salta a la franja siguiente.

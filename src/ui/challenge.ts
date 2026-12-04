@@ -1,30 +1,52 @@
 // Interfaz de los retos: opción múltiple, verdadero/falso, ordenar pasos y «¿Qué imprime?». Botones grandes
 // (se juega con el dedo) y atajos de teclado (1-4, V/F). Después de responder siempre se explica el porqué.
 import { h, mount } from './dom';
-import { getConcept } from '../data/registry';
-import type { ChallengeDef } from '../data/types';
+import { fieldById, getConcept } from '../data/registry';
+import type { ChallengeDef, CodeLang } from '../data/types';
 import { recordChallenge } from '../game/challenges';
 import { audio } from '../audio/audio';
 
-/** Resaltado mínimo de C++: palabras clave, números, textos y comentarios. */
-function highlight(line: string): HTMLElement {
+// Resaltado por lenguaje: palabras clave, funciones de entrada y salida, y cómo empiezan los comentarios
+const words = (s: string) => new Set(s.split(' '));
+const LANGS: Record<CodeLang, { kw: Set<string>; io: Set<string>; comment: string[] }> = {
+  cpp: { kw: words('int double char bool string void return if else for while do switch case break default true false nullptr const auto struct new delete'), io: words('cout cin endl'), comment: ['//'] },
+  java: { kw: words('int double char boolean String void return if else for while do switch case break default true false null new class public private static final extends interface this import'), io: words('System.out.println System.out.print Scanner'), comment: ['//'] },
+  js: { kw: words('let const var function return if else for while of in true false null undefined new class this async await'), io: words('console.log document alert'), comment: ['//'] },
+  python: { kw: words('def return if elif else for while in not and or True False None import from class lambda break continue pass with as try except'), io: words('print input len range int str float list dict'), comment: ['#'] },
+  bash: { kw: words('git cd ls mkdir rm cp mv cat echo pwd touch grep sudo chmod'), io: words('commit push pull add status log branch checkout switch merge init clone diff reset stash'), comment: ['#'] },
+  html: { kw: words('html head body div span p a img ul ol li h1 h2 h3 title button input form script link style section header footer nav'), io: words('href src class id alt type rel'), comment: ['<!--'] },
+  css: { kw: words('color background margin padding display flex grid border font-size width height position top left'), io: words('px em rem auto none block inline'), comment: ['/*'] },
+  texto: { kw: new Set(), io: new Set(), comment: [] },
+};
+const TOKEN = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\d+(?:\.\d+)?)|([A-Za-z_][\w.-]*)/g;
+
+/** El lenguaje de un reto: el suyo, el de su campo o C++. */
+export const langOf = (c: { lang?: CodeLang; field?: string }): CodeLang => c.lang ?? (c.field ? fieldById.get(c.field)?.lang : undefined) ?? 'cpp';
+
+/** Resaltado mínimo: palabras clave, números, textos y comentarios. */
+function highlight(line: string, lang: CodeLang = 'cpp'): HTMLElement {
   const el = h('span');
-  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(int|double|char|bool|string|void|return|if|else|for|while|do|switch|case|break|default|true|false|nullptr|const|auto)\b|\b(\d+(?:\.\d+)?)\b|\b(cout|cin|endl)\b/g;
+  const L = LANGS[lang];
+  // El comentario va hasta el final de la línea (si no está dentro de un texto: basta para retos cortos)
+  let code = line, comment = '';
+  for (const c of L.comment) { const i = code.indexOf(c); if (i >= 0 && !/["']/.test(code.slice(0, i).replace(/"[^"]*"|'[^']*'/g, ''))) { comment = code.slice(i); code = code.slice(0, i); } }
   let last = 0;
-  for (const m of line.matchAll(re)) {
-    if (m.index! > last) el.append(line.slice(last, m.index));
-    const cls = m[1] ? 'c-com' : m[2] ? 'c-str' : m[3] ? 'c-kw' : m[4] ? 'c-num' : 'c-io';
+  for (const m of code.matchAll(TOKEN)) {
+    const cls = m[1] ? 'c-str' : m[2] ? 'c-num' : L.kw.has(m[3]) ? 'c-kw' : L.io.has(m[3]) ? 'c-io' : '';
+    if (!cls) continue;
+    if (m.index! > last) el.append(code.slice(last, m.index));
     el.append(h('span', { class: cls }, m[0]));
     last = m.index! + m[0].length;
   }
-  el.append(line.slice(last));
+  el.append(code.slice(last));
+  if (comment) el.append(h('span', { class: 'c-com' }, comment));
   return el;
 }
 
-export function codeBlock(lines: string[], opts: { onLine?: (i: number) => void; active?: number } = {}): HTMLElement {
+export function codeBlock(lines: string[], opts: { onLine?: (i: number) => void; active?: number; lang?: CodeLang } = {}): HTMLElement {
   return h('pre', { class: `code ${opts.onLine ? 'pickable' : ''}` }, ...lines.map((l, i) =>
     h('div', { class: `cl ${opts.active === i ? 'active' : ''}`, onclick: opts.onLine ? () => opts.onLine!(i) : undefined },
-      h('span', { class: 'ln' }, String(i + 1)), highlight(l))));
+      h('span', { class: 'ln' }, String(i + 1)), highlight(l, opts.lang))));
 }
 
 const shuffle = <T>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -44,7 +66,7 @@ export function askChallenge(c: ChallengeDef, opts: { title?: string; stakes?: s
       h('div', { class: 'ch-top' }, h('span', { class: 'ch-title' }, opts.title ?? 'Reto'), h('span', { class: 'ch-concept' }, concept.name), h('span', { class: 'ch-lvl' }, '★'.repeat(c.level))),
       opts.stakes ? h('div', { class: 'ch-stakes' }, opts.stakes) : null,
       h('div', { class: 'ch-prompt' }, c.prompt),
-      c.code ? codeBlock(c.code) : null,
+      c.code ? codeBlock(c.code, { lang: langOf(c) }) : null,
       body, foot);
     const el = mount(h('div', { class: 'modal ch-modal' }, box));
 

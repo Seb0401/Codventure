@@ -11,13 +11,16 @@ import { CELEBS2 } from './roster2';
 import { ECO_EXTRA } from './specials';
 import { RELIC_OF } from './reliquias';
 import { BOND_TALKS } from './vinculos';
+import { TECHS } from '../tecnologias/espiritus';
 
 /** Todos los célebres (antagonistas al final: sus espejos quedan juntos). */
 export const CELEBS: CelebSpec[] = [...CELEBS1.filter((c) => !c.antagonist), ...CELEBS2, ...CELEBS1.filter((c) => c.antagonist)];
 export const celebUnitId = (id: string) => `c_${id}`;
 export const ecoUnitId = (id: string) => `eco_${id}`;
 export const ecoMapId = (id: string) => `eco_${id}`;
-export const celebById = new Map(CELEBS.map((c) => [c.id, c]));
+/** Célebres y espíritus de tecnologías (para buscar por id: los dos se reclutan y acompañan igual). */
+export const celebById = new Map<string, CelebSpec>([...CELEBS, ...TECHS].map((c) => [c.id, c]));
+export const isTech = (id: string) => TECHS.some((t) => t.id === id);
 /** Los que se pueden reclutar (sin antagonistas). */
 export const RECRUITABLE = CELEBS.filter((c) => !c.antagonist);
 
@@ -185,10 +188,11 @@ const sala: MapDef = {
   ],
 };
 
-export const CELEB_UNITS: UnitDef[] = [...CELEBS.map(celebUnit), ...CELEBS.map(ecoUnit)];
-export const CELEB_ABILITIES: AbilityDef[] = CELEBS.flatMap((c) => c.abilities);
+// Los espíritus de tecnologías tienen unidad y eco (su ataque especial da nombre a la Sintonía), pero no espejo ni arena
+export const CELEB_UNITS: UnitDef[] = [...CELEBS.map(celebUnit), ...CELEBS.map(ecoUnit), ...TECHS.map(celebUnit), ...TECHS.map(ecoUnit)];
+export const CELEB_ABILITIES: AbilityDef[] = [...CELEBS, ...TECHS].flatMap((c) => c.abilities);
 export const CELEB_MAPS: MapDef[] = [sala, ...CELEBS.map((c, i) => { const [x, z] = mirrorPos(i); return ecoMap(c, [x, z === 2 ? 3 : z - 1]); })];
-export const CELEB_CODEX: CelebrityDef[] = CELEBS.filter((c) => !c.codex).map((c) => ({ id: c.id, field: 'archivo', name: c.name, years: c.years, title: c.title, bio: c.bio, unit: celebUnitId(c.id) }));
+export const CELEB_CODEX: CelebrityDef[] = [...CELEBS, ...TECHS].filter((c) => !c.codex).map((c) => ({ id: c.id, field: 'archivo', name: c.name, years: c.years, title: c.title, bio: c.bio, unit: celebUnitId(c.id) }));
 export const CELEB_QUESTS: QuestDef[] = [
   {
     id: 'sala_ecos', name: 'La Sala de los Ecos', startIf: { flag: 'zona:sala_ecos' },

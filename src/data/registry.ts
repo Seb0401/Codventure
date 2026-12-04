@@ -3,9 +3,10 @@ import { COMUN } from './fields/comun';
 import { ARCHIVO } from './fields/archivo';
 import { PROGRAMACION } from './fields/programacion';
 import { PROLOGO } from './fields/prologo';
+import { PYTHON } from './fields/python';
 import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, ShopDef, UnitDef, UpgradeDef } from './types';
 
-export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION];
+export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON];
 
 export const fieldById = new Map(FIELDS.map((f) => [f.id, f]));
 export const unitById = new Map<string, UnitDef>();

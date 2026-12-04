@@ -1,6 +1,8 @@
 // Motor de retos: elige preguntas y guarda cómo te fue. Repaso espaciado sencillo: lo que nunca viste o fallaste
 // sale más; lo que acertaste hace poco, menos. La dificultad sube con el nivel (al inicio, solo retos fáciles).
-import { ALL_CHALLENGES, conceptById } from '../data/registry';
+import { ALL_CHALLENGES, conceptById, fieldById, getUnit } from '../data/registry';
+import { MASTERY } from '../data/tecnologias/espiritus';
+import { toast } from '../ui/dom';
 import type { ChallengeDef, ChallengeKind } from '../data/types';
 import { rand } from './rng';
 import { game } from './state';
@@ -66,6 +68,12 @@ export function recordChallenge(c: ChallengeDef, ok: boolean) {
   if (ok) h.ok++; else h.fail++;
   h.last = game.s.answered;
   game.discover(`concepto:${c.concept}`);
+  // Maestría: acertar un reto de una tecnología hace crecer a su espíritu (si ya está contigo)
+  const tech = fieldById.get(c.field)?.tech;
+  if (ok && tech && game.hasCeleb(tech)) {
+    const up = game.addBond(tech, 2 + c.level);
+    if (up !== null) toast(`${getUnit(`c_${tech}`).name} sube de maestría`, { label: `Maestría: ${MASTERY[up]}`, color: '#ffd43b' });
+  }
 }
 
 /** Aciertos y total de un concepto (para la Enciclopedia). */

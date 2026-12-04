@@ -6,7 +6,7 @@ import type { ChallengeDef, MinigameDef } from '../data/types';
 import { getConcept, getUnit } from '../data/registry';
 import { pickChallenges, recordChallenge } from '../game/challenges';
 import { audio } from '../audio/audio';
-import { askChallenge, codeBlock } from './challenge';
+import { askChallenge, codeBlock, langOf } from './challenge';
 import { portrait } from './portrait';
 import { h, mount } from './dom';
 
@@ -95,7 +95,7 @@ async function duel(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<bo
     const bar = h('div', { class: 'mg-timer' }, h('i'));
     const note = h('div', { class: 'mg-note' });
     const opts2 = h('div', { class: `ch-options ${c.kind === 'vf' ? 'two' : ''}` });
-    sh.body.replaceChildren(score, bar, h('div', { class: 'ch-prompt' }, c.prompt), c.code ? codeBlock(c.code) : '', opts2, note);
+    sh.body.replaceChildren(score, bar, h('div', { class: 'ch-prompt' }, c.prompt), c.code ? codeBlock(c.code, { lang: langOf(c) }) : '', opts2, note);
     const result = await new Promise<'me' | 'them' | 'wrong' | 'time'>((res) => {
       let done = false, rivalOut = false;
       const t0 = performance.now();
@@ -170,14 +170,14 @@ function repairRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean
     const step = h('div', { class: 'mg-note' }, 'Paso 1: toca la línea con el error.');
     const opts = h('div', { class: 'ch-options' });
     let picked = -1;
-    const showCode = () => codeBlock(c.code!, { active: picked, onLine: picked < 0 ? pickLine : undefined });
+    const showCode = () => codeBlock(c.code!, { active: picked, onLine: picked < 0 ? pickLine : undefined, lang: langOf(c) });
     let code = showCode();
     const end = async (ok: boolean) => {
       recordChallenge(c, ok);
       audio.play(ok ? 'good' : 'bad');
       const fixed = [...c.code!]; fixed[c.bug!] = c.options![c.answer as number];
       step.replaceChildren(h('div', { class: 'ch-verdict' }, ok ? '¡Arreglado!' : 'Todavía tiene el error'),
-        h('div', { class: 'ch-explain' }, c.explain), h('div', { class: 'small muted' }, 'Así queda bien:'), codeBlock(fixed, { active: c.bug }));
+        h('div', { class: 'ch-explain' }, c.explain), h('div', { class: 'small muted' }, 'Así queda bien:'), codeBlock(fixed, { active: c.bug, lang: langOf(c) }));
       opts.replaceChildren();
       await sh.button('Seguir');
       res(ok);

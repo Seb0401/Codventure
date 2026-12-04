@@ -87,9 +87,17 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Mundo vivo: reloj del juego (4 franjas, un día ≈ 20 min de exploración), luz según la hora, compañeros que cambian de lugar (almuerzo en la cafetería), noche rara (bugs, la Sombra de estática, la computadora vieja, Don Linterna) y examen sorpresa; descansar en la gradería o con el vigilante
 - [ ] Más eventos del mundo vivo: feria en el patio, almuerzo con retos de sobremesa
 - [x] Minijuegos: duelo de preguntas (contra Excel), reparar u ordenar (Profe Punto y Coma), pesca de bugs (Pixel); en las peleas, como fase del jefe (Bucle Infinito) o paso de especial. Temas de Fundamentos ampliados (cin/cout, do-while, referencia, matrices, string, búsqueda, ordenamiento, punteros, new/delete, struct, archivos)
-- [ ] Escaleras de jefes
+- [ ] Escaleras de jefes: desafíos por área (una escalera por área de célebres; vencerla da una reliquia o un célebre de esa área)
 - [ ] Vínculos con compañeros de la ULS (cuando lleguen los apodos)
 - [ ] Balance con `simulate` (reliquias y mejoras incluidas)
+
+## Etapa 6b: Tecnologías y cursos de la malla
+- [x] Sistema: cada tecnología es un campo chico con su zona, conceptos, retos (en su lenguaje), enemigos y jefe; su espíritu se recluta y sube como un célebre (pestaña «Tecnologías»; el vínculo es su **maestría**, de Novato a Maestro, y sube también acertando sus retos). Resaltado de código por lenguaje y `npm run validate:py`
+- [x] Python: la Isla Python (Pip, la terminal, las ruinas del Zen, IndentationError, NoneType, KeyError y la Pitón 2.7), 12 conceptos y 41 retos; se entra por una computadora del laboratorio (después de la clase de la Profe Binaria)
+- [ ] Git y terminal
+- [ ] Web: HTML, CSS y JavaScript
+- [ ] Java (el de Lenguaje de Programación II)
+- [ ] Más cursos jugables de la malla (Lenguaje de Programación I, Cálculo I…), con sus clases, profes y retos
 
 ## Etapa 7: Primer campo cultural, Ciencia
 - [ ] Decidir qué mecánicas se adaptan y cuáles se eliminan

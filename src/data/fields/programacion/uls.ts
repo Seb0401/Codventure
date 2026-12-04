@@ -593,6 +593,9 @@ const aulasP3: MapDef = {
         { lines: [{ who: 'narrador', text: '> EL ARCHIVO TE ESPERA.' }] },
       ],
     },
+    // Tecnologías: cada una tiene su zona y se entra por una computadora del laboratorio
+    { kind: 'exit', id: 'pc_python', x: 50, z: 16, field: 'python', zone: 'isla', to: [20, 29], label: 'Una computadora con una serpiente en la pantalla',
+      lockedUnless: { flag: 'clase_2' }, locked: 'La pantalla pide una clave. «Primero aprueba Introducción a la Computación.»' },
     { kind: 'exit', id: 'portal_archivo', x: 55, z: 19, field: 'archivo', zone: 'vestibulo', to: [11, 14], label: 'La luz de la computadora vieja', if: { flag: 'pc_vieja' } },
     { kind: 'sign', id: 'cuarto_piso', x: 56, z: 10, model: 'sign',
       talks: [{ lines: [{ who: 'narrador', text: '«Cuarto piso: solo docentes». Alguien agregó con plumón: «y estudiantes de décimo ciclo».' }] }] },

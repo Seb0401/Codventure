@@ -4,6 +4,7 @@ import { getItem, getUnit } from '../data/registry';
 import { game } from './state';
 import { toast } from '../ui/dom';
 import { franja } from './clock';
+import { isTech } from '../data/celebres';
 
 /** Lo que el guion necesita del mundo (exploración): pelear y cambiar de zona. */
 export interface ScriptHost {
@@ -61,7 +62,7 @@ export async function run(actions: Action[] | undefined, host: ScriptHost): Prom
     else if ('celebre' in a) {
       const name = getUnit(`c_${a.celebre}`).name;
       const r = game.recruitCeleb(a.celebre);
-      toast(r === 'nuevo' ? `¡${name} se une a ti!` : r === 'estrella' ? `${name}: +1 estrella` : `${name} ya está al máximo`, { label: 'Célebre' });
+      toast(r === 'nuevo' ? `¡${name} se une a ti!` : r === 'estrella' ? `${name}: +1 estrella` : `${name} ya está al máximo`, { label: isTech(a.celebre) ? 'Tecnología' : 'Célebre' });
     } else if ('fichas' in a) { game.addFichas(a.fichas); toast(`+${a.fichas} ficha${a.fichas === 1 ? '' : 's'} de invocación`, { label: 'Ecos' }); }
     else if ('invocar' in a) await host.invocar?.();
     else if ('tienda' in a) await host.tienda?.(a.tienda);

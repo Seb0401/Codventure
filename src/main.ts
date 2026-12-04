@@ -109,14 +109,15 @@ else if (qs.has('prueba')) {
   // ?prueba=zona&hora=noche&flags=clase_1,pc_vieja&en=x,z — partida temporal para probar (no se guarda)
   game.noSave = true;
   game.s = newSave('Prueba');
-  game.s.zone = qs.get('prueba') || 'campus';
+  game.s.field = qs.get('campo') || 'programacion';
+  game.s.zone = qs.get('prueba') || getField(game.s.field).maps[0].id;
   for (const f of (qs.get('flags') ?? 'intro_vista').split(',').filter(Boolean)) game.setFlag(f);
   game.setFlag('intro_vista');
   const hora = ['manana', 'mediodia', 'tarde', 'noche'].indexOf(qs.get('hora') ?? 'manana');
   game.s.clock = { day: 1, t: qs.has('t') ? Number(qs.get('t')) : Math.max(0, hora) * 300 + 10, done: [] };
   const en = qs.get('en')?.split(',').map(Number);
   if (en?.length === 2) game.s.pos = [en[0], en[1]];
-  else game.s.pos = [...getMap('programacion', game.s.zone).spawn];
+  else game.s.pos = [...getMap(game.s.field, game.s.zone).spawn];
   engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
   void startWorld();
 } else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca') {

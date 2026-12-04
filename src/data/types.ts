@@ -454,9 +454,14 @@ export interface ConceptDef {
 export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca';
 
 /** Un reto (pregunta). */
+/** Lenguaje del código de un reto o concepto (resaltado y comprobación). */
+export type CodeLang = 'cpp' | 'python' | 'java' | 'js' | 'html' | 'css' | 'bash' | 'texto';
+
 export interface ChallengeDef {
   id: string;
   field: FieldId;
+  /** Lenguaje del código (si falta, el del campo; y si el campo no dice, C++). */
+  lang?: CodeLang;
   concept: string;
   kind: ChallengeKind;
   /** Dificultad: 1 fácil, 2 media, 3 difícil. */
@@ -709,6 +714,10 @@ export interface FieldDef {
   coinName: string;
   /** El campo tiene reloj (mundo vivo): franjas del día, luz que cambia, gente que se mueve. */
   clock?: boolean;
+  /** Lenguaje de su código (retos, conceptos). Por defecto, C++. */
+  lang?: CodeLang;
+  /** Campo de una tecnología: su espíritu (id de célebre-tecnología) sube de maestría con sus retos. */
+  tech?: string;
   units: UnitDef[];
   abilities: AbilityDef[];
   items: ItemDef[];

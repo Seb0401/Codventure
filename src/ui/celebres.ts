@@ -2,7 +2,8 @@
 // rareza y estrellas. Las fichas se ganan jugando; nunca hay dinero real de por medio.
 import { getUnit } from '../data/registry';
 import { AREAS, CELEB_TIERS, MAX_DUPES, ROLES, SUMMON_COST, areaById, roleById, tierOf } from '../data/celebres/areas';
-import { CELEBS, RECRUITABLE, celebUnitId } from '../data/celebres';
+import { CELEBS, RECRUITABLE, celebById, celebUnitId, isTech } from '../data/celebres';
+import { MASTERY, TECHS } from '../data/tecnologias/espiritus';
 import { RARITIES } from '../data/classes';
 import type { AbilityDef } from '../data/types';
 import { getAbility } from '../data/registry';
@@ -35,7 +36,7 @@ export function celebresPanel(): HTMLElement {
   let filter: string = 'todos', sel: string | null = null;
   const render = () => {
     const own = (id: string) => game.hasCeleb(id);
-    const list = CELEBS.filter((c) => filter === 'todos' || c.area === filter || (filter === 'mios' && own(c.id)));
+    const list = filter === 'tecnologias' ? TECHS : CELEBS.filter((c) => filter === 'todos' || c.area === filter || (filter === 'mios' && own(c.id)));
     const comp = game.s.companion;
     const detail = sel ? detailOf(sel) : h('div', { class: 'cel-detail muted small' }, 'Elige un célebre para ver su ficha. Los reclutas venciendo su eco en la Sala de los Ecos (Archivo) o con la invocación de fichas.');
     wrap.replaceChildren(
@@ -44,7 +45,7 @@ export function celebresPanel(): HTMLElement {
         h('span', { class: 'muted' }, ` · ${RECRUITABLE.filter((c) => own(c.id)).length}/${RECRUITABLE.length} reclutados`),
         h('span', { class: 'muted' }, comp ? ` · Te acompaña: ${getUnit(celebUnitId(comp)).name}` : ' · Nadie te acompaña')),
       h('div', { class: 'cel-areas' }, ...AREAS.map((a) => h('span', { class: 'cel-area', style: { '--ac': a.color }, title: a.why }, `${a.icon} ${a.name} → ${areaById.get(a.beats)!.name}`))),
-      h('div', { class: 'cel-filters' }, ...[['todos', 'Todos'], ['mios', 'Míos'], ...AREAS.map((a) => [a.id, `${a.icon} ${a.name}`])].map(([id, name]) =>
+      h('div', { class: 'cel-filters' }, ...[['todos', 'Todos'], ['mios', 'Míos'], ['tecnologias', '💻 Tecnologías'], ...AREAS.map((a) => [a.id, `${a.icon} ${a.name}`])].map(([id, name]) =>
         h('button', { class: `btn small ${filter === id ? 'sel' : ''}`, onclick: () => { filter = id; render(); } }, name))),
       h('div', { class: 'cel-wrap' },
         h('div', { class: 'cel-grid' }, ...list.map((c) => {
@@ -52,15 +53,16 @@ export function celebresPanel(): HTMLElement {
           return h('button', { class: `cel-card ${own(c.id) ? 'own' : ''} ${c.antagonist ? 'dark' : ''} ${sel === c.id ? 'sel' : ''} ${comp === c.id ? 'comp' : ''}`, style: { '--rc': r.color, '--ac': a.color }, onclick: () => { sel = c.id; render(); } },
             face(c.id),
             h('b', null, c.name),
-            h('span', { class: 'cel-stars' }, c.antagonist ? 'Antagonista' : stars(tierOf(c.rarity).stars) + (own(c.id) && game.s.celebres![c.id] ? ` +${game.s.celebres![c.id]}` : '')),
+            h('span', { class: 'cel-stars' }, isTech(c.id) ? (own(c.id) ? MASTERY[game.bondLevel(c.id)] : 'Tecnología') : c.antagonist ? 'Antagonista' : stars(tierOf(c.rarity).stars) + (own(c.id) && game.s.celebres![c.id] ? ` +${game.s.celebres![c.id]}` : '')),
             h('span', { class: 'cel-tags' }, h('span', { class: 'cel-a' }, a.icon), h('span', null, ro.icon)),
             own(c.id) ? null : h('span', { class: 'cel-lock' }, c.antagonist ? 'Lección' : 'No reclutado'));
         })),
         detail));
   };
   const detailOf = (id: string) => {
-    const c = CELEBS.find((x) => x.id === id)!;
+    const c = celebById.get(id)!;
     const u = getUnit(celebUnitId(id));
+    const tech = TECHS.find((t) => t.id === id);
     const a = areaById.get(c.area)!, ro = roleById.get(c.role)!, r = rarityInfo(c.rarity);
     const owned = game.hasCeleb(id), isComp = game.s.companion === id;
     const st = owned ? game.celebStats(id) : null;
@@ -69,7 +71,7 @@ export function celebresPanel(): HTMLElement {
       h('img', { class: 'cel-big', src: portrait(`cel:${id}`, u.model) }),
       h('h3', null, c.name), h('div', { class: 'muted' }, `${c.title} · ${c.years}`),
       h('div', { class: 'cel-badges' },
-        h('span', { class: 'chip', style: { '--cc': r.color } }, c.antagonist ? 'Antagonista histórico' : `${stars(tierOf(c.rarity).stars)} ${r.name}`),
+        h('span', { class: 'chip', style: { '--cc': r.color } }, tech ? `💻 Tecnología · ${tech.creator}, ${c.years}` : c.antagonist ? 'Antagonista histórico' : `${stars(tierOf(c.rarity).stars)} ${r.name}`),
         h('span', { class: 'chip', style: { '--cc': a.color } }, `${a.icon} ${a.name}`),
         h('span', { class: 'chip' }, `${ro.icon} ${ro.name}`)),
       h('div', { class: 'small' }, `${a.name} le gana a ${areaById.get(a.beats)!.name} (${a.why.toLowerCase()}) y pierde contra ${AREAS.find((x) => x.beats === a.id)!.name}.`),
@@ -84,7 +86,7 @@ export function celebresPanel(): HTMLElement {
         h('div', { class: 'cel-abils' }, ...u.abilities.map((x) => abilityLine(getAbility(x)))),
         owned
           ? h('button', { class: 'btn', onclick: () => { game.s.companion = isComp ? undefined : id; game.save(); notify(); toast(isComp ? `${c.name} se queda en el Archivo.` : `${c.name} te acompaña.`); render(); } }, isComp ? 'Dejar en el Archivo' : 'Llevar conmigo')
-          : h('div', { class: 'small muted' }, 'Todavía no está contigo: vence su eco en la Sala de los Ecos o invócalo.')]),
+          : h('div', { class: 'small muted' }, tech ? 'Todavía no está contigo: libéralo en su zona (las computadoras del laboratorio de la ULS llevan ahí).' : 'Todavía no está contigo: vence su eco en la Sala de los Ecos o invócalo.')]),
     );
   };
   render();
@@ -97,7 +99,7 @@ function bondBox(id: string, rerender: () => void) {
   const last = game.s.bondTalk?.[id], wait = last === undefined ? 0 : Math.max(0, last + BOND_TALK_MS - game.s.playMs);
   const combo = getUnit(ecoUnitId(id)).special?.name ?? 'Sintonía';
   const talk = async () => {
-    const c = CELEBS.find((x) => x.id === id)!, who = celebUnitId(id);
+    const c = celebById.get(id)!, who = celebUnitId(id);
     const own = getUnit(who).celebre?.bond?.[lv];
     const facts = c.bio.split(/(?<=\.)\s+/).filter(Boolean);
     const lines = own
@@ -107,17 +109,17 @@ function bondBox(id: string, rerender: () => void) {
     game.s.bondTalk ??= {};
     game.s.bondTalk[id] = game.s.playMs;
     const up = game.addBond(id, 8);
-    if (up !== null) toast(`${c.name}: ${BOND_PERKS[up]}`, { label: `Vínculo nivel ${up}`, color: '#ff9ad0' });
+    if (up !== null) toast(`${c.name}: ${BOND_PERKS[up]}`, { label: isTech(id) ? `Maestría: ${MASTERY[up]}` : `Vínculo nivel ${up}`, color: '#ff9ad0' });
     game.save();
     notify();
     rerender();
   };
   return h('div', { class: 'bond-box' },
-    h('div', { class: 'bond-head' }, h('b', null, `Vínculo ${'♥'.repeat(lv)}${'♡'.repeat(BOND_MAX - lv)}`),
+    h('div', { class: 'bond-head' }, h('b', null, isTech(id) ? `Maestría: ${MASTERY[lv]} ${'◆'.repeat(lv)}${'◇'.repeat(BOND_MAX - lv)}` : `Vínculo ${'♥'.repeat(lv)}${'♡'.repeat(BOND_MAX - lv)}`),
       h('span', { class: 'small muted' }, next !== undefined ? ` ${pts}/${next} para el nivel ${lv + 1}` : ' Al máximo')),
     h('div', { class: 'bar bond' }, h('div', { style: { width: `${next !== undefined ? ((pts - BOND_LEVELS[lv]) / (next - BOND_LEVELS[lv])) * 100 : 100}%` } })),
     h('ol', { class: 'bond-perks small' }, ...BOND_PERKS.slice(1).map((t, i) => h('li', { class: i + 1 <= lv ? 'on' : '' }, i + 1 === 3 ? `Sintonía: «${combo}» juntos (R)` : t))),
-    h('div', { class: 'small muted' }, 'Sube peleando juntos (más con jefes) y conversando.'),
+    h('div', { class: 'small muted' }, isTech(id) ? 'Sube peleando juntos, conversando y acertando sus retos (en su zona).' : 'Sube peleando juntos (más con jefes) y conversando.'),
     h('button', { class: 'btn small', disabled: wait > 0, onclick: () => void talk() }, wait > 0 ? `Conversar (en ${Math.ceil(wait / 60000)} min)` : 'Conversar'));
 }
 

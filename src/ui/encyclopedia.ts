@@ -3,7 +3,7 @@
 import { ENEMY_KINDS, FORMS } from '../data/forms';
 import { h, mount } from './dom';
 import { icon } from './icons';
-import { codeBlock } from './challenge';
+import { codeBlock, langOf } from './challenge';
 import { FIELDS, celebrityById, conceptById, itemById, landmarkById, unitById } from '../data/registry';
 import { elementInfo } from '../data/elements';
 import { RARITIES } from '../data/classes';
@@ -48,7 +48,7 @@ function concepts(): HTMLElement[] {
         h('div', { class: 'enc-grid' }, ...list.map((c) => {
           if (!game.known(`concepto:${c.id}`)) return locked('Se descubre al aprenderlo o al responder un reto sobre él.');
           const st = conceptStats(c.id);
-          return h('div', { class: 'enc-card' }, h('b', null, c.name), h('p', null, c.summary), c.example ? codeBlock(c.example) : null,
+          return h('div', { class: 'enc-card' }, h('b', null, c.name), h('p', null, c.summary), c.example ? codeBlock(c.example, { lang: langOf(c) }) : null,
             st.total ? h('div', { class: 'muted small' }, `Retos: ${st.ok} de ${st.total} correctos`) : null);
         }))));
     }
