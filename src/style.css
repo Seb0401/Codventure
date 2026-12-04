@@ -810,3 +810,28 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .er-verb::before { content: '◇ '; }
 .er-card { margin-left: auto; font: 700 15px var(--font-mono, monospace); padding: 2px 10px; border-radius: 6px; background: rgba(0,0,0,0.3); }
 .er-pick { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* La consulta SQL */
+.sql-tables { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0; }
+.sql-t { border-radius: 8px; background: #fbf6ea; color: #2a241c; overflow: hidden; font: 12px var(--font-mono, monospace); }
+.sql-t > b { display: block; padding: 4px 8px; background: #3a3228; color: #fbf6ea; text-align: center; }
+.sql-t table { border-collapse: collapse; }
+.sql-t th, .sql-t td { padding: 2px 8px; border-bottom: 1px solid rgba(0,0,0,0.08); text-align: left; }
+.sql-t th { font-weight: 700; color: #6a5a48; }
+.sql-t.goal { outline: 3px solid #e8c040; }
+.sql-t.goal > b { background: #8a6a10; }
+.sql-t.good { outline: 3px solid #3ec88a; }
+.sql-t.bad { outline: 3px solid #e8323c; }
+.clase-result .sql-t { align-self: flex-start; }
+
+/* Las capas */
+.capas-card { min-height: 52px; margin: 6px auto 10px; max-width: 420px; padding: 8px 14px; border-radius: 10px; background: #fbf6ea; color: #2a241c; text-align: center; font-weight: 700; font-size: 17px; animation: ds-in 0.3s; }
+.capas-card small { display: block; font-weight: 400; font-size: 11px; opacity: 0.6; }
+.capas-card:empty { visibility: hidden; }
+.capas-stack { display: flex; flex-direction: column; gap: 4px; }
+.capas-layer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 2px solid transparent; border-left: 8px solid var(--lc); background: rgba(255,255,255,0.05); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.capas-layer:hover { background: rgba(255,255,255,0.1); }
+.capas-layer.good { border-color: #3ec88a; border-left-color: var(--lc); }
+.capas-layer.bad { border-color: #e8323c; border-left-color: var(--lc); }
+.capas-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.capas-chips span { font-size: 12px; padding: 1px 7px; border-radius: 10px; background: var(--lc); color: #111; animation: ds-in 0.3s; }

@@ -16,6 +16,7 @@ const LANGS: Record<CodeLang, { kw: Set<string>; io: Set<string>; comment: strin
   bash: { kw: words('git cd ls mkdir rm cp mv cat echo pwd touch grep sudo chmod'), io: words('commit push pull add status log branch checkout switch merge init clone diff reset stash'), comment: ['#'] },
   html: { kw: words('html head body div span p a img ul ol li h1 h2 h3 title button input form script link style section header footer nav'), io: words('href src class id alt type rel'), comment: ['<!--'] },
   css: { kw: words('color background margin padding display flex grid border font-size width height position top left'), io: words('px em rem auto none block inline'), comment: ['/*'] },
+  sql: { kw: words('SELECT FROM WHERE JOIN ON GROUP BY ORDER LIMIT AS AND OR NOT DESC ASC NULL INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP PRIMARY KEY FOREIGN REFERENCES'), io: words('COUNT SUM AVG MIN MAX'), comment: ['--'] },
   texto: { kw: new Set(), io: new Set(), comment: [] },
 };
 const TOKEN = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\d+(?:\.\d+)?)|([A-Za-z_][\w.-]*)/g;

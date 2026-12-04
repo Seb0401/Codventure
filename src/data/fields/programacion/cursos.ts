@@ -1,4 +1,4 @@
-// Cursos de carrera de los ciclos 2 a 5 (malla.ts), en los pisos 4.º a 8.º del pabellón de aulas.
+// Cursos de carrera de los ciclos 2 a 6 (malla.ts), en los pisos 4.º a 9.º del pabellón de aulas.
 // Cada curso es una clase (lección y retos con su profe) y un examen final: el profe pelea como jefe y, al aprobar,
 // enseña el ataque firma de su curso. Profes con APODOS PROVISIONALES (inventados): se cambian cuando lleguen los reales.
 // Lenguaje de Programación I usa los conceptos de C++ que ya están (punteros, structs, archivos); Lenguaje de
@@ -21,6 +21,10 @@ export const CURSO_TOPICS = [
   { id: 'metodos', name: 'Métodos de software' },
   { id: 'compiladores', name: 'Compiladores' },
   { id: 'req_formales', name: 'Requisitos y métodos formales' },
+  { id: 'redes', name: 'Redes y comunicación de datos' },
+  { id: 'bd2', name: 'Bases de datos avanzadas' },
+  { id: 'procesos_sw', name: 'Mejora de procesos de software' },
+  { id: 'arquitectura', name: 'Arquitectura de software' },
 ];
 
 const c = (id: string, topic: string, name: string, summary: string, example?: string[]): ConceptDef =>
@@ -133,6 +137,36 @@ export const CURSO_CONCEPTS: ConceptDef[] = [
   c('invariante', 'req_formales', 'Invariante', 'Algo que siempre es verdad, antes y después de cada operación. En una cuenta bancaria: el saldo nunca es negativo.'),
   c('especificacion_formal', 'req_formales', 'Especificación formal', 'Escribir los requisitos con lógica y matemática en vez de palabras, para que no haya dos formas de entenderlos y hasta se puedan demostrar.'),
   c('trazabilidad', 'req_formales', 'Trazabilidad', 'Poder seguir cada requisito hasta el diseño, el código y las pruebas que lo cumplen (y al revés). Si cambia un requisito, se sabe qué tocar.'),
+  // Redes y Comunicación de Datos
+  c('modelo_capas_red', 'redes', 'Las capas de una red', 'Mandar un mensaje se divide en capas: la aplicación (HTTP, DNS) arma el mensaje, transporte (TCP, UDP) lo parte y lo numera, red (IP) decide el camino y enlace (Ethernet, Wi-Fi) lo pasa al siguiente aparato. Cada capa le pone su sobre al de la de arriba.'),
+  c('direccion_ip', 'redes', 'Direcciones IP', 'Cada aparato en una red tiene una dirección, como una casa: 192.168.1.10. La máscara dice qué parte es la red (la calle) y qué parte el aparato (el número).'),
+  c('tcp_udp', 'redes', 'TCP y UDP', 'TCP es como una carta certificada: confirma que llegó todo y en orden (páginas web, correos). UDP manda y no pregunta: más rápido, aunque se pierda algo (videollamadas, juegos).'),
+  c('dns', 'redes', 'DNS', 'La guía telefónica de internet: traduce nombres como ulasalle.edu.pe a la dirección IP del servidor.'),
+  c('enrutamiento', 'redes', 'Enrutamiento', 'Los routers pasan cada paquete de mano en mano hasta su destino, mirando su tabla de rutas. Un switch, en cambio, conecta aparatos dentro de la misma red.'),
+  c('puertos', 'redes', 'Puertos', 'Una IP llega al aparato; el puerto dice a qué programa. Como el número de departamento en un edificio: 80 y 443 para la web, 22 para SSH.'),
+  // Base de Datos II
+  c('sql_join', 'bd2', 'JOIN', 'Une filas de dos tablas que coinciden en una columna, normalmente la llave foránea con la primaria. Así se juntan el alumno con sus matrículas.',
+    ['SELECT a.nombre, m.curso', 'FROM alumno a', 'JOIN matricula m ON a.codigo = m.codigo;']),
+  c('sql_group_by', 'bd2', 'GROUP BY y funciones de grupo', 'Agrupa las filas que tienen el mismo valor y resume cada grupo: COUNT cuenta, SUM suma, AVG saca el promedio, MIN y MAX el menor y el mayor.',
+    ['SELECT carrera, AVG(nota)', 'FROM alumno', 'GROUP BY carrera;']),
+  c('transaccion', 'bd2', 'Transacciones (ACID)', 'Un grupo de operaciones que se hace entero o no se hace: si pasas dinero de una cuenta a otra, no puede salir de una sin llegar a la otra. Si algo falla, ROLLBACK lo deshace todo.'),
+  c('indice', 'bd2', 'Índices', 'Como el índice de un libro: en vez de leer todas las filas para encontrar un código, la base va directo. Las búsquedas vuelan, pero cada inserción cuesta un poco más.'),
+  c('vista_sql', 'bd2', 'Vistas y procedimientos', 'Una vista es una consulta guardada con nombre, que se usa como si fuera una tabla. Un procedimiento almacenado es un programa que vive dentro de la base.'),
+  c('nosql', 'bd2', 'Bases NoSQL', 'No todo es tablas: hay bases de documentos (JSON), de clave-valor, de grafos… Sirven cuando los datos no tienen forma fija o son enormes.'),
+  // Evaluación de mejora y procesos de Software
+  c('cmmi', 'procesos_sw', 'Niveles de madurez (CMMI)', 'Mide qué tan ordenado trabaja un equipo, del 1 al 5: inicial (caos y héroes), gestionado, definido, gestionado cuantitativamente (con números) y en optimización (mejora siempre).'),
+  c('pdca', 'procesos_sw', 'Ciclo de mejora (PDCA)', 'Planificar, hacer, verificar y actuar, y otra vuelta. Se cambia una cosa, se mide si mejoró y se decide si se queda.'),
+  c('metricas_sw', 'procesos_sw', 'Métricas de software', 'Números para saber cómo va un proyecto: defectos por cada mil líneas, tiempo de entrega, cobertura de pruebas. Lo que no se mide, no se puede mejorar.'),
+  c('calidad_iso', 'procesos_sw', 'Modelos de calidad (ISO)', 'Normas que dicen qué es un buen producto (ISO/IEC 25010: que funcione, sea eficiente, usable, seguro, fácil de mantener…) y un buen proceso (ISO 9001, ISO/IEC 12207).'),
+  c('gestion_riesgos', 'procesos_sw', 'Gestión de riesgos', 'Pensar antes qué puede salir mal, qué tan probable es y cuánto dolería, y tener un plan. «¿Y si el único que sabe la base de datos se enferma?»'),
+  c('revision_pares', 'procesos_sw', 'Revisiones e inspecciones', 'Que otro lea tu trabajo antes de entregarlo. Encontrar un defecto en una revisión cuesta mucho menos que encontrarlo cuando el cliente ya lo usa.'),
+  // Arquitectura de Software
+  c('arquitectura_capas', 'arquitectura', 'Arquitectura en capas', 'El sistema se ordena en pisos: presentación (lo que ves), lógica de negocio (las reglas) y acceso a datos (guardar y leer). Cada capa solo le habla a la de abajo.'),
+  c('cliente_servidor', 'arquitectura', 'Cliente-servidor', 'Unos piden (el navegador, la app) y otro atiende (el servidor). Así funciona casi toda la web.'),
+  c('mvc', 'arquitectura', 'Modelo-Vista-Controlador', 'Separa los datos y sus reglas (modelo), lo que se muestra (vista) y lo que recibe las acciones del usuario y las coordina (controlador).'),
+  c('microservicios_arq', 'arquitectura', 'Monolito y microservicios', 'Un monolito es un solo programa grande. Con microservicios, el sistema se parte en servicios chicos que se hablan por la red: se escalan por separado, pero coordinarlos cuesta.'),
+  c('api_rest', 'arquitectura', 'APIs REST', 'Una forma de que los sistemas se hablen por HTTP: cada cosa es un recurso con su dirección (/alumnos/42) y se usa GET para leer, POST para crear, PUT para cambiar y DELETE para borrar.'),
+  c('acoplamiento', 'arquitectura', 'Acoplamiento y cohesión', 'Bajo acoplamiento: que las partes dependan poco unas de otras. Alta cohesión: que cada parte haga una sola cosa bien. Así un cambio no rompe todo lo demás.'),
   c('seguridad_basica', 'informatica', 'Seguridad básica', 'Contraseñas largas y distintas para cada sitio, verificación en dos pasos, y desconfiar de correos que piden tu clave con urgencia (phishing).'),
 ];
 
@@ -140,6 +174,13 @@ export const CURSO_CONCEPTS: ConceptDef[] = [
 
 type R = Omit<ChallengeDef, 'field'>;
 const r = (x: R): ChallengeDef => ({ field: 'programacion', ...x });
+
+// Tablas de los retos de consultas (Base de Datos II)
+const ALUMNO = { name: 'alumno', cols: ['codigo', 'nombre', 'carrera', 'nota'], rows: [[1, 'Ana', 'Software', 15], [2, 'Beto', 'Software', 9], [3, 'Cira', 'Industrial', 18], [4, 'Dani', 'Industrial', 12], [5, 'Eli', 'Software', 17], [6, 'Fede', 'Industrial', 11]] };
+const MATRICULA = { name: 'matricula', cols: ['codigo', 'curso'], rows: [[1, 'Redes'], [1, 'BD II'], [3, 'BD II'], [4, 'Redes'], [5, 'BD II'], [5, 'Arquitectura']] };
+const PEDIDO = { name: 'pedido', cols: ['id', 'cliente', 'plato', 'precio'], rows: [[1, 'Granito', 'menú', 12], [2, 'Granito', 'jugo', 5], [3, 'Doña Herencia', 'menú', 12], [4, 'Granito', 'menú', 12], [5, 'Doña Herencia', 'café', 4]] };
+const OBRA = { name: 'obra', cols: ['id', 'titulo', 'id_autor', 'año'], rows: [[1, 'La noche estrellada', 2, 1889], [2, 'Guernica', 1, 1937], [3, 'Los girasoles', 2, 1888], [4, 'Las meninas', 3, 1656]] };
+const AUTOR = { name: 'autor', cols: ['id', 'nombre', 'pais'], rows: [[1, 'Picasso', 'España'], [2, 'Van Gogh', 'Países Bajos'], [3, 'Velázquez', 'España']] };
 
 export const CURSO_CHALLENGES: ChallengeDef[] = [
   // Lenguaje de Programación I (C++: punteros, memoria, structs, archivos)
@@ -370,6 +411,103 @@ export const CURSO_CHALLENGES: ChallengeDef[] = [
   r({ id: 'req_o4', concept: 'invariante', kind: 'opcion', level: 2, prompt: '¿Cuál es un invariante de una pila?', options: ['El tamaño nunca es negativo', 'Siempre tiene 10 elementos', 'El de arriba es el mayor', 'Nunca está vacía'], answer: 0, explain: 'Se cumple antes y después de cada push y pop.' }),
   r({ id: 'req_o5', concept: 'especificacion_formal', kind: 'opcion', level: 2, prompt: '¿Qué gana una especificación formal frente a una en palabras?', options: ['No hay dos formas de entenderla, y se puede demostrar', 'Es más corta de leer para el cliente', 'No necesita pruebas nunca', 'Se programa sola'], answer: 0, explain: 'La lógica no es ambigua; el castellano, a veces sí.' }),
   r({ id: 'req_o6', concept: 'trazabilidad', kind: 'opcion', level: 2, prompt: 'Cambia el requisito R7. ¿Qué te dice la trazabilidad?', options: ['Qué diseño, código y pruebas dependen de R7', 'Quién escribió R7', 'Cuánto cuesta el proyecto', 'Nada'], answer: 0, explain: 'Cada requisito queda unido a lo que lo cumple.' }),
+  // Redes y Comunicación de Datos
+  r({ id: 'red_o1', concept: 'modelo_capas_red', kind: 'opcion', level: 1, prompt: '¿En qué capa trabaja HTTP, el protocolo de las páginas web?', options: ['Aplicación', 'Transporte', 'Red', 'Enlace'], answer: 0, explain: 'Es lo que hablan el navegador y el servidor; las capas de abajo solo lo transportan.' }),
+  r({ id: 'red_o2', concept: 'direccion_ip', kind: 'opcion', level: 1, prompt: '¿Cuál es una dirección IPv4 válida?', options: ['192.168.1.20', '192.168.1.300', '192.168.1', 'www.ulasalle.edu.pe'], answer: 0, explain: 'Cuatro números del 0 al 255. El último es un nombre, que el DNS traduce.' }),
+  r({ id: 'red_o3', concept: 'tcp_udp', kind: 'opcion', level: 1, prompt: 'Una videollamada prefiere perder un cuadro a quedarse esperando. ¿Qué usa?', options: ['UDP', 'TCP', 'DNS', 'HTTP'], answer: 0, explain: 'UDP no reenvía lo perdido: mejor seguir que congelarse.' }),
+  r({ id: 'red_v1', concept: 'tcp_udp', kind: 'vf', level: 2, prompt: 'TCP garantiza que los datos lleguen completos y en orden.', answer: true, explain: 'Numera, confirma y reenvía lo que se pierde.' }),
+  r({ id: 'red_o4', concept: 'dns', kind: 'opcion', level: 1, prompt: '¿Qué hace el DNS?', options: ['Traduce nombres de dominio a direcciones IP', 'Cifra la conexión', 'Reparte las IP en la red local', 'Bloquea virus'], answer: 0, explain: 'Repartir IP es trabajo del DHCP.' }),
+  r({ id: 'red_o5', concept: 'enrutamiento', kind: 'opcion', level: 2, prompt: '¿Qué aparato decide por dónde sigue un paquete entre redes distintas?', options: ['El router', 'El switch', 'El cable', 'La impresora'], answer: 0, explain: 'El switch conecta dentro de una misma red; el router, entre redes.' }),
+  r({ id: 'red_o6', concept: 'puertos', kind: 'opcion', level: 2, prompt: 'https://… usa por defecto el puerto…', options: ['443', '80', '22', '21'], answer: 0, explain: '80 es HTTP sin cifrar, 22 es SSH, 21 es FTP.' }),
+  r({ id: 'red_o7', concept: 'modelo_capas_red', kind: 'opcion', level: 2, prompt: '¿Qué hace el comando ping?', options: ['Pregunta si un aparato responde y cuánto tarda', 'Descarga una página', 'Cambia tu IP', 'Apaga el router'], answer: 0, explain: 'Manda mensajes ICMP de eco: «¿estás ahí?»' }),
+  r({ id: 'red_ord1', concept: 'dns', kind: 'ordenar', level: 2, prompt: 'Escribes una dirección en el navegador. Ordena lo que pasa.', steps: ['El DNS traduce el nombre a una IP', 'Se abre una conexión TCP con el servidor', 'El navegador manda el pedido HTTP', 'El servidor responde con la página', 'El navegador la dibuja'], explain: 'Antes de pedir la página, hay que saber dónde está y conectarse.' }),
+  r({ id: 'red_c1', concept: 'modelo_capas_red', kind: 'capas', level: 1, prompt: 'Manda cada protocolo o aparato a su capa (modelo TCP/IP).',
+    capas: { layers: ['Aplicación', 'Transporte', 'Red', 'Enlace'], items: [
+      { text: 'HTTP', layer: 0, why: 'El idioma de la web.' }, { text: 'DNS', layer: 0, why: 'Un servicio que usan los programas.' }, { text: 'TCP', layer: 1, why: 'Conexión confiable entre programas.' },
+      { text: 'UDP', layer: 1, why: 'Transporte rápido, sin confirmar.' }, { text: 'IP', layer: 2, why: 'Direcciones y camino entre redes.' }, { text: 'Router', layer: 2, why: 'Decide la ruta mirando la IP.' },
+      { text: 'Ethernet', layer: 3, why: 'El cable de la red local.' }, { text: 'Switch', layer: 3, why: 'Conecta aparatos de la misma red, por su MAC.' }, { text: 'Dirección MAC', layer: 3, why: 'La dirección de fábrica de la tarjeta de red.' }] },
+    explain: 'Cada capa resuelve un problema y confía en la de abajo.' }),
+  r({ id: 'red_c2', concept: 'modelo_capas_red', kind: 'capas', level: 2, prompt: 'El mensaje baja por las capas y cada una le pone su sobre. ¿Qué agrega cada capa?',
+    capas: { layers: ['Aplicación', 'Transporte', 'Red', 'Enlace'], items: [
+      { text: 'El mensaje: «GET /notas»', layer: 0, why: 'Lo que el programa quiere decir.' }, { text: 'El puerto de destino (443)', layer: 1, why: 'A qué programa del servidor va.' },
+      { text: 'El número de secuencia', layer: 1, why: 'Para rearmar el mensaje en orden.' }, { text: 'La IP de destino', layer: 2, why: 'A qué aparato de internet va.' },
+      { text: 'El TTL (saltos que le quedan)', layer: 2, why: 'Para que un paquete perdido no dé vueltas para siempre.' }, { text: 'La MAC del siguiente aparato', layer: 3, why: 'A quién se lo pasa en este tramo.' }] },
+    explain: 'Segmento dentro de paquete dentro de trama: como cartas dentro de sobres dentro de sacos de correo.' }),
+  r({ id: 'red_c3', concept: 'modelo_capas_red', kind: 'capas', level: 2, prompt: 'Las redes se parecen al correo. Ubica cada paso del envío de una carta en la capa que le corresponde.',
+    capas: { layers: ['Aplicación', 'Transporte', 'Red', 'Enlace'], items: [
+      { text: 'Escribir la carta', layer: 0, why: 'El contenido, lo que importa a quien la lee.' }, { text: 'Pedir acuse de recibo', layer: 1, why: 'Confirmar que llegó, como TCP.' },
+      { text: 'Escribir la dirección del destinatario', layer: 2, why: 'La dirección final, como la IP.' }, { text: 'El centro de clasificación elige la ruta', layer: 2, why: 'Como un router.' },
+      { text: 'El camión que la lleva a la siguiente oficina', layer: 3, why: 'Un tramo del camino, como Ethernet o Wi-Fi.' }] },
+    explain: 'Pensar en capas sirve para cualquier sistema de envío: correo, paquetería o internet.' }),
+  // Base de Datos II
+  r({ id: 'bd2_o1', concept: 'sql_join', kind: 'opcion', level: 1, prompt: '¿Para qué sirve un JOIN?', options: ['Para juntar filas de dos tablas que coinciden', 'Para borrar tablas', 'Para ordenar resultados', 'Para crear una llave'], answer: 0, explain: 'Normalmente se une la llave foránea con la primaria.' }),
+  r({ id: 'bd2_o2', concept: 'sql_group_by', kind: 'opcion', level: 2, prompt: '¿Qué da SELECT carrera, COUNT(*) FROM alumno GROUP BY carrera?', options: ['Cuántos alumnos hay en cada carrera', 'El total de alumnos', 'Los nombres por carrera', 'Un error'], answer: 0, explain: 'Una fila por grupo, con su resumen.' }),
+  r({ id: 'bd2_o3', concept: 'transaccion', kind: 'opcion', level: 2, prompt: 'Pasas 50 soles de una cuenta a otra y se va la luz a la mitad. ¿Qué garantiza una transacción?', options: ['Que se haga entera o nada', 'Que se pierdan los 50 soles', 'Que se duplique el dinero', 'Nada'], answer: 0, explain: 'Atomicidad: la A de ACID.' }),
+  r({ id: 'bd2_v1', concept: 'transaccion', kind: 'vf', level: 2, prompt: 'ROLLBACK deshace los cambios de la transacción en curso.', answer: true, explain: 'Y COMMIT los deja grabados.' }),
+  r({ id: 'bd2_o4', concept: 'indice', kind: 'opcion', level: 2, prompt: '¿Qué gana una tabla con un índice en la columna codigo?', options: ['Búsquedas por código mucho más rápidas', 'Ocupa menos espacio', 'Inserciones más rápidas', 'Nada'], answer: 0, explain: 'A cambio, ocupa algo más y cada inserción actualiza el índice.' }),
+  r({ id: 'bd2_o5', concept: 'vista_sql', kind: 'opcion', level: 2, prompt: '¿Qué es una vista?', options: ['Una consulta guardada que se usa como tabla', 'Una copia de seguridad', 'La pantalla del programa', 'Un índice'], answer: 0, explain: 'Sirve para no repetir consultas largas y para mostrar solo algunas columnas.' }),
+  r({ id: 'bd2_o6', concept: 'nosql', kind: 'opcion', level: 2, prompt: '¿Cuándo conviene una base NoSQL de documentos?', options: ['Cuando cada registro tiene una forma distinta', 'Siempre', 'Nunca', 'Cuando hay pocas tablas'], answer: 0, explain: 'Un documento JSON puede tener los campos que necesite.' }),
+  r({ id: 'bd2_s1', concept: 'sql_select', kind: 'sql', level: 1, prompt: 'Los nombres de los aprobados (nota 11 o más), de la mejor nota a la peor.',
+    sql: { tables: [ALUMNO], query: ['SELECT nombre', 'FROM alumno', 'WHERE nota >= 11', 'ORDER BY nota DESC;'],
+      blanks: [{ line: 2, wrong: ['WHERE nota > 11', 'WHERE nota <= 11'] }, { line: 3, wrong: ['ORDER BY nota ASC;', 'ORDER BY nombre;'] }] },
+    explain: '«11 o más» es >=. Con > 11, Fede (que sacó 11 justo) se quedaría fuera.' }),
+  r({ id: 'bd2_s2', concept: 'sql_join', kind: 'sql', level: 2, prompt: 'Quiénes llevan BD II (nombre del alumno).',
+    sql: { tables: [ALUMNO, MATRICULA], query: ['SELECT a.nombre', 'FROM alumno a', 'JOIN matricula m ON a.codigo = m.codigo', "WHERE m.curso = 'BD II';"],
+      blanks: [{ line: 2, wrong: ['JOIN matricula m ON a.nota = m.codigo', 'JOIN matricula m ON a.nombre = m.curso'] }, { line: 3, wrong: ["WHERE m.curso = 'Redes';", "WHERE a.carrera = 'Software';"] }] },
+    explain: 'El JOIN se hace por la llave: el código del alumno está en las dos tablas.' }),
+  r({ id: 'bd2_s3', concept: 'sql_group_by', kind: 'sql', level: 2, prompt: 'Cuántos alumnos hay en cada carrera.',
+    sql: { tables: [ALUMNO], query: ['SELECT carrera, COUNT(*)', 'FROM alumno', 'GROUP BY carrera;'],
+      blanks: [{ line: 0, wrong: ['SELECT carrera, SUM(nota)', 'SELECT carrera, MAX(nota)'] }, { line: 2, wrong: ['GROUP BY nombre;', 'GROUP BY nota;'] }] },
+    explain: 'COUNT(*) cuenta filas; SUM sumaría las notas.' }),
+  r({ id: 'bd2_s4', concept: 'sql_group_by', kind: 'sql', level: 2, prompt: 'En el Café de Java: cuánto gastó cada cliente.',
+    sql: { tables: [PEDIDO], query: ['SELECT cliente, SUM(precio)', 'FROM pedido', 'GROUP BY cliente;'],
+      blanks: [{ line: 0, wrong: ['SELECT cliente, COUNT(*)', 'SELECT cliente, AVG(precio)'] }, { line: 2, wrong: ['GROUP BY plato;', 'GROUP BY precio;'] }] },
+    explain: 'Granito gastó 29 y Doña Herencia 16. COUNT diría cuántos pedidos, no cuánto dinero.' }),
+  r({ id: 'bd2_s5', concept: 'sql_join', kind: 'sql', level: 3, prompt: 'Cuántos cursos lleva cada alumno, por nombre.',
+    sql: { tables: [ALUMNO, MATRICULA], query: ['SELECT a.nombre, COUNT(*)', 'FROM alumno a', 'JOIN matricula m ON a.codigo = m.codigo', 'GROUP BY a.nombre;'],
+      blanks: [{ line: 2, wrong: ['JOIN matricula m ON a.nota = m.codigo'] }, { line: 3, wrong: ['GROUP BY m.curso;', 'GROUP BY a.carrera;'] }] },
+    explain: 'Primero se juntan las tablas, después se agrupa: Beto no aparece porque no tiene matrículas.' }),
+  r({ id: 'bd2_s6', concept: 'sql_join', kind: 'sql', level: 2, prompt: 'Historia del arte: las obras de pintores españoles, de la más antigua a la más nueva.',
+    sql: { tables: [OBRA, AUTOR], query: ['SELECT o.titulo, a.nombre', 'FROM obra o', 'JOIN autor a ON o.id_autor = a.id', "WHERE a.pais = 'España'", 'ORDER BY o.año;'],
+      blanks: [{ line: 2, wrong: ['JOIN autor a ON o.id = a.id'] }, { line: 3, wrong: ["WHERE a.pais <> 'España'", "WHERE o.año < 1900"] }, { line: 4, wrong: ['ORDER BY o.año DESC;', 'ORDER BY o.titulo;'] }] },
+    explain: 'Una base de datos sirve igual para un museo: obras y autores relacionados por una llave.' }),
+  // Evaluación de mejora y procesos de Software
+  r({ id: 'pro_o1', concept: 'cmmi', kind: 'opcion', level: 1, prompt: 'Un equipo donde todo depende de que un «héroe» se quede de madrugada está en el nivel CMMI…', options: ['1, inicial', '3, definido', '4, cuantitativo', '5, en optimización'], answer: 0, explain: 'Sin proceso, el éxito depende de personas sueltas.' }),
+  r({ id: 'pro_ord1', concept: 'cmmi', kind: 'ordenar', level: 2, prompt: 'Ordena los niveles de madurez de CMMI, del 1 al 5.', steps: ['Inicial', 'Gestionado', 'Definido', 'Gestionado cuantitativamente', 'En optimización'], explain: 'Del caos a la mejora continua, un escalón por vez.' }),
+  r({ id: 'pro_ord2', concept: 'pdca', kind: 'ordenar', level: 1, prompt: 'Ordena el ciclo de mejora PDCA.', steps: ['Planificar el cambio', 'Hacerlo (en pequeño)', 'Verificar si mejoró', 'Actuar: quedárselo o ajustar'], explain: 'Y después, otra vuelta.' }),
+  r({ id: 'pro_o2', concept: 'metricas_sw', kind: 'opcion', level: 2, prompt: '¿Cuál es una métrica útil de calidad?', options: ['Defectos encontrados por cada mil líneas', 'Cantidad de cafés del equipo', 'Colores de la interfaz', 'Número de reuniones'], answer: 0, explain: 'Se puede medir, comparar y mejorar.' }),
+  r({ id: 'pro_o3', concept: 'calidad_iso', kind: 'opcion', level: 2, prompt: 'Según ISO/IEC 25010, «se puede cambiar sin romper otras cosas» es…', options: ['Mantenibilidad', 'Usabilidad', 'Portabilidad', 'Seguridad'], answer: 0, explain: 'La usabilidad es que sea fácil de usar; la portabilidad, que corra en otros sitios.' }),
+  r({ id: 'pro_o4', concept: 'gestion_riesgos', kind: 'opcion', level: 2, prompt: 'Un riesgo es muy probable y dolería mucho. ¿Qué haces?', options: ['Atenderlo primero, con un plan', 'Ignorarlo', 'Esperar a que pase', 'Anotarlo y olvidarlo'], answer: 0, explain: 'Probabilidad por impacto dice qué atender antes.' }),
+  r({ id: 'pro_o5', concept: 'revision_pares', kind: 'opcion', level: 1, prompt: '¿Cuándo es más barato encontrar un defecto?', options: ['En una revisión, antes de entregar', 'Cuando lo encuentra el cliente', 'Da igual', 'Nunca hay que buscarlos'], answer: 0, explain: 'Mientras más tarde aparece, más cuesta arreglarlo.' }),
+  r({ id: 'pro_v1', concept: 'pdca', kind: 'vf', level: 2, prompt: 'En PDCA conviene cambiar muchas cosas a la vez para mejorar más rápido.', answer: false, explain: 'Si cambias todo junto, no sabes qué funcionó.' }),
+  r({ id: 'pro_v2', concept: 'metricas_sw', kind: 'vf', level: 2, prompt: 'Medir líneas de código escritas por persona es una buena forma de premiar la productividad.', answer: false, explain: 'Premia escribir de más: el mejor código a veces borra líneas.' }),
+  // Arquitectura de Software
+  r({ id: 'arq_o1', concept: 'arquitectura_capas', kind: 'opcion', level: 1, prompt: 'En una arquitectura en capas, ¿dónde va «un alumno no puede matricularse en más de 22 créditos»?', options: ['En la lógica de negocio', 'En la presentación', 'En el acceso a datos', 'En el CSS'], answer: 0, explain: 'Es una regla del negocio, no de cómo se ve ni de cómo se guarda.' }),
+  r({ id: 'arq_o2', concept: 'cliente_servidor', kind: 'opcion', level: 1, prompt: 'En la web, ¿quién es el cliente?', options: ['El navegador', 'La base de datos', 'El servidor', 'El cable'], answer: 0, explain: 'El navegador pide; el servidor atiende.' }),
+  r({ id: 'arq_o3', concept: 'mvc', kind: 'opcion', level: 2, prompt: 'En MVC, ¿qué parte recibe el clic del usuario y decide qué hacer?', options: ['El controlador', 'El modelo', 'La vista', 'La base de datos'], answer: 0, explain: 'Coordina: le pide al modelo y le dice a la vista qué mostrar.' }),
+  r({ id: 'arq_o4', concept: 'microservicios_arq', kind: 'opcion', level: 2, prompt: '¿Qué ganan los microservicios frente a un monolito?', options: ['Cada servicio se despliega y escala por separado', 'Son siempre más simples', 'No necesitan red', 'No fallan nunca'], answer: 0, explain: 'A cambio: más piezas, más red y más cosas que coordinar.' }),
+  r({ id: 'arq_o5', concept: 'api_rest', kind: 'opcion', level: 2, prompt: 'En una API REST, ¿qué pide GET /alumnos/42?', options: ['Los datos del alumno 42', 'Borrar al alumno 42', 'Crear 42 alumnos', 'La lista de cursos'], answer: 0, explain: 'GET lee; DELETE borraría.' }),
+  r({ id: 'arq_o6', concept: 'acoplamiento', kind: 'opcion', level: 2, prompt: 'Cambias el formato de las notas y se rompen diez módulos. ¿Qué pasa?', options: ['Hay alto acoplamiento', 'Hay alta cohesión', 'Está bien diseñado', 'Falta un índice'], answer: 0, explain: 'Las partes dependen demasiado unas de otras.' }),
+  r({ id: 'arq_v1', concept: 'acoplamiento', kind: 'vf', level: 1, prompt: 'Lo ideal es bajo acoplamiento y alta cohesión.', answer: true, explain: 'Partes independientes que hacen una sola cosa bien.' }),
+  r({ id: 'arq_c1', concept: 'arquitectura_capas', kind: 'capas', level: 1, prompt: 'El sistema de matrícula en tres capas. ¿Dónde va cada pieza?',
+    capas: { layers: ['Presentación', 'Lógica de negocio', 'Acceso a datos'], items: [
+      { text: 'El botón «Matricularme»', layer: 0, why: 'Es lo que ve y toca el alumno.' }, { text: 'El formulario de cursos', layer: 0, why: 'Interfaz.' },
+      { text: 'Máximo 22 créditos por ciclo', layer: 1, why: 'Una regla de la universidad.' }, { text: 'Revisar que aprobó el prerrequisito', layer: 1, why: 'Otra regla del negocio.' },
+      { text: 'Calcular la pensión', layer: 1, why: 'Lógica, no interfaz.' }, { text: 'INSERT INTO matricula …', layer: 2, why: 'Guardar es trabajo de la capa de datos.' },
+      { text: 'Leer el historial de notas', layer: 2, why: 'Consultar la base.' }] },
+    explain: 'Si mañana la matrícula se hace desde una app, solo cambia la presentación: las reglas y los datos siguen iguales.' }),
+  r({ id: 'arq_c2', concept: 'mvc', kind: 'capas', level: 2, prompt: 'Modelo-Vista-Controlador en una app de biblioteca. ¿De quién es cada pieza?',
+    capas: { layers: ['Vista', 'Controlador', 'Modelo'], items: [
+      { text: 'La pantalla con la lista de libros', layer: 0, why: 'Lo que se muestra.' }, { text: 'El color del botón «Prestar»', layer: 0, why: 'Apariencia.' },
+      { text: 'Recibir el clic en «Prestar» y decidir qué hacer', layer: 1, why: 'Coordina la acción.' }, { text: 'Elegir qué pantalla mostrar después', layer: 1, why: 'El controlador dirige el flujo.' },
+      { text: 'La clase Libro con su estado', layer: 2, why: 'Los datos.' }, { text: 'Un libro prestado no se puede volver a prestar', layer: 2, why: 'Las reglas de los datos viven en el modelo.' }] },
+    explain: 'Separar las tres permite cambiar la pantalla sin tocar las reglas.' }),
+  r({ id: 'arq_c3', concept: 'cliente_servidor', kind: 'capas', level: 2, prompt: 'Una tienda en línea: ¿qué corre en el cliente, en el servidor y en la base de datos?',
+    capas: { layers: ['Cliente (navegador)', 'Servidor (API)', 'Base de datos'], items: [
+      { text: 'Mostrar el carrito', layer: 0, why: 'Interfaz en el navegador.' }, { text: 'Validar que el correo tenga @ (rápido, antes de enviar)', layer: 0, why: 'Ayuda al usuario, aunque el servidor debe volver a revisarlo.' },
+      { text: 'Cobrar con la tarjeta', layer: 1, why: 'Nunca en el cliente: cualquiera podría hacer trampa.' }, { text: 'Calcular el precio final con descuentos', layer: 1, why: 'Si lo calcula el navegador, se puede alterar.' },
+      { text: 'Guardar el pedido', layer: 2, why: 'Persistencia.' }, { text: 'El índice por código de producto', layer: 2, why: 'Para buscar rápido.' }] },
+    explain: 'Regla de oro: no confíes en el cliente. Lo importante se decide en el servidor.' }),
   r({ id: 'inf_v3', concept: 'seguridad_basica', kind: 'vf', level: 1, prompt: 'Usar la misma contraseña en todos los sitios es seguro si es larga.', answer: false, explain: 'Si se filtra en un sitio, entran a todos.' }),
 ];
 
@@ -397,6 +535,14 @@ export const CURSO_ABILITIES: AbilityDef[] = [
   { id: 'story_points', name: 'Ocho puntos de historia', field: 'programacion', description: '«Esto es un ocho, mínimo». Una estimación que cae pesada.', element: 'ingenio', kind: 'attack', shape: 'single', range: 4, power: 6, cost: 2, cooldown: 1, fx: 'bolt', color: '#c87a3a' },
   { id: 'se_esperaba', name: 'Se esperaba «;»', field: 'programacion', description: 'Un error de compilación que te frena en seco.', element: 'logica', kind: 'attack', shape: 'single', range: 4, power: 6, cost: 2, cooldown: 1, fx: 'bolt', color: '#b84a3a' },
   { id: 'clausula', name: 'Cláusula 4.2.b', field: 'programacion', description: 'La letra chica del contrato, en línea recta hacia ti.', element: 'ingenio', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#6a8aa8' },
+  { id: 'ping_muerte', name: 'Ping de la muerte', icon: 'proyectil', field: 'programacion', description: 'Paquetes al compás: ¿responde? ¿responde? ¿responde?', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 2, hits: 3, cost: 2, cooldown: 2, fx: 'bolt', qte: 'ritmo', color: '#3ec8c8' },
+  { id: 'join_todos', name: 'JOIN a todos', icon: 'onda', field: 'programacion', description: 'Une las tablas de todo lo que hay cerca y les pega juntos. Recuerda las columnas en el QTE.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 2, power: 7, cost: 3, cooldown: 2, fx: 'aura', qte: 'memoria', color: '#3a7ab8' },
+  { id: 'madurez_5', name: 'Nivel de madurez 5', icon: 'atk', field: 'programacion', description: 'Cinco niveles de proceso cargados en un solo golpe. Carga y suelta a tiempo.', element: 'ingenio', kind: 'attack', shape: 'single', range: 1, power: 12, cost: 3, cooldown: 2, fx: 'slash', qte: 'cargar', color: '#8a6ad8' },
+  { id: 'microservicios', name: 'Microservicios', icon: 'triple', field: 'programacion', description: 'Diez golpes chiquitos que se hablan por API. Escribe las teclas en orden.', element: 'logica', kind: 'attack', shape: 'single', range: 3, power: 2, hits: 5, cost: 3, cooldown: 2, fx: 'bolt', qte: 'secuencia', color: '#3ec88a' },
+  { id: 'timeout', name: 'Tiempo de espera agotado', field: 'programacion', description: 'La respuesta nunca llega. Puede dejarte aturdido.', element: 'logica', kind: 'attack', shape: 'single', range: 4, power: 5, cost: 2, cooldown: 2, fx: 'bolt', status: [{ id: 'aturdido', turns: 1, chance: 0.15 }], color: '#3ec8c8' },
+  { id: 'rollback', name: 'ROLLBACK', field: 'programacion', description: 'Deshace el último golpe que recibió: se cura un poco.', element: 'logica', kind: 'heal', shape: 'self', range: 0, power: 8, cost: 3, cooldown: 3, fx: 'heal', color: '#3a7ab8' },
+  { id: 'no_conformidad', name: 'No conformidad', field: 'programacion', description: 'Un hallazgo de auditoría, en línea recta.', element: 'ingenio', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#8a6ad8' },
+  { id: 'acoplamiento_alto', name: 'Acoplamiento alto', field: 'programacion', description: 'Todo depende de todo: el golpe salpica alrededor.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 2, power: 5, cost: 2, cooldown: 2, fx: 'aura', color: '#3ec88a' },
   { id: 'tabla_verdad', name: 'Tabla de verdad', icon: 'triple', field: 'programacion', description: 'V, F, F, V: recuerda la tabla y cada fila es un golpe.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 4, cost: 2, cooldown: 1, fx: 'slash', qte: 'memoria', color: '#3ec88a' },
   // Solo de los profes en el examen
   { id: 'puntero_colgante', name: 'Puntero colgante', field: 'programacion', description: 'Apunta a memoria que ya se liberó: el rayo pega donde no debería.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#e8323c' },
@@ -593,6 +739,58 @@ export const CURSO_UNITS: UnitDef[] = [
     exam: ['elicitacion', 'criterios_aceptacion', 'pre_postcondicion', 'invariante', 'especificacion_formal', 'trazabilidad'],
     bio: 'Habla como un contrato: con precondiciones y postcondiciones. Si le dices «rápido», te pregunta cuántos milisegundos.',
     lesson: 'Un requisito vago produce un sistema equivocado. Se descubren hablando con el cliente, se escriben de forma comprobable y, cuando importa mucho, se especifican con lógica para no dejar dudas.',
+  },
+  {
+    id: 'profe_ping', name: 'El Profe Ping', title: 'Redes y Comunicación de Datos', field: 'programacion',
+    model: { skin: '#c89070', body: '#2a5a5a', legs: '#2a2a34', accent: '#3ec8c8', hair: { style: 'buzz', color: '#2a1a12' }, top: 'jacket', accessories: ['antenna'], accessoryColor: '#3ec8c8', mouth: 'grin', gear: { main: { shape: 'whip', color: '#3ec8c8' } } },
+    stats: { hp: 50, atk: 6, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 140, coins: 70,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['ping_muerte', 'timeout'],
+    special: { name: 'Tormenta de broadcast', shout: '¡Mensaje para todos los de la red! ¡Todos! ¡A la vez!', color: '#3ec8c8', every: 10, steps: [
+      { kind: 'ring', count: 8, power: 3 }] },
+    phases: [{ atHp: 0.5, name: 'Encapsulado', text: 'El profe se envuelve en sobres: «Cada capa pone el suyo. ¿Cuál va dónde?»', minijuego: 'capas',
+      arena: { sky: '#0a1414', fog: '#102020', light: '#3ec8c8' }, haste: 1.1 }],
+    exam: ['modelo_capas_red', 'direccion_ip', 'tcp_udp', 'dns', 'enrutamiento', 'puertos'],
+    bio: 'Siempre con audífonos y un cable de red enrollado en la muñeca. Cuando le hablas, tarda un poquito en responder: «latencia», dice.',
+    lesson: 'Una red manda mensajes en capas: la aplicación dice qué, el transporte cuida que llegue entero, la red busca el camino y el enlace lo lleva tramo a tramo.',
+  },
+  {
+    id: 'profe_join', name: 'La Profe Join', title: 'Base de Datos II', field: 'programacion',
+    model: { skin: '#d8a882', body: '#3a4a7a', legs: '#2a2a38', accent: '#3a7ab8', hair: { style: 'bun', color: '#4a2a1a' }, top: 'suit', accessories: ['glasses', 'earrings'], accessoryColor: '#e8c040', mouth: 'smile', lashes: true, gear: { main: { shape: 'tablet', color: '#3a7ab8' } } },
+    stats: { hp: 74, atk: 8, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 140, coins: 70,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['join_todos', 'rollback'],
+    special: { name: 'Producto cartesiano', shout: '¡JOIN sin ON! ¡Todas las filas con todas las filas!', color: '#3a7ab8', every: 10, steps: [
+      { kind: 'zones', pattern: 'ajedrez', power: 5 }, { kind: 'zones', at: 1.4, pattern: 'lineas', power: 4 }] },
+    phases: [{ atHp: 0.5, name: 'Consulta en vivo', text: 'La profe proyecta dos tablas: «Arme la consulta. Si no da el resultado, no cuenta».', minijuego: 'sql',
+      arena: { sky: '#0a0e1a', fog: '#10162a', light: '#3a7ab8' }, haste: 1.1 }],
+    exam: ['sql_join', 'sql_group_by', 'transaccion', 'indice', 'vista_sql', 'nosql'],
+    bio: 'Discípula de la Profe Llave. Junta todo con todo: a la cafetería va con tres grupos distintos y los presenta entre ellos.',
+    lesson: 'Con varias tablas bien diseñadas, el trabajo está en consultarlas: JOIN las une, GROUP BY las resume, y las transacciones cuidan que nada quede a medias.',
+  },
+  {
+    id: 'profe_madurez', name: 'El Profe Madurez', title: 'Evaluación de mejora y procesos de Software', field: 'programacion',
+    model: { skin: '#b07850', body: '#4a3a6a', legs: '#2a2a2a', accent: '#8a6ad8', hair: { style: 'bald', color: '#2a1a12' }, top: 'suit', accessories: ['glasses', 'collar'], accessoryColor: '#8a6ad8', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'clipboard', color: '#f4f0e8' } } },
+    stats: { hp: 74, atk: 8, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 140, coins: 70,
+    element: 'ingenio', resist: { ingenio: 1.2 }, abilities: ['madurez_5', 'no_conformidad'],
+    special: { name: 'Auditoría sorpresa', shout: '¡Evidencias! ¿Dónde están las evidencias?', color: '#8a6ad8', every: 10, steps: [
+      { kind: 'charge', times: 2, power: 5 }, { kind: 'zones', at: 1.4, pattern: 'cruz', power: 4 }] },
+    phases: [{ atHp: 0.5, name: 'Nivel 3: definido', text: '«Su proceso está en nivel 1: puro heroísmo». El profe saca la lista de chequeo: duelo de procesos.', minijuego: 'duelo',
+      arena: { sky: '#100a1a', fog: '#1a1028', light: '#8a6ad8' }, haste: 1.15 }],
+    exam: ['cmmi', 'pdca', 'metricas_sw', 'calidad_iso', 'gestion_riesgos', 'revision_pares'],
+    bio: 'Audita hasta su almuerzo con una lista de chequeo. Les pone nivel de madurez a los equipos, a los cursos y a las personas.',
+    lesson: 'Un buen software sale de un buen proceso: se mide, se revisa, se aprende de los errores y se mejora un paso a la vez.',
+  },
+  {
+    id: 'profe_monolito', name: 'El Profe Monolito', title: 'Arquitectura de Software', field: 'programacion',
+    model: { skin: '#e0b894', body: '#5a5a5a', legs: '#3a3a3a', accent: '#3ec88a', hair: { style: 'sidepart', color: '#5a5a58' }, top: 'jacket', build: 'broad', accessories: ['beard'], mouth: 'smile', brow: 'raised', gear: { main: { shape: 'marker', color: '#3ec88a' } } },
+    stats: { hp: 66, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 140, coins: 70,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['microservicios', 'acoplamiento_alto'],
+    special: { name: 'Migración a microservicios', shout: '¡Me parto en diez! ¡Y cada uno con su base de datos!', color: '#3ec88a', every: 10, steps: [
+      { kind: 'beams', count: 3, power: 4, duration: 3 }, { kind: 'ring', at: 1.2, count: 6, power: 2 }] },
+    phases: [{ atHp: 0.5, name: 'Tres capas', text: 'El profe se divide en pisos: presentación, negocio y datos. «¿Dónde va cada cosa?»', minijuego: 'capas',
+      arena: { sky: '#0a140e', fog: '#102018', light: '#3ec88a' }, haste: 1.1 }],
+    exam: ['arquitectura_capas', 'cliente_servidor', 'mvc', 'microservicios_arq', 'api_rest', 'acoplamiento'],
+    bio: 'Grande, tranquilo y difícil de mover. Defiende el monolito bien hecho («un buen monolito le gana a diez microservicios mal hechos»), aunque enseña los dos.',
+    lesson: 'La arquitectura es cómo se reparte un sistema en partes y cómo se hablan. Bien repartido, un cambio toca una sola parte; mal repartido, rompe todo.',
   },
 ];
 
@@ -800,6 +998,58 @@ const CURSOS: Curso[] = [
     intro: [{ who: 'profe_contrato', text: 'Examen final. Cláusula primera: el que pierde, repite.' }],
     practica: { text: 'Duelo de especificaciones. Cada respuesta, comprobable.', tipo: 'duelo', title: 'Duelo de contratos', concepts: ['elicitacion', 'criterios_aceptacion', 'pre_postcondicion', 'invariante', 'especificacion_formal', 'trazabilidad'] },
   },
+  {
+    k: 'red', profe: 'profe_ping', aula: 'Aula 803', x: 56, z: 15, level: 7, firma: 'ping_muerte',
+    req: { flag: 'aprobado_so', text: 'Redes se lleva después de Sistemas Operativos. Apruebe con el Profe Kernel, en el aula 701.' },
+    clase: [
+      { who: 'profe_ping', text: 'Redes y Comunicación de Datos. Cuando abres una página, tu mensaje viaja por diez aparatos en menos de lo que parpadeas. ¿Cómo no se pierde?' },
+      { who: 'profe_ping', text: 'Por capas: la aplicación dice qué, el transporte cuida que llegue entero, la red busca el camino y el enlace lo lleva de un aparato al siguiente.' },
+      { who: 'profe_ping', text: '¿Me escuchan? ¿Me escuchan? Ping. Preguntas.' },
+    ],
+    reto: { topics: ['redes'] },
+    final: 'El final de Redes. Le mando un ping: si responde, empezamos. ¿Listo?',
+    intro: [{ who: 'profe_ping', text: 'Examen final. Tiempo de respuesta: el que usted tarde.' }],
+    practica: { text: 'Le dejé capas para ordenar. Cada protocolo, a su sitio.', tipo: 'capas', title: 'Las capas de la red' },
+  },
+  {
+    k: 'bd2', profe: 'profe_join', aula: 'Aula 901', x: 47, z: 6, level: 7, firma: 'join_todos',
+    req: { flag: 'aprobado_bd', text: 'Base de Datos II se lleva después de Base de Datos I. Apruebe con la Profe Llave, en el aula 702.' },
+    clase: [
+      { who: 'profe_join', text: 'Base de Datos II. En el ciclo pasado diseñaron tablas; ahora las vamos a hacer hablar.' },
+      { who: 'profe_join', text: 'JOIN para juntarlas por su llave, GROUP BY para resumirlas, y transacciones para que, si algo falla a la mitad, no quede nada a medias.' },
+      { who: 'profe_join', text: 'Y siempre con ON, por favor: un JOIN sin ON junta todo con todo. Preguntas.' },
+    ],
+    reto: { topics: ['bd2'] },
+    final: 'El final de Base de Datos II. BEGIN TRANSACTION. ¿Empezamos?',
+    intro: [{ who: 'profe_join', text: 'Examen final. Si se equivoca, no hay ROLLBACK.' }],
+    practica: { text: 'Le dejé consultas a medio escribir. Complételas hasta que den el resultado.', tipo: 'sql', title: 'Consultas en vivo' },
+  },
+  {
+    k: 'pro', profe: 'profe_madurez', aula: 'Aula 902', x: 47, z: 15, level: 7, firma: 'madurez_5',
+    req: { flag: 'aprobado_met', text: 'Evaluación de procesos se lleva después de Métodos de Software. Apruebe con el Profe Sprint, en el aula 801.' },
+    clase: [
+      { who: 'profe_madurez', text: 'Evaluación de mejora y procesos. Pregunta: si el único que sabe cómo se despliega el sistema se va de vacaciones, ¿qué pasa?' },
+      { who: 'profe_madurez', text: 'Eso es nivel 1: puro heroísmo. Hoy: niveles de madurez, el ciclo de mejora, métricas, normas de calidad y riesgos.' },
+      { who: 'profe_madurez', text: 'Todo con evidencia. Preguntas.' },
+    ],
+    reto: { topics: ['procesos_sw'] },
+    final: 'El final de Procesos. Traiga sus evidencias. ¿Empezamos?',
+    intro: [{ who: 'profe_madurez', text: 'Examen final. Esto queda registrado en el acta.' }],
+    practica: { text: 'Duelo de procesos. Gana el más maduro.', tipo: 'duelo', title: 'Duelo de madurez', concepts: ['cmmi', 'pdca', 'metricas_sw', 'calidad_iso', 'gestion_riesgos', 'revision_pares'] },
+  },
+  {
+    k: 'arq', profe: 'profe_monolito', aula: 'Aula 903', x: 56, z: 15, level: 7, firma: 'microservicios',
+    req: { flag: 'aprobado_req', text: 'Arquitectura de Software se lleva después de Requisitos y métodos formales. Apruebe con el Profe Contrato, en el aula 802.' },
+    clase: [
+      { who: 'profe_monolito', text: 'Arquitectura de Software. Un edificio tiene planos antes de los ladrillos; un sistema también.' },
+      { who: 'profe_monolito', text: 'Capas, cliente y servidor, MVC, APIs… y la pelea de moda: monolito o microservicios. Spoiler: depende.' },
+      { who: 'profe_monolito', text: 'Lo importante es que cada parte haga una cosa y dependa poco de las demás. Preguntas.' },
+    ],
+    reto: { topics: ['arquitectura'] },
+    final: 'El final de Arquitectura. Le voy a pedir que se reparta en capas. ¿Empezamos?',
+    intro: [{ who: 'profe_monolito', text: 'Examen final. Bien acoplado, bien cohesionado. ¡Empiece!' }],
+    practica: { text: 'Le dejé sistemas para repartir en capas.', tipo: 'capas', title: 'Repartir en capas', concepts: ['arquitectura_capas', 'mvc', 'cliente_servidor'] },
+  },
 ];
 
 const unitName = (id: string) => CURSO_UNITS.find((u) => u.id === id)!.name;
@@ -884,7 +1134,8 @@ const PISOS = [
   { id: 'aulas_p5', name: 'ULS: aulas, 5.º piso', n: '5.º', cursos: CURSOS.slice(3, 6) },
   { id: 'aulas_p6', name: 'ULS: aulas, 6.º piso', n: '6.º', cursos: CURSOS.slice(6, 9) },
   { id: 'aulas_p7', name: 'ULS: aulas, 7.º piso', n: '7.º', cursos: CURSOS.slice(9, 12) },
-  { id: 'aulas_p8', name: 'ULS: aulas, 8.º piso', n: '8.º', cursos: CURSOS.slice(12, 14) },
+  { id: 'aulas_p8', name: 'ULS: aulas, 8.º piso', n: '8.º', cursos: CURSOS.slice(12, 15) },
+  { id: 'aulas_p9', name: 'ULS: aulas, 9.º piso', n: '9.º', cursos: CURSOS.slice(15, 18) },
 ];
 const zoneOf = (cu: Curso) => PISOS.find((p) => p.cursos.includes(cu))!.id;
 
@@ -900,4 +1151,5 @@ export const CURSO_QUESTS: QuestDef[] = [
   { id: 'segundo_ciclo', name: 'Segundo y tercer ciclo', startIf: { flag: 'clase_2' }, steps: pasos(CURSOS.slice(0, 6)), reward: [{ fichas: 3 }, { coins: 100 }] },
   { id: 'cuarto_ciclo', name: 'Cuarto ciclo', startIf: { flag: 'aprobado_lp1' }, steps: pasos(CURSOS.slice(6, 9)), reward: [{ fichas: 3 }, { coins: 150 }] },
   { id: 'quinto_ciclo', name: 'Quinto ciclo', startIf: { flag: 'aprobado_ed' }, steps: pasos(CURSOS.slice(9, 14)), reward: [{ fichas: 4 }, { coins: 200 }] },
+  { id: 'sexto_ciclo', name: 'Sexto ciclo', startIf: { flag: 'aprobado_so' }, steps: pasos(CURSOS.slice(14, 18)), reward: [{ fichas: 4 }, { coins: 250 }] },
 ];

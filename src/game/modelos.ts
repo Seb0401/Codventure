@@ -83,3 +83,23 @@ export function checkEr(d: ErDef): string[] {
   }
   return errs;
 }
+
+// ----- Las capas -----
+
+/**
+ * Pilas de capas: la de arriba primero (aplicación… física; presentación… datos; corteza… núcleo). Cada pieza va en
+ * una capa (por su índice); `why` explica la pieza. Sirve para cualquier campo que se piense en capas o niveles.
+ */
+export interface CapasDef { layers: string[]; items: { text: string; layer: number; why?: string }[] }
+
+/** Problemas de un reto de capas (vacío si está bien). */
+export function checkCapas(d: CapasDef): string[] {
+  const errs: string[] = [];
+  if (d.layers.length < 2 || d.layers.length > 7) errs.push('las capas tienen que ser entre 2 y 7');
+  if (new Set(d.layers).size !== d.layers.length) errs.push('capas repetidas');
+  if (d.items.length < 4) errs.push('hacen falta al menos 4 piezas');
+  if (new Set(d.items.map((i) => i.text)).size !== d.items.length) errs.push('piezas repetidas');
+  for (const it of d.items) if (!(it.layer >= 0 && it.layer < d.layers.length)) errs.push(`la pieza «${it.text}» va a una capa que no existe`);
+  if (new Set(d.items.map((i) => i.layer)).size < 2) errs.push('todas las piezas van a la misma capa');
+  return errs;
+}

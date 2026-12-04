@@ -12,10 +12,11 @@ import { h, mount } from './dom';
 import { commandMatches } from '../game/terminal';
 import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
+import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación' } as const;
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -26,6 +27,8 @@ const RULES = {
   automata: 'El autómata lee la palabra letra por letra siguiendo las flechas. Si termina en un estado final (doble círculo), la acepta. ¿Acepta o rechaza? (A / R)',
   planificador: 'Llegan procesos. Cada vez que la CPU queda libre, elige (o toca 1-9) el proceso que pondría el algoritmo. Se arma el diagrama de Gantt.',
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
+  sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
+  capas: 'Llegan piezas una por una. Mándalas a su capa tocándola (o con 1-7). Cuidado: el orden de las capas importa.',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
 
@@ -40,7 +43,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -870,6 +873,135 @@ function erRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), ents, rows, result, foot);
+    render();
+  });
+}
+
+// ----- La consulta SQL -----
+
+async function consulta(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['sql'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await sqlRound(sh, c, `Consulta ${i + 1} de ${list.length}`)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} consultas bien`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const cell = (v: unknown) => (v === null ? 'NULL' : String(v));
+function sqlTable(name: string, cols: string[], rows: unknown[][], cls = ''): HTMLElement {
+  return h('div', { class: `sql-t ${cls}` }, h('b', null, name),
+    h('table', null, h('tr', null, ...cols.map((c) => h('th', null, c))), ...rows.map((r) => h('tr', null, ...r.map((v) => h('td', null, cell(v)))))));
+}
+
+function sqlRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.sql!;
+    const goal: SqlResult = runSql(d.tables, d.query.join('\n'));
+    const choices = d.blanks.map((b) => shuffle([d.query[b.line], ...b.wrong]));
+    const chosen: (string | null)[] = d.blanks.map(() => null);
+    let active = 0, checked = false;
+    const holder = h('div'), pick = h('div', { class: 'ch-options' }), foot = h('div');
+    const render = () => {
+      const lines = d.query.map((l, i) => { const k = d.blanks.findIndex((b) => b.line === i); return k < 0 ? l : chosen[k] ?? `▢▢▢  (hueco ${k + 1})`; });
+      const block = codeBlock(lines, { lang: 'sql', active: checked ? undefined : d.blanks[active].line, onLine: checked ? undefined : (i) => { const k = d.blanks.findIndex((b) => b.line === i); if (k >= 0) { active = k; render(); } } });
+      if (checked) d.blanks.forEach((b, k) => block.children[b.line]?.classList.add(chosen[k] === d.query[b.line] ? 'good' : 'bad'));
+      holder.replaceChildren(block);
+      if (checked) return;
+      pick.replaceChildren(h('div', { class: 'clase-hint' }, `Hueco ${active + 1} de ${d.blanks.length}: elige la línea`),
+        ...choices[active].map((o, n) => h('button', { class: `btn ch-opt mono ${chosen[active] === o ? 'right' : ''}`, onclick: () => choose(o) }, h('span', { class: 'kbd' }, String(n + 1)), o)));
+      foot.replaceChildren(...(chosen.every((x) => x !== null) ? [h('button', { class: 'btn primary', onclick: () => void check() }, 'Ejecutar')] : []));
+    };
+    const choose = (o: string) => {
+      chosen[active] = o;
+      const next = chosen.findIndex((x, k) => x === null && k > active), first = chosen.findIndex((x) => x === null);
+      active = next >= 0 ? next : first >= 0 ? first : active;
+      audio.play('click');
+      render();
+    };
+    const check = async () => {
+      checked = true;
+      sh.setKeys(null);
+      let got: SqlResult | null = null, error = '';
+      try { got = runSql(d.tables, fillQuery(d, chosen)); } catch (e) { error = (e as Error).message; }
+      // Vale cualquier consulta que dé el mismo resultado, aunque no sea la del profe
+      const ok = !!got && sameResult(got, goal);
+      recordChallenge(c, ok && chosen.every((x, k) => x === d.query[d.blanks[k].line]));
+      audio.play(ok ? 'good' : 'bad');
+      render();
+      pick.className = 'clase-result';
+      pick.replaceChildren(
+        h('div', { class: 'ch-verdict' }, ok ? '¡La consulta da lo que se buscaba!' : error ? `Error: ${error}` : 'La consulta corre, pero da otra cosa'),
+        ...(got ? [sqlTable('Tu resultado', got.cols, got.rows, ok ? 'good' : 'bad')] : []),
+        ...(ok ? [] : d.blanks.filter((b, k) => chosen[k] !== d.query[b.line]).map((b) => h('div', { class: 'ch-solution' }, `Era «${d.query[b.line]}»`))),
+        h('div', { class: 'ch-explain' }, c.explain));
+      foot.replaceChildren();
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => {
+      const n = Number(e.key);
+      if (!checked && n >= 1 && n <= choices[active].length) choose(choices[active][n - 1]);
+      else if (!checked && e.key === 'Enter' && chosen.every((x) => x !== null)) void check();
+    });
+    sh.body.replaceChildren(
+      h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt),
+      h('div', { class: 'sql-tables' }, ...d.tables.map((t: SqlTable) => sqlTable(t.name, t.cols, t.rows)), sqlTable('Se busca', goal.cols, goal.rows, 'goal')),
+      holder, pick, foot);
+    render();
+  });
+}
+
+// ----- Las capas -----
+
+async function capas(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['capas'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await capasRound(sh, c, `Ronda ${i + 1} de ${list.length}`, opts.short)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} rondas bien`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const LAYER_COLORS = ['#e8a83a', '#5ab8d8', '#3ec88a', '#d84a8a', '#8a6ad8', '#e8c040', '#c87a3a'];
+
+function capasRound(sh: Shell, c: ChallengeDef, label: string, short?: boolean): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.capas!;
+    const items = shuffle(d.items).slice(0, short ? Math.min(6, d.items.length) : d.items.length);
+    const placed: string[][] = d.layers.map(() => []);
+    let k = 0, mistakes = 0, busy = false;
+    const stack = h('div', { class: 'capas-stack' }), card = h('div', { class: 'capas-card' }), msg = h('div', { class: 'ds-msg' });
+    const render = () => {
+      stack.replaceChildren(...d.layers.map((name, i) => h('button', { class: 'capas-layer', style: { '--lc': LAYER_COLORS[i % LAYER_COLORS.length] }, onclick: () => void drop(i) },
+        h('span', { class: 'kbd' }, String(i + 1)), h('b', null, name), h('span', { class: 'capas-chips' }, ...placed[i].map((t) => h('span', null, t))))));
+      card.replaceChildren(...(k < items.length ? [h('small', null, `Pieza ${k + 1} de ${items.length}`), h('div', null, items[k].text)] : []));
+    };
+    const drop = async (i: number) => {
+      if (busy || k >= items.length) return;
+      busy = true;
+      const it = items[k], good = i === it.layer;
+      if (!good) mistakes++;
+      audio.play(good ? 'good' : 'bad');
+      placed[it.layer].push(it.text);
+      msg.replaceChildren(h('b', null, good ? '¡Bien! ' : `No: va en ${d.layers[it.layer]}. `), it.why ?? '');
+      k++;
+      render();
+      stack.children[it.layer]?.classList.add(good ? 'good' : 'bad');
+      await wait(good ? 700 : 1800);
+      busy = false;
+      if (k >= items.length) return finish();
+    };
+    const finish = async () => {
+      sh.setKeys(null);
+      const ok = mistakes === 0 || (items.length >= 4 && mistakes <= 1);
+      recordChallenge(c, mistakes === 0);
+      msg.replaceChildren(h('div', { class: 'ch-verdict' }, mistakes === 0 ? '¡Cada pieza en su capa!' : ok ? 'Casi: una mal, pero pasa' : `${mistakes} piezas mal`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => { const n = Number(e.key); if (n >= 1 && n <= d.layers.length) void drop(n - 1); });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), card, stack, msg);
     render();
   });
 }

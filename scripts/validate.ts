@@ -1,7 +1,8 @@
 // Revisa que el contenido (src/data) esté bien armado: ids únicos, referencias que existen, mapas coherentes,
 // entidades sobre casillas caminables y guion que apunta a cosas reales. Uso: npm run validate
 import { checkDfa, checkDs } from '../src/game/estructuras';
-import { checkCpu, checkEr } from '../src/game/modelos';
+import { checkCpu, checkEr, checkCapas } from '../src/game/modelos';
+import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -300,6 +301,14 @@ for (const f of FIELDS) {
     if (r.kind === 'planificador') {
       if (!r.cpu) err(`${w}: planificador necesita cpu`);
       else for (const e of checkCpu(r.cpu)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'sql') {
+      if (!r.sql) err(`${w}: sql necesita tablas, consulta y huecos`);
+      else for (const e of checkSql(r.sql)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'capas') {
+      if (!r.capas) err(`${w}: capas necesita capas y piezas`);
+      else for (const e of checkCapas(r.capas)) err(`${w}: ${e}`);
     }
     if (r.kind === 'er') {
       if (!r.er) err(`${w}: er necesita entidades y relaciones`);

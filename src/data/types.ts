@@ -1,7 +1,8 @@
 // Tipos del contenido. Todo lo que es «de un campo» (programación, ciencia, arte…) vive en datos con estas formas;
 // la lógica del juego no conoce ningún campo por su nombre.
 import type { DfaDef, DsDef } from '../game/estructuras';
-import type { CpuDef, ErDef } from '../game/modelos';
+import type { CpuDef, ErDef, CapasDef } from '../game/modelos';
+import type { SqlDef } from '../game/sql';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
 export type FieldId = string;
@@ -455,13 +456,13 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
 
 /** Lenguaje del código de un reto o concepto (resaltado y comprobación). */
-export type CodeLang = 'cpp' | 'python' | 'java' | 'js' | 'html' | 'css' | 'bash' | 'texto';
+export type CodeLang = 'cpp' | 'python' | 'java' | 'js' | 'html' | 'css' | 'bash' | 'sql' | 'texto';
 
 export interface ChallengeDef {
   id: string;
@@ -515,6 +516,10 @@ export interface ChallengeDef {
   cpu?: CpuDef;
   /** Minijuego entidad-relación: entidades y relaciones con su cardinalidad (game/modelos.ts). */
   er?: ErDef;
+  /** Minijuego de consultas: tablas, la consulta y sus huecos (game/sql.ts). */
+  sql?: SqlDef;
+  /** Minijuego de las capas: las capas y las piezas que van en cada una (game/modelos.ts). */
+  capas?: CapasDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -608,7 +613,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */
