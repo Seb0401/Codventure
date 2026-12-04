@@ -10,16 +10,19 @@ import { askChallenge, codeBlock, langOf } from './challenge';
 import { portrait } from './portrait';
 import { h, mount } from './dom';
 import { commandMatches } from '../game/terminal';
+import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase' } as const;
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
   pesca: 'Pasan líneas flotando. Atrapa las que tienen error (tócalas) y deja ir las que están bien.',
   terminal: 'Escribe los comandos que pide cada misión y aprieta Enter. Si te trabas, la terminal te da una pista.',
   clase: 'Pasa el diagrama a código: toca cada hueco y elige la línea correcta (o usa 1-4). Al llenar todos, comprueba.',
+  estructura: 'Llegan operaciones una por una. Las que meten algo se hacen solas; cuando toca sacar, toca (o elige con 1-9) el elemento que sale.',
+  automata: 'El autómata lee la palabra letra por letra siguiendo las flechas. Si termina en un estado final (doble círculo), la acepta. ¿Acepta o rechaza? (A / R)',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
 
@@ -32,7 +35,8 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
   try {
     await shell.intro();
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
-      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
+      : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -531,5 +535,209 @@ function claseRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean>
       h('div', { class: 'ch-prompt' }, c.prompt),
       h('div', { class: 'clase-grid' }, umlBox(c), holder), pick, foot);
     render();
+  });
+}
+
+// ----- Estructuras de datos -----
+
+const DS_NAME = { pila: 'Pila (LIFO)', cola: 'Cola (FIFO)', bicola: 'Bicola', prioridad: 'Cola de prioridad' } as const;
+
+async function estructuras(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['estructura'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await dsRound(sh, c, `Ronda ${i + 1} de ${list.length}`)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} rondas bien`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function dsRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const ds = c.ds!;
+    const ops = ds.ops.map((o) => parseOp(ds.type, o)!);
+    let items = [...(ds.start ?? [])], step = 0, mistakes = 0, busy = false;
+    const pops = ops.filter((o) => !o.insert).length;
+    const box = h('div', { class: `ds ds-${ds.type}` }), opList = h('div', { class: 'ds-ops' }), msg = h('div', { class: 'ds-msg' });
+    const render = (mark?: { i: number; cls: string }) => {
+      const cells = items.map((x, i) => h('button', { class: `ds-item ${mark?.i === i ? mark.cls : ''}`, onclick: () => pick(i) }, h('span', { class: 'kbd' }, String(i + 1)), x));
+      const ends = ds.type === 'pila' ? [h('small', null, 'fondo'), h('small', null, 'arriba')] : ds.type === 'prioridad' ? [] : [h('small', null, 'frente'), h('small', null, 'final')];
+      box.replaceChildren(h('div', { class: 'ds-row' }, ends[0] ?? '', ...(cells.length ? cells : [h('i', { class: 'muted' }, '(vacía)')]), ends[1] ?? ''));
+      opList.replaceChildren(...ops.map((o, i) => h('span', { class: `ds-op ${i < step ? 'done' : i === step ? 'now' : ''}` }, o.label)));
+    };
+    const advance = async () => {
+      while (step < ops.length && ops[step].insert) {
+        busy = true;
+        items = applyOp(items, ops[step]).items;
+        step++;
+        render({ i: ops[step - 1].end === 'front' ? 0 : items.length - 1, cls: 'in' });
+        audio.play('click');
+        await wait(450);
+      }
+      busy = false;
+      if (step >= ops.length) return finish();
+      msg.textContent = `${ops[step].label}: ¿cuál sale?`;
+      render();
+    };
+    const pick = async (i: number) => {
+      if (busy || step >= ops.length || ops[step].insert) return;
+      busy = true;
+      const right = removalIndex(items, ops[step]);
+      const good = i === right;
+      if (!good) mistakes++;
+      audio.play(good ? 'good' : 'bad');
+      msg.textContent = good ? `Sale «${items[right]}».` : `No: sale «${items[right]}».`;
+      render({ i: right, cls: good ? 'out' : 'miss' });
+      await wait(good ? 500 : 1100);
+      items = applyOp(items, ops[step]).items;
+      step++;
+      render();
+      void advance();
+    };
+    const finish = async () => {
+      sh.setKeys(null);
+      const ok = mistakes === 0 || (pops >= 4 && mistakes <= 1);
+      recordChallenge(c, mistakes === 0);
+      msg.replaceChildren(h('div', { class: 'ch-verdict' }, mistakes === 0 ? '¡Todo en orden!' : ok ? 'Casi: un error, pero pasa' : `${mistakes} errores`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => { const n = Number(e.key); if (n >= 1 && n <= items.length) void pick(n - 1); });
+    sh.body.replaceChildren(
+      h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, `${DS_NAME[ds.type]} · ${getConcept(c.concept).name}`)),
+      h('div', { class: 'ch-prompt' }, c.prompt), opList, box, msg);
+    render();
+    void advance();
+  });
+}
+
+// ----- Autómata -----
+
+function dfaSvg(d: NonNullable<ChallengeDef['dfa']>, opts: { active?: string; hide?: number } = {}): SVGSVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const GAP = 120, Y = 120, R = 24, n = d.states.length;
+  const W = 70 + GAP * (n - 1) + 60;
+  const svg = el('svg', { viewBox: `0 36 ${W} 168`, class: 'dfa-svg' }) as SVGSVGElement;
+  const defs = el('defs', {});
+  const marker = el('marker', { id: 'dfa-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+  marker.append(el('path', { d: 'M0,0 L10,5 L0,10 z', class: 'dfa-head' }));
+  defs.append(marker);
+  svg.append(defs);
+  const X = (s: string) => 70 + GAP * d.states.indexOf(s);
+  // Flechas (las del mismo par se juntan en una con varios símbolos)
+  const groups = new Map<string, { from: string; to: string; syms: string[]; hidden: boolean }>();
+  d.trans.forEach(([f, sym, t], i) => {
+    const hidden = i === opts.hide;
+    const key = hidden ? `hide` : `${f}>${t}`;
+    const g = groups.get(key) ?? { from: f, to: hidden ? f : t, syms: [], hidden };
+    g.syms.push(sym);
+    groups.set(key, g);
+  });
+  svg.append(el('line', { x1: 10, y1: Y, x2: X(d.start) - R - 2, y2: Y, class: 'dfa-edge', 'marker-end': 'url(#dfa-arrow)' }));
+  for (const g of groups.values()) {
+    const x1 = X(g.from), x2 = X(g.to), lbl = g.syms.join(', ');
+    if (g.hidden) {
+      svg.append(el('path', { d: `M${x1},${Y + R} L${x1},${Y + R + 50}`, class: 'dfa-edge dfa-hidden', 'marker-end': 'url(#dfa-arrow)' }));
+      svg.append(el('text', { x: x1 + 8, y: Y + R + 44, class: 'dfa-label dfa-hidden-label' }, `${lbl} → ?`));
+    } else if (g.from === g.to) {
+      svg.append(el('path', { d: `M${x1 - 12},${Y - R + 4} C${x1 - 30},${Y - R - 46} ${x1 + 30},${Y - R - 46} ${x1 + 12},${Y - R + 4}`, class: 'dfa-edge', 'marker-end': 'url(#dfa-arrow)' }));
+      svg.append(el('text', { x: x1, y: Y - R - 38, class: 'dfa-label' }, lbl));
+    } else {
+      const up = x2 > x1, span = Math.abs(x2 - x1) / GAP;
+      const bend = (up ? -1 : 1) * (26 + 18 * span);
+      const sx = x1 + (up ? 1 : -1) * R * 0.7, ex = x2 - (up ? 1 : -1) * R * 0.7, sy = Y + (up ? -R * 0.7 : R * 0.7);
+      const mx = (sx + ex) / 2, my = Y + bend * 1.6;
+      svg.append(el('path', { d: `M${sx},${sy} Q${mx},${my} ${ex},${sy}`, class: 'dfa-edge', 'marker-end': 'url(#dfa-arrow)' }));
+      svg.append(el('text', { x: mx, y: Y + bend * 0.8 + (up ? -4 : 14), class: 'dfa-label' }, lbl));
+    }
+  }
+  for (const s of d.states) {
+    const x = X(s), cls = `dfa-state ${s === opts.active ? 'on' : ''}`;
+    svg.append(el('circle', { cx: x, cy: Y, r: R, class: cls }));
+    if (d.accept.includes(s)) svg.append(el('circle', { cx: x, cy: Y, r: R - 5, class: `${cls} inner` }));
+    svg.append(el('text', { x, y: Y + 5, class: 'dfa-name' }, s));
+  }
+  return svg;
+}
+
+async function automata(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['automata'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await (c.dfa!.hueco !== undefined ? dfaHueco : dfaWords)(sh, c, `Autómata ${i + 1} de ${list.length}`)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} autómatas bien`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const shown = (w: string) => (w === '' ? 'ε (vacía)' : w);
+
+/** ¿Acepta o rechaza? Después de cada respuesta se ve el recorrido. */
+function dfaWords(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.dfa!;
+    const words = shuffle(d.words).slice(0, 4);
+    let k = 0, mistakes = 0, busy = false;
+    const pic = h('div', { class: 'dfa' }), word = h('div', { class: 'dfa-word' }), pick = h('div', { class: 'ch-options' }), msg = h('div', { class: 'ds-msg' });
+    const showWord = (pos = -1) => word.replaceChildren(...(words[k][0] === '' ? [h('span', null, 'ε')] : [...words[k][0]].map((ch, i) => h('span', { class: i < pos ? 'done' : i === pos ? 'now' : '' }, ch))));
+    const ask = () => {
+      pic.replaceChildren(dfaSvg(d, { active: d.start }));
+      showWord();
+      msg.textContent = `Palabra ${k + 1} de ${words.length}: ${shown(words[k][0])}`;
+      pick.replaceChildren(h('button', { class: 'btn ch-opt', onclick: () => answer(true) }, h('span', { class: 'kbd' }, 'A'), 'Acepta'),
+        h('button', { class: 'btn ch-opt', onclick: () => answer(false) }, h('span', { class: 'kbd' }, 'R'), 'Rechaza'));
+    };
+    const answer = async (yes: boolean) => {
+      if (busy) return;
+      busy = true;
+      pick.replaceChildren();
+      const run = runDfa(d, words[k][0]);
+      for (let i = 0; i < run.path.length; i++) { pic.replaceChildren(dfaSvg(d, { active: run.path[i] })); showWord(i); await wait(420); }
+      const good = yes === run.accepted;
+      if (!good) mistakes++;
+      audio.play(good ? 'good' : 'bad');
+      msg.textContent = `${good ? '¡Bien!' : 'No.'} ${run.stuck ? 'Se trabó: no hay flecha para esa letra, así que la rechaza.' : run.accepted ? `Termina en ${run.path.at(-1)}, que es final: la acepta.` : `Termina en ${run.path.at(-1)}, que no es final: la rechaza.`}`;
+      await wait(good ? 900 : 1700);
+      busy = false;
+      k++;
+      if (k < words.length) return ask();
+      sh.setKeys(null);
+      const ok = mistakes === 0 || (words.length >= 4 && mistakes <= 1);
+      recordChallenge(c, mistakes === 0);
+      pick.replaceChildren(h('div', { class: 'ch-verdict' }, mistakes === 0 ? '¡Leíste como una máquina!' : ok ? 'Casi: un error, pero pasa' : `${mistakes} errores`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => { const key = e.key.toLowerCase(); if (key === 'a') void answer(true); else if (key === 'r') void answer(false); });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), pic, word, msg, pick);
+    ask();
+  });
+}
+
+/** Falta una flecha: ¿a qué estado va, para que las palabras den lo anotado? */
+function dfaHueco(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.dfa!, hole = d.trans[d.hueco!];
+    const pic = h('div', { class: 'dfa' }, dfaSvg(d, { hide: d.hueco }));
+    const pick = h('div', { class: 'ch-options' }), msg = h('div', { class: 'ds-msg' });
+    const clues = h('div', { class: 'dfa-clues' }, ...d.words.map(([w, ok]) => h('span', { class: ok ? 'yes' : 'no' }, `${shown(w)}: ${ok ? 'acepta' : 'rechaza'}`)));
+    const answer = async (to: string) => {
+      sh.setKeys(null);
+      const good = to === hole[2];
+      audio.play(good ? 'good' : 'bad');
+      recordChallenge(c, good);
+      pic.replaceChildren(dfaSvg(d));
+      pick.replaceChildren(h('div', { class: 'ch-verdict' }, good ? '¡Flecha correcta!' : `No: va a ${hole[2]}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(good);
+    };
+    msg.textContent = `Desde ${hole[0]}, con «${hole[1]}», ¿a qué estado va?`;
+    pick.replaceChildren(...d.states.map((s, i) => h('button', { class: 'btn ch-opt', onclick: () => void answer(s) }, h('span', { class: 'kbd' }, String(i + 1)), s)));
+    sh.setKeys((e) => { const n = Number(e.key); if (n >= 1 && n <= d.states.length) void answer(d.states[n - 1]); });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), pic, clues, msg, pick);
   });
 }

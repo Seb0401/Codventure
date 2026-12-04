@@ -1,5 +1,6 @@
 // Revisa que el contenido (src/data) esté bien armado: ids únicos, referencias que existen, mapas coherentes,
 // entidades sobre casillas caminables y guion que apunta a cosas reales. Uso: npm run validate
+import { checkDfa, checkDs } from '../src/game/estructuras';
 import { commandMatches } from '../src/game/terminal';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -286,6 +287,14 @@ for (const f of FIELDS) {
       if (!r.code?.length || r.bug === undefined || r.bug < 0 || r.bug >= r.code.length) err(`${w}: reparar necesita código y la línea del error (bug)`);
       if (!r.options || r.options.length < 2 || typeof r.answer !== 'number' || r.answer >= r.options.length) err(`${w}: reparar necesita arreglos (options) y cuál es el bueno`);
       else if (r.code && r.bug !== undefined && r.options[r.answer] === r.code[r.bug]) err(`${w}: el arreglo es igual a la línea con error`);
+    }
+    if (r.kind === 'estructura') {
+      if (!r.ds) err(`${w}: estructura necesita ds`);
+      else for (const e of checkDs(r.ds)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'automata') {
+      if (!r.dfa) err(`${w}: automata necesita dfa`);
+      else for (const e of checkDfa(r.dfa)) err(`${w}: ${e}`);
     }
     if (r.kind === 'clase') {
       if (!r.uml || !r.code?.length || !r.blanks?.length) err(`${w}: clase necesita uml, code y blanks`);

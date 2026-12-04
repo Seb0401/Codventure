@@ -1,5 +1,6 @@
 // Tipos del contenido. Todo lo que es «de un campo» (programación, ciencia, arte…) vive en datos con estas formas;
 // la lógica del juego no conoce ningún campo por su nombre.
+import type { DfaDef, DsDef } from '../game/estructuras';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
 export type FieldId = string;
@@ -453,7 +454,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -505,6 +506,10 @@ export interface ChallengeDef {
    */
   uml?: { name: string; parent?: string; iface?: string; abstract?: boolean; interface?: boolean; attrs: string[]; methods: string[] };
   blanks?: { line: number; wrong: string[] }[];
+  /** Minijuego de estructuras: tipo, contenido inicial y operaciones (game/estructuras.ts). */
+  ds?: DsDef;
+  /** Minijuego de autómata: estados, flechas y palabras (game/estructuras.ts). */
+  dfa?: DfaDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -598,7 +603,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

@@ -1,4 +1,4 @@
-// Cursos de carrera de segundo y tercer ciclo (malla.ts), en los pisos 4.º y 5.º del pabellón de aulas.
+// Cursos de carrera de los ciclos 2, 3 y 4 (malla.ts), en los pisos 4.º, 5.º y 6.º del pabellón de aulas.
 // Cada curso es una clase (lección y retos con su profe) y un examen final: el profe pelea como jefe y, al aprobar,
 // enseña el ataque firma de su curso. Profes con APODOS PROVISIONALES (inventados): se cambian cuando lleguen los reales.
 // Lenguaje de Programación I usa los conceptos de C++ que ya están (punteros, structs, archivos); Lenguaje de
@@ -13,6 +13,9 @@ export const CURSO_TOPICS = [
   { id: 'diseno', name: 'Diseño de software' },
   { id: 'discreta', name: 'Matemática discreta y lógica' },
   { id: 'informatica', name: 'Informática' },
+  { id: 'estructuras_datos', name: 'Estructuras de datos' },
+  { id: 'algoritmos_ada', name: 'Análisis de algoritmos' },
+  { id: 'teoria_comp', name: 'Teoría de la computación' },
 ];
 
 const c = (id: string, topic: string, name: string, summary: string, example?: string[]): ConceptDef =>
@@ -55,6 +58,37 @@ export const CURSO_CONCEPTS: ConceptDef[] = [
   c('unidades_info', 'informatica', 'Unidades de información', 'Un bit es un 0 o un 1; un byte son 8 bits. Después vienen el kilobyte (KB), megabyte (MB), gigabyte (GB) y terabyte (TB), cada uno unas mil veces el anterior.'),
   c('rutas_archivos', 'informatica', 'Archivos y rutas', 'Los archivos viven en carpetas, una dentro de otra. La ruta dice dónde está: absoluta desde la raíz (C:\\Users\\ana\\tarea.docx) o relativa desde donde estás (..\\fotos). La extensión dice qué tipo es.'),
   c('redes_basico', 'informatica', 'Redes e internet', 'Cada equipo en una red tiene una dirección IP. El router conecta tu red con internet, y el DNS traduce nombres (ulasalle.edu.pe) a direcciones IP.'),
+  // Estructura de Datos
+  c('pila', 'estructuras_datos', 'Pila', 'Se mete y se saca por el mismo lado, como una pila de platos: el último en entrar es el primero en salir (LIFO). push mete, pop saca y top mira el de arriba.',
+    ['push(3); push(7);', 'pop();   // sale 7', 'top();   // 3']),
+  c('cola', 'estructuras_datos', 'Cola', 'Se mete por el final y se saca por el frente, como la cola del banco: el primero en llegar es el primero en salir (FIFO). Una bicola deja meter y sacar por los dos lados.',
+    ['encolar(Ana); encolar(Beto);', 'desencolar();   // sale Ana']),
+  c('lista_enlazada', 'estructuras_datos', 'Lista enlazada', 'Una cadena de nodos: cada uno guarda un dato y un puntero al siguiente. Insertar en medio es barato (se cambian dos punteros), pero llegar al elemento n obliga a recorrer desde el inicio.',
+    ['struct Nodo { int dato; Nodo* sig; };', '[3] -> [7] -> [1] -> nullptr']),
+  c('arbol_binario', 'estructuras_datos', 'Árbol binario de búsqueda', 'Cada nodo tiene hasta dos hijos: a la izquierda los menores y a la derecha los mayores. Así se busca descartando una mitad en cada paso.',
+    ['      8', '    /   \\', '   3     10', '  / \\      \\', ' 1   6      14']),
+  c('tabla_hash', 'estructuras_datos', 'Tabla hash', 'Una función hash convierte la clave en una posición del arreglo, así se encuentra casi al instante. Si dos claves caen en la misma posición hay una colisión, y se resuelve (por ejemplo, con una lista en esa casilla).',
+    ['hash("ana") % 10  ->  4', 'tabla[4] = "ana"']),
+  c('cola_prioridad', 'estructuras_datos', 'Cola de prioridad', 'Sale primero el más importante (por ejemplo, el de número menor), no el que llegó primero. Como en emergencias de un hospital. Se suele hacer con un montículo (heap).'),
+  // Análisis y Diseño de Algoritmos
+  c('big_o', 'algoritmos_ada', 'Notación O grande', 'Mide cómo crece el trabajo de un algoritmo cuando crecen los datos, sin importar la computadora: O(1) constante, O(log n), O(n) lineal, O(n log n), O(n²) cuadrático.',
+    ['for i en 0..n:            // O(n)', 'for i en 0..n:', '    for j en 0..n:        // O(n²)']),
+  c('busqueda_binaria', 'algoritmos_ada', 'Búsqueda binaria', 'En un arreglo ORDENADO, mira el del medio y descarta la mitad donde no puede estar. Con un millón de datos bastan unos 20 pasos: O(log n).'),
+  c('divide_venceras', 'algoritmos_ada', 'Divide y vencerás', 'Parte el problema en pedazos más chicos, resuelve cada uno (a veces con recursión) y junta las respuestas. Merge sort parte el arreglo en mitades, las ordena y las mezcla.'),
+  c('algoritmo_voraz', 'algoritmos_ada', 'Algoritmo voraz', 'En cada paso elige lo que parece mejor en ese momento, sin mirar atrás. Es rápido, pero no siempre da la mejor respuesta.',
+    ['Dar 30 de vuelto con monedas de 25, 10 y 1:', 'voraz: 25 + 1+1+1+1+1 (6 monedas)', 'mejor: 10 + 10 + 10 (3 monedas)']),
+  c('prog_dinamica', 'algoritmos_ada', 'Programación dinámica', 'Si un problema repite los mismos subproblemas, se guarda cada respuesta la primera vez y después solo se consulta. Fibonacci pasa de exponencial a lineal.',
+    ['memo[0] = 0; memo[1] = 1;', 'memo[n] = memo[n-1] + memo[n-2];']),
+  c('ordenamiento_eficiente', 'algoritmos_ada', 'Ordenamientos eficientes', 'Burbuja e inserción hacen O(n²) comparaciones; merge sort y quick sort, O(n log n). Con un millón de datos, la diferencia es de horas a un segundo.'),
+  // Teoría de la Computación
+  c('alfabeto_cadena', 'teoria_comp', 'Alfabeto, cadena y lenguaje', 'Un alfabeto (Σ) es un conjunto de símbolos; una cadena, una fila de símbolos (ε es la cadena vacía); y un lenguaje, un conjunto de cadenas. Por ejemplo, las cadenas de a y b que terminan en a.'),
+  c('automata_finito', 'teoria_comp', 'Autómata finito', 'Una máquina con estados y flechas: lee la cadena letra por letra, sigue la flecha de cada letra y, si termina en un estado final, la acepta. Un semáforo o una máquina de gaseosas también son autómatas.'),
+  c('expresion_regular', 'teoria_comp', 'Expresión regular', 'Describe un lenguaje con pocos símbolos: a* es «cero o más a», a|b es «a o b», y ab es «a seguida de b». Se usan para buscar texto, como validar un correo.',
+    ['a*b      ->  b, ab, aab, aaab…', '(a|b)*a  ->  las que terminan en a']),
+  c('gramatica', 'teoria_comp', 'Gramática', 'Reglas que dicen cómo se arman las cadenas de un lenguaje, reemplazando símbolos. Los compiladores usan gramáticas para entender el código.',
+    ['S -> aSb | ε', 'genera: ε, ab, aabb, aaabbb…']),
+  c('maquina_turing', 'teoria_comp', 'Máquina de Turing', 'Un autómata con una cinta infinita que puede leer, escribir y moverse a los lados. Es el modelo de todo lo que una computadora puede calcular.'),
+  c('indecidible', 'teoria_comp', 'Problemas indecidibles', 'Hay preguntas que ningún programa puede responder siempre. La más famosa: el problema de la parada (¿este programa, con esta entrada, termina o se queda en un bucle para siempre?).'),
   c('seguridad_basica', 'informatica', 'Seguridad básica', 'Contraseñas largas y distintas para cada sitio, verificación en dos pasos, y desconfiar de correos que piden tu clave con urgencia (phishing).'),
 ];
 
@@ -133,6 +167,78 @@ export const CURSO_CHALLENGES: ChallengeDef[] = [
   r({ id: 'inf_o8', concept: 'redes_basico', kind: 'opcion', level: 1, prompt: '¿Qué hace el DNS?', options: ['Traduce nombres como google.com a direcciones IP', 'Acelera el wifi', 'Guarda tus contraseñas', 'Bloquea los virus'], answer: 0, explain: 'Es como la agenda de contactos de internet.' }),
   r({ id: 'inf_v2', concept: 'redes_basico', kind: 'vf', level: 1, prompt: 'Cada equipo conectado a una red tiene una dirección IP.', answer: true, explain: 'Es su «dirección postal» en la red.' }),
   r({ id: 'inf_o9', concept: 'seguridad_basica', kind: 'opcion', level: 1, prompt: 'Te llega un correo «urgente» del banco pidiendo tu clave. ¿Qué es?', options: ['Phishing: no la des', 'Un aviso normal', 'Una actualización', 'Un virus de hardware'], answer: 0, explain: 'Ningún banco pide tu clave por correo.' }),
+  // Estructura de Datos
+  r({ id: 'ed_o1', concept: 'pila', kind: 'opcion', level: 1, prompt: 'push(1), push(2), push(3), pop(). ¿Qué salió?', options: ['3', '1', '2', 'Nada'], answer: 0, explain: 'En una pila sale el último que entró.' }),
+  r({ id: 'ed_o2', concept: 'pila', kind: 'opcion', level: 2, prompt: '¿Qué usa una pila por dentro?', options: ['El «deshacer» de un editor', 'La fila de la impresora', 'El turno de atención del banco', 'Una lista de contactos ordenada'], answer: 0, explain: 'Deshacer quita lo último que hiciste: LIFO.' }),
+  r({ id: 'ed_o3', concept: 'cola', kind: 'opcion', level: 1, prompt: 'encolar(A), encolar(B), encolar(C), desencolar(). ¿Quién salió?', options: ['A', 'C', 'B', 'Nadie'], answer: 0, explain: 'En una cola sale el primero que llegó.' }),
+  r({ id: 'ed_v1', concept: 'cola', kind: 'vf', level: 1, prompt: 'Una cola sigue la regla FIFO: el primero en entrar es el primero en salir.', answer: true, explain: 'First In, First Out.' }),
+  r({ id: 'ed_o4', concept: 'lista_enlazada', kind: 'opcion', level: 2, prompt: '¿Qué guarda cada nodo de una lista enlazada simple?', options: ['Un dato y un puntero al siguiente', 'Solo un dato', 'Un dato y su posición', 'Dos datos'], answer: 0, explain: 'El puntero une cada nodo con el que sigue.' }),
+  r({ id: 'ed_v2', concept: 'lista_enlazada', kind: 'vf', level: 2, prompt: 'En una lista enlazada se llega al elemento 1000 directo, como en un arreglo.', answer: false, explain: 'Hay que recorrer nodo por nodo desde el inicio.' }),
+  r({ id: 'ed_o5', concept: 'arbol_binario', kind: 'opcion', level: 2, prompt: 'En un árbol binario de búsqueda con raíz 8, ¿dónde va el 5?', options: ['A la izquierda del 8', 'A la derecha del 8', 'Arriba del 8', 'En cualquier lado'], answer: 0, explain: 'Los menores van a la izquierda.' }),
+  r({ id: 'ed_o6', concept: 'arbol_binario', kind: 'opcion', level: 3, prompt: 'Recorrer en inorden (izquierda, raíz, derecha) un árbol binario de búsqueda da los datos…', options: ['Ordenados de menor a mayor', 'En el orden en que se insertaron', 'De mayor a menor', 'Al azar'], answer: 0, explain: 'Primero todos los menores, después la raíz, después los mayores.' }),
+  r({ id: 'ed_o7', concept: 'tabla_hash', kind: 'opcion', level: 2, prompt: '¿Qué es una colisión en una tabla hash?', options: ['Dos claves que caen en la misma posición', 'Una clave repetida', 'Que la tabla esté llena', 'Un error de compilación'], answer: 0, explain: 'La función hash les dio el mismo lugar.' }),
+  r({ id: 'ed_v3', concept: 'tabla_hash', kind: 'vf', level: 2, prompt: 'Buscar una clave en una buena tabla hash toma, en promedio, tiempo casi constante.', answer: true, explain: 'La función hash dice dónde mirar.' }),
+  r({ id: 'ed_o8', concept: 'cola_prioridad', kind: 'opcion', level: 2, prompt: 'En emergencias llegan: tos (prioridad 5), fractura (2), desmayo (1). ¿A quién atienden primero?', options: ['Al desmayo', 'A la tos', 'A la fractura', 'Al que llegó primero'], answer: 0, explain: 'Sale el de prioridad más alta (aquí, el número menor).' }),
+  // Retos del minijuego de estructuras
+  r({ id: 'ed_s1', concept: 'pila', kind: 'estructura', level: 1, prompt: 'Una pila de platos recién lavados.', ds: { type: 'pila', ops: ['push 3', 'push 7', 'pop', 'push 1', 'pop', 'pop'] }, explain: 'Siempre sale el de arriba: el último que pusiste.' }),
+  r({ id: 'ed_s2', concept: 'pila', kind: 'estructura', level: 2, prompt: 'Una pila que ya tenía A y B.', ds: { type: 'pila', start: ['A', 'B'], ops: ['push C', 'pop', 'pop', 'push D', 'push E', 'pop', 'pop'] }, explain: 'LIFO: lo último en entrar es lo primero en salir.' }),
+  r({ id: 'ed_s3', concept: 'pila', kind: 'estructura', level: 1, prompt: 'El «deshacer» de un editor: cada acción se apila y Ctrl+Z la saca.', ds: { type: 'pila', ops: ['push escribir', 'push negrita', 'push pegar', 'pop', 'pop', 'push borrar', 'pop'] }, explain: 'Deshacer quita la última acción, después la anterior…' }),
+  r({ id: 'ed_s4', concept: 'cola', kind: 'estructura', level: 1, prompt: 'La cola de la ventanilla de pagos.', ds: { type: 'cola', start: ['Ana', 'Beto'], ops: ['push Ciro', 'pop', 'push Dina', 'pop', 'pop', 'pop'] }, explain: 'Sale el que está adelante: el que llegó primero.' }),
+  r({ id: 'ed_s5', concept: 'cola', kind: 'estructura', level: 1, prompt: 'La cola de impresión del laboratorio.', ds: { type: 'cola', ops: ['push tarea1', 'push tarea2', 'pop', 'push tarea3', 'pop', 'pop'] }, explain: 'La impresora atiende en orden de llegada (FIFO).' }),
+  r({ id: 'ed_s6', concept: 'cola', kind: 'estructura', level: 2, prompt: 'Una bicola: se mete y se saca por los dos lados.', ds: { type: 'bicola', start: ['2', '5'], ops: ['push_front 1', 'push_back 8', 'pop_back', 'pop_front', 'push_front 4', 'pop_front', 'pop_back'] }, explain: 'Fíjate en qué lado dice cada operación: front es el frente y back el final.' }),
+  r({ id: 'ed_s7', concept: 'cola_prioridad', kind: 'estructura', level: 2, prompt: 'Emergencias: sale el de número más bajo (el más grave).', ds: { type: 'prioridad', start: ['5', '2', '8'], ops: ['pop', 'push 1', 'pop', 'pop', 'push 3', 'pop'] }, explain: 'No importa quién llegó primero: sale el de mayor prioridad.' }),
+  r({ id: 'ed_s8', concept: 'cola_prioridad', kind: 'estructura', level: 3, prompt: 'Tareas con prioridad: la de número menor va primero.', ds: { type: 'prioridad', ops: ['push 9', 'push 4', 'push 6', 'pop', 'push 2', 'pop', 'pop', 'pop'] }, explain: 'Un heap encuentra el menor rápido aunque lleguen desordenados.' }),
+  // Análisis y Diseño de Algoritmos
+  r({ id: 'ada_o1', concept: 'big_o', kind: 'opcion', level: 1, prompt: 'Un for dentro de otro for, los dos de 0 a n. ¿Qué complejidad tiene?', options: ['O(n²)', 'O(n)', 'O(log n)', 'O(1)'], answer: 0, explain: 'n vueltas por cada una de las n vueltas.' }),
+  r({ id: 'ada_o2', concept: 'big_o', kind: 'opcion', level: 2, prompt: '¿Cuál crece MÁS LENTO cuando n es muy grande?', options: ['O(log n)', 'O(n)', 'O(n log n)', 'O(n²)'], answer: 0, explain: 'log n crece muy despacio: duplicar n suma un solo paso.' }),
+  r({ id: 'ada_v1', concept: 'big_o', kind: 'vf', level: 1, prompt: 'Leer un elemento de un arreglo por su posición (v[i]) es O(1).', answer: true, explain: 'Toma lo mismo con 10 o con un millón de datos.' }),
+  r({ id: 'ada_o3', concept: 'busqueda_binaria', kind: 'opcion', level: 1, prompt: '¿Qué necesita la búsqueda binaria?', options: ['Que el arreglo esté ordenado', 'Que el arreglo sea chico', 'Que no haya números negativos', 'Una tabla hash'], answer: 0, explain: 'Si no está ordenado, no se puede descartar una mitad.' }),
+  r({ id: 'ada_o4', concept: 'busqueda_binaria', kind: 'opcion', level: 2, prompt: 'Con 1024 datos ordenados, ¿cuántos pasos da como mucho la búsqueda binaria?', options: ['Unos 10', 'Unos 1024', 'Unos 512', 'Unos 100'], answer: 0, explain: '2¹⁰ = 1024: cada paso parte a la mitad.' }),
+  r({ id: 'ada_o5', concept: 'divide_venceras', kind: 'opcion', level: 2, prompt: '¿Qué hace merge sort?', options: ['Parte en mitades, ordena cada una y las mezcla', 'Compara cada par vecino y los cambia', 'Elige el menor y lo pone al inicio', 'Ordena al azar hasta que quede'], answer: 0, explain: 'Divide y vencerás: O(n log n).' }),
+  r({ id: 'ada_v2', concept: 'divide_venceras', kind: 'vf', level: 2, prompt: 'La búsqueda binaria también es un ejemplo de divide y vencerás.', answer: true, explain: 'Parte el problema en mitades y se queda con una.' }),
+  r({ id: 'ada_o6', concept: 'algoritmo_voraz', kind: 'opcion', level: 2, prompt: '¿Cuál es el riesgo de un algoritmo voraz?', options: ['Que no dé la mejor respuesta', 'Que nunca termine', 'Que use demasiada memoria siempre', 'Que solo funcione con números'], answer: 0, explain: 'Elegir lo mejor en cada paso no siempre lleva a lo mejor al final.' }),
+  r({ id: 'ada_o7', concept: 'prog_dinamica', kind: 'opcion', level: 2, prompt: '¿Cuál es la idea de la programación dinámica?', options: ['Guardar las respuestas de los subproblemas para no repetirlos', 'Programar mientras corre el programa', 'Usar variables globales', 'Elegir siempre lo más barato'], answer: 0, explain: 'Se calcula una vez y se consulta después (memoización).' }),
+  r({ id: 'ada_v3', concept: 'prog_dinamica', kind: 'vf', level: 3, prompt: 'Fibonacci recursivo sin memoria recalcula los mismos valores muchísimas veces.', answer: true, explain: 'fib(5) llama a fib(3) dos veces, a fib(2) tres veces…' }),
+  r({ id: 'ada_o8', concept: 'ordenamiento_eficiente', kind: 'opcion', level: 1, prompt: '¿Cuál ordena más rápido un millón de datos?', options: ['Merge sort', 'Burbuja', 'Inserción', 'Selección'], answer: 0, explain: 'O(n log n) contra O(n²).' }),
+  r({ id: 'ada_ord1', concept: 'busqueda_binaria', kind: 'ordenar', level: 2, prompt: 'Ordena los pasos de la búsqueda binaria.', steps: ['Mirar el elemento del medio', 'Si es el buscado, terminar', 'Si el buscado es menor, quedarse con la mitad izquierda', 'Si es mayor, quedarse con la mitad derecha', 'Repetir con la mitad que queda'], explain: 'Cada vuelta descarta la mitad.' }),
+  // Teoría de la Computación
+  r({ id: 'tc_o1', concept: 'alfabeto_cadena', kind: 'opcion', level: 1, prompt: '¿Qué es ε (épsilon)?', options: ['La cadena vacía', 'Un estado final', 'El alfabeto', 'Un error'], answer: 0, explain: 'La cadena sin ningún símbolo.' }),
+  r({ id: 'tc_v1', concept: 'alfabeto_cadena', kind: 'vf', level: 1, prompt: 'Un lenguaje es un conjunto de cadenas.', answer: true, explain: 'Puede ser finito o infinito.' }),
+  r({ id: 'tc_o2', concept: 'automata_finito', kind: 'opcion', level: 1, prompt: '¿Cuándo acepta una cadena un autómata finito?', options: ['Si al terminar de leerla está en un estado final', 'Si pasa por un estado final en algún momento', 'Si la cadena es corta', 'Siempre'], answer: 0, explain: 'Cuenta dónde termina, no por dónde pasó.' }),
+  r({ id: 'tc_o3', concept: 'expresion_regular', kind: 'opcion', level: 1, prompt: '¿Qué cadenas describe a*b?', options: ['b, ab, aab, aaab…', 'Solo ab', 'a, aa, aaa…', 'ba, baa, baaa…'], answer: 0, explain: 'a* es cero o más a, y después una b.' }),
+  r({ id: 'tc_o4', concept: 'expresion_regular', kind: 'opcion', level: 2, prompt: '¿Cuál de estas cadenas NO está en (a|b)*a?', options: ['ab', 'a', 'ba', 'bba'], answer: 0, explain: '(a|b)*a son las que terminan en a.' }),
+  r({ id: 'tc_o5', concept: 'gramatica', kind: 'opcion', level: 2, prompt: 'Con la regla S → aSb | ε, ¿cuál se puede generar?', options: ['aabb', 'abab', 'aab', 'ba'], answer: 0, explain: 'Siempre tantas a al inicio como b al final.' }),
+  r({ id: 'tc_o6', concept: 'maquina_turing', kind: 'opcion', level: 2, prompt: '¿Qué tiene una máquina de Turing que no tiene un autómata finito?', options: ['Una cinta donde puede leer, escribir y moverse', 'Estados', 'Un estado inicial', 'Un alfabeto'], answer: 0, explain: 'La cinta le da memoria ilimitada.' }),
+  r({ id: 'tc_v2', concept: 'maquina_turing', kind: 'vf', level: 2, prompt: 'Lo que puede calcular una computadora moderna, también lo puede calcular una máquina de Turing (con tiempo).', answer: true, explain: 'Es la tesis de Church-Turing.' }),
+  r({ id: 'tc_o7', concept: 'indecidible', kind: 'opcion', level: 3, prompt: '¿Qué dice el problema de la parada?', options: ['Ningún programa puede decir siempre si otro programa termina', 'Todo programa termina', 'Los bucles infinitos se detectan fácil', 'Las máquinas de Turing siempre paran'], answer: 0, explain: 'Turing lo demostró en 1936.' }),
+  // Retos del minijuego de autómatas
+  r({ id: 'tc_a1', concept: 'automata_finito', kind: 'automata', level: 1, prompt: 'Este autómata acepta las cadenas de a y b que terminan en a.',
+    dfa: { states: ['q0', 'q1'], start: 'q0', accept: ['q1'], trans: [['q0', 'a', 'q1'], ['q0', 'b', 'q0'], ['q1', 'a', 'q1'], ['q1', 'b', 'q0']], words: [['a', true], ['ab', false], ['ba', true], ['bb', false], ['', false], ['aba', true]] },
+    explain: 'q1 significa «la última letra fue a».' }),
+  r({ id: 'tc_a2', concept: 'automata_finito', kind: 'automata', level: 2, prompt: 'Este autómata cuenta las a: ¿par o impar?',
+    dfa: { states: ['par', 'impar'], start: 'par', accept: ['par'], trans: [['par', 'a', 'impar'], ['par', 'b', 'par'], ['impar', 'a', 'par'], ['impar', 'b', 'impar']], words: [['', true], ['a', false], ['aa', true], ['aba', true], ['ab', false], ['baaa', false]] },
+    explain: 'Cada a cambia de estado; las b no cambian nada. Acepta si hay un número par de a.' }),
+  r({ id: 'tc_a3', concept: 'automata_finito', kind: 'automata', level: 2, prompt: 'Este autómata busca «ab» en la cadena.',
+    dfa: { states: ['q0', 'q1', 'q2'], start: 'q0', accept: ['q2'], trans: [['q0', 'a', 'q1'], ['q0', 'b', 'q0'], ['q1', 'a', 'q1'], ['q1', 'b', 'q2'], ['q2', 'a', 'q2'], ['q2', 'b', 'q2']], words: [['ab', true], ['ba', false], ['aab', true], ['bbb', false], ['aaa', false], ['bab', true]] },
+    explain: 'Una vez que encontró «ab», se queda en q2 para siempre.' }),
+  r({ id: 'tc_a4', concept: 'automata_finito', kind: 'automata', level: 3, prompt: 'Este autómata lee un número en binario: ¿es múltiplo de 3? (cada estado es el resto)',
+    dfa: { states: ['r0', 'r1', 'r2'], start: 'r0', accept: ['r0'], trans: [['r0', '0', 'r0'], ['r0', '1', 'r1'], ['r1', '0', 'r2'], ['r1', '1', 'r0'], ['r2', '0', 'r1'], ['r2', '1', 'r2']], words: [['11', true], ['110', true], ['10', false], ['111', false], ['1001', true], ['101', false]] },
+    explain: '11 = 3, 110 = 6 y 1001 = 9 son múltiplos de 3; 10 = 2, 111 = 7 y 101 = 5, no.' }),
+  r({ id: 'tc_a5', concept: 'expresion_regular', kind: 'automata', level: 2, prompt: 'Este autómata reconoce la expresión a*b.',
+    dfa: { states: ['q0', 'q1'], start: 'q0', accept: ['q1'], trans: [['q0', 'a', 'q0'], ['q0', 'b', 'q1']], words: [['b', true], ['aab', true], ['ab', true], ['ba', false], ['a', false], ['abb', false]] },
+    explain: 'Después de la b no hay flechas: si llega otra letra, se traba y rechaza.' }),
+  r({ id: 'tc_a6', concept: 'automata_finito', kind: 'automata', level: 1, prompt: 'Un semáforo también es un autómata: cada «t» es un tic del reloj. ¿Termina en rojo?',
+    dfa: { states: ['Rojo', 'Verde', 'Ámbar'], start: 'Rojo', accept: ['Rojo'], trans: [['Rojo', 't', 'Verde'], ['Verde', 't', 'Ámbar'], ['Ámbar', 't', 'Rojo']], words: [['', true], ['t', false], ['tt', false], ['ttt', true], ['tttt', false], ['tttttt', true]] },
+    explain: 'Da la vuelta cada 3 tics: vuelve a rojo con 3, 6, 9…' }),
+  r({ id: 'tc_h1', concept: 'automata_finito', kind: 'automata', level: 2, prompt: 'Falta una flecha del autómata que acepta las cadenas que terminan en a.',
+    dfa: { states: ['q0', 'q1'], start: 'q0', accept: ['q1'], trans: [['q0', 'a', 'q1'], ['q0', 'b', 'q0'], ['q1', 'a', 'q1'], ['q1', 'b', 'q0']], words: [['a', true], ['ab', false], ['ba', true], ['aba', true]], hueco: 3 },
+    explain: 'Si después de una a llega una b, la cadena ya no termina en a: vuelve a q0.' }),
+  r({ id: 'tc_h2', concept: 'automata_finito', kind: 'automata', level: 2, prompt: 'Falta una flecha del autómata que acepta un número par de a.',
+    dfa: { states: ['par', 'impar'], start: 'par', accept: ['par'], trans: [['par', 'a', 'impar'], ['par', 'b', 'par'], ['impar', 'a', 'par'], ['impar', 'b', 'impar']], words: [['', true], ['a', false], ['aa', true], ['aab', true]], hueco: 2 },
+    explain: 'Con otra a, de impar se pasa a par.' }),
+  r({ id: 'tc_h3', concept: 'automata_finito', kind: 'automata', level: 3, prompt: 'Falta una flecha del autómata que busca «ab».',
+    dfa: { states: ['q0', 'q1', 'q2'], start: 'q0', accept: ['q2'], trans: [['q0', 'a', 'q1'], ['q0', 'b', 'q0'], ['q1', 'a', 'q1'], ['q1', 'b', 'q2'], ['q2', 'a', 'q2'], ['q2', 'b', 'q2']], words: [['ab', true], ['b', false], ['aab', true], ['ba', false]], hueco: 3 },
+    explain: 'Venía una a (q1) y llega la b: ¡encontró «ab»!' }),
   r({ id: 'inf_v3', concept: 'seguridad_basica', kind: 'vf', level: 1, prompt: 'Usar la misma contraseña en todos los sitios es seguro si es larga.', answer: false, explain: 'Si se filtra en un sitio, entran a todos.' }),
 ];
 
@@ -144,6 +250,12 @@ export const CURSO_ABILITIES: AbilityDef[] = [
   { id: 'reiniciarlo', name: '¿Probaste reiniciarlo?', icon: 'onda', field: 'programacion', description: 'Apaga y prende todo lo que hay alrededor. A veces los deja aturdidos.', element: 'logica', kind: 'attack', shape: 'around', range: 0, area: 2, power: 6, cost: 3, cooldown: 2, fx: 'aura', qte: 'cargar', status: [{ id: 'aturdido', turns: 1, chance: 0.3 }], color: '#3ec8c8' },
   { id: 'new_clase', name: 'new Clase()', icon: 'atk', field: 'programacion', description: 'Instancia un golpe desde el molde: constructor, atributos y ¡pum! Escribe las teclas en orden.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 9, cost: 2, cooldown: 1, fx: 'slash', qte: 'secuencia', color: '#f89820' },
   { id: 'diagrama_uml', name: 'Diagrama UML', icon: 'lanza', field: 'programacion', description: 'Dibuja las cajitas y las flechas: el rayo sigue el diagrama. Traza la flecha en el QTE.', element: 'ingenio', kind: 'attack', shape: 'line', range: 5, power: 8, cost: 3, cooldown: 2, fx: 'beam', qte: 'trazar', qteFigura: 'v', color: '#8a6ad8' },
+  { id: 'push_pop', name: 'Push y Pop', icon: 'proyectil', field: 'programacion', description: 'Apila proyectiles y los dispara al revés: el último en entrar es el primero en salir. Recuérdalos en el QTE.', element: 'logica', kind: 'attack', shape: 'single', range: 5, power: 4, hits: 2, cost: 2, cooldown: 1, fx: 'bolt', qte: 'memoria', color: '#e8a83a' },
+  { id: 'o_log_n', name: 'O(log n)', icon: 'lanza', field: 'programacion', description: 'Parte el problema a la mitad una y otra vez: cada blanco es la mitad del anterior.', element: 'logica', kind: 'attack', shape: 'line', range: 6, power: 8, cost: 3, cooldown: 2, fx: 'beam', qte: 'blancos', color: '#d84a8a' },
+  { id: 'maquina_turing', name: 'Máquina de Turing', icon: 'lanza', field: 'programacion', description: 'Lee, escribe y mueve la cinta: el rayo avanza celda por celda. Escribe las teclas en orden.', element: 'logica', kind: 'attack', shape: 'line', range: 5, power: 8, cost: 3, cooldown: 2, fx: 'beam', qte: 'secuencia', color: '#5ab8d8' },
+  { id: 'stack_overflow', name: 'Stack Overflow', field: 'programacion', description: 'Demasiadas llamadas apiladas: la pila revienta encima tuyo.', element: 'logica', kind: 'attack', shape: 'area', range: 4, area: 1, power: 6, cost: 2, cooldown: 2, fx: 'blast', color: '#e8a83a' },
+  { id: 'fuerza_bruta', name: 'Fuerza bruta O(n²)', field: 'programacion', description: 'Prueba todas las combinaciones, una por una, contra todo lo que tiene cerca.', element: 'fisico', kind: 'attack', shape: 'around', range: 0, area: 1, power: 6, cost: 2, cooldown: 2, fx: 'aura', color: '#d84a8a' },
+  { id: 'se_detiene', name: '¿Se detiene?', field: 'programacion', description: 'Una pregunta que nadie puede responder: te deja pensando (y a veces aturdido).', element: 'logica', kind: 'attack', shape: 'single', range: 4, power: 6, cost: 2, cooldown: 1, fx: 'bolt', status: [{ id: 'aturdido', turns: 1, chance: 0.25 }], color: '#5ab8d8' },
   { id: 'tabla_verdad', name: 'Tabla de verdad', icon: 'triple', field: 'programacion', description: 'V, F, F, V: recuerda la tabla y cada fila es un golpe.', element: 'logica', kind: 'attack', shape: 'single', range: 1, power: 3, hits: 4, cost: 2, cooldown: 1, fx: 'slash', qte: 'memoria', color: '#3ec88a' },
   // Solo de los profes en el examen
   { id: 'puntero_colgante', name: 'Puntero colgante', field: 'programacion', description: 'Apunta a memoria que ya se liberó: el rayo pega donde no debería.', element: 'logica', kind: 'attack', shape: 'line', range: 4, power: 6, cost: 2, cooldown: 2, fx: 'beam', color: '#e8323c' },
@@ -236,6 +348,45 @@ export const CURSO_UNITS: UnitDef[] = [
     exam: ['proposicion', 'conectivos', 'implicacion', 'tabla_verdad', 'conjuntos', 'bases_numericas'],
     bio: 'Responde todo con lógica, hasta «¿vamos a almorzar?» («depende del valor de verdad de tener hambre»). Nunca se equivoca en una tabla de verdad.',
     lesson: 'La lógica es la base de las condiciones de un programa: ∧ es &&, ∨ es || y ¬ es !. Una tabla de verdad prueba todas las combinaciones, como un buen conjunto de pruebas.',
+  },
+  {
+    id: 'profe_pila', name: 'La Profe Pila', title: 'Estructura de Datos', field: 'programacion',
+    model: { skin: '#d8a882', body: '#8a5a2a', legs: '#2a2a38', accent: '#e8a83a', hair: { style: 'bun', color: '#3a2a1a' }, top: 'jacket', accessories: ['glasses', 'earrings'], mouth: 'smile', lashes: true, gear: { main: { shape: 'book', color: '#e8a83a' } } },
+    stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 110, coins: 55,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['push_pop', 'stack_overflow'],
+    special: { name: 'Stack Overflow', shout: '¡Lo último que entra es lo primero que sale! ¡Push, push, push… pop!', color: '#e8a83a', every: 10, steps: [
+      { kind: 'ring', count: 6, power: 3, waves: 3, gap: 0.6, spin: 0.3 }] },
+    phases: [{ atHp: 0.5, name: 'Pilas y colas', text: 'La profe apila los exámenes y los reparte: «¿Cuál sale ahora? ¡Rápido!»', minijuego: 'estructura',
+      arena: { sky: '#1a140a', fog: '#2a2010', light: '#e8a83a' }, haste: 1.1 }],
+    exam: ['pila', 'cola', 'lista_enlazada', 'arbol_binario', 'tabla_hash', 'cola_prioridad'],
+    bio: 'Tiene una pila de exámenes en el escritorio y los revisa de arriba hacia abajo: «el último que entregó es el primero que reviso». Nadie sabe si es justo.',
+    lesson: 'Una estructura de datos es una forma de guardar datos pensada para cierto uso: la pila saca el último, la cola el primero, el árbol busca rápido y la tabla hash encuentra al instante.',
+  },
+  {
+    id: 'profe_bigo', name: 'El Profe Big O', title: 'Análisis y Diseño de Algoritmos', field: 'programacion',
+    model: { skin: '#b88a68', body: '#3a2a4a', legs: '#2a2a34', accent: '#d84a8a', hair: { style: 'sidepart', color: '#1a1410' }, top: 'suit', accessories: ['glasses', 'full_beard'], mouth: 'serious', brow: 'raised', gear: { main: { shape: 'chalk', color: '#ffffff' } } },
+    stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 110, coins: 55,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['o_log_n', 'fuerza_bruta'],
+    special: { name: 'Divide y vencerás', shout: '¡Su algoritmo es O(n²)! Le enseño uno O(log n).', color: '#d84a8a', every: 10, steps: [
+      { kind: 'rain', count: 2, power: 4, target: 'player' }, { kind: 'rain', at: 0.7, count: 4, power: 4, target: 'player' }, { kind: 'rain', at: 1.4, count: 6, power: 4, target: 'arena' }] },
+    phases: [{ atHp: 0.5, name: 'Peor caso', text: '«Analicemos el peor caso». El profe acelera: duelo de complejidades.', minijuego: 'duelo',
+      arena: { sky: '#1a0a14', fog: '#2a1020', light: '#d84a8a' }, haste: 1.15 }],
+    exam: ['big_o', 'busqueda_binaria', 'divide_venceras', 'algoritmo_voraz', 'prog_dinamica', 'ordenamiento_eficiente'],
+    bio: 'Mide todo en complejidad, hasta la fila de la cafetería («O(n), qué lentitud»). Escribe con tiza y nunca borra: sobreescribe.',
+    lesson: 'No basta con que un programa funcione: tiene que escalar. La notación O dice cómo crece el trabajo con los datos, y las técnicas (divide y vencerás, voraz, dinámica) ayudan a bajarlo.',
+  },
+  {
+    id: 'profe_cinta', name: 'La Profe Cinta', title: 'Teoría de la Computación', field: 'programacion',
+    model: { skin: '#e0b894', body: '#2a4a5a', legs: '#2a2a38', accent: '#5ab8d8', hair: { style: 'curly', color: '#5a3a1a' }, top: 'coat', accessories: ['scarf', 'glasses'], accessoryColor: '#5ab8d8', mouth: 'smile', lashes: true, gear: { main: { shape: 'scroll', color: '#f4f0e8' } } },
+    stats: { hp: 64, atk: 7, def: 3, mov: 3, spd: 6, energy: 8 }, ...jefe, xp: 110, coins: 55,
+    element: 'logica', resist: { logica: 1.2 }, abilities: ['maquina_turing', 'se_detiene'],
+    special: { name: 'El problema de la parada', shout: '¿Este ataque termina o sigue para siempre? ¡Nadie puede saberlo!', color: '#5ab8d8', every: 10, steps: [
+      { kind: 'slow', duration: 1.5 }, { kind: 'zones', at: 0.4, pattern: 'lineas', power: 5 }] },
+    phases: [{ atHp: 0.5, name: 'Estados', text: 'La profe se vuelve un autómata: «Lea la cadena. ¿Acepta o rechaza?»', minijuego: 'automata',
+      arena: { sky: '#0a141a', fog: '#10202a', light: '#5ab8d8' }, haste: 1.1 }],
+    exam: ['alfabeto_cadena', 'automata_finito', 'expresion_regular', 'gramatica', 'maquina_turing', 'indecidible'],
+    bio: 'Lleva una cinta de papel larguísima enrollada y la lee símbolo por símbolo. Dice que todo, hasta una conversación, es un autómata con estados.',
+    lesson: 'La teoría de la computación pregunta qué se puede calcular. Los autómatas reconocen lenguajes simples, las máquinas de Turing todo lo calculable, y hay problemas que ninguna máquina resuelve.',
   },
 ];
 
@@ -339,6 +490,45 @@ const CURSOS: Curso[] = [
     intro: [{ who: 'profe_tautologia', text: 'Examen final. Proposición: «usted aprueba». Vamos a calcular su valor de verdad.' }],
     practica: { text: 'Duelo de lógica: tablas de verdad, conjuntos y bases.', tipo: 'duelo', title: 'Duelo de lógica', concepts: ['proposicion', 'conectivos', 'implicacion', 'tabla_verdad', 'conjuntos', 'bases_numericas'] },
   },
+  {
+    k: 'ed', profe: 'profe_pila', aula: 'Aula 601', x: 47, z: 6, level: 5, firma: 'push_pop',
+    req: { flag: 'aprobado_lp1', text: 'Estructura de Datos se lleva después de Lenguaje de Programación I: aquí todo son punteros. Apruebe con el Profe Puntero, en el aula 401.' },
+    clase: [
+      { who: 'profe_pila', text: 'Estructura de Datos. Hasta ahora guardaban todo en arreglos. Hoy aprenden que la forma de guardar cambia todo.' },
+      { who: 'profe_pila', text: 'Una pila saca lo último que entró, como mis exámenes. Una cola saca lo primero, como la fila del banco. Y hay árboles, listas, tablas hash…' },
+      { who: 'profe_pila', text: 'Pregunta: ¿qué examen reviso primero? …El último que llegó. Ahora, preguntas.' },
+    ],
+    reto: { topics: ['estructuras_datos'] },
+    final: 'El final de Estructura de Datos. Apilo sus respuestas y las reviso al revés. ¿Empezamos?',
+    intro: [{ who: 'profe_pila', text: 'Examen final. push(usted). Veamos cuánto aguanta antes del pop.' }],
+    practica: { text: 'Le dejé pilas y colas para ordenar. ¿Cuál sale primero?', tipo: 'estructura', title: 'Pilas y colas', concepts: ['pila', 'cola', 'cola_prioridad'] },
+  },
+  {
+    k: 'ada', profe: 'profe_bigo', aula: 'Aula 602', x: 47, z: 15, level: 5, firma: 'o_log_n',
+    req: { flag: 'aprobado_lp2', text: 'Análisis y Diseño de Algoritmos se lleva después de Lenguaje de Programación II. Apruebe con la Profe Instancia, en el aula 501.' },
+    clase: [
+      { who: 'profe_bigo', text: 'Análisis y Diseño de Algoritmos. Su programa funciona. Felicitaciones. Ahora, ¿cuánto tarda con un millón de datos?' },
+      { who: 'profe_bigo', text: 'Eso mide la O grande. Buscar uno por uno es O(n); partir a la mitad cada vez, O(log n). Con un millón: un millón de pasos contra veinte.' },
+      { who: 'profe_bigo', text: 'El peor caso siempre llega, normalmente en el examen. Preguntas.' },
+    ],
+    reto: { topics: ['algoritmos_ada'] },
+    final: 'El final de Algoritmos. Le advierto: mi peor caso es muy malo. ¿Empezamos?',
+    intro: [{ who: 'profe_bigo', text: 'Examen final. Su tiempo de respuesta debe ser O(1). El mío es O(log n). Empiece.' }],
+    practica: { text: 'Duelo de complejidades. El que calcula más rápido, gana.', tipo: 'duelo', title: 'Duelo de algoritmos', concepts: ['big_o', 'busqueda_binaria', 'divide_venceras', 'algoritmo_voraz', 'prog_dinamica', 'ordenamiento_eficiente'] },
+  },
+  {
+    k: 'tc', profe: 'profe_cinta', aula: 'Aula 603', x: 56, z: 15, level: 5, firma: 'maquina_turing',
+    req: { flag: 'aprobado_mdl', text: 'Teoría de la Computación se lleva después de Matemática Discreta. Apruebe con la Profe Tautología, en el aula 503.' },
+    clase: [
+      { who: 'profe_cinta', text: 'Teoría de la Computación. La pregunta del curso: ¿qué puede calcular una máquina? Y lo más raro: ¿qué NO puede?' },
+      { who: 'profe_cinta', text: 'Empezamos por la máquina más simple: un autómata. Estados, flechas y una cadena que se lee letra por letra. Si termina en un estado final, la acepta.' },
+      { who: 'profe_cinta', text: 'Un semáforo es un autómata. Una máquina de gaseosas, también. Usted, en esta clase, está en el estado «pregunta». Preguntas.' },
+    ],
+    reto: { topics: ['teoria_comp'] },
+    final: 'El final de Teoría. Estado actual: «listo para el examen». ¿Acepta?',
+    intro: [{ who: 'profe_cinta', text: 'Examen final. Leo su respuesta símbolo por símbolo. Si termina en un estado final, aprueba.' }],
+    practica: { text: 'Le dejé autómatas en la pizarra. Léalos: ¿aceptan o rechazan?', tipo: 'automata', title: 'Autómatas en la pizarra' },
+  },
 ];
 
 const unitName = (id: string) => CURSO_UNITS.find((u) => u.id === id)!.name;
@@ -417,19 +607,23 @@ function piso(id: string, name: string, level: number, cursos: Curso[], extra: E
 
 const LOCK = { lockedUnless: { flag: 'clase_2' }, locked: '«Aulas de segundo ciclo». Primero aprueba Introducción a la Computación.' };
 
-export const CURSO_MAPS: MapDef[] = [
-  piso('aulas_p4', 'ULS: aulas, 4.º piso', 3, CURSOS.slice(0, 3), [
-    { kind: 'exit', id: 'bajar_aulas_4', x: 58, z: 10, zone: 'aulas_p3', to: [57, 4], label: 'Bajar al 3.er piso', look: 'escalera' },
-    { kind: 'exit', id: 'subir_aulas_4', x: 58, z: 5, zone: 'aulas_p5', to: [57, 11], label: 'Subir al 5.º piso', look: 'escalera', ...LOCK },
-  ]),
-  piso('aulas_p5', 'ULS: aulas, 5.º piso', 4, CURSOS.slice(3), [
-    { kind: 'exit', id: 'bajar_aulas_5', x: 58, z: 10, zone: 'aulas_p4', to: [57, 4], label: 'Bajar al 4.º piso', look: 'escalera' },
-  ]),
+// Tres aulas por piso: 4.º (ciclo 2), 5.º (ciclo 3) y 6.º (ciclo 4). Se sube por la escalera del noreste.
+const PISOS = [
+  { id: 'aulas_p4', name: 'ULS: aulas, 4.º piso', n: '4.º', cursos: CURSOS.slice(0, 3) },
+  { id: 'aulas_p5', name: 'ULS: aulas, 5.º piso', n: '5.º', cursos: CURSOS.slice(3, 6) },
+  { id: 'aulas_p6', name: 'ULS: aulas, 6.º piso', n: '6.º', cursos: CURSOS.slice(6, 9) },
 ];
+const zoneOf = (cu: Curso) => PISOS.find((p) => p.cursos.includes(cu))!.id;
 
-export const CURSO_QUESTS: QuestDef[] = [{
-  id: 'segundo_ciclo', name: 'Segundo y tercer ciclo', startIf: { flag: 'clase_2' },
-  steps: CURSOS.map((cu) => ({ text: `Aprueba ${CURSO_UNITS.find((u) => u.id === cu.profe)!.title} (${cu.aula})`, done: { flag: `aprobado_${cu.k}` },
-    target: `npc_${cu.profe}`, zone: CURSOS.indexOf(cu) < 3 ? 'aulas_p4' : 'aulas_p5' })),
-  reward: [{ fichas: 3 }, { coins: 100 }],
-}];
+export const CURSO_MAPS: MapDef[] = PISOS.map((p, i) => piso(p.id, p.name, i + 3, p.cursos, [
+  { kind: 'exit', id: `bajar_${p.id}`, x: 58, z: 10, zone: i ? PISOS[i - 1].id : 'aulas_p3', to: [57, 4], label: `Bajar al ${i ? PISOS[i - 1].n : '3.er'} piso`, look: 'escalera' },
+  ...(PISOS[i + 1] ? [{ kind: 'exit' as const, id: `subir_${p.id}`, x: 58, z: 5, zone: PISOS[i + 1].id, to: [57, 11] as [number, number], label: `Subir al ${PISOS[i + 1].n} piso`, look: 'escalera' as const, ...LOCK }] : []),
+]));
+
+const pasos = (cursos: Curso[]) => cursos.map((cu) => ({ text: `Aprueba ${CURSO_UNITS.find((u) => u.id === cu.profe)!.title} (${cu.aula})`, done: { flag: `aprobado_${cu.k}` },
+  target: `npc_${cu.profe}`, zone: zoneOf(cu) }));
+
+export const CURSO_QUESTS: QuestDef[] = [
+  { id: 'segundo_ciclo', name: 'Segundo y tercer ciclo', startIf: { flag: 'clase_2' }, steps: pasos(CURSOS.slice(0, 6)), reward: [{ fichas: 3 }, { coins: 100 }] },
+  { id: 'cuarto_ciclo', name: 'Cuarto ciclo', startIf: { flag: 'aprobado_lp1' }, steps: pasos(CURSOS.slice(6)), reward: [{ fichas: 3 }, { coins: 150 }] },
+];
