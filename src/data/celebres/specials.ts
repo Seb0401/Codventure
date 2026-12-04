@@ -39,7 +39,7 @@ export const ECO_EXTRA: Record<string, EcoExtra> = {
       { atHp: 0.66, name: 'El tanque de madera', text: 'Arma su carro de guerra: una armadura de tablas.', arena: dark('#c8a070'),
         model: { top: 'armor', gear: { shoulders: '#8a5a32', chest: '#a87a4a', bracers: '#8a5a32' } }, guard: { points: 4, breakBy: ['estallido', 'rayo'] } },
       { atHp: 0.33, name: 'La máquina voladora', text: 'Le salen alas de lona: ahora ataca desde el aire.', arena: dark('#e8d8b0'), haste: 1.25,
-        model: { accessories: ['beard', 'cap', 'wings'], accessoryColor: '#e8d8b0' },
+        model: { accessories: ['long_beard', 'beret', 'wings'], accessoryColor: '#e8d8b0' },
         special: { name: 'Ornitóptero', shout: '¡El hombre volará!', color: '#e8d8b0', every: 9, steps: [{ kind: 'charge', times: 3, power: 8 }, { kind: 'rain', at: 3.6, count: 8, power: 6, spread: 1.5 }] } },
     ],
   },

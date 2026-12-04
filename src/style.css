@@ -631,3 +631,33 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .bond-box .btn { align-self: flex-start; }
 @media (max-width: 520px) { .shop-row, .items-panel .item-row { flex-wrap: wrap; } .shop-head h2 { font-size: 18px; } }
 .items-panel { grid-column: 1 / -1; }
+
+/* Galería: miniaturas, filtros, formas y fases */
+.gal-item { grid-template-columns: 44px 1fr auto; align-items: center; gap: 0 8px; padding: 4px 8px 4px 4px; }
+.gal-item.aprobado { box-shadow: inset 3px 0 0 #3ec88a; }
+.gal-item.cambiar { box-shadow: inset 3px 0 0 #ffb347; }
+.gal-thumb { width: 44px; height: 44px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, #4a4060, #241e30); object-fit: contain; }
+.gal-item-txt { display: flex; flex-direction: column; min-width: 0; }
+.gal-item-txt b, .gal-item-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gal-item-txt small { font-size: 11px; opacity: .7; }
+.gal-badge { font: 700 11px var(--font-ui); background: #c23cff; color: #fff; border-radius: 10px; padding: 1px 7px; }
+.gal-filters { display: flex; flex-direction: column; gap: 4px; }
+.gal-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.chip-btn { font: 600 11px var(--font-body); padding: 3px 7px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cc, #8a7aa8) 70%, transparent); background: transparent; color: #f4ead2; cursor: pointer; }
+.chip-btn.sel { background: var(--cc, #ffd98a); color: #1c1826; border-color: var(--cc, #ffd98a); }
+.gal-forms { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; max-width: min(760px, calc(100vw - 660px)); padding: 8px 10px; border-radius: 14px; background: rgba(28, 24, 36, .88); }
+.gal-forms[hidden] { display: none; }
+.gal-forms .btn { background: rgba(255,255,255,.06); color: #f4ead2; border-color: #5a5068; }
+.gal-forms .btn.sel { background: #c23cff; border-color: #c23cff; color: #fff; }
+.gal-forms-label { font: 700 13px var(--font-ui); color: #ffd98a; margin-right: 4px; }
+.gal-more summary { cursor: pointer; font-size: 12px; opacity: .8; margin-top: 4px; }
+.gal-keys { font-size: 10px; opacity: .6; }
+.gal-menu { display: none; }
+@media (max-width: 1100px) { .gal-forms { left: 288px; right: 12px; transform: none; max-width: none; bottom: auto; top: 100px; justify-content: flex-start; } }
+@media (max-width: 700px) {
+  .gal-menu { display: inline-flex; }
+  .gal-side { display: none; }
+  .gal-side.open { display: flex; z-index: 5; }
+  .gal-forms { left: 12px; top: 130px; }
+  .gal-info { bottom: 12px; max-height: 30vh; }
+}

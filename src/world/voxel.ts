@@ -143,11 +143,29 @@ function hairVox(h: Vox, style: NonNullable<ModelSpec['hair']>['style'], c: stri
   // Brillo y sombra sutiles (en pelo negro, un gris claro se vería como canas)
   const lum = new THREE.Color(c).getHSL({ h: 0, s: 0, l: 0 }).l;
   const dark = shadeC(c, lum < 0.15 ? -0.02 : -0.05), light = shadeC(c, lum < 0.15 ? 0.025 : 0.07);
-  // Casco: pinta la parte de arriba, los costados altos y la nuca (la cara queda libre)
-  for (const v of [...h.cells.values()]) {
-    if (v.z >= 6 && v.y < 13) continue;
-    if (v.y >= 12 || (v.z <= -6 && v.y >= 3) || ((v.x <= -7 || v.x >= 6) && v.y >= 9 && v.z < 5)) h.set(v.x, v.y, v.z, (v.x + v.y) % 4 === 0 ? dark : c);
+  const head = [...h.cells.values()];
+  /** Ruido fijo por cubo (para pelo crespo o desordenado sin que cambie entre cargas). */
+  const hsh = (x: number, y: number, z: number) => (((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0) % 97;
+  const tone = (x: number, y: number, z: number) => { const k = hsh(x, y, z) % 6; return k === 0 ? dark : k === 1 ? light : c; };
+  // Casco: pinta la parte de arriba, los costados altos y la nuca (la cara queda libre). `hairline`: hasta qué z
+  // llega el pelo arriba (8 = toda la frente cubierta; más bajo = entradas)
+  const casco = (hairline = 8) => {
+    for (const v of head) {
+      if (v.z >= 6 && v.y < 13) continue;
+      if (v.y >= 12 && v.z > hairline && !(v.x <= -7 || v.x >= 6)) continue;
+      if (v.y >= 12 || (v.z <= -6 && v.y >= 3) || ((v.x <= -7 || v.x >= 6) && v.y >= 9 && v.z < 5)) h.set(v.x, v.y, v.z, (v.x + v.y) % 4 === 0 ? dark : c);
+    }
+  };
+  // Calvo arriba, con pelo en los costados y la nuca (Darwin, Sócrates, Stroustrup); el bardo lo lleva largo
+  if (style === 'horseshoe' || style === 'bardo') {
+    const low = style === 'bardo' ? -1 : 4;
+    for (const v of head) if ((v.z <= -6 && v.y >= low && v.y < 13) || ((v.x <= -7 || v.x >= 6) && v.y >= (style === 'bardo' ? low : 6) && v.y < 12 && v.z < 4)) h.set(v.x, v.y, v.z, tone(v.x, v.y, v.z));
+    for (let z = -8; z < 4; z++) for (let y = low; y < 12; y++) { h.set(-9, y, z, tone(-9, y, z)); h.set(8, y, z, tone(8, y, z)); }
+    for (let x = -8; x < 8; x++) for (let y = low; y < 12; y++) h.set(x, y, -9, tone(x, y, -9));
+    if (style === 'bardo') for (let z = -8; z < 4; z++) { h.set(-10, -1, z, dark); h.set(9, -1, z, dark); }
+    return;
   }
+  casco(style === 'receding' || style === 'wild' ? 1 : style === 'slick' ? 6 : 8);
   if (style === 'buzz') return;
   // Volumen: una capa por fuera
   const shell = (y0: number, back = true, sides = true, sideZ = 4) => {
@@ -161,7 +179,165 @@ function hairVox(h: Vox, style: NonNullable<ModelSpec['hair']>['style'], c: stri
     for (let x = -8; x < 8; x++) { h.set(x, 13, 8, c); h.set(x, 14, 8, c); h.set(x, 15, 8, c); }
     for (const x of xs) for (let i = 0; i < len; i++) { h.set(x, 12 - i, 8, c); h.set(x + 1, 12 - i, 8, i === len - 1 ? dark : c); }
   };
+  /** Raya marcada en la coronilla (al medio o al costado). */
+  const part = (x: number) => { for (let z = -2; z < 9; z++) { h.set(x, 16, z, dark); h.del(x, 17, z); } for (let y = 12; y < 16; y++) h.del(x, y, 8); };
+  /** Rulo suelto: un cubo de 2 con brillo arriba. */
+  const curl = (x: number, y: number, z: number) => { h.box(x, y, z, 2, 2, 2, tone(x, y, z)); h.set(x, y + 1, z, hsh(x, y, z) % 3 ? c : light); };
   switch (style) {
+    case 'wild': {
+      // Einstein: entradas en la frente y una nube blanca y crespa que se abre a los costados y atrás
+      shell(5, true, true, 1);
+      for (let x = -15; x <= 14; x++) for (let y = 3; y <= 22; y++) for (let z = -15; z <= 6; z++) {
+        if (h.has(x, y, z)) continue;
+        if (z >= 1 && Math.abs(x + 0.5) < 9 && y < 17) continue;
+        const d = Math.hypot((x + 0.5) / 14, (y - 12) / 9.5, (z + 3) / 12);
+        if (d < 0.86 || (d < 1.02 && hsh(x, y, z) % 3 === 0)) h.set(x, y, z, tone(x, y, z));
+      }
+      // Mechones sueltos que salen para cualquier lado
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; spike(h, [Math.round(Math.cos(a) * 12), 12 + (i % 4) * 2, Math.round(Math.sin(a) * 10) - 3, Math.cos(a), 0.3 + (i % 3) * 0.2, Math.sin(a), 3 + (i % 3), 2], i % 3 ? c : light); }
+      break;
+    }
+    case 'periwig': {
+      // Peluca de rizos con raya al medio que cae hasta los hombros (Newton, siglo XVII)
+      shell(2, true, true, 6);
+      part(-1);
+      for (const s of [-1, 1]) { const x = s < 0 ? -12 : 9; for (let y = -6; y <= 14; y += 2) for (let z = -9; z <= 4; z += 2) if (!(y > 12 && z > 2)) curl(x + (hsh(y, z, s) % 2) * s, y, z); }
+      for (let y = -6; y <= 14; y += 2) for (let x = -11; x <= 9; x += 2) curl(x, y, -12 + (hsh(x, y, 1) % 2));
+      for (let x = -8; x < 8; x += 2) curl(x, 16, -6 + (x & 2));
+      break;
+    }
+    case 'queue': {
+      // Coleta empolvada del siglo XVIII (Mozart): liso arriba, dos rulos sobre las orejas y la coleta con lazo negro
+      shell(8, true, true, 2);
+      for (let x = -8; x < 8; x++) { h.set(x, 14, 8, light); h.set(x, 15, 8, c); h.set(x, 16, 7, light); }
+      for (const s of [-1, 1]) for (const y of [7, 10]) { const x = s < 0 ? -11 : 9; h.box(x, y, -6, 2, 2, 10, c); for (let z = -6; z < 4; z += 2) h.set(x + (s < 0 ? 0 : 1), y + 1, z, light); }
+      h.box(-2, 6, -11, 4, 6, 2, c);
+      h.box(-4, 9, -12, 3, 3, 1, '#16161c'); h.box(1, 9, -12, 3, 3, 1, '#16161c'); h.box(-1, 9, -12, 2, 2, 1, '#2a2a30');
+      spike(h, [-1, 6, -11, 0, -1, -0.15, 6, 3], c);
+      break;
+    }
+    case 'receding': {
+      // Entradas: pelo corto que empieza lejos de la frente (Galileo, Pasteur, Jobs, Vallejo)
+      for (let x = -8; x < 8; x++) for (let z = -8; z < 1; z++) if (Math.abs(x + 0.5) + Math.abs(z + 0.5) < 13) h.set(x, 16, z, tone(x, 16, z));
+      for (let z = -8; z < 3; z++) for (let y = 7; y < 16; y++) { h.set(-9, y, z, c); h.set(8, y, z, c); }
+      for (let x = -8; x < 8; x++) for (let y = 5; y < 16; y++) h.set(x, y, -9, (x * 3 + y) % 5 === 0 ? dark : c);
+      break;
+    }
+    case 'slick': {
+      // Engominado hacia atrás, brillante y con las marcas del peine (Stalin, Antúnez de Mayolo, Tello)
+      for (let x = -8; x < 8; x++) for (let z = -8; z < 7; z++) if (Math.abs(x + 0.5) + Math.abs(z + 0.5) < 14) h.set(x, 16, z, x % 3 === 0 ? light : c);
+      for (let x = -7; x < 7; x++) h.set(x, 15, 7, light);
+      for (let z = -8; z < 4; z++) for (let y = 8; y < 16; y++) { h.set(-9, y, z, z % 3 === 0 ? light : c); h.set(8, y, z, z % 3 === 0 ? light : c); }
+      for (let x = -8; x < 8; x++) for (let y = 5; y < 16; y++) h.set(x, y, -9, c);
+      break;
+    }
+    case 'middlepart': {
+      // Raya al medio, peinado hacia los costados (Tesla, Paulet)
+      shell(8, true, true, 3);
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); if (Math.abs(x + 0.5) > 2) h.set(x, 14, 8, c); if (Math.abs(x + 0.5) > 4) h.set(x, 13, 8, dark); }
+      part(-1); h.del(-1, 15, 8); h.del(0, 15, 8);
+      break;
+    }
+    case 'ringlets': {
+      // Victoriano (Ada Lovelace): raya al medio, liso y pegado, rodete atrás y tirabuzones sobre las orejas
+      shell(8, true, true, 2);
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); if (Math.abs(x + 0.5) > 3) h.set(x, 14, 8, c); }
+      part(-1);
+      h.box(-4, 7, -12, 8, 7, 3, c); h.box(-3, 8, -13, 6, 5, 1, light);
+      for (const s of [-1, 1]) {
+        const x = s < 0 ? -11 : 9;
+        h.box(x, 8, -3, 2, 7, 7, c);
+        for (const z of [-2, 1, 4]) for (let y = -1; y < 9; y++) h.set(x + (y % 2 ? 0 : (s < 0 ? 1 : 0)), y, z, y % 3 === 0 ? light : c);
+      }
+      break;
+    }
+    case 'updo': {
+      // Recogido alto con volumen adelante y a los costados (Marie Curie, hacia 1900): crespo y algo suelto
+      shell(8, true, true, 3);
+      for (let x = -10; x <= 9; x++) for (let y = 11; y <= 19; y++) for (let z = -10; z <= 9; z++) {
+        if (h.has(x, y, z)) continue;
+        const d = Math.hypot((x + 0.5) / 10.5, (y - 14) / 5.5, (z + 0.5) / 10.5);
+        if (d < 0.96 && d > 0.62 && !(z > 6 && y < 13)) h.set(x, y, z, tone(x, y, z));
+      }
+      h.box(-3, 18, -6, 6, 4, 6, c); h.box(-2, 22, -5, 4, 1, 4, light);
+      break;
+    }
+    case 'crownbraids': {
+      // Trenzas en corona (Frida Kahlo): raya al medio y las trenzas enrolladas alrededor de la cabeza
+      shell(8, true, true, 2);
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); if (Math.abs(x + 0.5) > 3) h.set(x, 14, 8, c); }
+      part(-1);
+      for (let a = 0; a < 44; a++) { const t = (a / 44) * Math.PI * 2, x = Math.round(Math.cos(t) * 9.5) - 1, z = Math.round(Math.sin(t) * 9.5) - 1; h.box(x, 16 + (a % 2), z, 2, 2, 2, a % 4 < 2 ? c : light); }
+      break;
+    }
+    case 'braids': {
+      // Dos trenzas largas que caen por delante de los hombros (Bartolina Sisa), con raya al medio y lanas en las puntas
+      shell(8, true, true, 3);
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); if (Math.abs(x + 0.5) > 3) h.set(x, 14, 8, c); }
+      part(-1);
+      for (const s of [-1, 1]) {
+        const x = s < 0 ? -11 : 9;
+        for (let y = -16; y < 9; y++) h.box(x, y, 2 + (y & 1), 3, 1, 2, y % 3 === 0 ? dark : c);
+        h.box(x, -19, 2, 3, 3, 2, '#c23c3a'); h.box(x + 1, -21, 2, 1, 2, 2, '#e8c040');
+      }
+      break;
+    }
+    case 'pageboy': {
+      // Melena lisa hasta la mandíbula con flequillo recto (los incas)
+      shell(2, true, true, 6);
+      for (let y = 2; y < 9; y++) for (let z = -8; z < 6; z++) { h.set(-9, y, z, c); h.set(8, y, z, c); }
+      for (let x = -8; x < 8; x++) for (let y = 11; y < 16; y++) h.set(x, y, 8, y === 11 ? dark : c);
+      break;
+    }
+    case 'wavy': {
+      // Ondulado y con volumen, peinado de costado (Feynman, Sagan)
+      shell(6, true, true, 3);
+      fringe([-8, -6, -3], 3);
+      for (let x = -8; x < 8; x += 2) for (let z = -8; z < 6; z += 2) if (hsh(x, 17, z) % 3) curl(x, 16 + (hsh(z, x, 2) % 2), z);
+      for (const s of [-1, 1]) for (let y = 8; y < 16; y += 2) for (let z = -8; z < 3; z += 3) curl(s < 0 ? -10 : 8, y, z + (y % 4 ? 1 : 0));
+      break;
+    }
+    case 'waves': {
+      // Ondas de los años 40 (Hedy Lamarr): raya al medio, liso arriba y rizos grandes hasta los hombros
+      shell(4, true, true, 4);
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); if (Math.abs(x + 0.5) > 2) h.set(x, 14, 8, c); if (Math.abs(x + 0.5) > 5) h.set(x, 13, 8, c); }
+      part(-1);
+      for (const s of [-1, 1]) for (let y = -4; y <= 10; y += 2) for (let z = -9; z <= 3; z += 2) curl(s < 0 ? -11 - (y < 4 ? 1 : 0) : 9 + (y < 4 ? 1 : 0), y, z);
+      for (let y = -4; y <= 10; y += 2) for (let x = -10; x <= 8; x += 2) curl(x, y, -11);
+      break;
+    }
+    case 'cropcurl': {
+      // Rizos cortos y apretados (Amelia Earhart, Grace Hopper, Rosalind Franklin)
+      shell(7, true, true, 4);
+      for (let x = -9; x <= 8; x += 2) for (let z = -9; z <= 6; z += 2) if (Math.abs(x + 0.5) + Math.abs(z + 0.5) < 16) curl(x, 16 + (hsh(x, 0, z) % 2), z);
+      for (const s of [-1, 1]) for (let y = 7; y < 16; y += 2) for (let z = -9; z < 4; z += 2) curl(s < 0 ? -10 : 8, y, z);
+      for (let x = -8; x < 8; x += 2) curl(x, 13 + (x & 2 ? 1 : 0), 8);
+      break;
+    }
+    case 'forward': {
+      // Mechones peinados hacia adelante sobre la frente (Napoleón, el corte «a lo Tito»)
+      shell(8, true, true, 3);
+      for (const x of [-7, -4, -1, 2, 5]) spike(h, [x, 16, 3, 0.05 * x, -0.5, 1, 5, 3], x % 2 ? c : light);
+      for (const s of [-1, 1]) h.box(s < 0 ? -9 : 7, 6, 4, 2, 6, 2, c);
+      break;
+    }
+    case 'melon': {
+      // Peinado «melón» de Cleopatra: gajos trenzados de adelante hacia atrás y un rodete bajo en la nuca
+      shell(8, true, true, 4);
+      for (let x = -8; x < 8; x++) for (let z = -8; z < 8; z++) if (Math.abs(x + 0.5) + Math.abs(z + 0.5) < 14 && (x + 8) % 3 === 0) h.set(x, 17, z, (z & 1) ? light : c);
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); h.set(x, 14, 8, (x + 8) % 3 === 0 ? light : c); }
+      h.box(-4, 4, -12, 8, 7, 3, c); for (let x = -4; x < 4; x++) h.set(x, 7, -13, light);
+      break;
+    }
+    case 'flowing': {
+      // Melena larga y ondulada con raya al medio que cae sobre el pecho (Leonardo da Vinci)
+      shell(2, true, true, 6);
+      part(-1);
+      for (let y = -14; y < 9; y++) for (let x = -9; x < 9; x++) h.set(x, y, -9 - (Math.abs(Math.round(Math.sin((y + x) / 3))) ), tone(x, y, -9));
+      for (const s of [-1, 1]) for (let y = -10; y < 12; y++) for (let z = -8; z < 6; z++) h.set((s < 0 ? -9 : 8) + s * (Math.round(Math.sin(y / 2.5)) === 1 ? 1 : 0), y, z, tone(s, y, z));
+      for (let x = -8; x < 8; x++) { h.set(x, 15, 8, c); if (Math.abs(x + 0.5) > 3) h.set(x, 14, 8, c); if (Math.abs(x + 0.5) > 5) h.set(x, 13, 8, c); }
+      break;
+    }
     case 'flat': shell(8, true, true, 2); fringe([-7, -3, 2, 6], 2); break;
     case 'messy':
       shell(7); fringe([-8, -5, -1, 3, 6], 3);
@@ -521,6 +697,146 @@ function drawFace(hd: Vox, spec: ModelSpec, skin: string, hairC: string) {
   }
 }
 
+const hsh3 = (x: number, y: number, z: number) => (((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0) % 97;
+
+// ----- Ropa de época (célebres) -----
+
+const EPOCA = new Set(['coat', 'uniform', 'dress', 'toga', 'tunic', 'hanfu', 'dhoti', 'labcoat', 'doublet', 'turtleneck', 'vest', 'parka']);
+interface TorsoBox { x0: number; x1: number; y0: number; y1: number; W: number; legH: number; torsoH: number; top: string; accent: string; fold: string; skin: string }
+
+/** Falda o faldón: de `bottom` a la cintura, abriéndose `flare` cubos por fila; `keep` decide qué cubos van. */
+function skirt(t: Vox, b: TorsoBox, bottom: number, flare: number, color: (x: number, y: number, z: number) => string, keep: (x: number, z: number, g: number) => boolean = () => true) {
+  for (let y = bottom; y < b.y0; y++) {
+    const g = Math.round((b.y0 - y) * flare);
+    for (let x = b.x0 - g; x <= b.x1 + g; x++) for (let z = -4 - g; z < 4 + g; z++) if (keep(x, z, g)) t.set(x, y, z, color(x, y, z));
+  }
+}
+
+function epocaTorso(t: Vox, spec: ModelSpec, b: TorsoBox) {
+  const { x0, x1, y0, y1, W, legH, torsoH, top, accent, fold, skin } = b;
+  const white = '#f4f0e8';
+  const folds = (c: string) => (x: number, y: number) => ((x + 40) % 3 === 0 ? shadeC(c, -0.07) : y % 7 === 0 ? shadeC(c, 0.04) : c);
+  switch (spec.top) {
+    case 'coat': {
+      // Levita del siglo XIX (Tesla, Darwin, Babbage): abierta, con chaleco, cuello de camisa, solapas y faldones atrás
+      for (let y = y0; y <= y1; y++) for (let x = -3; x <= 2; x++) t.paint(x, y, 3, accent);
+      for (let y = y0 + 2; y < y1 - 3; y += 2) t.paint(-1, y, 3, shadeC(accent, -0.3));
+      for (let y = y1 - 2; y <= y1; y++) for (const x of [-1, 0]) t.paint(x, y, 3, white);
+      for (let i = 0; i < 6; i++) { t.paint(-4 + (i > 3 ? 1 : 0), y1 - i, 3, shadeC(top, -0.16)); t.paint(3 - (i > 3 ? 1 : 0), y1 - i, 3, shadeC(top, -0.16)); }
+      t.box(x0, y1, -5, W, 2, 2, shadeC(top, -0.1));
+      skirt(t, b, Math.round(legH * 0.25), 0.1, folds(top), (x, z) => z < 1 && !(z < -3 && (x === -1 || x === 0)));
+      break;
+    }
+    case 'uniform': {
+      // Uniforme militar de gala (Napoleón, Bolívar, Grau): cuello alto, dos filas de botones dorados y faldones cortos
+      t.box(x0, y1 - 1, -4, W, 2, 8, accent);
+      for (let y = y0 + 3; y < y1 - 2; y += 2) { t.set(-3, y, 4, accent, true); t.set(2, y, 4, accent, true); }
+      for (let y = y0 + 2; y < y1 - 1; y++) for (const x of [-2, -1, 0, 1]) t.paint(x, y, 3, shadeC(top, 0.05));
+      t.box(x0, y0, -5, W, 2, 10, shadeC(accent, -0.1));
+      skirt(t, b, Math.round(legH * 0.55), 0.05, () => top, (_x, z) => z < 0);
+      break;
+    }
+    case 'dress': {
+      // Vestido largo hasta el piso (Lovelace, Curie, Frida): corpiño, cintura marcada, cuello de encaje y falda ancha
+      for (let x = -3; x <= 2; x++) t.paint(x, y1, 3, accent);
+      t.box(-2, y1 - 1, 4, 4, 1, 1, accent);
+      const sk = spec.legs ?? top;
+      skirt(t, b, 0, 0.3, (x, y, z) => (y === 0 || y === 1 ? accent : (x + 40) % 4 === 0 && z > 0 ? shadeC(sk, -0.07) : sk));
+      break;
+    }
+    case 'toga': {
+      // Quitón y manto griegos (Sócrates, Platón, Hipatia): tela que cruza en diagonal, un hombro al aire y falda recta
+      for (const v of [...t.cells.values()]) if (v.x <= x0 + 2 && v.y >= y1 - 3) v.c = skin;
+      for (let y = y0; y <= y1; y++) { const xc = Math.round(x0 + ((y - y0) / torsoH) * (W - 1)); for (let x = xc - 2; x <= xc + 1; x++) for (const z of [3, -4]) t.paint(x, y, z, accent); }
+      skirt(t, b, Math.round(legH * 0.3), 0.06, (x, y) => ((x + 40) % 3 === 0 ? fold : y % 5 === 0 ? shadeC(top, 0.04) : top));
+      for (let y = Math.round(legH * 0.3); y < y0; y++) t.set(x1 - 1, y, 4, accent);
+      break;
+    }
+    case 'tunic': {
+      // Unku inca (Pachacútec, Túpac Amaru): túnica recta hasta la rodilla, sin mangas, con una franja de tocapus
+      const toc = (x: number, y: number) => ((Math.floor((x + 40) / 2) + Math.floor(y / 2)) % 2 ? accent : shadeC(accent, -0.35));
+      for (let y = y1 - 6; y <= y1 - 3; y++) for (let x = x0; x <= x1; x++) { t.paint(x, y, 3, toc(x, y)); t.paint(x, y, -4, toc(x, y)); }
+      for (let i = 0; i < 3; i++) for (let x = -2 + i; x < 2 - i; x++) t.paint(x, y1 - i, 3, shadeC(top, -0.2));
+      t.box(x0, y0, -4, W, 2, 8, top);
+      skirt(t, b, Math.round(legH * 0.4), 0, (x, y) => (y < Math.round(legH * 0.4) + 3 ? toc(x, y) : top));
+      break;
+    }
+    case 'hanfu': {
+      // Túnica china (Confucio): cuello cruzado, faja ancha y falda hasta los tobillos
+      for (let i = 0; i < torsoH - 3; i++) { const x = Math.round(-3 + i * 0.45); t.paint(x, y1 - i, 3, accent); t.paint(x + 1, y1 - i, 3, accent); }
+      for (let i = 0; i < 4; i++) t.paint(2 - i, y1 - i, 3, accent);
+      t.box(x0 - 1, y0 + 1, -5, W + 2, 4, 10, accent);
+      t.box(x0 - 1, y0 + 2, 5, 2, 1, 1, shadeC(accent, -0.15));
+      skirt(t, b, 1, 0.15, folds(top));
+      break;
+    }
+    case 'dhoti': {
+      // Gandhi: chal de algodón sobre los hombros con el pecho al aire en V, y el dhoti atado hasta las rodillas
+      for (const v of [...t.cells.values()]) if (v.z === 3 && v.y > y1 - 8 && Math.abs(v.x + 0.5) < (v.y - (y1 - 8)) * 0.55) v.c = skin;
+      skirt(t, b, Math.round(legH * 0.45), 0.08, folds(top));
+      break;
+    }
+    case 'labcoat': {
+      // Bata de laboratorio abierta, con bolsillos (Rosalind Franklin)
+      for (let y = y0; y <= y1; y++) for (let x = -2; x <= 1; x++) t.paint(x, y, 3, accent);
+      for (let i = 0; i < 5; i++) { t.paint(-3, y1 - i, 3, shadeC(top, -0.12)); t.paint(2, y1 - i, 3, shadeC(top, -0.12)); }
+      t.box(x0, y0, -4, W, 2, 8, top);
+      skirt(t, b, Math.round(legH * 0.4), 0.06, folds(top), (x, z) => !(z > 1 && x >= -2 && x <= 1));
+      for (const x of [x0 + 1, x1 - 3]) { t.box(x, y0 - 4, 4, 3, 1, 1, shadeC(top, -0.15)); t.box(x, y0 + 2, 4, 3, 1, 1, shadeC(top, -0.15)); }
+      break;
+    }
+    case 'doublet': {
+      // Jubón del Siglo de Oro (Shakespeare, Cervantes, Garcilaso): botones al centro, tajos y cintura en punta
+      for (let x = x0 + 1; x <= x1; x += 3) for (let y = y0 + 2; y < y1 - 1; y++) { t.paint(x, y, 3, accent); t.paint(x, y, -4, accent); }
+      for (let y = y0 + 1; y < y1; y += 2) t.set(-1, y, 4, '#e8c040');
+      t.box(-1, y0 - 2, 3, 2, 2, 1, top);
+      skirt(t, b, y0 - 2, 0.6, () => shadeC(top, -0.06));
+      break;
+    }
+    case 'turtleneck': {
+      // Cuello alto de punto (Steve Jobs)
+      t.box(-4, y1, -4, 8, 2, 8, top);
+      for (let x = -4; x < 4; x++) t.set(x, y1 + 1, 4, shadeC(top, 0.06));
+      break;
+    }
+    case 'vest': {
+      // Chaleco con camisa arremangada (Edison en el taller)
+      for (let y = y0; y <= y1; y++) for (const x of [-1, 0]) t.paint(x, y, 3, white);
+      for (let i = 0; i < 4; i++) { t.paint(-2, y1 - i, 3, white); t.paint(1, y1 - i, 3, white); }
+      for (let y = y0 + 2; y < y1 - 3; y++) for (const x of [-1, 0]) t.paint(x, y, 3, accent);
+      for (let y = y0 + 2; y < y1 - 2; y += 2) t.set(-2, y, 4, shadeC(top, -0.3));
+      break;
+    }
+    case 'parka': {
+      // Parka de piel de los exploradores polares (Amundsen): abultada, con ribete de piel y cierre al centro
+      const fur = '#e8e0d0';
+      t.box(x0 - 1, y0, -5, W + 2, torsoH - 1, 10, top);
+      for (let y = y0; y < y1; y++) t.set(-1, y, 5, shadeC(top, -0.2));
+      skirt(t, b, Math.round(legH * 0.55), 0.08, folds(top));
+      t.box(x0 - 2, Math.round(legH * 0.55), -6, W + 4, 2, 12, fur);
+      break;
+    }
+  }
+}
+
+/** Mangas de época: charreteras, puños, mangas anchas o abullonadas. */
+function epocaArm(v: Vox, spec: ModelSpec, s: number, armH: number, top: string, accent: string) {
+  switch (spec.top) {
+    case 'uniform':
+      v.box(-1, armH - 1, -1, 6, 2, 6, accent, true);
+      for (let z = -1; z < 5; z++) v.set(s < 0 ? -1 : 4, armH - 2 - (z & 1), z, shadeC(accent, -0.1));
+      v.box(0, 3, 0, 4, 2, 4, shadeC(spec.sash ?? accent, -0.05));
+      break;
+    case 'coat': case 'labcoat': v.box(0, 3, 0, 4, 1, 4, '#f4f0e8'); break;
+    case 'dress': v.box(-1, armH - 5, -1, 6, 5, 6, top); v.box(0, 3, 0, 4, 1, 4, accent); break;
+    case 'hanfu': v.box(-1, 0, -2, 6, 7, 8, top); v.box(-1, 0, -2, 6, 1, 8, accent); break;
+    case 'doublet': v.box(-1, armH - 4, -1, 6, 4, 6, top); for (let z = 0; z < 4; z += 2) v.set(s < 0 ? -1 : 4, armH - 3, z, accent); v.box(0, 3, 0, 4, 1, 4, '#f4f0e8'); break;
+    case 'parka': v.box(-1, 2, -1, 6, 2, 6, '#e8e0d0'); break;
+    case 'toga': if (s < 0) v.box(0, armH - 6, 0, 4, 6, 4, top); break;
+    case 'vest': v.box(0, armH - 9, 0, 4, 1, 4, shadeC('#f4f0e8', -0.1)); break;
+  }
+}
+
 function buildHumanoid(spec: ModelSpec) {
   const build = spec.build ?? 'normal';
   const hm = spec.height ?? 1;
@@ -555,6 +871,10 @@ function buildHumanoid(spec: ModelSpec) {
     v.box(0, 0, 0, legW, 1, 7, shadeC(bootC, -0.25));
     v.box(0, 4, 0, legW, 1, 6, shadeC(bootC, 0.1));
     if (spec.top === 'gi' && spec.boots) v.box(0, 4, 0, legW, 2, 6, accent);
+    // Calzas abullonadas del jubón (Shakespeare, Cervantes): arriba de la pierna, con tajos del color de acento
+    if (spec.top === 'doublet') { v.box(-1, legH - 5, -1, legW + 2, 5, 8, top); for (let x = 0; x < legW; x += 2) v.box(x, legH - 5, 7, 1, 5, 1, accent); }
+    // Uniforme: franja dorada a lo largo del pantalón
+    if (spec.top === 'uniform') v.box(s < 0 ? 0 : legW - 1, 5, 2, 1, legH - 5, 2, accent);
     if (spec.gear?.knees) { v.box(0, 6, 5, legW, 3, 2, spec.gear.knees); v.box(0, 7, 6, legW, 1, 1, shadeC(spec.gear.knees, 0.25)); }
     const name = s < 0 ? 'legL' : 'legR';
     vx[name] = { v, off: [legW / 2, legH, 3] };
@@ -591,9 +911,16 @@ function buildHumanoid(spec: ModelSpec) {
   } else if (spec.top === 'robe') {
     for (let y = Math.round(legH * 0.2); y < y0; y++) { const g = Math.round((y0 - y) / 4); t.box(x0 - g, y, -4 - g, W + 2 * g, 1, 8 + 2 * g, y % 3 ? top : fold); }
     t.box(x0 + 2, y0 - 1, 4, 2, torsoH, 1, accent);
+  } else if (spec.top && EPOCA.has(spec.top)) {
+    epocaTorso(t, spec, { x0, x1, y0, y1, W, legH, torsoH, top, accent, fold, skin: spec.skin });
   } else {
     t.box(-3, y1, 3, 6, 1, 1, shadeC(top, -0.12));
   }
+  // Cuellos y condecoraciones: corbatín blanco de época, moño, medalla y banda cruzada
+  if (hasAcc('cravat')) { t.box(-3, y1 - 1, 4, 6, 2, 1, '#f4f0e8'); t.box(-2, y1 - 4, 4, 4, 3, 1, '#ece6da'); t.box(-1, y1 - 5, 5, 2, 2, 1, '#f4f0e8'); }
+  if (hasAcc('bowtie')) { t.box(-3, y1 - 1, 4, 2, 2, 1, acc); t.box(1, y1 - 1, 4, 2, 2, 1, acc); t.box(-1, y1 - 1, 5, 2, 2, 1, shadeC(acc, -0.15)); }
+  if (hasAcc('medal')) { t.box(-5, y1 - 6, 4, 2, 2, 1, '#e8c040', true); t.set(-5, y1 - 4, 4, '#c23c3a'); t.set(-4, y1 - 4, 4, '#c23c3a'); }
+  if (spec.sash) for (let y = y0; y <= y1; y++) { const x = Math.round(x0 + ((y - y0) / (y1 - y0)) * (W - 2)); for (const z of [4, -5]) { t.set(x, y, z, spec.sash); t.set(x + 1, y, z, shadeC(spec.sash, -0.08)); } }
   if (spec.emblem && hero) {
     // Escudo al centro del pecho (6×5, en punta hacia abajo) con borde del color del traje más oscuro
     const rows = [[-3, 2], [-3, 2], [-3, 2], [-2, 1], [-1, 0]];
@@ -643,10 +970,11 @@ function buildHumanoid(spec: ModelSpec) {
   const armH = torsoH - 2;
   for (const s of [-1, 1]) {
     const v = new Vox();
-    const bare = spec.top === 'gi' || spec.top === 'shirt';
-    v.box(0, 0, 0, 4, armH, 4, bare ? spec.skin : top);
-    v.box(0, armH - 5, 0, 4, 5, 4, top);
-    v.box(0, armH - 5, 0, 4, 1, 4, shadeC(top, -0.08));
+    const bare = spec.top === 'gi' || spec.top === 'shirt' || spec.top === 'toga' || spec.top === 'dhoti' || spec.top === 'tunic';
+    const sleeve = spec.top === 'vest' ? '#f4f0e8' : top;
+    v.box(0, 0, 0, 4, armH, 4, bare ? spec.skin : sleeve);
+    if (spec.top !== 'tunic') { v.box(0, armH - 5, 0, 4, 5, 4, sleeve); v.box(0, armH - 5, 0, 4, 1, 4, shadeC(sleeve, -0.08)); }
+    epocaArm(v, spec, s, armH, top, accent);
     v.box(0, 0, 0, 4, 3, 4, gloveC);
     v.set(s < 0 ? 3 : 0, 1, 4, gloveC);
     if (spec.gloves) v.box(0, 3, 0, 4, 2, 4, shadeC(spec.gloves, -0.08));
@@ -783,7 +1111,15 @@ function buildHumanoid(spec: ModelSpec) {
   if (hasAcc('laurel')) for (let x = -9; x <= 8; x++) for (let z = -9; z <= 8; z++) if ((Math.abs(x + 0.5) > 8 || Math.abs(z + 0.5) > 8) && z < 5) hd.set(x, 13 + ((x + z) & 1), z, '#5a9a3a');
   if (hasAcc('aviator')) { for (let x = -9; x <= 8; x++) for (let y = 9; y <= 17; y++) for (let z = -9; z <= 8; z++) { const shell = Math.abs(x + 0.5) > 8 || y >= 16 || z <= -9; if (shell && !(z > 4 && y < 15) && y <= 16) hd.set(x, y, z, '#5a3418'); } for (const x of [-10, 9]) hd.box(x, 2, -2, 1, 8, 4, '#5a3418'); }
   if (hasAcc('headscarf')) for (let x = -9; x <= 8; x++) for (let y = 8; y <= 16; y++) for (let z = -9; z <= 8; z++) if ((Math.abs(x + 0.5) > 8 || y >= 16 || z <= -9) && !(z > 5 && y < 13)) hd.set(x, y, z, acc);
-  if (hasAcc('fur_hood')) { for (let x = -10; x <= 9; x++) for (let y = -1; y <= 18; y++) for (let z = -10; z <= 9; z++) { const d = Math.max(Math.abs(x + 0.5), Math.abs(z + 0.5)); const ring = d > 8.5 || y >= 16; if (ring && !(z > 6 && y >= 0 && y <= 14 && Math.abs(x + 0.5) < 9)) hd.set(x, y, z, z > 6 ? '#e8e0d0' : shadeC(acc, -0.1)); } }
+  if (hasAcc('fur_hood')) {
+    // Capucha de parka: casco de cuero redondeado y un aro de piel clara que enmarca la cara
+    for (let x = -10; x <= 9; x++) for (let y = -1; y <= 19; y++) for (let z = -10; z <= 9; z++) {
+      const r = Math.hypot((x + 0.5) / 10, (y - 8) / 11, (z + 0.5) / 10);
+      if (r > 1 || r < 0.82 || hd.has(x, y, z)) continue;
+      if (z > 5 && y >= 0 && y <= 14 && Math.abs(x + 0.5) < 8) continue;
+      hd.set(x, y, z, z > 5 ? (hsh3(x, y, z) % 3 ? '#e8e0d0' : '#d0c4b0') : shadeC(acc, (x + y) % 4 ? -0.1 : -0.16));
+    }
+  }
   if (hasAcc('visor')) for (let x = -8; x <= 7; x++) for (let y = 5; y <= 8; y++) hd.set(x, y, 8, y === 5 || y === 8 ? '#2a2a32' : (spec.eyes ?? '#ff3b3b'), y > 5 && y < 8);
   if (spec.gear?.helm) {
     // Casco: cubre de la frente para arriba, con visera y una cresta
@@ -798,6 +1134,28 @@ function buildHumanoid(spec: ModelSpec) {
   if (hasAcc('crest')) for (const [x, z] of [[-7, -6], [6, -6], [-4, -8], [3, -8]]) spike(hd, [x, 14, z, x < 0 ? -0.4 : 0.4, 1, -0.5, 8, 3], acc);
   // Barba, bigote, parche, aretes Potara y cicatriz
   if (hasAcc('beard')) { hd.box(-7, -2, 6, 14, 4, 2, hairC); hd.box(-5, -4, 6, 10, 2, 2, hairC); hd.box(-2, 1, 8, 4, 1, 1, hairC); }
+  // Barbas reales: completa recortada (Pasteur, Grau), larga hasta el pecho (Darwin, Leonardo, Confucio), perilla
+  // (Cervantes, Shakespeare), patillas (Bolívar) y barba de pocos días (Jobs)
+  const beardC = (x: number, y: number) => ((x * 7 + y * 3) & 7) === 0 ? shadeC(hairC, 0.06) : ((x + y) & 3) === 0 ? shadeC(hairC, -0.05) : hairC;
+  if (hasAcc('full_beard') || hasAcc('long_beard')) {
+    for (let x = -8; x < 8; x++) for (let y = -3; y <= 4; y++) {
+      const mouth = y >= 1 && y <= 2 && x >= -2 && x <= 1;
+      const cheek = y >= 4 && Math.abs(x + 0.5) < 5;
+      if (!mouth && !cheek) hd.set(x, y, 8, beardC(x, y));
+    }
+    for (let x = -4; x <= 3; x++) hd.set(x, 3, 8, beardC(x, 3));
+    for (const x of [-9, 8]) for (let y = -2; y <= 9; y++) for (let z = -1; z <= 7; z++) if (y <= 3 || (z >= 2 && z <= 4)) hd.set(x, y, z, beardC(z, y));
+    hd.box(-8, -4, 0, 16, 2, 9, hairC);
+    if (hasAcc('long_beard')) for (let y = -16; y < -4; y++) { const w = Math.max(2, Math.round(7 - (-4 - y) * 0.45)); for (let x = -w; x < w; x++) for (let z = 4; z < 9; z++) hd.set(x + (y < -10 ? Math.round(Math.sin(y) * 0.6) : 0), y, z, beardC(x, y)); }
+  }
+  if (hasAcc('unibrow')) for (let x = -7; x <= 6; x++) { hd.set(x, 10, 7, hairC); if (Math.abs(x + 0.5) > 3) hd.set(x, 11, 7, hairC); }
+  if (hasAcc('goatee')) { hd.box(-2, -4, 6, 4, 5, 3, hairC); hd.box(-1, -6, 7, 2, 2, 2, hairC); hd.box(-4, 3, 8, 3, 1, 1, hairC); hd.box(1, 3, 8, 3, 1, 1, hairC); }
+  if (hasAcc('sideburns')) for (const x of [-9, 8]) hd.box(x, 2, 1, 1, 10, 5, hairC);
+  if (hasAcc('stubble')) for (const v of [...hd.cells.values()]) if (v.y <= 4 && v.y >= 0 && (v.z === 7 || v.x === -8 || v.x === 7) && !(v.y >= 1 && v.y <= 3 && Math.abs(v.x + 0.5) < 3 && v.z === 7) && (v.x + v.y) % 2 === 0) hd.set(v.x, v.y, v.z, shadeC(skin, -0.16));
+  // Sombreros: boina blanda (Leonardo), bombín (Bartolina Sisa) y diadema con la cobra real (Cleopatra)
+  if (hasAcc('beret')) { for (let x = -10; x <= 9; x++) for (let z = -10; z <= 9; z++) if (Math.hypot(x + 0.5, z + 0.5) <= 10.2) { hd.set(x, 16, z, acc); if (Math.hypot(x + 0.5, z + 0.5) <= 9) hd.set(x + 1, 17, z, acc); } hd.box(-9, 14, -8, 18, 2, 17, shadeC(acc, -0.12)); hd.box(7, 15, -6, 4, 2, 10, acc); }
+  if (hasAcc('bowler')) { for (let x = -10; x <= 9; x++) for (let z = -10; z <= 9; z++) if (Math.hypot(x + 0.5, z + 0.5) <= 10) hd.set(x, 15, z, shadeC(acc, -0.1)); for (let y = 16; y <= 22; y++) { const r = y > 20 ? 5 : 6.5; for (let x = -7; x <= 6; x++) for (let z = -7; z <= 6; z++) if (Math.hypot(x + 0.5, z + 0.5) <= r) hd.set(x, y, z, y === 16 ? '#16161c' : acc); } }
+  if (hasAcc('diadem')) { for (let x = -9; x <= 8; x++) for (let z = -9; z <= 8; z++) if (Math.abs(x + 0.5) > 8 || Math.abs(z + 0.5) > 8) hd.set(x, 13, z, '#e8c040', true); hd.box(-1, 13, 9, 2, 4, 1, '#e8c040'); hd.box(-2, 16, 9, 4, 2, 1, '#e8c040'); hd.set(-1, 17, 10, '#c23c3a', true); hd.set(0, 17, 10, '#c23c3a', true); }
   if (hasAcc('mustache')) { hd.box(-4, 3, 8, 3, 1, 1, hairC); hd.box(1, 3, 8, 3, 1, 1, hairC); hd.set(-5, 2, 8, hairC); hd.set(4, 2, 8, hairC); }
   if (hasAcc('eyepatch')) { hd.box(1, 4, 8, 4, 4, 1, '#16161c'); for (let x = -8; x <= 8; x++) hd.set(x, 9 - Math.round(Math.abs(x - 3) / 4), 8, '#16161c'); }
   if (hasAcc('earrings')) for (const x of [-9, 8]) { hd.set(x, 3, 0, '#ffd23d', true); hd.set(x, 2, 0, '#3fd04a', true); }

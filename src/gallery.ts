@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { Engine } from './engine/engine';
 import { FIELDS, getField } from './data/registry';
 import { ENEMY_KINDS, FORMS } from './data/forms';
-import type { UnitDef } from './data/types';
+import type { ModelSpec, UnitDef } from './data/types';
 import { animateCharacter, buildBeacon, buildBoard, buildChest, buildCharacter, buildCollectible, buildSign } from './world/models';
 import { animatePortal, buildEpicPortal } from './world/portal';
 import { buildPainting } from './world/cave';
@@ -15,7 +15,7 @@ import { caveRock, glassTower, house, leafy, pine, ruin, torch, type PropModel }
 import { h, mount, toast } from './ui/dom';
 import { snapshot } from './ui/portrait';
 import { RARITIES } from './data/classes';
-import { areaById, roleById } from './data/celebres/areas';
+import { AREAS, areaById, roleById } from './data/celebres/areas';
 
 // ----- Aprobaciones: en desarrollo se guardan en docs/aprobaciones.json (vite.config.ts); si no, en el navegador -----
 type Aprob = { estado: 'aprobado' | 'cambiar'; nota?: string; nombre: string; fecha: string };
@@ -31,7 +31,9 @@ async function saveAprob() {
 }
 
 type Cat = 'personajes' | 'celebres' | 'enemigos' | 'jefes' | 'objetos' | 'escenario';
-interface Entry { id: string; name: string; sub: string; cat: Cat; build: () => THREE.Object3D; unit?: UnitDef; anim?: 'char' | 'portal' }
+/** Forma de un personaje: normal, su eco corrompido o cada fase de un jefe (lo que se ve al pelear). */
+interface Form { name: string; text?: string; spec: ModelSpec }
+interface Entry { id: string; name: string; sub: string; cat: Cat; build: () => THREE.Object3D; unit?: UnitDef; anim?: 'char' | 'portal'; forms?: Form[] }
 
 const CATS: { id: Cat; name: string }[] = [
   { id: 'personajes', name: 'Personajes' },
@@ -44,15 +46,35 @@ const CATS: { id: Cat; name: string }[] = [
 
 const fromProp = (pm: PropModel) => { const g = new THREE.Group(); for (const m of pm.meshes) g.add(new THREE.Mesh(m.geometry, m.material)); return g; };
 
+/** Las fases de un jefe, cada una sumada sobre la anterior (como en la pelea). */
+function phaseForms(u: UnitDef, base: ModelSpec, prefix = ''): Form[] {
+  const out: Form[] = [];
+  let cur = base;
+  (u.phases ?? []).forEach((ph, i) => {
+    if (!ph.model) return;
+    cur = { ...cur, ...ph.model };
+    out.push({ name: `${prefix}Fase ${i + 2}: ${ph.name}`, text: ph.text, spec: cur });
+  });
+  return out;
+}
+
 function entries(): Entry[] {
   const out: Entry[] = [];
   const seen = new Set<string>();
+  const variants = new Map<string, UnitDef[]>();
+  for (const f of FIELDS) for (const u of f.units) if (u.variantOf) variants.set(u.variantOf, [...(variants.get(u.variantOf) ?? []), u]);
   for (const f of FIELDS) for (const u of f.units) {
     if (seen.has(u.id) || u.variantOf) continue;
     seen.add(u.id);
     const cat: Cat = u.celebre ? 'celebres' : u.boss ? 'jefes' : u.kind || u.xp ? 'enemigos' : 'personajes';
     const sub = u.celebre ? `${u.celebre.antagonist ? 'Antagonista' : RARITIES.find((r) => r.id === u.celebre!.rarity)?.name} · ${areaById.get(u.celebre.area)?.name} · ${roleById.get(u.celebre.role)?.name}` : `${u.title} · ${getField(u.field).name}`;
-    out.push({ id: u.id, name: u.name, sub, cat, unit: u, anim: 'char', build: () => buildCharacter(u.model) });
+    const forms: Form[] = [{ name: u.celebre ? 'Normal' : 'Base', spec: u.model }, ...phaseForms(u, u.model)];
+    for (const v of variants.get(u.id) ?? []) {
+      const eco = v.id.startsWith('eco_');
+      forms.push({ name: eco ? 'Eco corrompido' : v.name, text: eco ? 'Así lo enfrentas en su espejo (fase 1).' : v.title, spec: v.model });
+      forms.push(...phaseForms(v, v.model, eco ? 'Eco · ' : `${v.name} · `));
+    }
+    out.push({ id: u.id, name: u.name, sub, cat, unit: u, anim: 'char', build: () => buildCharacter(u.model), forms: forms.length > 1 ? forms : undefined });
   }
   const obj = (id: string, name: string, sub: string, build: () => THREE.Object3D, anim?: Entry['anim']) => out.push({ id, name, sub, cat: 'objetos', build, anim });
   obj('cofre', 'Cofre', 'Madera', () => buildChest());
@@ -135,9 +157,16 @@ function aprobRow(e: Entry, onChange: () => void): HTMLElement {
 
 export function openGallery(engine: Engine) {
   const all = entries();
-  let cat: Cat = 'personajes';
-  let sel: Entry = all.find((e) => e.cat === cat) ?? all[0];
-  let compare = false, walk = false, spin = true, outline = true, dark = false;
+  // Se abre en Célebres (los jefes importantes) y recuerda dónde quedaste
+  const last = (() => { try { return JSON.parse(localStorage.getItem('codventure.galeria') ?? '{}') as { cat?: Cat; id?: string }; } catch { return {}; } })();
+  // Enlaces directos: ?galeria&id=c_newton&forma=3 (o &vitrina=celebres)
+  const qs = new URLSearchParams(location.search);
+  const linked = all.find((e) => e.id === qs.get('id') || e.id === `c_${qs.get('id')}`);
+  let cat: Cat = linked?.cat ?? last.cat ?? 'celebres';
+  let sel: Entry = linked ?? all.find((e) => e.id === last.id) ?? all.find((e) => e.cat === cat) ?? all[0];
+  let compare = false, walk = false, spin = !qs.has('quieto'), outline = true, dark = false, allForms = qs.has('formas'), form = Math.max(0, Number(qs.get('forma') ?? 1) - 1);
+  let fArea = '', fRarity = '';
+  const remember = () => { try { localStorage.setItem('codventure.galeria', JSON.stringify({ cat, id: sel.id })); } catch { /* sin almacenamiento */ } };
   const stage = new THREE.Group();
   engine.scene.add(stage);
   // Piso y luces neutras
@@ -180,10 +209,14 @@ export function openGallery(engine: Engine) {
   };
   const show = () => {
     stage.clear();
-    const list = compare ? all.filter((e) => e.cat === cat) : [sel];
+    const forms = sel.forms ?? [];
+    if (form >= forms.length) form = 0;
+    const list: { e: Entry; build: () => THREE.Object3D }[] = compare ? visible().map((e) => ({ e, build: e.build }))
+      : allForms && forms.length ? forms.map((f) => ({ e: sel, build: () => buildCharacter(f.spec) }))
+      : [{ e: sel, build: forms.length ? () => buildCharacter(forms[form].spec) : sel.build }];
     let x = 0;
-    shown = list.map((e) => {
-      const obj = e.build();
+    shown = list.map(({ e, build }) => {
+      const obj = build();
       const b = new THREE.Box3().setFromObject(obj);
       const w = Math.max(0.8, b.max.x - b.min.x);
       obj.position.x = x + w / 2;
@@ -196,59 +229,133 @@ export function openGallery(engine: Engine) {
     applyOutline();
     frame();
     renderInfo();
+    renderForms();
     renderList();
+    remember();
   };
 
   // ----- Interfaz -----
   const tabs = h('div', { class: 'gal-tabs' });
-  const search = h('input', { class: 'gal-search', placeholder: 'Buscar…' }) as HTMLInputElement;
+  const search = h('input', { class: 'gal-search', placeholder: 'Buscar por nombre o id…  ( / )' }) as HTMLInputElement;
+  const filters = h('div', { class: 'gal-filters' });
   const list = h('div', { class: 'gal-list' });
   const info = h('div', { class: 'gal-info' });
   const toggles = h('div', { class: 'gal-toggles' });
+  const formsBar = h('div', { class: 'gal-forms' });
+  const side = h('div', { class: 'gal-side' });
   search.addEventListener('input', () => renderList());
+
+  /** Lo que se ve en la lista con la búsqueda y los filtros puestos. */
+  const visible = () => {
+    const q = search.value.trim().toLowerCase();
+    return all.filter((e) => e.cat === cat && (!q || `${e.name} ${e.id} ${e.sub}`.toLowerCase().includes(q))
+      && (!fArea || e.unit?.celebre?.area === fArea)
+      && (!fRarity || (fRarity === 'fases' ? (e.forms?.length ?? 0) > 2
+        : fRarity === 'antagonista' ? !!e.unit?.celebre?.antagonist
+        : !e.unit?.celebre?.antagonist && e.unit?.celebre?.rarity === fRarity)));
+  };
+  const pick = (e: Entry) => { sel = e; form = 0; compare = false; renderToggles(); show(); };
+  const step = (d: number) => {
+    const v = visible();
+    if (!v.length) return;
+    const i = v.indexOf(sel);
+    pick(v[(i + d + v.length) % v.length]);
+    list.querySelector('.gal-item.sel')?.scrollIntoView({ block: 'nearest' });
+  };
 
   const renderTabs = () => tabs.replaceChildren(...CATS.map((c) => {
     const n = all.filter((e) => e.cat === c.id).length;
-    return h('button', { class: `btn small ${c.id === cat ? 'sel' : ''}`, onclick: () => { cat = c.id; sel = all.find((e) => e.cat === cat) ?? sel; renderTabs(); show(); } }, `${c.name} (${n})`);
+    return h('button', { class: `btn small ${c.id === cat ? 'sel' : ''}`, onclick: () => { cat = c.id; fArea = fRarity = ''; sel = all.find((e) => e.cat === cat) ?? sel; form = 0; renderTabs(); renderFilters(); show(); } }, `${c.name} (${n})`);
   }));
+  const renderFilters = () => {
+    if (cat !== 'celebres') { filters.replaceChildren(); return; }
+    const chip = (label: string, on: boolean, fn: () => void, color?: string) => h('button', { class: `chip-btn ${on ? 'sel' : ''}`, style: color ? { '--cc': color } : {}, onclick: () => { fn(); renderFilters(); renderList(); } }, label);
+    filters.replaceChildren(
+      h('div', { class: 'gal-chips' }, chip('Todas', !fArea, () => { fArea = ''; }), ...AREAS.map((a) => chip(`${a.icon} ${a.name}`, fArea === a.id, () => { fArea = fArea === a.id ? '' : a.id; }, a.color))),
+      h('div', { class: 'gal-chips' }, chip('Toda rareza', !fRarity, () => { fRarity = ''; }),
+        ...['mito', 'legendario', 'epico', 'raro'].map((r) => chip(RARITIES.find((x) => x.id === r)?.name ?? r, fRarity === r, () => { fRarity = fRarity === r ? '' : r; }, RARITIES.find((x) => x.id === r)?.color)),
+        chip('Antagonistas', fRarity === 'antagonista', () => { fRarity = fRarity === 'antagonista' ? '' : 'antagonista'; }),
+        chip('Con fases', fRarity === 'fases', () => { fRarity = fRarity === 'fases' ? '' : 'fases'; })));
+  };
+  // Miniaturas: se sacan de a pocas para no trabar la lista
+  let thumbJob = 0;
   const renderList = () => {
-    const q = search.value.trim().toLowerCase();
-    list.replaceChildren(...all.filter((e) => e.cat === cat && (!q || `${e.name} ${e.id} ${e.sub}`.toLowerCase().includes(q))).map((e) =>
-      h('button', { class: `gal-item ${e === sel ? 'sel' : ''}`, onclick: () => { sel = e; compare = false; renderToggles(); show(); } }, h('b', null, e.name), h('small', null, e.sub), h('code', null, e.id))));
+    const v = visible();
+    const rows = v.map((e) => {
+      const img = h('img', { class: 'gal-thumb', alt: '' }) as HTMLImageElement;
+      const st = aprob[e.id]?.estado;
+      const nForms = e.forms?.length ?? 0;
+      return { e, img, el: h('button', { class: `gal-item ${e === sel ? 'sel' : ''} ${st ?? ''}`, onclick: () => pick(e) }, img,
+        h('div', { class: 'gal-item-txt' }, h('b', null, e.name), h('small', null, e.sub)),
+        nForms > 1 ? h('span', { class: 'gal-badge', title: 'Formas y fases' }, `${nForms}`) : null) };
+    });
+    list.replaceChildren(...(rows.length ? rows.map((r) => r.el) : [h('p', { class: 'muted small' }, 'Nada con ese filtro.')]));
+    const my = ++thumbJob;
+    let i = 0;
+    const next = () => {
+      if (my !== thumbJob) return;
+      for (let k = 0; k < 3 && i < rows.length; k++, i++) rows[i].img.src = snapshot(rows[i].e.id, rows[i].e.build, 96);
+      if (i < rows.length) requestAnimationFrame(next);
+    };
+    requestAnimationFrame(next);
+  };
+  const renderForms = () => {
+    const forms = sel.forms ?? [];
+    if (compare || forms.length < 2) { formsBar.replaceChildren(); formsBar.hidden = true; return; }
+    formsBar.hidden = false;
+    formsBar.replaceChildren(
+      h('span', { class: 'gal-forms-label' }, 'Formas'),
+      ...forms.map((f, i) => h('button', { class: `btn small ${!allForms && i === form ? 'sel' : ''}`, title: f.text ?? '', onclick: () => { form = i; allForms = false; show(); } }, `${i + 1}. ${f.name}`)),
+      h('button', { class: `btn small ${allForms ? 'sel' : ''}`, onclick: () => { allForms = !allForms; show(); } }, 'Todas juntas'));
   };
   const renderInfo = () => {
     if (compare) { info.replaceChildren(h('b', null, `${CATS.find((c) => c.id === cat)!.name}: ${shown.length} lado a lado`), h('p', { class: 'muted small' }, 'Sirve para comparar tamaños y siluetas.')); return; }
-    const u = sel.unit;
+    const u = sel.unit, f = sel.forms?.[form];
     const rows: (HTMLElement | null)[] = [h('div', { class: 'gal-name' }, sel.name), h('div', { class: 'muted small' }, sel.sub), h('code', { class: 'gal-id' }, sel.id)];
-    rows.push(aprobRow(sel, () => renderInfo()));
+    if (f && !allForms && form > 0) rows.push(h('p', null, h('b', null, f.name), f.text ? ` · ${f.text}` : ''));
+    rows.push(aprobRow(sel, () => { renderInfo(); renderList(); }));
     if (u?.celebre) {
       const c = u.celebre, a = areaById.get(c.area)!, ro = roleById.get(c.role)!;
       rows.push(h('p', null, h('b', null, c.antagonist ? 'Antagonista histórico' : RARITIES.find((r) => r.id === c.rarity)?.name ?? ''), ` · ${a.icon} ${a.name} · ${ro.icon} ${ro.name} · ${c.years}`));
     }
     if (u) {
       if (u.kind) rows.push(h('p', null, h('b', null, ENEMY_KINDS[u.kind].name), ` · ${ENEMY_KINDS[u.kind].tip}`));
-      if (u.guard) rows.push(h('p', null, h('b', null, 'Guardia: '), `${u.guard.points} golpes de ${u.guard.breakBy.map((f) => FORMS[f].name.toLowerCase()).join(' o ')}`));
-      rows.push(h('p', { class: 'gal-bio' }, u.bio));
-      rows.push(h('button', { class: 'btn small', onclick: (ev: Event) => { void navigator.clipboard?.writeText(JSON.stringify(u.model, null, 2)); (ev.target as HTMLElement).textContent = 'Copiado'; } }, 'Copiar diseño (ModelSpec)'));
+      if (u.guard) rows.push(h('p', null, h('b', null, 'Guardia: '), `${u.guard.points} golpes de ${u.guard.breakBy.map((fm) => FORMS[fm].name.toLowerCase()).join(' o ')}`));
+      rows.push(h('details', { class: 'gal-more' }, h('summary', null, 'Biografía y diseño'), h('p', { class: 'gal-bio' }, u.bio),
+        h('button', { class: 'btn small', onclick: (ev: Event) => { void navigator.clipboard?.writeText(JSON.stringify(f?.spec ?? u.model, null, 2)); (ev.target as HTMLElement).textContent = 'Copiado'; } }, 'Copiar diseño (ModelSpec)')));
     }
     info.replaceChildren(...rows.filter(Boolean) as HTMLElement[]);
   };
   const renderToggles = () => {
-    const t = (label: string, on: boolean, fn: () => void) => h('button', { class: `btn small ${on ? 'sel' : ''}`, onclick: () => { fn(); renderToggles(); } }, label);
+    const t = (label: string, on: boolean, fn: () => void, title = '') => h('button', { class: `btn small ${on ? 'sel' : ''}`, title, onclick: () => { fn(); renderToggles(); } }, label);
     toggles.replaceChildren(
-      t('Girar', spin, () => { spin = !spin; }),
-      t('Caminar', walk, () => { walk = !walk; }),
+      h('button', { class: 'btn small gal-menu', onclick: () => side.classList.toggle('open') }, '☰ Lista'),
+      h('button', { class: 'btn small', title: 'Anterior (←)', onclick: () => step(-1) }, '◀'),
+      h('button', { class: 'btn small', title: 'Siguiente (→)', onclick: () => step(1) }, '▶'),
+      t('Girar', spin, () => { spin = !spin; }, 'Espacio'),
+      t('Caminar', walk, () => { walk = !walk; }, 'C'),
       t('Contorno', outline, () => { outline = !outline; applyOutline(); }),
-      t('Comparar', compare, () => { compare = !compare; show(); }),
+      t('Comparar', compare, () => { compare = !compare; show(); }, 'Todos los de la lista, lado a lado'),
       t('Fondo oscuro', dark, () => { dark = !dark; setBg(); }),
       h('button', { class: 'btn small vit-open', onclick: () => openVitrina() }, 'Vitrina'),
       h('a', { class: 'btn small', href: './' }, 'Volver al juego'),
     );
   };
-  mount(h('div', { class: 'gallery' },
-    h('div', { class: 'gal-side' }, h('div', { class: 'gal-title' }, 'Galería de modelos'), tabs, search, list),
-    h('div', { class: 'gal-top' }, toggles),
-    info));
+  side.append(h('div', { class: 'gal-title' }, 'Galería de modelos'), tabs, search, filters, list,
+    h('div', { class: 'muted small gal-keys' }, '← → cambiar · 1-9 formas · F todas las formas · Espacio girar · / buscar'));
+  mount(h('div', { class: 'gallery' }, side, h('div', { class: 'gal-top' }, toggles), formsBar, info));
+  window.addEventListener('keydown', (e) => {
+    if (document.querySelector('.vitrina')) return;
+    if (e.target instanceof HTMLInputElement) { if (e.key === 'Escape') (e.target as HTMLInputElement).blur(); return; }
+    const forms = sel.forms ?? [];
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+    else if (/^[1-9]$/.test(e.key) && +e.key <= forms.length) { form = +e.key - 1; allForms = false; show(); }
+    else if (e.key.toLowerCase() === 'f' && forms.length > 1) { allForms = !allForms; show(); }
+    else if (e.key === ' ') { e.preventDefault(); spin = !spin; renderToggles(); }
+    else if (e.key.toLowerCase() === 'c') { walk = !walk; renderToggles(); }
+    else if (e.key === '/') { e.preventDefault(); search.focus(); }
+  });
   // ----- Vitrina: todos los modelos a la vez, en fotos, con aprobación -----
   const openVitrina = () => {
     let vcat: Cat | 'todos' = 'todos', vstate: 'todos' | 'pendiente' | 'aprobado' | 'cambiar' = 'todos';
@@ -272,7 +379,7 @@ export function openGallery(engine: Engine) {
       const cards = list.map((e) => {
         const img = h('img', { class: 'vit-img', alt: e.name }) as HTMLImageElement;
         const card = h('div', { class: `vit-card ${aprob[e.id]?.estado ?? 'pendiente'}` },
-          h('button', { class: 'vit-pic', title: 'Ver en 3D', onclick: () => { sel = e; cat = e.cat; compare = false; close(); renderTabs(); renderToggles(); show(); } }, img),
+          h('button', { class: 'vit-pic', title: 'Ver en 3D', onclick: () => { sel = e; cat = e.cat; form = 0; compare = false; fArea = fRarity = ''; search.value = ''; close(); renderTabs(); renderFilters(); renderToggles(); show(); } }, img),
           h('b', null, e.name), h('small', { class: 'muted' }, e.sub), h('code', null, e.id),
           aprobRow(e, () => { card.className = `vit-card ${aprob[e.id]?.estado ?? 'pendiente'}`; renderHead(); }));
         return { e, img, card };
@@ -294,8 +401,12 @@ export function openGallery(engine: Engine) {
   };
 
   renderTabs();
+  renderFilters();
   renderToggles();
   show();
+  requestAnimationFrame(() => list.querySelector('.gal-item.sel')?.scrollIntoView({ block: 'center' }));
+  const vq = qs.get('vitrina');
+  if (vq !== null) { openVitrina(); if (vq) (document.querySelectorAll('.vit-filters .btn') as NodeListOf<HTMLButtonElement>).forEach((b) => { const n = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().slice(0, 4); if (n(b.textContent ?? '') === n(vq)) b.click(); }); }
   void loadAprob().then(() => renderInfo());
 
   engine.add((dt, t) => {

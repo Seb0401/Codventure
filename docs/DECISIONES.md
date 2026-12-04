@@ -125,3 +125,7 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Tiendas y mejoras:** se paga con las monedas del juego (nunca dinero real). Mejoras permanentes por niveles (vida, ataque, defensa, concentración, crítico, botín, célebre, Sintonía).
 - **Vínculos:** con el célebre que te acompaña sube peleando juntos (más con jefes) y conversando (una charla cada 6 min de juego). Cinco niveles: stats, aura más fuerte, ataque combinado (Sintonía, tecla R) y más.
 - **Cursos del primer año en el campus:** Fundamentos de programación y Cálculo. POO (etapa 5) en **Java**. Los apodos reales de profes y compañeros los pasa Sebastián.
+
+## Aspecto de los célebres (2026-12-03)
+- Cada célebre se parece a sus retratos reales: peinado, barba y ropa de su época (levita, uniforme, toga, unku, hanfu, dhoti, jubón…). Lo reconocible va en silueta y color, no en detalle fino.
+- La galería abre en Célebres y muestra todas las formas de cada uno (normal, eco y fases), porque por ahora los jefes importantes son los célebres.

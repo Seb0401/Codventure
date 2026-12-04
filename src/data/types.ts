@@ -12,16 +12,27 @@ export type ElementId = string;
 export type HairStyle =
   | 'spiky' | 'tall' | 'flat' | 'long' | 'bald' | 'buzz' | 'bun' | 'mohawk' | 'twin'
   | 'afro' | 'ponytail' | 'bob' | 'messy' | 'bangs' | 'curly'
-  | 'upward' | 'undercut' | 'sidepart' | 'topknot' | 'hime' | 'ssj3';
+  | 'upward' | 'undercut' | 'sidepart' | 'topknot' | 'hime' | 'ssj3'
+  // Peinados reales (célebres): melena de Einstein, peluca de Newton, coleta empolvada de Mozart, calvicie con corona,
+  // entradas, engominado, raya al medio, tirabuzones victorianos, recogido, trenzas en corona, trenzas largas, melena
+  // inca con flequillo, ondulado, ondas de los 40, rizos cortos, mechones hacia adelante (Napoleón), melón (Cleopatra),
+  // melena larga ondulada y la del bardo (calvo arriba y largo a los costados)
+  | 'wild' | 'periwig' | 'queue' | 'horseshoe' | 'receding' | 'slick' | 'middlepart' | 'ringlets' | 'updo' | 'crownbraids'
+  | 'braids' | 'pageboy' | 'wavy' | 'waves' | 'cropcurl' | 'forward' | 'melon' | 'flowing' | 'bardo';
 
 export type Build = 'slim' | 'normal' | 'broad' | 'kid' | 'fat';
-export type TopStyle = 'shirt' | 'gi' | 'jacket' | 'robe' | 'armor' | 'suit' | 'bodysuit';
+export type TopStyle = 'shirt' | 'gi' | 'jacket' | 'robe' | 'armor' | 'suit' | 'bodysuit'
+  // Ropa de época: levita con faldones, uniforme militar, vestido largo, toga griega, unku inca, hanfu, dhoti,
+  // bata de laboratorio, jubón renacentista, cuello alto, chaleco y parka de piel
+  | 'coat' | 'uniform' | 'dress' | 'toga' | 'tunic' | 'hanfu' | 'dhoti' | 'labcoat' | 'doublet' | 'turtleneck' | 'vest' | 'parka';
 export type Accessory = 'scarf' | 'goggles' | 'halo' | 'facemask' | 'backpack' | 'shoulderpads' | 'horns' | 'glasses' | 'headband' | 'turban' | 'dome' | 'webs'
   | 'antennae' | 'antenna' | 'crest' | 'collar' | 'beard' | 'mustache' | 'eyepatch' | 'earrings' | 'wings' | 'scar' | 'third_eye'
   | 'volcano' | 'branches' | 'tentacles' | 'patches' | 'stitches' | 'extra_eyes' | 'panda' | 'nose_line' | 'wheel'
   | 'hood' | 'arms4' | 'crown' | 'visor' | 'cap' | 'hat'
   // Célebres: sombreros y peinados de época, bigotes reconocibles
-  | 'bicorne' | 'tophat' | 'flowers' | 'nemes' | 'mascaypacha' | 'brush_mustache' | 'walrus' | 'laurel' | 'aviator' | 'headscarf' | 'fur_hood';
+  | 'bicorne' | 'tophat' | 'flowers' | 'nemes' | 'mascaypacha' | 'brush_mustache' | 'walrus' | 'laurel' | 'aviator' | 'headscarf' | 'fur_hood'
+  // Barbas reales, sombreros y cuellos de época
+  | 'full_beard' | 'long_beard' | 'goatee' | 'sideburns' | 'stubble' | 'beret' | 'bowler' | 'diadem' | 'cravat' | 'bowtie' | 'medal' | 'unibrow';
 
 export type WeaponShape = 'sword' | 'katana' | 'knife' | 'staff' | 'spear' | 'hammer' | 'greatsword' | 'gun' | 'shield' | 'roundshield'
   | 'axe' | 'scythe' | 'whip' | 'chain' | 'bow' | 'fan' | 'claws' | 'trident' | 'mace' | 'flail'
@@ -77,6 +88,8 @@ export interface ModelSpec {
   brows?: string;
   marks?: string;
   gear?: GearLook;
+  /** Banda cruzada del hombro derecho a la cadera izquierda (militares, presidentes). */
+  sash?: string;
 }
 
 // ----- Combate -----

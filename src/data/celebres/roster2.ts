@@ -8,7 +8,7 @@ export const CELEBS2: CelebSpec[] = [
   // ===================== COMPUTACIÓN MODERNA =====================
   {
     id: 'hopper', name: 'Grace Hopper', title: 'La del primer bug', years: '1906-1992', area: 'tecnologia', role: 'apoyo', rarity: 'legendario',
-    model: { skin: SK.claro, body: '#1e2a4a', legs: '#16203a', accent: '#e8c040', hair: { style: 'bob', color: '#e8e4dc' }, top: 'suit', accessories: ['cap'], accessoryColor: '#1e2a4a', mouth: 'smirk', eyeShape: 'narrow', gear: { main: { shape: 'clipboard', color: '#2a6a8a' } } },
+    model: { skin: SK.claro, body: '#1e2a4a', legs: '#16203a', accent: '#e8c040', hair: { style: 'cropcurl', color: '#e8e4dc' }, top: 'uniform', mouth: 'smirk', eyeShape: 'narrow', gear: { main: { shape: 'clipboard', color: '#2a6a8a' } } },
     bio: 'Matemática y contraalmirante de la Marina de EE. UU. Creó el primer compilador y ayudó a diseñar COBOL, para que los programas se escribieran con palabras y no con números. Su equipo encontró una polilla atrapada en la computadora Mark II: «el primer bug».',
     quote: 'Es más fácil pedir perdón que pedir permiso.', corrupt: 'Siempre se hizo así. Siempre se hará así.', freed: 'Si algo no funciona, búscale el bicho. Literalmente.',
     aura: { energy: 2, def: 1 },
@@ -22,7 +22,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'bernerslee', name: 'Tim Berners-Lee', title: 'El inventor de la web', years: '1955', area: 'tecnologia', role: 'tirador', rarity: 'legendario',
-    model: { skin: SK.claro, body: '#3a5a8a', legs: '#2a2a34', accent: '#9fd8ff', hair: { style: 'sidepart', color: '#8a6a4a' }, top: 'jacket', mouth: 'smile', eyeShape: 'round', gear: { main: { shape: 'laptop', color: '#9fd8ff' } } },
+    model: { skin: SK.claro, body: '#3a5a8a', legs: '#2a2a34', accent: '#9fd8ff', hair: { style: 'receding', color: '#8a6a4a' }, top: 'jacket', mouth: 'smile', eyeShape: 'round', gear: { main: { shape: 'laptop', color: '#9fd8ff' } } },
     bio: 'Físico e informático inglés. En el CERN, en 1989, inventó la World Wide Web: páginas unidas por enlaces (HTML, HTTP y las direcciones URL). No la patentó: la regaló al mundo.',
     quote: 'Esto es para todos.', corrupt: 'Error 404: la verdad no se encuentra.', freed: 'La web es de todos. Cuídala.',
     aura: { atk: 1, energy: 2 },
@@ -36,7 +36,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'torvalds', name: 'Linus Torvalds', title: 'El del núcleo libre', years: '1969', area: 'tecnologia', role: 'defensor', rarity: 'epico',
-    model: { skin: SK.claro, body: '#3a3a4a', legs: '#2a2a34', accent: '#e8c040', hair: { style: 'messy', color: '#c8a060' }, top: 'shirt', accessories: ['glasses'], build: 'broad', mouth: 'grin', gear: { main: { shape: 'laptop', color: '#3ec88a' } } },
+    model: { skin: SK.claro, body: '#3a3a4a', legs: '#3a4a6a', accent: '#e8c040', hair: { style: 'receding', color: '#c8a060' }, top: 'shirt', accessories: ['glasses'], build: 'broad', mouth: 'grin', gear: { main: { shape: 'laptop', color: '#3ec88a' } } },
     bio: 'Programador finlandés. A los 21 años empezó Linux, un núcleo de sistema operativo libre que hoy mueve casi todos los servidores, los Android y las supercomputadoras. También creó Git.',
     quote: 'Hablar es barato. Muéstrame el código.', corrupt: 'Nadie toca mi código. Nadie.', freed: 'Compártelo. Que otros lo mejoren.',
     aura: { def: 2, hp: 4 },
@@ -48,7 +48,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'jobs', name: 'Steve Jobs', title: 'Una cosa más', years: '1955-2011', area: 'tecnologia', role: 'atacante', rarity: 'epico',
-    model: { skin: SK.claro, body: '#16161c', legs: '#3a4a6a', accent: '#e8e8e8', hair: { style: 'buzz', color: '#6a6a68' }, top: 'shirt', accessories: ['glasses', 'beard'], build: 'slim', mouth: 'smirk', gear: { main: { shape: 'tablet', color: '#e8e8f0' } } },
+    model: { skin: SK.claro, body: '#16161c', legs: '#3a4a6a', accent: '#16161c', hair: { style: 'receding', color: '#4a4a48' }, top: 'turtleneck', accessories: ['glasses', 'stubble'], boots: '#a8a8b0', build: 'slim', mouth: 'smirk', gear: { main: { shape: 'tablet', color: '#e8e8f0' } } },
     bio: 'Empresario estadounidense, cofundador de Apple. Impulsó computadoras fáciles de usar, el iPod, el iPhone y Pixar. Exigente al extremo con el diseño.',
     quote: 'Mantente hambriento, mantente alocado.', corrupt: 'Solo existe mi manera. Y cuesta caro.', freed: 'Piensa diferente. Y termina lo que empiezas.',
     aura: { atk: 2 },
@@ -60,7 +60,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'gates', name: 'Bill Gates', title: 'Una computadora en cada casa', years: '1955', area: 'tecnologia', role: 'apoyo', rarity: 'epico',
-    model: { skin: SK.claro, body: '#6a8aa8', legs: '#3a3a42', accent: '#e8e8e8', hair: { style: 'sidepart', color: '#8a6a4a' }, top: 'jacket', accessories: ['glasses'], mouth: 'smile', eyeShape: 'round', gear: { main: { shape: 'laptop', color: '#2a7ac8' } } },
+    model: { skin: SK.claro, body: '#6a8aa8', legs: '#3a3a42', accent: '#e8e8e8', hair: { style: 'middlepart', color: '#8a6a4a' }, top: 'jacket', accessories: ['glasses'], mouth: 'smile', eyeShape: 'round', gear: { main: { shape: 'laptop', color: '#2a7ac8' } } },
     bio: 'Empresario estadounidense, cofundador de Microsoft. Su meta era una computadora en cada escritorio y en cada casa, y Windows llegó a casi todas. Después se dedicó a la salud pública.',
     quote: 'El éxito es un mal maestro.', corrupt: 'Reiniciando… reiniciando… reiniciando…', freed: 'Actualiza y sigue. Siempre hay una versión mejor.',
     aura: { energy: 1, hp: 6 },
@@ -87,7 +87,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'ritchie', name: 'Dennis Ritchie', title: 'El creador de C', years: '1941-2011', area: 'tecnologia', role: 'tirador', rarity: 'epico',
-    model: { skin: SK.claro, body: '#5a5a4a', legs: '#3a3a30', accent: '#5ec8ff', hair: { style: 'messy', color: '#3a2a1e' }, top: 'shirt', accessories: ['glasses', 'beard'], mouth: 'neutral', gear: { main: { shape: 'book', color: '#e8e8e8' } } },
+    model: { skin: SK.claro, body: '#5a5a4a', legs: '#3a3a30', accent: '#5ec8ff', hair: { style: 'wavy', color: '#3a2a1e' }, top: 'shirt', accessories: ['glasses', 'full_beard'], mouth: 'neutral', gear: { main: { shape: 'book', color: '#e8e8e8' } } },
     bio: 'Informático estadounidense. Creó el lenguaje C y, con Ken Thompson, el sistema Unix. Casi todo lo que usas (sistemas, lenguajes como C++, Java o Python) desciende de su trabajo.',
     quote: 'Unix es simple. Solo hace falta un genio para entender su simpleza.', corrupt: 'Violación de segmento. (core dumped)', freed: 'printf("hola, mundo\\n"); Así empezó todo.',
     aura: { atk: 1, energy: 1 },
@@ -99,7 +99,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'stroustrup', name: 'Bjarne Stroustrup', title: 'El creador de C++', years: '1950', area: 'tecnologia', role: 'tirador', rarity: 'epico',
-    model: { skin: SK.claro, body: '#4a4a5a', legs: '#2a2a34', accent: '#5e8aff', hair: { style: 'bald', color: '#c8c4bc' }, top: 'suit', accessories: ['glasses'], mouth: 'smile', gear: { main: { shape: 'book', color: '#5e8aff' } } },
+    model: { skin: SK.claro, body: '#4a4a5a', legs: '#2a2a34', accent: '#5e8aff', hair: { style: 'horseshoe', color: '#c8c4bc' }, top: 'suit', accessories: ['glasses'], mouth: 'smile', gear: { main: { shape: 'book', color: '#5e8aff' } } },
     bio: 'Informático danés. Creó C++, el lenguaje que estudias en la ULS: C con clases, objetos y plantillas. Se usa en videojuegos, navegadores y sistemas donde importa la velocidad.',
     quote: 'C hace fácil dispararse en el pie; C++ lo hace más difícil, pero te vuelas la pierna.', corrupt: 'Error de plantilla: 400 líneas de mensaje.', freed: 'Una clase bien hecha esconde lo difícil. Úsala.',
     aura: { atk: 1, def: 1 },
@@ -112,7 +112,7 @@ export const CELEBS2: CelebSpec[] = [
   // ===================== CIENCIA Y ARTE CLÁSICOS =====================
   {
     id: 'feynman', name: 'Richard Feynman', title: 'El de los diagramas', years: '1918-1988', area: 'ciencia', role: 'tirador', rarity: 'epico',
-    model: { skin: SK.claro, body: '#e8e0d0', legs: '#4a4a52', accent: '#5e8aff', hair: { style: 'curly', color: '#5a3a20' }, top: 'shirt', mouth: 'grin', brow: 'raised', gear: { main: { shape: 'chalk', color: '#ffffff' } } },
+    model: { skin: SK.claro, body: '#e8e0d0', legs: '#4a4a52', accent: '#5e8aff', hair: { style: 'wavy', color: '#5a3a20' }, top: 'shirt', mouth: 'grin', brow: 'raised', gear: { main: { shape: 'chalk', color: '#ffffff' } } },
     bio: 'Físico estadounidense, Nobel por la electrodinámica cuántica. Inventó los diagramas que llevan su nombre para dibujar cómo interactúan las partículas. Gran profesor, tocaba bongós y abría cajas fuertes por diversión.',
     quote: 'Lo primero es no engañarte a ti mismo, y tú eres el más fácil de engañar.', corrupt: 'Nadie entiende la cuántica. Ni tú.', freed: 'Si no lo puedes explicar simple, no lo entiendes. ¡A explicarlo!',
     aura: { atk: 1, energy: 1 },
@@ -124,7 +124,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'sagan', name: 'Carl Sagan', title: 'El del Cosmos', years: '1934-1996', area: 'ciencia', role: 'apoyo', rarity: 'epico',
-    model: { skin: SK.claro, body: '#8a5a3a', legs: '#3a3a42', accent: '#16161c', hair: { style: 'sidepart', color: '#3a2a1e' }, top: 'jacket', mouth: 'smile', eyeShape: 'round', gear: { main: { shape: 'telescope', color: '#3a3a42' } } },
+    model: { skin: SK.claro, body: '#8a5a3a', legs: '#3a3a42', accent: '#16161c', hair: { style: 'wavy', color: '#3a2a1e' }, top: 'jacket', mouth: 'smile', eyeShape: 'round', gear: { main: { shape: 'telescope', color: '#3a3a42' } } },
     bio: 'Astrónomo y divulgador estadounidense. Con la serie Cosmos acercó el universo a millones de personas y pidió que la Voyager fotografiara la Tierra desde lejos: el «punto azul pálido».',
     quote: 'Somos polvo de estrellas.', corrupt: 'Afuera no hay nada. Que nadie mire arriba.', freed: 'Mira ese punto. Es aquí. Es nuestro hogar. Cuídalo.',
     aura: { hp: 6, energy: 1 },
@@ -136,7 +136,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'mendel', name: 'Gregor Mendel', title: 'El de los guisantes', years: '1822-1884', area: 'ciencia', role: 'apoyo', rarity: 'raro',
-    model: { skin: SK.claro, body: '#1e1e24', legs: '#16161c', accent: '#5aa040', hair: { style: 'bald', color: '#8a8a88' }, top: 'robe', accessories: ['glasses'], build: 'fat', mouth: 'smile', gear: { main: { shape: 'book', color: '#5aa040' } } },
+    model: { skin: SK.claro, body: '#1e1e24', legs: '#16161c', accent: '#5aa040', hair: { style: 'receding', color: '#8a8a88' }, top: 'robe', accessories: ['glasses'], build: 'fat', mouth: 'smile', gear: { main: { shape: 'book', color: '#5aa040' } } },
     bio: 'Monje y científico de Moravia. Cruzando miles de plantas de guisante en el jardín de su monasterio descubrió las leyes de la herencia: la base de la genética. Nadie le hizo caso en vida.',
     quote: 'Mi tiempo llegará.', corrupt: 'Nada se hereda. Todo se pierde.', freed: 'Paciencia y cuentas claras: así se descubre.',
     aura: { hp: 6 },
@@ -148,7 +148,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'pasteur', name: 'Louis Pasteur', title: 'El de las vacunas', years: '1822-1895', area: 'ciencia', role: 'apoyo', rarity: 'legendario',
-    model: { skin: SK.claro, body: '#2a2a32', legs: '#1e1e24', accent: '#e8e0d0', hair: { style: 'sidepart', color: '#5a4a3a' }, top: 'suit', accessories: ['beard'], mouth: 'serious', brow: 'thick', gear: { main: { shape: 'flask', color: '#c8e8ff' } } },
+    model: { skin: SK.claro, body: '#1e1e24', legs: '#2a2a32', accent: '#2a2a32', hair: { style: 'receding', color: '#5a4a3a' }, top: 'coat', accessories: ['full_beard', 'bowtie'], accessoryColor: '#16161c', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'flask', color: '#c8e8ff' } } },
     bio: 'Químico francés. Demostró que los microbios causan enfermedades y fermentaciones, inventó la pasteurización (calentar para que la leche no se malogre) y creó vacunas contra la rabia y el carbunco.',
     quote: 'La suerte favorece a la mente preparada.', corrupt: 'Que los microbios ganen.', freed: 'Lávate las manos. En serio: salva vidas.',
     aura: { hp: 8, def: 1 },
@@ -162,7 +162,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'beethoven', name: 'Ludwig van Beethoven', title: 'El que compuso sin oír', years: '1770-1827', area: 'arte', role: 'tirador', rarity: 'legendario',
-    model: { skin: SK.claro, body: '#2a2a3a', legs: '#1e1e28', accent: '#c23c3a', hair: { style: 'messy', color: '#5a5a58' }, top: 'suit', accessories: ['scarf'], accessoryColor: '#c23c3a', mouth: 'frown', brow: 'angry', gear: { main: { shape: 'baton', color: '#f4f0e8' } } },
+    model: { skin: SK.claro, body: '#2a2a3a', legs: '#1e1e28', accent: '#3a3040', hair: { style: 'wild', color: '#4a4a48' }, top: 'coat', accessories: ['scarf'], accessoryColor: '#c23c3a', mouth: 'frown', brow: 'angry', gear: { main: { shape: 'baton', color: '#f4f0e8' } } },
     bio: 'Compositor alemán. Fue quedándose sordo y aun así compuso sus obras más grandes, como la Quinta y la Novena sinfonía, con la «Oda a la alegría». Unió el estilo clásico con el romántico.',
     quote: 'Tomaré al destino por el cuello.', corrupt: '¡SILENCIO! ¡No oigo nada y nadie oirá nada!', freed: 'Aunque no oigas, la música está adentro. Sigue.',
     aura: { atk: 2, energy: 1 },
@@ -177,7 +177,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'vangogh', name: 'Vincent van Gogh', title: 'El de la noche estrellada', years: '1853-1890', area: 'arte', role: 'atacante', rarity: 'legendario',
-    model: { skin: SK.claro, body: '#2a4a8a', legs: '#3a3a42', accent: '#ffd23d', hair: { style: 'buzz', color: '#c8602a' }, top: 'jacket', accessories: ['beard', 'hat'], accessoryColor: '#e8c860', mouth: 'serious', eyeShape: 'tired', gear: { main: { shape: 'brush', color: '#ffd23d' } } },
+    model: { skin: SK.claro, body: '#2a4a8a', legs: '#3a3a42', accent: '#ffd23d', hair: { style: 'receding', color: '#c8602a' }, top: 'jacket', accessories: ['full_beard', 'hat'], accessoryColor: '#e8c860', mouth: 'serious', eyeShape: 'tired', gear: { main: { shape: 'brush', color: '#ffd23d' } } },
     bio: 'Pintor neerlandés. En solo diez años pintó cerca de 900 cuadros, como Los girasoles y La noche estrellada, con pinceladas gruesas y colores intensos. Vendió casi nada en vida y sufrió problemas de salud mental; hoy es uno de los pintores más queridos.',
     quote: 'Sueño mi pintura y después pinto mi sueño.', corrupt: 'Todo se arremolina… todo da vueltas…', freed: 'Pinta lo que ves como lo sientes. Y pide ayuda cuando la necesites.',
     aura: { atk: 2, spd: 1 },
@@ -192,7 +192,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'shakespeare', name: 'William Shakespeare', title: 'Ser o no ser', years: '1564-1616', area: 'arte', role: 'apoyo', rarity: 'legendario',
-    model: { skin: SK.claro, body: '#3a2a20', legs: '#2a1e18', accent: '#f4f0e8', hair: { style: 'long', color: '#5a3a20' }, top: 'suit', accessories: ['collar', 'mustache', 'earrings'], accessoryColor: '#f4f0e8', head: 'egg', mouth: 'smile', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
+    model: { skin: SK.claro, body: '#2a1e18', legs: '#2a1e18', accent: '#5a3a28', hair: { style: 'bardo', color: '#5a3a20' }, top: 'doublet', accessories: ['collar', 'goatee', 'earrings'], accessoryColor: '#f4f0e8', head: 'egg', mouth: 'smile', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
     bio: 'Dramaturgo y poeta inglés. Escribió Hamlet, Romeo y Julieta, Macbeth y El rey Lear, e inventó cientos de palabras del inglés. Sus obras se siguen representando en todo el mundo.',
     quote: 'El mundo entero es un escenario.', corrupt: 'No ser. Esa es la respuesta.', freed: 'Todos tenemos un papel. Elige bien el tuyo.',
     aura: { energy: 2, atk: 1 },
@@ -206,7 +206,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'cervantes', name: 'Miguel de Cervantes', title: 'El del Quijote', years: '1547-1616', area: 'arte', role: 'atacante', rarity: 'epico',
-    model: { skin: SK.claro, body: '#2a2a30', legs: '#1e1e24', accent: '#f4f0e8', hair: { style: 'sidepart', color: '#6a5a4a' }, top: 'suit', accessories: ['collar', 'mustache', 'beard'], accessoryColor: '#f4f0e8', mouth: 'smirk', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
+    model: { skin: SK.claro, body: '#1e1e24', legs: '#1e1e24', accent: '#3a3a42', hair: { style: 'receding', color: '#6a5a4a' }, top: 'doublet', accessories: ['collar', 'goatee'], accessoryColor: '#f4f0e8', mouth: 'smirk', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
     bio: 'Escritor español. Su novela Don Quijote de la Mancha, sobre un hidalgo que de tanto leer libros de caballería se cree caballero, es considerada la primera novela moderna. Perdió el uso de una mano en la batalla de Lepanto.',
     quote: 'El que lee mucho y anda mucho, ve mucho y sabe mucho.', corrupt: '¡Gigantes! ¡Todos son gigantes!', freed: 'A veces los gigantes son molinos. Mira dos veces.',
     aura: { atk: 2 },
@@ -218,7 +218,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'pitagoras', name: 'Pitágoras', title: 'El del teorema', years: 'c. 570-495 a. C.', area: 'matematicas', role: 'defensor', rarity: 'epico',
-    model: { skin: SK.medio, body: '#f0ece0', legs: '#d8d0c0', accent: '#ffd23d', hair: { style: 'bald', color: '#e8e4dc' }, top: 'robe', accessories: ['beard'], mouth: 'serious', brow: 'thick', gear: { main: { shape: 'scroll', color: '#e8dcb8' } } },
+    model: { skin: SK.medio, body: '#f0ece0', legs: SK.medio, accent: '#ffd23d', hair: { style: 'long', color: '#e8e4dc' }, top: 'toga', accessories: ['long_beard', 'headband'], accessoryColor: '#e8dcb8', boots: '#8a6a4a', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'scroll', color: '#e8dcb8' } } },
     bio: 'Filósofo y matemático griego. Su escuela creía que todo es número: estudió la música con cuerdas y proporciones, y se le atribuye el teorema del triángulo rectángulo (a² + b² = c²).',
     quote: 'Todo es número.', corrupt: 'Raíz de dos no existe. Que nadie lo diga.', freed: 'Los números no mienten. Úsalos para entender.',
     aura: { def: 2, energy: 1 },
@@ -230,7 +230,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'platon', name: 'Platón', title: 'El de la caverna', years: 'c. 427-347 a. C.', area: 'filosofia', role: 'apoyo', rarity: 'legendario',
-    model: { skin: SK.medio, body: '#e8e4d8', legs: '#c8c0b0', accent: '#5e8aff', hair: { style: 'curly', color: '#a8a098' }, top: 'robe', accessories: ['beard'], build: 'broad', mouth: 'neutral', gear: { main: { shape: 'scroll', color: '#e8dcb8' } } },
+    model: { skin: SK.medio, body: '#e8e4d8', legs: SK.medio, accent: '#5e8aff', hair: { style: 'wavy', color: '#a8a098' }, top: 'toga', accessories: ['long_beard'], boots: '#8a6a4a', build: 'broad', mouth: 'neutral', gear: { main: { shape: 'scroll', color: '#e8dcb8' } } },
     bio: 'Filósofo griego, alumno de Sócrates y maestro de Aristóteles. Fundó la Academia de Atenas. En el mito de la caverna, unos prisioneros solo ven sombras en la pared y creen que eso es todo lo que existe.',
     quote: 'La ignorancia es la raíz de todos los males.', corrupt: 'Quédate en la caverna. Las sombras son suficientes.', freed: 'Sal de la caverna. Mira las cosas como son.',
     aura: { energy: 2, hp: 4 },
@@ -246,7 +246,7 @@ export const CELEBS2: CelebSpec[] = [
   // ===================== PERÚ Y LATINOAMÉRICA =====================
   {
     id: 'grau', name: 'Miguel Grau', title: 'El Caballero de los Mares', years: '1834-1879', area: 'poder', role: 'defensor', rarity: 'legendario',
-    model: { skin: SK.trigo, body: '#1e2a4a', legs: '#16203a', accent: '#e8c040', hair: { style: 'sidepart', color: '#2a1a12' }, top: 'suit', accessories: ['cap', 'beard'], accessoryColor: '#1e2a4a', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'telescope', color: '#c8a050' } } },
+    model: { skin: SK.trigo, body: '#1e2a4a', legs: '#1e2a4a', accent: '#e8c040', hair: { style: 'receding', color: '#2a1a12' }, top: 'uniform', accessories: ['cap', 'full_beard'], accessoryColor: '#1e2a4a', boots: '#16161c', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'telescope', color: '#c8a050' } } },
     bio: 'Marino piurano, héroe del Perú. En la Guerra del Pacífico comandó el monitor Huáscar y resistió meses frente a una flota mayor. Rescataba a los náufragos enemigos y escribió con respeto a la viuda de un rival: por eso lo llaman el Caballero de los Mares. Murió en el combate de Angamos.',
     quote: 'El deber se cumple hasta el final.', corrupt: 'Sin piedad para nadie en el mar.', freed: 'Se puede pelear sin perder la nobleza. Recuérdalo.',
     aura: { def: 2, hp: 6 },
@@ -261,7 +261,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'tupacamaru', name: 'Túpac Amaru II', title: 'El de la gran rebelión', years: '1738-1781', area: 'poder', role: 'atacante', rarity: 'legendario',
-    model: { skin: SK.moreno, body: '#1e1e24', legs: '#2a2a30', accent: '#c23c3a', hair: { style: 'long', color: '#1a120c' }, top: 'jacket', accessories: ['hat'], accessoryColor: '#16161c', mouth: 'serious', brow: 'angry', gear: { main: { shape: 'sword', color: '#a8a8b0' } } },
+    model: { skin: SK.moreno, body: '#1e1e24', legs: '#2a2a30', accent: '#c23c3a', hair: { style: 'long', color: '#1a120c' }, top: 'tunic', accessories: ['hat'], accessoryColor: '#16161c', boots: '#16161c', mouth: 'serious', brow: 'angry', gear: { main: { shape: 'sword', color: '#a8a8b0' } } },
     bio: 'José Gabriel Condorcanqui, cacique de Tungasuca (Cusco). En 1780 encabezó la mayor rebelión contra los abusos coloniales: los repartos forzosos y la mita. Fue ejecutado en la plaza del Cusco, pero su lucha inspiró las independencias.',
     quote: 'Volveré y seré millones.', corrupt: 'Solo queda el fuego.', freed: 'La justicia se defiende juntos.',
     aura: { atk: 2, spd: 1 },
@@ -275,7 +275,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'bolivar', name: 'Simón Bolívar', title: 'El Libertador', years: '1783-1830', area: 'poder', role: 'atacante', rarity: 'legendario',
-    model: { skin: SK.trigo, body: '#1e2a6a', legs: '#e8e0d0', accent: '#e8c040', hair: { style: 'curly', color: '#2a1a12' }, top: 'suit', accessories: ['bicorne'], accessoryColor: '#16161c', boots: '#16161c', mouth: 'serious', eyeShape: 'sharp', gear: { main: { shape: 'sword', color: '#e8c040' } } },
+    model: { skin: SK.trigo, body: '#1e2a6a', legs: '#e8e0d0', accent: '#e8c040', hair: { style: 'cropcurl', color: '#2a1a12' }, top: 'uniform', sash: '#c23c3a', accessories: ['sideburns', 'medal'], boots: '#16161c', build: 'slim', mouth: 'serious', eyeShape: 'sharp', gear: { main: { shape: 'sword', color: '#e8c040' } } },
     bio: 'Militar y político venezolano. Dirigió la independencia de Venezuela, Colombia, Ecuador, Perú y Bolivia (que lleva su nombre). Soñó con unir a toda Hispanoamérica; terminó sus días viendo cómo se separaba.',
     quote: 'Un pueblo ignorante es un instrumento ciego de su propia destrucción.', corrupt: 'He arado en el mar…', freed: 'Unidos, los pueblos son libres. Estudia: eso también es libertad.',
     aura: { atk: 2, def: 1 },
@@ -289,7 +289,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'bartolina', name: 'Bartolina Sisa', title: 'La heroína aimara', years: '1750-1782', area: 'poder', role: 'defensor', rarity: 'epico',
-    model: { skin: SK.moreno, body: '#c23c3a', legs: '#2a5a8a', accent: '#e8c040', hair: { style: 'twin', color: '#1a120c' }, top: 'robe', accessories: ['hat', 'earrings'], accessoryColor: '#3a2a20', pattern: { kind: 'zigzag', colors: ['#c23c3a', '#e8c040'] }, mouth: 'serious', lashes: true, gear: { main: { shape: 'staff', color: '#8a6a4a' } } },
+    model: { skin: SK.moreno, body: '#c23c3a', legs: '#2a5a8a', accent: '#e8c040', hair: { style: 'braids', color: '#1a120c' }, top: 'dress', accessories: ['bowler', 'earrings'], accessoryColor: '#3a2a20', pattern: { kind: 'zigzag', colors: ['#c23c3a', '#e8c040'] }, mouth: 'serious', lashes: true, gear: { main: { shape: 'staff', color: '#8a6a4a' } } },
     bio: 'Lideresa aimara del Alto Perú (hoy Bolivia). Con su esposo Túpac Katari dirigió el cerco de La Paz en 1781 contra los abusos coloniales. Fue capturada y ejecutada; el 5 de septiembre se recuerda como el Día de la Mujer Indígena.',
     quote: 'Las mujeres también defendemos nuestra tierra.', corrupt: 'Nadie entra. Nadie sale.', freed: 'Defiende a tu gente. Nunca sola.',
     aura: { def: 2, hp: 4 },
@@ -301,7 +301,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'reiche', name: 'María Reiche', title: 'La dama de las líneas', years: '1903-1998', area: 'matematicas', role: 'defensor', rarity: 'epico',
-    model: { skin: SK.claro, body: '#e8e0d0', legs: '#a89878', accent: '#c8a060', hair: { style: 'bob', color: '#e8e4dc' }, top: 'shirt', accessories: ['hat'], accessoryColor: '#e8dcc0', mouth: 'smile', eyeShape: 'narrow', gear: { main: { shape: 'compass', color: '#a8a8b0' } } },
+    model: { skin: SK.claro, body: '#e8e0d0', legs: '#a89878', accent: '#c8a060', hair: { style: 'bun', color: '#e8e4dc' }, top: 'shirt', accessories: ['hat'], accessoryColor: '#e8dcc0', boots: '#7a5a3a', mouth: 'smile', eyeShape: 'narrow', gear: { main: { shape: 'compass', color: '#a8a8b0' } } },
     bio: 'Matemática alemana que vivió en el Perú. Dedicó más de cincuenta años a medir, limpiar y proteger las líneas y figuras de Nazca en el desierto. Gracias a ella son Patrimonio de la Humanidad.',
     quote: 'Las líneas son un libro abierto en el desierto.', corrupt: 'Que el viento borre todas las líneas.', freed: 'Mide con cuidado y cuida lo que mides.',
     aura: { def: 2, energy: 1 },
@@ -313,7 +313,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'vallejo', name: 'César Vallejo', title: 'El de los heraldos negros', years: '1892-1938', area: 'arte', role: 'apoyo', rarity: 'epico',
-    model: { skin: SK.trigo, body: '#2a2a30', legs: '#1e1e24', accent: '#e8e0d0', hair: { style: 'flat', color: '#16161c' }, top: 'suit', mouth: 'frown', brow: 'worried', eyeShape: 'tired', gear: { main: { shape: 'book', color: '#16161c' } } },
+    model: { skin: SK.trigo, body: '#2a2a30', legs: '#1e1e24', accent: '#e8e0d0', hair: { style: 'receding', color: '#16161c' }, top: 'suit', head: 'tall', mouth: 'frown', brow: 'worried', eyeShape: 'tired', gear: { main: { shape: 'book', color: '#16161c' } } },
     bio: 'Poeta peruano de Santiago de Chuco. Con Los heraldos negros y Trilce renovó la poesía en castellano. Escribió sobre el dolor, la pobreza y la solidaridad; murió en París.',
     quote: 'Hay golpes en la vida, tan fuertes… ¡Yo no sé!', corrupt: 'Solo quedan los golpes.', freed: 'Hay golpes fuertes. Y hay hermanos. Sigue.',
     aura: { hp: 6, energy: 1 },
@@ -325,7 +325,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'garcilaso', name: 'Inca Garcilaso de la Vega', title: 'El de los Comentarios reales', years: '1539-1616', area: 'arte', role: 'tirador', rarity: 'epico',
-    model: { skin: SK.trigo, body: '#2a2a30', legs: '#1e1e24', accent: '#e8c040', hair: { style: 'sidepart', color: '#2a1a12' }, top: 'suit', accessories: ['collar', 'beard'], accessoryColor: '#f4f0e8', mouth: 'neutral', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
+    model: { skin: SK.trigo, body: '#1e1e24', legs: '#1e1e24', accent: '#3a3a42', hair: { style: 'receding', color: '#2a1a12' }, top: 'doublet', accessories: ['collar', 'goatee'], accessoryColor: '#f4f0e8', mouth: 'neutral', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
     bio: 'Escritor cusqueño, hijo de una princesa inca y un capitán español: el primer gran mestizo de las letras. En España escribió los Comentarios reales, la historia de los incas contada desde adentro.',
     quote: 'Soy indio y escribo de mi tierra.', corrupt: 'Ningún mundo es mío. Ni el de aquí ni el de allá.', freed: 'Se puede ser de dos mundos. Cuéntalos los dos.',
     aura: { atk: 1, energy: 1 },
@@ -337,7 +337,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'vargasllosa', name: 'Mario Vargas Llosa', title: 'Premio Nobel arequipeño', years: '1936-2025', area: 'arte', role: 'tirador', rarity: 'epico',
-    model: { skin: SK.claro, body: '#3a3a4a', legs: '#2a2a34', accent: '#e8e0d0', hair: { style: 'sidepart', color: '#c8c4bc' }, top: 'suit', mouth: 'smile', brow: 'raised', gear: { main: { shape: 'book', color: '#c23c3a' } } },
+    model: { skin: SK.claro, body: '#3a3a4a', legs: '#2a2a34', accent: '#e8e0d0', hair: { style: 'slick', color: '#c8c4bc' }, top: 'suit', mouth: 'smile', brow: 'raised', gear: { main: { shape: 'book', color: '#c23c3a' } } },
     bio: 'Novelista arequipeño, Premio Nobel de Literatura 2010. Escribió La ciudad y los perros, Conversación en La Catedral y La fiesta del Chivo, novelas sobre el poder, la violencia y la libertad.',
     quote: 'La literatura es fuego.', corrupt: '¿En qué momento se jodió todo?', freed: 'Lee mucho. Las historias te hacen libre.',
     aura: { atk: 1, energy: 1 },
@@ -349,7 +349,7 @@ export const CELEBS2: CelebSpec[] = [
   },
   {
     id: 'tello', name: 'Julio C. Tello', title: 'El padre de la arqueología peruana', years: '1880-1947', area: 'ciencia', role: 'defensor', rarity: 'raro',
-    model: { skin: SK.moreno, body: '#8a7a5a', legs: '#5a4a3a', accent: '#e8dcc0', hair: { style: 'sidepart', color: '#16161c' }, top: 'jacket', accessories: ['hat', 'mustache'], accessoryColor: '#c8b088', mouth: 'neutral', gear: { main: { shape: 'book', color: '#8a5a32' } } },
+    model: { skin: SK.moreno, body: '#8a7a5a', legs: '#5a4a3a', accent: '#e8dcc0', hair: { style: 'slick', color: '#16161c' }, top: 'jacket', accessories: ['hat', 'mustache'], accessoryColor: '#c8b088', boots: '#5a3a20', mouth: 'neutral', gear: { main: { shape: 'book', color: '#8a5a32' } } },
     bio: 'Médico y arqueólogo de Huarochirí. Estudió Chavín de Huántar, Paracas y muchos sitios más, y demostró que la civilización andina nació aquí, en el Perú. Fundó museos para proteger ese pasado.',
     quote: 'El Perú tiene una historia propia, larga y profunda.', corrupt: 'Que todo quede enterrado.', freed: 'Lo que está bajo tierra también es tu historia.',
     aura: { def: 2 },
