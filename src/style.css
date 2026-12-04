@@ -698,3 +698,14 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .mg-bug span { font-size: 13px; opacity: .85; }
 @media (max-width: 600px) { .mg-pond { height: 220px; } .mg-fish { font-size: 12px; } }
 .mg .ch-prompt .ch-concept { margin-left: 8px; vertical-align: middle; }
+
+/* ----- Reloj del juego ----- */
+.hud-clock { align-self: flex-end; display: flex; align-items: center; gap: 4px; position: relative; padding: 4px 10px 7px; border-radius: 10px; background: rgba(12, 10, 18, .6); font-size: 13px; white-space: nowrap; }
+.hud-clock-ico { font-size: 15px; }
+.hud-clock-bar { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.hud-clock-bar i { display: block; height: 100%; background: #ffd27a; }
+.hud-clock[data-franja='noche'] { background: rgba(20, 28, 70, .75); }
+.hud-clock[data-franja='noche'] .hud-clock-bar i { background: #8aa0ff; }
+.zone-fade.rest { display: flex; align-items: center; justify-content: center; color: #e8e0d0; font-size: 20px; letter-spacing: .1em; animation: rest-in .8s ease-out; transition: opacity .7s ease-out; }
+@keyframes rest-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 600px) { .hud-clock .muted { display: none; } }

@@ -93,6 +93,7 @@ function checkCond(c: Condition | undefined, where: string) {
   if ('all' in c) c.all.forEach((x) => checkCond(x, where));
   if ('any' in c) c.any.forEach((x) => checkCond(x, where));
   if ('not' in c) checkCond(c.not, where);
+  if ('franja' in c) for (const f of [c.franja].flat()) if (!['manana', 'mediodia', 'tarde', 'noche'].includes(f)) err(`${where}: franja desconocida «${f}»`);
 }
 function checkActions(list: Action[] | undefined, where: string, fieldId: string) {
   for (const a of list ?? []) {
@@ -142,6 +143,19 @@ function checkMap(fieldId: string, m: MapDef) {
   if (m.rows.some((r) => r.length !== w)) err(`${where}: las filas no tienen todas el mismo largo`);
   const at = (x: number, z: number) => m.rows[z]?.[x] ?? 'x';
   for (const [z, row] of m.rows.entries()) for (const [x, c] of [...row].entries()) if (!tileInfo(c).known) err(`${where}: símbolo desconocido «${c}» en ${x},${z}`);
+  // Eventos al entrar (examen sorpresa…)
+  const evIds = new Set<string>();
+  for (const ev of m.onEnter ?? []) {
+    const w2 = `${where} evento ${ev.id}`;
+    if (evIds.has(ev.id)) err(`${w2}: id repetido`);
+    evIds.add(ev.id);
+    if (ev.chance !== undefined && (ev.chance <= 0 || ev.chance > 1)) err(`${w2}: chance va de 0 a 1`);
+    if (!ev.lines?.length && !ev.actions?.length) err(`${w2}: no dice ni hace nada`);
+    for (const l of ev.lines ?? []) if (l.who !== 'narrador' && l.who !== 'yo' && !unitById.has(l.who)) err(`${w2}: habla «${l.who}», que no existe`);
+    checkCond(ev.if, w2);
+    checkActions(ev.actions, w2, fieldId);
+  }
+  if (m.onEnter?.some((ev) => ev.daily || JSON.stringify(ev.if ?? {}).includes('franja')) && !FIELDS.find((f) => f.id === fieldId)?.clock) warn(`${where}: eventos con hora en un campo sin reloj`);
   // Los muebles sólidos tapan sus casillas
   const solid = new Set<string>();
   for (const st of m.structures ?? []) {

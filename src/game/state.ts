@@ -56,6 +56,8 @@ export interface SaveData {
   companion?: string;
   /** Reliquias puestas (hasta RELIC_SLOTS). */
   relics?: string[];
+  /** Reloj del juego: día, segundos dentro del día y eventos de una vez por día ya ocurridos. */
+  clock?: { day: number; t: number; done: string[] };
   /** Mejoras compradas: nivel de cada una. */
   upgrades?: Record<string, number>;
   /** Vínculo con cada célebre (puntos). */
@@ -126,10 +128,12 @@ export function newSave(name: string, look: Partial<ModelSpec> = {}, career = 's
 
 class Game {
   s: SaveData = newSave('Estudiante');
+  /** Partida de prueba (?prueba): no se guarda, para no pisar la de verdad. */
+  noSave = false;
 
   // ----- Guardado -----
   hasSave() { try { return !!localStorage.getItem(KEY); } catch { return false; } }
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* sin almacenamiento: la partida dura la sesión */ } }
+  save() { if (this.noSave) return; try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* sin almacenamiento: la partida dura la sesión */ } }
   load(): boolean {
     try {
       const raw = localStorage.getItem(KEY);

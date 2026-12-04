@@ -132,6 +132,13 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Temas de Fundamentos ya vistos en clase:** básico (variables, tipos, cin/cout, operadores, if/else, switch), bucles y funciones (for, while, do-while, por valor y referencia, recursión), arreglos y cadenas (matrices, string, búsqueda, burbuja y selección), punteros y structs (new/delete, struct, archivos).
 - **Mundo vivo:** reloj del juego (un día ≈ 20 minutos reales).
 
+## Mundo vivo (2026-12-03)
+- **Cuatro franjas** de unos 5 minutos: mañana, mediodía, tarde y noche. La luz cambia con la hora (adentro se nota menos).
+- **El reloj corre al explorar:** se detiene en diálogos, retos, menús y peleas. Descansar (gradería, el vigilante) salta a la franja siguiente.
+- **Clases libres:** las clases no tienen hora; el horario solo mueve a la gente (al mediodía almuerzan en la cafetería; de noche el campus se vacía). Nadie que la historia necesite desaparece antes de cumplir su parte.
+- **Primeros eventos:** **noche rara** (bugs en el patio, la Sombra de estática que sale de la computadora vieja, la pantalla que se prende sola, Don Linterna el vigilante) y **examen sorpresa** al entrar al aula en horario de clase (como mucho uno por día).
+- Solo los campos con `clock` tienen reloj (la ULS). El Archivo y el prólogo no tienen hora.
+
 ## Aspecto de los célebres (2026-12-03)
 - Cada célebre se parece a sus retratos reales: peinado, barba y ropa de su época (levita, uniforme, toga, unku, hanfu, dhoti, jubón…). Lo reconocible va en silueta y color, no en detalle fino.
 - La galería abre en Célebres y muestra todas las formas de cada uno (normal, eco y fases), porque por ahora los jefes importantes son los célebres.

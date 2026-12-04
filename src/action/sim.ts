@@ -396,6 +396,13 @@ export class Sim {
   }
 
   enemies() { return this.bodies.filter((b) => b.team === 'enemy' && !b.dead); }
+  /** Un enemigo se esfuma sin dar premio (los de la noche, al amanecer). */
+  vanish(id: number) {
+    const b = this.bodies.find((x) => x.id === id);
+    if (!b || b.dead) return;
+    b.dead = true; b.hp = 0;
+    this.events.push({ type: 'status', id: b.id, text: 'Se esfuma', color: '#9ab0ff' });
+  }
   /** ¿Hay enemigos peleando (persiguiendo al jugador)? */
   inCombat() { return this.enemies().some((e) => e.aggro); }
 

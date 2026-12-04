@@ -35,6 +35,7 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 ## Conocimiento
 
 - **Conceptos** por tema, con explicación y ejemplo; **retos** de opción múltiple, verdadero/falso, ordenar pasos y «¿Qué imprime?» (C++). El motor de retos elige según el nivel (fáciles al inicio) y repasa lo que fallaste o no viste.
+- **Mundo vivo** (`src/game/clock.ts`): campos con `clock: true`. Condición `{ franja: 'noche' }` (o lista) para PNJ, enemigos y charlas; acción `{ descansar: true }`; eventos al entrar a una zona con `onEnter` (`if`, `chance`, `daily`, `lines`, `actions`). Al cambiar la franja se repinta la luz, aparecen o se van PNJ y enemigos (los de otra hora se esfuman si no están peleando). Para probar: `?prueba=campus&hora=noche&flags=clase_1,pc_vieja&en=20,36` (partida temporal que no se guarda; `&t=` fija los segundos del día).
 - **Minijuegos** (`src/ui/minijuegos.ts`): duelo, reparar y pesca. Retos propios: `reparar` (`code`, `bug` = línea mala, `options` = arreglos) y `pesca` (`code` = líneas sueltas, `bugs`, `why`). Se lanzan con la acción `{ minijuego: { tipo, rival, skill, concepts }, onWin, onLose }`, con `minijuego: 'reparar'` en una fase de jefe o con el paso de especial `{ kind: 'minijuego', tipo }`. Para probarlos sueltos: `?minijuego=duelo&rival=excel` (`&corto` versión de pelea).
 - **Enciclopedia:** conceptos (con tus aciertos), célebres, reliquias y lugares, y bestiario (cada monstruo explica su concepto).
 

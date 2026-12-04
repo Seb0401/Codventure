@@ -526,7 +526,12 @@ export type Condition =
   | { flagsCount: string[]; min: number }
   | { all: Condition[] }
   | { any: Condition[] }
-  | { not: Condition };
+  | { not: Condition }
+  /** Hora del día (campos con reloj): se cumple en esas franjas. */
+  | { franja: Franja | Franja[] };
+
+/** Franjas del día del reloj del juego (mundo vivo). */
+export type Franja = 'manana' | 'mediodia' | 'tarde' | 'noche';
 
 export type Action =
   | { give: string; qty?: number }
@@ -552,7 +557,9 @@ export type Action =
   /** Abre una tienda (ShopDef). */
   | { tienda: string }
   /** Un minijuego (duelo de preguntas, reparar u ordenar, pesca de bugs). */
-  | { minijuego: MinigameDef; onWin?: Action[]; onLose?: Action[] };
+  | { minijuego: MinigameDef; onWin?: Action[]; onLose?: Action[] }
+  /** Descansar: el reloj salta a la franja siguiente (y se recupera la vida). */
+  | { descansar: true };
 
 /**
  * Minijuegos (sirven en cualquier campo, salen del banco de retos):
@@ -644,10 +651,15 @@ export interface MapDef {
   theme: MapTheme;
   places: PlaceDef[];
   entities: EntityDef[];
-  /** Mundo con vida: gente que pasea por el mapa y suelta frases. */
+  /** Mundo con vida: gente que pasea por el mapa y suelta frases (de noche, en campos con reloj, no hay nadie). */
   wanderers?: { unit: string; lines: string[] }[];
   /** Música de la zona. */
   music?: 'archivo' | 'combate';
+  /**
+   * Eventos al entrar a la zona (examen sorpresa…): si se cumple `if` y sale la `chance`, se dicen las líneas y
+   * corren las acciones. `daily`: como mucho una vez por día del reloj.
+   */
+  onEnter?: { id: string; if?: Condition; chance?: number; daily?: boolean; lines?: DialogueLine[]; actions?: Action[] }[];
   /** Construcciones hechas a mano (world/structures.ts): fachadas, capillas, graderías, escritorios… Van sobre casillas 'Z'. */
   structures?: StructureDef[];
   /** Techos de las construcciones (rectángulo de casillas). Desde arriba, se vuelven transparentes si entras. */
@@ -695,6 +707,8 @@ export interface FieldDef {
   energyName: string;
   /** Nombre de la moneda (Créditos, Monedas de oro…). */
   coinName: string;
+  /** El campo tiene reloj (mundo vivo): franjas del día, luz que cambia, gente que se mueve. */
+  clock?: boolean;
   units: UnitDef[];
   abilities: AbilityDef[];
   items: ItemDef[];

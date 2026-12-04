@@ -73,6 +73,22 @@ const units: UnitDef[] = [
   },
   // Mancuerna en modo «serie»: el calentamiento del patio (enseña a esquivar)
   {
+    id: 'vigilante', name: 'Don Linterna', title: 'Vigilante de noche', field: 'programacion',
+    model: { skin: '#a8754e', body: '#2a3450', legs: '#1e2436', accent: '#ffd23d', hair: { style: 'buzz', color: '#5a5a5a' }, top: 'jacket', build: 'broad', accessories: ['cap', 'mustache'], accessoryColor: '#2a3450', mouth: 'smile', gear: { main: { shape: 'bulb', color: '#ffe680' } } },
+    stats: { hp: 40, atk: 4, def: 3, mov: 3, spd: 5, energy: 4 }, element: 'fisico', abilities: ['una_mas'], kind: 'veloz',
+    bio: 'Cuida el campus de noche desde hace veinte años. Dice que ya nada lo asusta. Dice.',
+  },
+  {
+    id: 'sombra_estatica', name: 'Sombra de estática', title: 'Se escapó de la computadora vieja', field: 'programacion',
+    model: { shape: 'monster', monster: 'fantasma_null', skin: '#2a1a40', body: '#3a2058', eyes: '#c23cff', aura: '#c23cff', scale: 1.15 },
+    stats: { hp: 30, atk: 8, def: 2, mov: 4, spd: 7, energy: 6 },
+    growth: { hp: 4, atk: 1.2, def: 0.4 },
+    element: 'caos', resist: { logica: 1.4, caos: 0.5 }, abilities: ['puntero_nulo'], kind: 'tirador',
+    xp: 26, coins: 10, drops: [{ item: 'cafe', chance: 0.4 }],
+    bio: 'De noche, la computadora vieja del tercer piso parpadea y algo sale por la pantalla. Parece un eco, pero sin nadie adentro.',
+    lesson: 'Un error que no se arregla no desaparece: espera. Los bugs que se dejan «para mañana» salen de noche.',
+  },
+  {
     id: 'mancuerna_serie', name: 'Mancuerna (en serie)', title: 'Calentamiento', field: 'programacion',
     model: { skin: '#b07850', body: '#e8323c', legs: '#2a2a38', accent: '#ffffff', hair: { style: 'buzz', color: '#1a1a1a' }, top: 'shirt', build: 'broad', accessories: ['headband'], accessoryColor: '#ffffff', mouth: 'grin', brow: 'angry', gear: { main: { shape: 'dumbbell', color: '#3a3a42' } } },
     stats: { hp: 40, atk: 4, def: 2, mov: 4, spd: 6, energy: 4 }, element: 'fisico', abilities: ['una_mas'], kind: 'veloz',
@@ -208,7 +224,7 @@ const campus: MapDef = {
   ],
   entities: [
     {
-      kind: 'npc', id: 'npc_excel', x: 46, z: 47, unit: 'excel', facing: 0,
+      kind: 'npc', id: 'npc_excel', x: 46, z: 47, unit: 'excel', facing: 0, if: { any: [{ notFlag: 'excel_hablo' }, { franja: 'manana' }] },
       talks: [
         { if: { notFlag: 'excel_hablo' }, lines: [
           { who: 'excel', text: '¿Primer ciclo de Software? Yo también. Ya tengo el horario en una tabla, con colores.' },
@@ -220,7 +236,7 @@ const campus: MapDef = {
       ],
     },
     {
-      kind: 'npc', id: 'npc_prompt', x: 27, z: 24, unit: 'prompt', facing: 0,
+      kind: 'npc', id: 'npc_prompt', x: 27, z: 24, unit: 'prompt', facing: 0, if: { any: [{ notFlag: 'prompt_hablo' }, { franja: ['manana', 'tarde'] }] },
       talks: [
         { if: { notFlag: 'prompt_hablo' }, lines: [
           { who: 'prompt', text: '¡Hola! ¿También eres nuevo? Yo soy Prompt. Bueno, así me dicen. Y este es Claude.' },
@@ -233,7 +249,7 @@ const campus: MapDef = {
       ],
     },
     {
-      kind: 'npc', id: 'npc_claude', x: 28, z: 24, unit: 'claude_mascota', facing: 0,
+      kind: 'npc', id: 'npc_claude', x: 28, z: 24, unit: 'claude_mascota', facing: 0, if: { any: [{ notFlag: 'prompt_hablo' }, { franja: ['manana', 'tarde'] }] },
       talks: [
         { lines: [
           { who: 'claude_mascota', text: '¿Quieres saber qué es la recursión? Para entender la recursión, primero hay que entender la recursión.' },
@@ -242,7 +258,7 @@ const campus: MapDef = {
       ],
     },
     {
-      kind: 'npc', id: 'npc_mancuerna', x: 9, z: 30, unit: 'mancuerna', facing: Math.PI / 2, if: { notFlag: 'sparring' },
+      kind: 'npc', id: 'npc_mancuerna', x: 9, z: 30, unit: 'mancuerna', facing: Math.PI / 2, if: { all: [{ notFlag: 'sparring' }, { franja: ['manana', 'mediodia', 'tarde'] }] },
       talks: [
         { lines: [
           { who: 'mancuerna', text: '¡Ocho! ¡Nueve! ¡Diez! …Descanso. ¿Nuevo? Yo soy Mancuerna. Programar es como entrenar: repeticiones.' },
@@ -257,7 +273,7 @@ const campus: MapDef = {
       onWin: [{ flag: 'sparring_ok' }, { toast: '¡Buen calentamiento!' }],
     },
     {
-      kind: 'npc', id: 'npc_mancuerna_2', x: 8, z: 30, unit: 'mancuerna', facing: Math.PI / 2, if: { flag: 'sparring_ok' },
+      kind: 'npc', id: 'npc_mancuerna_2', x: 8, z: 30, unit: 'mancuerna', facing: Math.PI / 2, if: { all: [{ flag: 'sparring_ok' }, { franja: ['manana', 'mediodia', 'tarde'] }] },
       talks: [
         { if: { notFlag: 'mancuerna_final' }, lines: [
           { who: 'mancuerna', text: '¡Uf! Buena serie. Tienes reflejos. La próxima vez, cuento hasta veinte.' },
@@ -271,6 +287,35 @@ const campus: MapDef = {
       talks: [{ lines: [{ who: 'narrador', text: '«Universidad La Salle», en letras de bronce sobre el sillar. Debajo, un horario pegado con cinta: Introducción a la Programación, 8:00, pabellón de aulas, segundo piso.' }] }] },
     { kind: 'sign', id: 'puerta_capilla', x: 25, z: 9, model: 'oculto',
       talks: [{ lines: [{ who: 'narrador', text: 'La puerta de madera de la capilla está entreabierta. Adentro huele a cera y a madera. Por un momento, el campus entero está en silencio.' }], actions: [{ heal: true }] }] },
+    // ----- Mundo vivo: al mediodía todos almuerzan en la cafetería -----
+    { kind: 'npc', id: 'npc_excel_cafe', x: 13, z: 44, unit: 'excel', facing: -Math.PI / 2, if: { all: [{ flag: 'excel_hablo' }, { franja: 'mediodia' }] },
+      talks: [{ lines: [
+        { who: 'excel', text: 'Almuerzo en doce minutos exactos. Lo tengo en la tabla: columna «comer», fila «rápido».' },
+        { who: 'excel', text: 'Ya repasé lo de la tarde. ¿Tú? …Pregunta retórica.' },
+      ] }] },
+    { kind: 'npc', id: 'npc_prompt_cafe', x: 12, z: 46, unit: 'prompt', facing: Math.PI, if: { all: [{ flag: 'prompt_hablo' }, { franja: 'mediodia' }] },
+      talks: [{ lines: [
+        { who: 'prompt', text: 'Le pregunté a Claude qué almorzar. Me dijo que eso lo decido yo. ¿Para qué sirve, entonces?' },
+        { who: 'prompt', text: '…Bueno, pan con chicharrón. Esa sí la sabía.' },
+      ] }] },
+    // ----- La noche: el campus se vacía y algo sale de la computadora vieja -----
+    { kind: 'npc', id: 'npc_vigilante', x: 47, z: 50, unit: 'vigilante', facing: Math.PI, if: { franja: 'noche' },
+      talks: [
+        { if: { notFlag: 'vigilante_hablo' }, once: 'vigilante_hablo', lines: [
+          { who: 'vigilante', text: '¿Todavía aquí? Las clases terminaron hace rato, joven. Yo soy el vigilante. Me dicen Don Linterna.' },
+          { who: 'vigilante', text: 'Veinte años cuidando el campus. Nada me asusta. Pero de noche, por el patio y la capilla, andan unas cosas…' },
+          { who: 'vigilante', text: 'Bichos. Como errores de computadora, pero con patas. Y una sombra morada que baja del tercer piso.' },
+          { who: 'vigilante', text: 'Si te cansas, siéntate en la gradería. O vente aquí a la caseta, que hay café.' },
+        ] },
+        { lines: [{ who: 'vigilante', text: '¿Un cafecito? Descansa un rato, que ya va a amanecer.' }],
+          choices: [{ text: 'Descansar hasta la mañana', actions: [{ heal: true }, { descansar: true }] }, { text: 'Seguir explorando' }] },
+      ] },
+    { kind: 'sign', id: 'banca_graderia', x: 52, z: 34, model: 'oculto',
+      talks: [{ lines: [{ who: 'narrador', text: 'La madera de la gradería todavía guarda el calor del sol. Desde aquí se ve todo el patio.' }],
+        choices: [{ text: 'Descansar un rato', actions: [{ heal: true }, { descansar: true }] }, { text: 'Seguir' }] }] },
+    { kind: 'enemy', id: 'noche_bugs_patio', x: 18, z: 33, group: ['bug_sintaxis', 'bug_sintaxis', 'bug_sintaxis'], level: 2, spread: 2, if: { all: [{ flag: 'clase_1' }, { franja: 'noche' }] } },
+    { kind: 'enemy', id: 'noche_nulls_plaza', x: 27, z: 27, group: ['null_drone', 'bug_sintaxis'], level: 2, spread: 2, if: { all: [{ flag: 'clase_1' }, { franja: 'noche' }] } },
+    { kind: 'enemy', id: 'noche_sombra', x: 25, z: 13, group: ['sombra_estatica'], level: 3, if: { all: [{ flag: 'pc_vieja' }, { franja: 'noche' }] } },
     { kind: 'npc', id: 'npc_senora_cafe', x: 8, z: 43, unit: 'senora_cafe', facing: 0,
       talks: [
         { if: { notFlag: 'cafe_conocida' }, once: 'cafe_conocida', lines: [
@@ -367,9 +412,20 @@ const aulasP2: MapDef = {
     { id: 'balcon_aulas', name: 'Balcón', text: 'Abajo, la plaza y la capilla.', x: 42, z: 12, r: 2 },
   ],
   wanderers: [{ unit: 'estudiante_b', lines: ['¿Esta es el aula 201? ¿O la 102 al revés?', 'Desde el balcón se ve la capilla.'] }],
+  onEnter: [{
+    // Examen sorpresa: a veces, al entrar en horario de clase (una vez por día como mucho)
+    id: 'examen_sorpresa', chance: 0.35, daily: true, if: { all: [{ flag: 'clase_1' }, { franja: ['manana', 'tarde'] }] },
+    lines: [
+      { who: 'profe_pyc', text: 'Justo a tiempo. Guarden todo: examen sorpresa. Tres preguntas, sin Claude y sin mirar al costado.' },
+      { who: 'excel', text: '(Lo sabía. Lo tenía en la tabla.)' },
+    ],
+    actions: [{ reto: { count: 3, pass: 2, title: 'Examen sorpresa' },
+      onPass: [{ coins: 20 }, { fichas: 1 }, { toast: 'Examen sorpresa aprobado: +20 créditos y 1 ficha' }],
+      onFail: [{ toast: '«Repase y la próxima sale mejor. Las sorpresas vuelven.»' }] }],
+  }],
   entities: [
     {
-      kind: 'npc', id: 'npc_profe_pyc', x: 47, z: 6, unit: 'profe_pyc', facing: 0,
+      kind: 'npc', id: 'npc_profe_pyc', x: 47, z: 6, unit: 'profe_pyc', facing: 0, if: { any: [{ notFlag: 'clase_1' }, { franja: ['manana', 'mediodia', 'tarde'] }] },
       talks: [
         { if: { notFlag: 'clase_1' }, lines: [
           { who: 'profe_pyc', text: 'Bienvenidos a Introducción a la Programación. Primera regla: la computadora hace exactamente lo que le dicen. Ni más, ni menos.' },
@@ -388,7 +444,7 @@ const aulasP2: MapDef = {
       ],
     },
     {
-      kind: 'npc', id: 'npc_excel_aula', x: 53, z: 8, unit: 'excel', facing: Math.PI, if: { flag: 'excel_hablo' },
+      kind: 'npc', id: 'npc_excel_aula', x: 53, z: 8, unit: 'excel', facing: Math.PI, if: { all: [{ flag: 'excel_hablo' }, { franja: ['manana', 'tarde'] }] },
       talks: [
         { if: { notFlag: 'clase_1' }, lines: [{ who: 'excel', text: 'Llegué primero. Obviamente. Siéntate, que el profe ya va a empezar.' }] },
         { if: { notFlag: 'excel_duelo' }, lines: [
@@ -483,9 +539,30 @@ const aulasP3: MapDef = {
   places: [
     { id: 'lab', name: 'Laboratorio de cómputo', text: 'Ventiladores zumbando.', x: 49, z: 10, r: 5 },
   ],
+  onEnter: [
+    {
+      // Examen sorpresa de la Profe Binaria: reparar código en la pizarra
+      id: 'examen_binaria', chance: 0.35, daily: true, if: { all: [{ flag: 'clase_2' }, { franja: ['manana', 'tarde'] }] },
+      lines: [{ who: 'profe_binaria', text: 'Llegas justo. Hay código con errores en todas las pantallas. Quien lo arregle, se va temprano.' }],
+      actions: [{ minijuego: { tipo: 'reparar', rival: 'profe_binaria', title: 'Examen sorpresa: el laboratorio' },
+        onWin: [{ coins: 20 }, { fichas: 1 }, { toast: 'Examen sorpresa aprobado: +20 créditos y 1 ficha' }],
+        onLose: [{ toast: '«Uno y cero. Hoy fue cero. Mañana, uno.»' }] }],
+    },
+    {
+      // De noche, la computadora vieja se prende sola (una vez por noche)
+      id: 'pc_noche', daily: true, if: { all: [{ flag: 'pc_vieja' }, { franja: 'noche' }] },
+      lines: [
+        { who: 'narrador', text: 'El laboratorio está a oscuras. Solo brilla la computadora vieja del fondo: en la pantalla corren líneas de código que nadie escribe.' },
+        { who: 'narrador', text: 'Algunas tienen errores. Cada error que pasa parpadea y se escapa por la ventana, hacia la capilla.' },
+      ],
+      actions: [{ minijuego: { tipo: 'pesca', title: 'La pantalla de la computadora vieja' },
+        onWin: [{ fichas: 1 }, { toast: 'La pantalla se calma. Algo brilla en la bandeja: 1 ficha' }],
+        onLose: [{ toast: 'Se escaparon varios. Esta noche habrá más sombras en el campus.' }] }],
+    },
+  ],
   entities: [
     {
-      kind: 'npc', id: 'npc_profe_binaria', x: 47, z: 6, unit: 'profe_binaria', facing: 0,
+      kind: 'npc', id: 'npc_profe_binaria', x: 47, z: 6, unit: 'profe_binaria', facing: 0, if: { any: [{ notFlag: 'clase_2' }, { franja: ['manana', 'mediodia', 'tarde'] }] },
       talks: [
         { if: { notFlag: 'clase_1' }, lines: [{ who: 'profe_binaria', text: 'Mi clase es después de Programación. Primero baja al aula 201: el Profe Punto y Coma no espera a nadie.' }] },
         { if: { notFlag: 'clase_2' }, lines: [
@@ -599,7 +676,7 @@ const principalP2: MapDef = {
   ],
   entities: [
     {
-      kind: 'npc', id: 'npc_pixel', x: 26, z: 41, unit: 'pixel', facing: Math.PI,
+      kind: 'npc', id: 'npc_pixel', x: 26, z: 41, unit: 'pixel', facing: Math.PI, if: { any: [{ notFlag: 'pixel_hablo' }, { franja: ['manana', 'mediodia', 'tarde'] }] },
       talks: [
         { if: { notFlag: 'pixel_hablo' }, lines: [
           { who: 'pixel', text: 'No te muevas… ¡listo! Te dibujé desde aquí arriba. Tienes cara de personaje principal.' },

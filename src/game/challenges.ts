@@ -13,6 +13,8 @@ export interface ChallengeQuery {
   exclude?: string[];
   /** Qué tipos (por defecto, las preguntas: sin los de minijuego). */
   kinds?: ChallengeKind[];
+  /** De qué campo (por defecto, sin conceptos dados, el campo donde estás: un examen de la ULS no pregunta del prólogo). */
+  field?: string;
 }
 
 const QUESTIONS: ChallengeKind[] = ['opcion', 'vf', 'ordenar', 'imprime'];
@@ -35,7 +37,10 @@ function weight(c: ChallengeDef): number {
 export function pickChallenges(q: ChallengeQuery, n: number): ChallengeDef[] {
   const cap = q.maxLevel ?? levelCap();
   const kinds = q.kinds ?? QUESTIONS;
-  const bank = ALL_CHALLENGES.filter((c) => kinds.includes(c.kind));
+  const field = q.field ?? (q.concepts?.length ? undefined : game.s.field);
+  let bank = ALL_CHALLENGES.filter((c) => kinds.includes(c.kind) && (!field || c.field === field));
+  // Un campo sin retos de ese tipo usa los de todos
+  if (!bank.length) bank = ALL_CHALLENGES.filter((c) => kinds.includes(c.kind));
   let pool = bank.filter((c) => c.level <= cap && !q.exclude?.includes(c.id)
     && (!q.concepts?.length || q.concepts.includes(c.concept))
     && (!q.topics?.length || q.topics.includes(conceptById.get(c.concept)?.topic ?? '')));

@@ -45,7 +45,7 @@ const items: ItemDef[] = [
 export const PROGRAMACION: FieldDef = {
   id: 'programacion', name: 'Programación', subtitle: 'Fundamentos en la ULS', color: '#5ec8ff',
   ui: { accent: '#3ec88a', accent2: '#bff0d8', font: 'JetBrains Mono' },
-  energyName: 'Concentración', coinName: 'Créditos',
+  energyName: 'Concentración', coinName: 'Créditos', clock: true,
   units: ULS.units, abilities: ULS.abilities, items, maps: ULS.maps, quests: ULS.quests, shops: ULS_SHOPS,
   concepts: CONCEPTS, challenges: [...CHALLENGES, ...MINI_CHALLENGES], celebrities, landmarks, topics: TOPICS,
 };

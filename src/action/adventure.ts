@@ -21,6 +21,7 @@ import { careerById } from '../data/carreras';
 import { openSummon } from '../ui/celebres';
 import { openShop } from '../ui/shop';
 import { playMinigame } from '../ui/minijuegos';
+import { FRANJA_INFO, advanceClock, clockDay, franja, franjaProgress, onceToday, skipFranja, tintTheme } from '../game/clock';
 import { celebById, ecoUnitId } from '../data/celebres';
 import { areaById } from '../data/celebres/areas';
 import { FLOOR_H } from '../world/structures';
@@ -78,6 +79,10 @@ export class Adventure {
   private dispose: (() => void)[] = [];
   private bossIntro = false;
   private regenT = 0;
+  /** Casillas que ocupan PNJ, carteles y cofres (la simulación no deja pasar). */
+  private solid = new Set<string>();
+  private clockEl = h('div', { class: 'hud-clock' });
+  private clockShown = '';
   /** Hay un QTE en pantalla (el mundo va en cámara lenta y no se lee el movimiento). */
   private qteOn = false;
   /** Cinemática en curso (la cámara la maneja la presentación del jefe). */
@@ -102,7 +107,7 @@ export class Adventure {
         h('button', { class: 'btn hud-btn', onclick: () => this.toggleCamera(), title: 'Cambiar cámara: primera persona (V)' }, icon('camara')),
         h('button', { class: 'btn hud-btn', onclick: () => this.host.encyclopedia(), title: 'Enciclopedia (C)' }, icon('grimorio')),
         h('button', { class: 'btn hud-btn', onclick: () => this.host.menu(), title: 'Menú (Tab)' }, icon('menu'))),
-      this.els.quests);
+      this.clockEl, this.els.quests);
     this.hud.append(top, right, this.els.boss, this.els.place, this.els.arrow, this.els.trace, this.els.combo, this.els.cross);
     try { this.fp = localStorage.getItem('codventure.camara') === 'fp'; } catch { /* sin almacenamiento */ }
     const onKey = (e: KeyboardEvent) => {
@@ -187,7 +192,7 @@ export class Adventure {
     const pos: [number, number] = at ?? [...this.def.spawn];
     game.s.pos = pos;
     this.map = new GameMap(this.def);
-    this.engine.applyTheme(this.def.theme);
+    this.applyLight();
     this.engine.scene.add(this.map.group, this.root);
     if (this.def.below) {
       this.under = new GameMap(getMap(field, this.def.below.map));
@@ -196,9 +201,8 @@ export class Adventure {
     }
     this.fadeIn();
     this.buildEntities();
-    // La simulación no deja pasar por PNJ, carteles ni cofres
-    const solid = new Set(this.ents.filter((e) => e.def.kind === 'npc' || e.def.kind === 'sign' || e.def.kind === 'chest').map((e) => `${e.def.x},${e.def.z}`));
-    this.sim = new Sim({ walkable: (x, z) => this.map.walkable(x, z) && !solid.has(`${x},${z}`) });
+    // La simulación no deja pasar por PNJ, carteles ni cofres (se recalcula cuando aparecen o se van)
+    this.sim = new Sim({ walkable: (x, z) => this.map.walkable(x, z) && !this.solid.has(`${x},${z}`) });
     const me = game.member('yo')!;
     const st = game.stats(me);
     const p = this.sim.addPlayer('yo', pos[0], pos[1], { hp: Math.max(1, me.hp), maxHp: st.hp, atk: st.atk, def: st.def, spd: st.spd, energy: me.energy, maxEnergy: st.energy, level: me.level }, game.deck());
@@ -226,7 +230,70 @@ export class Adventure {
     this.bossIntro = false;
     this.refreshSkills();
     audio.music(this.def.music ?? 'archivo');
+    this.renderClock();
     game.save();
+    if (this.def.onEnter?.length) setTimeout(() => void this.enterEvents(), 700);
+  }
+
+  // ----- Mundo vivo: reloj, luz y eventos -----
+
+  private hasClock() { return !!getField(game.s.field).clock; }
+
+  /** La luz de la zona según la hora (solo en campos con reloj). */
+  private applyLight() {
+    this.engine.applyTheme(this.hasClock() ? tintTheme(this.def.theme, franja(), !!this.def.below) : this.def.theme);
+  }
+
+  private renderClock() {
+    this.clockEl.hidden = !this.hasClock();
+    if (!this.hasClock()) return;
+    const f = franja(), key = `${clockDay()}:${f}:${Math.floor(franjaProgress() * 20)}`;
+    if (key === this.clockShown) return;
+    this.clockShown = key;
+    const i = FRANJA_INFO[f];
+    this.clockEl.replaceChildren(h('span', { class: 'hud-clock-ico' }, i.icon), h('b', null, i.name), h('span', { class: 'muted' }, ` · Día ${clockDay()}`),
+      h('div', { class: 'hud-clock-bar' }, h('i', { style: { width: `${franjaProgress() * 100}%` } })));
+    this.clockEl.dataset.franja = f;
+  }
+
+  /** Cambió la franja: luz, quién está, enemigos de la hora y aviso. */
+  private onFranja() {
+    const f = franja();
+    this.applyLight();
+    this.refreshEntities();
+    // Enemigos: los que ya no tocan se esfuman (si no están peleando); los que tocan ahora, aparecen
+    for (const [bid, e] of [...this.spawnOf]) {
+      const b = this.sim.bodies.find((x) => x.id === bid);
+      if (b && !b.dead && !b.aggro && !check(e.if)) { this.sim.vanish(bid); this.spawnOf.delete(bid); }
+    }
+    this.spawnEnemies(true);
+    // De noche el campus se vacía
+    if (f === 'noche') { for (const w of this.wanderers) this.root.remove(w.obj); this.wanderers = []; }
+    else if (!this.wanderers.length) this.spawnWanderers();
+    toast(f === 'noche' ? 'El campus se queda en silencio. Algo se mueve entre las sombras…' : `Día ${clockDay()}`, { label: `${FRANJA_INFO[f].icon} ${FRANJA_INFO[f].name}`, color: f === 'noche' ? '#8aa0ff' : '#ffd27a' });
+    this.renderClock();
+    this.checkQuests();
+    game.save();
+  }
+
+  /** Eventos al entrar a la zona (examen sorpresa…). */
+  private async enterEvents() {
+    if (this.busy || dialogOpen || !this.sim) return;
+    const zone = this.def.id;
+    for (const ev of this.def.onEnter ?? []) {
+      if (!check(ev.if) || (ev.chance !== undefined && Math.random() >= ev.chance)) continue;
+      if (ev.daily && !onceToday(`${zone}:${ev.id}`)) continue;
+      this.setBusy(true);
+      try {
+        if (ev.lines?.length) await showDialogue(ev.lines);
+        await run(ev.actions, this.scriptHost());
+        this.refreshSkills();
+        this.refreshEntities();
+        this.checkQuests();
+        game.save();
+      } finally { this.setBusy(false); }
+      break;
+    }
   }
 
   private unloadZone() {
@@ -252,9 +319,14 @@ export class Adventure {
     this.hud.remove();
   }
 
-  private spawnEnemies() {
+  /** `onlyNew`: solo los grupos que todavía no están (al cambiar la hora). */
+  private spawnEnemies(onlyNew = false) {
+    const live = new Set([...this.spawnOf].filter(([bid]) => this.sim.bodies.some((b) => b.id === bid && !b.dead)).map(([, e]) => e.id));
     for (const e of this.def.entities) {
       if (e.kind !== 'enemy' || !check(e.if)) continue;
+      if (onlyNew && live.has(e.id)) continue;
+      // Al cambiar la hora no aparecen encima del jugador (aparecerán la próxima vez que llegue)
+      if (onlyNew && Math.hypot(e.x - this.sim.player.x, e.z - this.sim.player.z) < 8) continue;
       if (e.boss && game.flag(`vencido:${e.id}`)) continue;
       const spread = e.spread ?? 1;
       e.group.forEach((id, i) => {
@@ -272,6 +344,7 @@ export class Adventure {
 
   private buildEntities() {
     this.map.blocked.clear();
+    this.solid.clear();
     for (const def of this.def.entities) {
       if (def.kind === 'enemy') continue;
       if ('if' in def && !check(def.if)) continue;
@@ -294,6 +367,7 @@ export class Adventure {
       obj.position.set(def.x, this.map.heightAt(def.x, def.z), def.z);
       this.root.add(obj);
       this.ents.push({ def, obj });
+      if (def.kind === 'npc' || def.kind === 'sign' || def.kind === 'chest') this.solid.add(`${def.x},${def.z}`);
     }
   }
 
@@ -304,6 +378,7 @@ export class Adventure {
   }
 
   private spawnWanderers() {
+    if (this.hasClock() && franja() === 'noche') return;
     for (const w of this.def.wanderers ?? []) {
       const obj = buildCharacter(getUnit(w.unit).model);
       let x = this.def.spawn[0], z = this.def.spawn[1];
@@ -340,6 +415,11 @@ export class Adventure {
       this.sim.paused = false;
       this.sim.step(Math.min(dt, 0.05), { mx: 0, mz: 0 });
     } else if (!this.busy && !dialogOpen) {
+      // El reloj corre mientras se explora (no en peleas, diálogos, retos ni menús)
+      if (this.hasClock() && !this.sim.inCombat() && !document.querySelector('.modal')) {
+        if (advanceClock(dt)) this.onFranja();
+        else this.renderClock();
+      }
       if (c.interact) void this.interact();
       if (c.ult && this.sim.ult >= 100 && game.flag('u_definitiva')) void this.ultimate();
       if (c.sync && this.sim.sync >= 100) this.combined();
@@ -771,6 +851,10 @@ export class Adventure {
       invocar: async () => { await openSummon(); },
       tienda: async (id) => { await openShop(id); this.refreshCompanion(); },
       minijuego: async (m) => playMinigame(m),
+      descansar: async () => {
+        await this.fadeOutIn(() => { skipFranja(); const st = game.stats(game.member('yo')!); this.sim.player.hp = st.hp; this.sim.player.energy = st.energy; });
+        this.onFranja();
+      },
       retos: async (r) => {
         const list = pickChallenges({ concepts: r.concepts, topics: r.topics }, r.count ?? 3);
         const res = await challengeRound(list, r.title ?? 'Retos', r.pass ?? Math.ceil(list.length / 2));
@@ -974,6 +1058,16 @@ export class Adventure {
     document.body.append(el);
     requestAnimationFrame(() => el.classList.add('out'));
     setTimeout(() => el.remove(), 600);
+  }
+
+  /** Descansar: la pantalla se oscurece, pasa el tiempo y vuelve a aclararse. */
+  private async fadeOutIn(mid: () => void) {
+    const el = h('div', { class: 'zone-fade rest' }, h('span', null, 'Descansando…'));
+    document.body.append(el);
+    await new Promise((r) => setTimeout(r, 900));
+    mid();
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 700);
   }
 
   private currentTarget(): { x: number; z: number } | null {

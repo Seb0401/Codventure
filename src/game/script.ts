@@ -3,6 +3,7 @@ import type { Action, Condition, Talk } from '../data/types';
 import { getItem, getUnit } from '../data/registry';
 import { game } from './state';
 import { toast } from '../ui/dom';
+import { franja } from './clock';
 
 /** Lo que el guion necesita del mundo (exploración): pelear y cambiar de zona. */
 export interface ScriptHost {
@@ -14,6 +15,8 @@ export interface ScriptHost {
   invocar?(): Promise<void>;
   /** Abre una tienda. */
   tienda?(id: string): Promise<void>;
+  /** Descansa hasta la franja siguiente. */
+  descansar?(): Promise<void>;
   /** Juega un minijuego; true si se ganó. */
   minijuego?(m: Extract<Action, { minijuego: unknown }>['minijuego']): Promise<boolean>;
 }
@@ -28,6 +31,7 @@ export function check(c: Condition | undefined): boolean {
   if ('flagsCount' in c) return c.flagsCount.filter((f) => game.flag(f)).length >= c.min;
   if ('all' in c) return c.all.every(check);
   if ('any' in c) return c.any.some(check);
+  if ('franja' in c) return (Array.isArray(c.franja) ? c.franja : [c.franja]).includes(franja());
   return !check(c.not);
 }
 
@@ -61,6 +65,7 @@ export async function run(actions: Action[] | undefined, host: ScriptHost): Prom
     } else if ('fichas' in a) { game.addFichas(a.fichas); toast(`+${a.fichas} ficha${a.fichas === 1 ? '' : 's'} de invocación`, { label: 'Ecos' }); }
     else if ('invocar' in a) await host.invocar?.();
     else if ('tienda' in a) await host.tienda?.(a.tienda);
+    else if ('descansar' in a) await host.descansar?.();
     else if ('minijuego' in a) {
       const ok = (await host.minijuego?.(a.minijuego)) ?? false;
       await run(ok ? a.onWin : a.onLose, host);
