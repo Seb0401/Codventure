@@ -160,3 +160,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - Los ecos siguen siendo el mismo modelo con ojos y aura de la Entropía: lo importante es reconocer al célebre.
 - Todo Legendario y Mito tiene al menos una fase con transformación propia que cuenta algo de su vida (Napoleón coronado con laureles y manto, Van Gogh con girasoles y la Noche estrellada en la ropa, Shakespeare como el rey Lear, Curie y Pasteur con bata de laboratorio, Mozart como Papageno…).
 - Los históricos del prólogo también llevan ropa y peinado de su época (Al-Juarismi con turbante, Aristóteles con toga, la tribu con unku y trenzas).
+
+## Ciencia, primer campo cultural (etapa 7, 2026-12-04)
+- **Va después de programación** y se llega por un **portal nuevo en el Archivo**, que se abre al terminar el prólogo.
+- **Rigor: escolar con chispa.** Lo de secundaria contado bonito (inercia, átomos, células), con algunos retos más difíciles en los jefes. Fácil al inicio.
+- **Primeras épocas:** **Newton, 1666** (Woolsthorpe, el año de la peste: gravedad, inercia, la luz y el prisma), **Curie, 1898** (el cobertizo-laboratorio de París: átomos, elementos y radiactividad) y **Darwin, 1835** (las Galápagos: especies, adaptación y selección natural). Cada una es un mapa con misión, el célebre que enseña y un jefe, como el prólogo.
+- **Un minijuego propio por personaje** (depende del área y del célebre): **trayectoria** con Newton (fuerza y ángulo para que la manzana caiga donde debe), **balancear la ecuación** con Curie (coeficientes hasta que cuadren los átomos, que se ven como bolitas) y **el pico justo** con Darwin (cambia la comida de la isla y eliges qué pinzones sobreviven; la población cambia generación tras generación).
+- **Jefe de cada época:** el **eco del célebre**, que en su fase se **transforma en el monstruo o la mascota de su concepto** (por ejemplo, una manzana que cae hacia arriba, un átomo inestable, un pinzón quimera). Al vencerlo, el célebre queda libre.
+- **Ciclo 7 de la carrera (después):** en un **pabellón de laboratorios aparte** (IA, Móviles, Distribuida y los demás).
+- **Pruebas desde el título** mientras dure la etapa de pruebas: galería, minijuegos, ir a cualquier mapa y pelear contra cualquier jefe.

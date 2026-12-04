@@ -105,8 +105,12 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [ ] Más cursos de la malla: ciclos 7 en adelante
 
 ## Etapa 7: Primer campo cultural, Ciencia
-- [ ] Decidir qué mecánicas se adaptan y cuáles se eliminan
-- [ ] Célebres (Newton, Curie, Tesla, Einstein, Darwin...), lugares, reliquias, banco de retos, jefes corrompidos
+- [x] Decidir qué mecánicas se adaptan y cuáles se eliminan (DECISIONES: «Ciencia, primer campo cultural»)
+- [ ] Campo `ciencia` con su portal en el Archivo
+- [ ] Newton, 1666: Woolsthorpe, minijuego de trayectoria, eco de Newton que se transforma
+- [ ] Curie, 1898: el cobertizo de París, minijuego de balancear la ecuación, eco de Curie que se transforma
+- [ ] Darwin, 1835: las Galápagos, minijuego del pico justo, eco de Darwin que se transforma
+- [ ] Más épocas y célebres de Ciencia (Tesla, Einstein, Antúnez de Mayolo…), reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos
 - [ ] Matemáticas, Arte, Historia, Filosofía (el orden se decide antes)

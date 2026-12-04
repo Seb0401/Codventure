@@ -14,5 +14,5 @@ Se responden antes de empezar cada etapa. Al responder, la decisión pasa a [DEC
 10. ~~Lenguaje de POO~~: **Java**. Falta: ¿qué patrones de diseño se vieron?
 
 ## Antes de la etapa 7 (Ciencia)
-11. ¿Qué campo va después de programación: Ciencia, Matemáticas, Historia...?
-12. ¿Hasta dónde llega el rigor de los retos (nivel escolar, universitario)?
+11. ~~Campo siguiente~~: **Ciencia** (ver DECISIONES).
+12. ~~Rigor~~: **escolar con chispa** (ver DECISIONES).
