@@ -10,7 +10,7 @@ import { audio } from '../audio/audio';
 const words = (s: string) => new Set(s.split(' '));
 const LANGS: Record<CodeLang, { kw: Set<string>; io: Set<string>; comment: string[] }> = {
   cpp: { kw: words('int double char bool string void return if else for while do switch case break default true false nullptr const auto struct new delete'), io: words('cout cin endl'), comment: ['//'] },
-  java: { kw: words('int double char boolean String void return if else for while do switch case break default true false null new class public private static final extends interface this import'), io: words('System.out.println System.out.print Scanner'), comment: ['//'] },
+  java: { kw: words('int double char boolean String void return if else for while do switch case break default true false null new class public private protected static final abstract extends implements interface this super import throws try catch'), io: words('System.out.println System.out.print Scanner'), comment: ['//'] },
   js: { kw: words('let const var function return if else for while of in true false null undefined new class this async await'), io: words('console.log document alert'), comment: ['//'] },
   python: { kw: words('def return if elif else for while in not and or True False None import from class lambda break continue pass with as try except'), io: words('print input len range int str float list dict'), comment: ['#'] },
   bash: { kw: words('git cd ls mkdir rm cp mv cat echo pwd touch grep sudo chmod'), io: words('commit push pull add status log branch checkout switch merge init clone diff reset stash'), comment: ['#'] },

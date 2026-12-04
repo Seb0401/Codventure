@@ -287,6 +287,14 @@ for (const f of FIELDS) {
       if (!r.options || r.options.length < 2 || typeof r.answer !== 'number' || r.answer >= r.options.length) err(`${w}: reparar necesita arreglos (options) y cuál es el bueno`);
       else if (r.code && r.bug !== undefined && r.options[r.answer] === r.code[r.bug]) err(`${w}: el arreglo es igual a la línea con error`);
     }
+    if (r.kind === 'clase') {
+      if (!r.uml || !r.code?.length || !r.blanks?.length) err(`${w}: clase necesita uml, code y blanks`);
+      for (const b of r.blanks ?? []) {
+        if (b.line < 0 || b.line >= (r.code?.length ?? 0)) err(`${w}: hueco fuera del código (línea ${b.line})`);
+        else if (!b.wrong.length || b.wrong.includes(r.code![b.line])) err(`${w}: el hueco de la línea ${b.line} necesita trampas distintas de la correcta`);
+      }
+      if (r.why && r.why.length !== r.blanks?.length) err(`${w}: clase tiene ${r.why.length} explicaciones para ${r.blanks?.length} huecos`);
+    }
     if (r.kind === 'vista') {
       const marks = (r.page?.css.split('/*?*/').length ?? 1) - 1 + (r.page?.html.split('<!--?-->').length ?? 1) - 1;
       if (!r.page) err(`${w}: vista necesita la página (page)`);
@@ -425,15 +433,35 @@ else {
 const RUNNERS = [
   { lang: 'python', flag: '--py', name: 'Python', cmds: ['python', 'python3', 'py'], arg: '-c' },
   { lang: 'js', flag: '--js', name: 'JavaScript', cmds: ['node'], arg: '-e' },
+  // Java se corre desde un archivo (java Main.java compila en memoria: no deja .class ni .exe)
+  { lang: 'java', flag: '--java', name: 'Java', cmds: ['java'], arg: 'file' },
 ] as const;
+
+/** Arma un Main.java: las clases e interfaces van afuera, los static adentro de Main y lo demás en main. */
+function javaSource(lines: readonly string[]): string {
+  const outside: string[] = [], members: string[] = [], body: string[] = [];
+  let depth = 0, target = body;
+  for (const l of lines) {
+    if (depth === 0) {
+      if (!l.trim()) continue;
+      target = /^(public |abstract |final )*(class|interface) /.test(l) ? outside : /^(public |private )?static /.test(l) ? members : body;
+    }
+    target.push(l);
+    depth += (l.match(/{/g) ?? []).length - (l.match(/}/g) ?? []).length;
+  }
+  const nl = String.fromCharCode(10);
+  return ['public class Main {', ...members, '    public static void main(String[] args) throws Exception {', ...body, '    }', '}', ...outside].join(nl) + nl;
+}
 for (const R of RUNNERS) {
   if (!process.argv.includes(R.flag)) continue;
   let exe: string | null = null;
   for (const cmd of R.cmds) { try { execFileSync(cmd, ['--version'], { stdio: 'ignore', windowsHide: true }); exe = cmd; break; } catch { /* no está */ } }
   if (!exe) { warn(`no hay ${R.cmds[0]}: no se comprobaron los retos de ${R.name}`); continue; }
   let n = 0;
+  const tmp = R.arg === 'file' ? mkdtempSync(join(tmpdir(), 'codv-java-')) : '';
   const run = (src: string) => {
-    try { return { ok: true, out: execFileSync(exe!, [R.arg, src], { stdio: 'pipe', timeout: 10000, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }).toString('utf8').split(String.fromCharCode(13)).join('') }; }
+    if (R.arg === 'file') { writeFileSync(join(tmp, 'Main.java'), javaSource(src.split(String.fromCharCode(10)))); }
+    try { return { ok: true, out: execFileSync(exe!, R.arg === 'file' ? [join(tmp, 'Main.java')] : [R.arg, src], { stdio: 'pipe', timeout: 10000, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }).toString('utf8').split(String.fromCharCode(13)).join('') }; }
     catch (e) { const er = e as { stderr?: Buffer; message: string }; return { ok: false, out: '', error: (er.stderr?.toString() || er.message).trim().split(String.fromCharCode(10)).filter((l) => /Error/.test(l)).slice(-1)[0] ?? 'error' }; }
   };
   for (const f of FIELDS) for (const r of f.challenges ?? []) {
@@ -454,6 +482,14 @@ for (const R of RUNNERS) {
       else if (broken.ok && broken.out === res.out && !/while/.test(r.code.join(' '))) err(`reto ${r.id}: el código con el error funciona igual que el arreglado`);
     }
   }
+  // Armar la clase: la clase completa tiene que compilar
+  for (const f of FIELDS) for (const r of f.challenges ?? []) {
+    if (r.kind !== 'clase' || (r.lang ?? conceptById.get(r.concept)?.lang ?? f.lang) !== R.lang || !r.code) continue;
+    n++;
+    const res = run(r.code.join(String.fromCharCode(10)));
+    if (!res.ok) err(`reto ${r.id}: la clase no compila en ${R.name}: ${res.error}`);
+  }
+  if (tmp) rmSync(tmp, { recursive: true, force: true });
   console.log(`${R.name}: ${n} programas comprobados con ${exe}`);
 }
 

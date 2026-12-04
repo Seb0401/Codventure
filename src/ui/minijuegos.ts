@@ -13,12 +13,13 @@ import { commandMatches } from '../game/terminal';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa' } as const;
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
   pesca: 'Pasan líneas flotando. Atrapa las que tienen error (tócalas) y deja ir las que están bien.',
   terminal: 'Escribe los comandos que pide cada misión y aprieta Enter. Si te trabas, la terminal te da una pista.',
+  clase: 'Pasa el diagrama a código: toca cada hueco y elige la línea correcta (o usa 1-4). Al llenar todos, comprueba.',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
 } as const;
 
@@ -31,7 +32,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
   try {
     await shell.intro();
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
-      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -449,5 +450,86 @@ function vistaRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean>
     renderPage(goal, fillPage(c, answer));
     draw();
     setTimeout(() => editor.focus(), 60);
+  });
+}
+
+// ----- Armar la clase (del diagrama UML al código) -----
+
+function umlBox(c: ChallengeDef): HTMLElement {
+  const u = c.uml!;
+  const stereo = u.interface ? '«interface»' : u.abstract ? '«abstract»' : '';
+  const rel = [u.parent ? `extends ${u.parent}` : '', u.iface ? `implements ${u.iface}` : ''].filter(Boolean).join(' · ');
+  return h('div', { class: 'uml' },
+    h('div', { class: 'uml-name' }, stereo ? h('small', null, stereo) : null, h('b', null, u.name), rel ? h('small', null, rel) : null),
+    h('div', { class: 'uml-sec' }, ...(u.attrs.length ? u.attrs : ['(sin atributos)']).map((a) => h('div', null, a))),
+    h('div', { class: 'uml-sec' }, ...u.methods.map((m) => h('div', null, m))));
+}
+
+async function armarClase(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['clase'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await claseRound(sh, c, `Clase ${i + 1} de ${list.length}`)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} clases bien armadas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function claseRound(sh: Shell, c: ChallengeDef, label: string): Promise<boolean> {
+  return new Promise((res) => {
+    const code = c.code!, blanks = c.blanks!;
+    const choices = blanks.map((b) => shuffle([code[b.line], ...b.wrong]));
+    const chosen: (string | null)[] = blanks.map(() => null);
+    let active = 0, checked = false;
+    const holder = h('div'), pick = h('div', { class: 'ch-options' }), foot = h('div');
+    const lang = langOf(c);
+    const indent = (s: string) => s.match(/^\s*/)![0];
+    const render = () => {
+      const lines = code.map((l, i) => {
+        const k = blanks.findIndex((b) => b.line === i);
+        if (k < 0) return l;
+        return chosen[k] ?? `${indent(l)}▢▢▢  (hueco ${k + 1})`;
+      });
+      const block = codeBlock(lines, { lang, active: checked ? undefined : blanks[active].line, onLine: checked ? undefined : (i) => { const k = blanks.findIndex((b) => b.line === i); if (k >= 0) { active = k; render(); } } });
+      if (checked) blanks.forEach((b, k) => block.children[b.line]?.classList.add(chosen[k] === code[b.line] ? 'good' : 'bad'));
+      holder.replaceChildren(block);
+      if (checked) return;
+      pick.replaceChildren(h('div', { class: 'clase-hint' }, `Hueco ${active + 1} de ${blanks.length}: elige la línea`),
+        ...choices[active].map((o, n) => h('button', { class: `btn ch-opt mono ${chosen[active] === o ? 'right' : ''}`, onclick: () => choose(o) }, h('span', { class: 'kbd' }, String(n + 1)), o.trim())));
+      foot.replaceChildren(...(chosen.every((x) => x !== null) ? [h('button', { class: 'btn primary', onclick: () => check() }, 'Comprobar')] : []));
+    };
+    const choose = (o: string) => {
+      chosen[active] = o;
+      const next = chosen.findIndex((x, k) => x === null && k > active);
+      const first = chosen.findIndex((x) => x === null);
+      active = next >= 0 ? next : first >= 0 ? first : active;
+      audio.play('click');
+      render();
+    };
+    const check = async () => {
+      checked = true;
+      sh.setKeys(null);
+      const wrong = blanks.map((b, k) => (chosen[k] === code[b.line] ? -1 : k)).filter((k) => k >= 0);
+      const ok = wrong.length === 0 || (blanks.length >= 4 && wrong.length <= 1);
+      recordChallenge(c, wrong.length === 0);
+      audio.play(ok ? 'good' : 'bad');
+      render();
+      pick.className = 'clase-result';
+      pick.replaceChildren(
+        h('div', { class: 'ch-verdict' }, wrong.length === 0 ? '¡La clase compila!' : ok ? 'Casi: un hueco mal, pero pasa' : `${wrong.length} huecos mal`),
+        ...wrong.map((k) => h('div', { class: 'ch-solution' }, `Hueco ${k + 1}: era «${code[blanks[k].line].trim()}»`, c.why?.[k] ? h('div', null, c.why[k]) : null)),
+        h('div', { class: 'ch-explain' }, c.explain));
+      foot.replaceChildren();
+      await sh.button('Seguir');
+      res(ok);
+    };
+    sh.setKeys((e) => {
+      const n = Number(e.key);
+      if (!checked && n >= 1 && n <= choices[active].length) choose(choices[active][n - 1]);
+      else if (!checked && e.key === 'Enter' && chosen.every((x) => x !== null)) void check();
+    });
+    sh.body.replaceChildren(
+      h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt),
+      h('div', { class: 'clase-grid' }, umlBox(c), holder), pick, foot);
+    render();
   });
 }

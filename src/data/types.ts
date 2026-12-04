@@ -453,7 +453,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -499,6 +499,12 @@ export interface ChallengeDef {
    */
   page?: { html: string; css: string };
   start?: string;
+  /**
+   * 'clase' (minijuego armar la clase): el diagrama UML que hay que pasar a código. `code` es la clase completa y
+   * `blanks` las líneas que se eligen (la correcta es la de `code`; `wrong`, las trampas). `why` explica cada hueco.
+   */
+  uml?: { name: string; parent?: string; iface?: string; abstract?: boolean; interface?: boolean; attrs: string[]; methods: string[] };
+  blanks?: { line: number; wrong: string[] }[];
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -592,7 +598,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

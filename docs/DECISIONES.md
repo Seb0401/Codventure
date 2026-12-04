@@ -137,6 +137,7 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Una zona por tecnología:** cada una es un campo chico propio (Isla Python…), con su lenguaje para el código de los retos. Se entra por las computadoras del laboratorio de la ULS.
 - **Orden:** Python, Git y terminal, Web (HTML, CSS y JavaScript) y Java. Después, más cursos jugables de la malla.
 - **Escaleras de jefes:** desafíos por área (cuando toque).
+- **Java:** la zona es el Café de Java (isla cafetera; las mesas son clases, los pedidos objetos y la cocina la JVM). Temas: lo básico, clases y objetos, herencia y polimorfismo (colecciones y excepciones, después). Los retos se comprueban con el JDK. Minijuego propio: armar la clase desde un diagrama UML (sirve para POO en cualquier lenguaje).
 - **Web:** una ciudad que se construye como una página, con tres barrios (HTML, CSS y JavaScript) y tres espíritus hermanos que se liberan en ese orden. Se enseñan HTML, CSS y JavaScript básico (el DOM queda para después). Minijuego propio: vista previa en vivo.
 - **Git y terminal:** la zona es un árbol cuyas ramas son ramas de Git. Se enseñan lo básico, ramas y merge, remoto (GitHub, pull requests) y deshacer. La terminal es Bash, con el equivalente de Windows (CMD o PowerShell) al lado. Minijuego propio: la terminal, donde se escriben los comandos (sirve después para Python, SQL…).
 

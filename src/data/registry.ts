@@ -6,9 +6,10 @@ import { PROLOGO } from './fields/prologo';
 import { PYTHON } from './fields/python';
 import { GIT } from './fields/git';
 import { WEB } from './fields/web';
+import { JAVA } from './fields/java';
 import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, ShopDef, UnitDef, UpgradeDef } from './types';
 
-export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB];
+export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA];
 
 export const fieldById = new Map(FIELDS.map((f) => [f.id, f]));
 export const unitById = new Map<string, UnitDef>();

@@ -138,5 +138,29 @@ export const TECHS: TechSpec[] = [
       'console.log es tu linterna: si no sabes qué vale algo, imprímelo. Y abre la consola con F12.',
       'Eich me escribió en 1995 para Netscape. Hoy corro en todos los navegadores, en servidores y hasta en este juego.',
     ],
+  },  {
+    id: 'java', tech: 'java', name: 'Java', title: 'El espíritu del café', years: '1995', creator: 'James Gosling',
+    area: 'tecnologia', role: 'defensor', rarity: 'legendario',
+    model: { skin: '#e8c8a8', body: '#5382a1', legs: '#2a2a3a', accent: '#f89820', top: 'suit', build: 'broad', hair: { style: 'flat', color: '#3a2a1a' }, accessories: ['scarf'], accessoryColor: '#f89820', mouth: 'smile', gear: { main: { shape: 'laptop', color: '#f89820' } } },
+    bio: 'Lenguaje creado por James Gosling y su equipo en Sun Microsystems, publicado en 1995. Se compila a bytecode que corre en la máquina virtual (JVM) de cualquier sistema: «escríbelo una vez, córrelo en todas partes». Todo vive en clases. Se usa en bancos, servidores, Android y en Lenguaje de Programación II.',
+    quote: 'Cada clase con su trabajo. Y los atributos, private.',
+    corrupt: '¡Yo hago todo! Cobro, cocino, sirvo… ¡Tres mil líneas en una sola clase!',
+    freed: 'Uf. Gracias. Ahora cada quien hace lo suyo. Así se escribe Java.',
+    aura: { def: 2, hp: 4 },
+    abilities: [
+      atk('tecnologia', { id: 'java_new', name: 'new Golpe()', description: 'Crea un golpe nuevo, recién salido del constructor.', shape: 'single', range: 1, power: 8, cost: 2, cooldown: 2, fx: 'slash', color: '#f89820' }),
+      atk('tecnologia', { id: 'java_extends_golpe', name: 'extends Tormenta', description: 'Hereda la fuerza de su madre y la reparte alrededor.', shape: 'around', range: 0, area: 2, power: 6, cost: 3, cooldown: 3, fx: 'aura', color: '#5382a1' }),
+      buff({ id: 'java_private', name: 'private', description: 'Nadie toca lo de adentro: el grupo se protege.', color: '#5382a1' }, 'protegido'),
+      heal({ id: 'java_garbage', name: 'Recolector de basura', description: 'Limpia lo que sobra y el grupo se recupera.', power: 9, color: '#6fdc8c' }),
+    ],
+    special: { name: 'public static void main', shout: '¡Todo empieza aquí! ¡Compilado y corriendo en todas partes!', color: '#f89820', every: 11, steps: [
+      { kind: 'ring', count: 10, power: 4, waves: 2, gap: 0.6 }, { kind: 'rain', at: 1.2, count: 6, power: 5, radius: 3 }] },
+    bond: [
+      'Una clase es una receta; un objeto, una taza servida. De la misma receta salen mil tazas, cada una con su leche.',
+      'Los atributos van private y se tocan con métodos. Así, si alguien quiere poner -5 tazas, el setter dice que no.',
+      'Los String se comparan con equals, nunca con ==. Me lo vas a agradecer en el examen.',
+      'Gosling me hizo en 1995 pensando en aparatos de cocina y televisores. Terminé en bancos, servidores y celulares Android.',
+      'Herencia es para «es un»: un Latte es un Cafe. Si no es un, usa una interface o pon un objeto adentro.',
+    ],
   },
 ];
