@@ -451,9 +451,11 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal';
 
 /** Un reto (pregunta). */
+export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
+
 /** Lenguaje del código de un reto o concepto (resaltado y comprobación). */
 export type CodeLang = 'cpp' | 'python' | 'java' | 'js' | 'html' | 'css' | 'bash' | 'texto';
 
@@ -480,6 +482,13 @@ export interface ChallengeDef {
   /** 'pesca': índices de las líneas de `code` que tienen error, y por qué está mal cada una (mismo orden). */
   bugs?: number[];
   why?: string[];
+  /**
+   * 'terminal': misiones en orden; cada una se cumple escribiendo un comando de `accept` (un * vale por cualquier
+   * texto, como el mensaje de un commit). `out` es lo que responde la terminal y `windows` el equivalente en Windows.
+   */
+  tasks?: TerminalTask[];
+  /** 'terminal': carpeta donde empieza (se muestra en el prompt). */
+  cwd?: string;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -573,7 +582,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

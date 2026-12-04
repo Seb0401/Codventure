@@ -39,4 +39,29 @@ export const TECHS: TechSpec[] = [
       'Guido decía que el código se lee muchas más veces de las que se escribe. Escríbelo para el que viene después.',
     ],
   },
+  {
+    id: 'git', tech: 'git', name: 'Git', title: 'El espíritu de las ramas', years: '2005', creator: 'Linus Torvalds',
+    area: 'tecnologia', role: 'apoyo', rarity: 'legendario',
+    model: { shape: 'drone', skin: '#f8f0e0', body: '#f05033', accent: '#3a3030', eyes: '#ffe0c0', scale: 0.9 },
+    bio: 'Programa creado por Linus Torvalds en 2005 para manejar el código de Linux, en unas pocas semanas. Guarda cada versión de un proyecto (commits), deja trabajar en ramas y unirlas después. Hoy lo usa casi todo el mundo que programa; GitHub y GitLab son páginas que guardan repositorios de Git.',
+    quote: 'Haz commits chicos y con buenos mensajes. Tu yo del futuro te lo va a agradecer.',
+    corrupt: '<<<<<<< HEAD ¡Esta versión! ======= ¡No, esta! >>>>>>> ¡Nadie elige!',
+    freed: 'Por fin una sola versión. Gracias por elegir. Ahora el árbol puede crecer: cada rama vuelve al tronco.',
+    aura: { def: 2, energy: 2 },
+    abilities: [
+      atk('tecnologia', { id: 'git_commit_golpe', name: 'git commit -m "golpe"', description: 'Guarda el golpe en el historial y lo suelta.', shape: 'single', range: 4, power: 7, cost: 2, cooldown: 2, fx: 'bolt', color: '#f05033' }),
+      atk('tecnologia', { id: 'git_merge_ramas', name: 'git merge', description: 'Une las ramas alrededor en un solo latigazo.', shape: 'around', range: 0, area: 2, power: 6, cost: 3, cooldown: 3, fx: 'aura', color: '#6e5494' }),
+      heal({ id: 'git_restore', name: 'git restore', description: 'Vuelve al grupo a su última versión buena: cura.', power: 10, color: '#6fdc8c' }),
+      buff({ id: 'git_stash_escudo', name: 'git stash', description: 'Guarda el daño a un lado: el grupo se protege.', color: '#f05033' }, 'protegido'),
+    ],
+    special: { name: 'git revert HEAD', shout: '¡Eso nunca pasó! ¡Deshecho, con su commit y todo!', color: '#f05033', every: 11, steps: [
+      { kind: 'ring', count: 10, power: 4, waves: 2, gap: 0.6 }, { kind: 'rain', at: 1.2, count: 6, power: 5, radius: 3 }] },
+    bond: [
+      'Un commit es una foto. git add elige qué sale en la foto; git commit la toma. Y el mensaje dice qué cambió.',
+      'Las ramas son baratas: crea una para cada cosa que pruebes. Si sale mal, la borras y main ni se entera.',
+      'Un conflicto no es un error. Soy yo preguntándote: «estas dos versiones tocaron lo mismo, ¿cuál queda?».',
+      'Me escribieron en semanas, en 2005, porque la herramienta que usaban para Linux dejó de ser gratis. A veces las urgencias salen bien.',
+      'git revert deshace sin borrar la historia. git reset la reescribe. Si ya lo subiste, revert: los demás te lo agradecerán.',
+    ],
+  },
 ];

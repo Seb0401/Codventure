@@ -9,14 +9,16 @@ import { audio } from '../audio/audio';
 import { askChallenge, codeBlock, langOf } from './challenge';
 import { portrait } from './portrait';
 import { h, mount } from './dom';
+import { commandMatches } from '../game/terminal';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs' } as const;
+const NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
   pesca: 'Pasan líneas flotando. Atrapa las que tienen error (tócalas) y deja ir las que están bien.',
+  terminal: 'Escribe los comandos que pide cada misión y aprieta Enter. Si te trabas, la terminal te da una pista.',
 } as const;
 
 const shuffle = <T>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -27,7 +29,8 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
   const shell = new Shell(def, opts);
   try {
     await shell.intro();
-    const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts) : await fishing(shell, def, opts);
+    const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
+      : def.tipo === 'terminal' ? await terminal(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -40,7 +43,11 @@ class Shell {
   head = h('div', { class: 'mg-head' });
   private el: HTMLElement;
   private keys: ((e: KeyboardEvent) => void) | null = null;
-  private onKey = (e: KeyboardEvent) => { e.stopPropagation(); this.keys?.(e); };
+  private onKey = (e: KeyboardEvent) => {
+    // Lo que se escribe en un campo de texto llega al campo (el propio campo frena que siga hacia el juego)
+    if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
+    e.stopPropagation(); this.keys?.(e);
+  };
   constructor(public def: MinigameDef, public opts: MinigameOpts) {
     const rival = def.rival ? getUnit(def.rival) : null;
     this.head.append(h('div', { class: 'mg-title' }, h('small', null, NAMES[def.tipo]), h('b', null, opts.title ?? def.title ?? NAMES[def.tipo])),
@@ -259,4 +266,88 @@ async function fishing(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise
       h('code', null, f.text), h('span', null, `${f.state === 'caught' ? '✓' : '✗'} ${f.why ?? ''}`)))));
   await wait(150);
   return ok;
+}
+
+// ----- La terminal -----
+
+async function terminal(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const sets = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['terminal'] }, opts.short ? 1 : 2);
+  let clean = 0, total = 0;
+  for (const [i, c] of sets.entries()) {
+    const r = await terminalRound(sh, c, `Sesión ${i + 1} de ${sets.length}`);
+    clean += r.clean; total += r.total;
+  }
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${clean} de ${total} comandos sin ayuda`));
+  return total > 0 && clean >= Math.ceil(total * 0.6);
+}
+
+function terminalRound(sh: Shell, c: ChallengeDef, label: string): Promise<{ clean: number; total: number }> {
+  return new Promise((res) => {
+    const tasks = c.tasks ?? [];
+    let k = 0, fails = 0, clean = 0, cwd = c.cwd ?? '~';
+    const screen = h('div', { class: 'term-screen' });
+    const goal = h('div', { class: 'term-goal' });
+    const promptEl = h('span', { class: 'term-prompt' });
+    const input = h('input', { class: 'term-input', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Comando' }) as HTMLInputElement;
+    const hint = h('button', { class: 'btn small', onclick: () => giveHint() }, 'Pista');
+    const line = (text: string, cls = '') => { screen.append(h('div', { class: `term-line ${cls}` }, text)); screen.scrollTop = screen.scrollHeight; };
+    const ps = () => `estudiante@uls:${cwd}$ `;
+    const showGoal = () => {
+      const t = tasks[k];
+      goal.replaceChildren(h('b', null, `Misión ${k + 1}/${tasks.length}: `), t.goal);
+      promptEl.textContent = ps();
+    };
+    // La pista no regala el comando: la primera palabra (en git, «git» y el comienzo de la segunda)
+    const firstWord = (s: string) => { const w = s.split(' '); return w[0] === 'git' && w[1] ? `git ${w[1].slice(0, 2)}…` : `${w[0]}…`; };
+    function giveHint() {
+      const t = tasks[k];
+      fails = Math.max(fails, 2);
+      line(`# Pista: empieza con «${firstWord(t.accept[0])}»`, 'term-hint');
+      input.focus();
+    }
+    const done = async () => {
+      input.disabled = true; hint.remove();
+      recordChallenge(c, clean === tasks.length);
+      audio.play(clean === tasks.length ? 'good' : 'bad');
+      goal.replaceChildren(h('div', { class: 'ch-verdict' }, clean === tasks.length ? '¡Todo sin ayuda!' : `${clean} de ${tasks.length} sin ayuda`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res({ clean, total: tasks.length });
+    };
+    const submit = () => {
+      const t = tasks[k], typed = input.value;
+      input.value = '';
+      if (!typed.trim()) return;
+      line(ps() + typed, 'term-cmd');
+      if (t.accept.some((a) => commandMatches(typed, a))) {
+        audio.play('good');
+        for (const o of t.out ?? []) line(o);
+        if (t.windows) line(`# En Windows: ${t.windows}`, 'term-win');
+        if (fails < 2) clean++;
+        if (t.cwd) cwd = t.cwd;
+        k++; fails = 0;
+        if (k >= tasks.length) void done(); else showGoal();
+        return;
+      }
+      fails++;
+      audio.play('bad');
+      line(`${typed.split(' ')[0]}: no hace lo que pide la misión`, 'term-err');
+      if (fails === 2) giveHint();
+      if (fails >= 3) {
+        line(`# Así era: ${t.accept[0].replace(/\*/g, 'mensaje')}`, 'term-hint');
+        for (const o of t.out ?? []) line(o);
+        if (t.cwd) cwd = t.cwd;
+        k++; fails = 0;
+        if (k >= tasks.length) void done(); else showGoal();
+      }
+    };
+    input.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), goal, screen,
+      h('div', { class: 'term-row' }, promptEl, input, hint));
+    showGoal();
+    setTimeout(() => input.focus(), 60);
+  });
 }

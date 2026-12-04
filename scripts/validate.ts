@@ -1,5 +1,6 @@
 // Revisa que el contenido (src/data) esté bien armado: ids únicos, referencias que existen, mapas coherentes,
 // entidades sobre casillas caminables y guion que apunta a cosas reales. Uso: npm run validate
+import { commandMatches } from '../src/game/terminal';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -285,6 +286,17 @@ for (const f of FIELDS) {
       if (!r.code?.length || r.bug === undefined || r.bug < 0 || r.bug >= r.code.length) err(`${w}: reparar necesita código y la línea del error (bug)`);
       if (!r.options || r.options.length < 2 || typeof r.answer !== 'number' || r.answer >= r.options.length) err(`${w}: reparar necesita arreglos (options) y cuál es el bueno`);
       else if (r.code && r.bug !== undefined && r.options[r.answer] === r.code[r.bug]) err(`${w}: el arreglo es igual a la línea con error`);
+    }
+    if (r.kind === 'terminal') {
+      if (!r.tasks?.length) err(`${w}: terminal necesita misiones (tasks)`);
+      for (const [k, t] of (r.tasks ?? []).entries()) {
+        if (!t.goal || !t.accept.length) err(`${w}: la misión ${k + 1} necesita objetivo y comandos aceptados`);
+        // El primer comando aceptado se muestra como solución: tiene que cumplir la misión
+        else if (!t.accept[0].includes('*') && !commandMatches(t.accept[0], t.accept[0])) err(`${w}: misión ${k + 1}: «${t.accept[0]}» no se acepta a sí mismo`);
+        // Que dos misiones seguidas no acepten lo mismo (se cumplirían con un solo comando repetido sin pensar)
+        const prev = r.tasks![k - 1];
+        if (prev && t.accept.some((a) => prev.accept.includes(a)) && t.goal === prev.goal) err(`${w}: misiones ${k} y ${k + 1} repetidas`);
+      }
     }
     if (r.kind === 'pesca') {
       if (!r.code || r.code.length < 4) err(`${w}: pesca necesita al menos 4 líneas`);
