@@ -14,12 +14,13 @@ import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
+import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
 import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
 import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '../game/quimica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -32,6 +33,7 @@ const RULES = {
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
+  circuito: 'Toca las piezas de cable para girarlas (o muévete con las flechas y gira con Espacio). La corriente sale del + de la pila y vuelve por el −: prende los focos marcados con ✓ y deja apagados los ✗. Ojo con el cortocircuito. Tienes un límite de giros.',
   ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
   trayectoria: 'Elige el ángulo (← →) y la fuerza (↑ ↓) y lanza con Enter. La manzana tiene que caer en la canasta: tienes cuatro intentos por tiro (dos en plena pelea), y cada intento deja su estela.',
   capas: 'Llegan piezas una por una. Mándalas a su capa o a su grupo tocándolo (o con 1-7). Lee bien cada pieza: algunas se parecen.',
@@ -49,7 +51,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1265,6 +1267,107 @@ function picoRound(sh: Shell, c: ChallengeDef, label: string, slack: number): Pr
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box,
       h('div', { class: 'tray-ctl' }, go), msg);
+    render();
+  });
+}
+
+// ----- Cerrar el circuito (Ciencia, física): girar cables hasta que prendan los focos justos -----
+
+async function circuito(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['circuito'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await circuitoRound(sh, c, `Circuito ${i + 1} de ${list.length}`, opts.short ? 1 : 3)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} circuitos cerrados`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Una celda del circuito dibujada en SVG: cables, pila o foco (con su brillo y lo que se pide de él). */
+function circuitoCell(c: Cell, hot: boolean, short: boolean, current: number, want: boolean | undefined): SVGElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text) e.textContent = text;
+    return e;
+  };
+  const svg = el('svg', { viewBox: '0 0 64 64', class: 'cir-svg' }) as SVGElement;
+  const END = [[32, 0], [64, 32], [32, 64], [0, 32]];
+  const wire = hot ? (short ? '#ff5a4a' : '#ffd23d') : '#b8784a';
+  if (c.p === 'I' || c.p === 'L' || c.p === 'T' || c.p === 'X') {
+    for (const s of sides(c)) svg.append(el('line', { x1: 32, y1: 32, x2: END[s][0], y2: END[s][1], stroke: wire, 'stroke-width': 9, 'stroke-linecap': 'round' }));
+    svg.append(el('circle', { cx: 32, cy: 32, r: 6, fill: wire }));
+  } else if (c.p === 'B') {
+    const [pos, neg] = [(1 + c.rot) % 4, (3 + c.rot) % 4];
+    for (const s of [pos, neg]) svg.append(el('line', { x1: 32, y1: 32, x2: END[s][0], y2: END[s][1], stroke: '#b8784a', 'stroke-width': 9 }));
+    svg.append(el('rect', { x: 14, y: 18, width: 36, height: 28, rx: 5, fill: '#2a2a32', stroke: '#e8c040', 'stroke-width': 3 }));
+    const lbl = (s: number, t: string, color: string) => svg.append(el('text', { x: 32 + (END[s][0] - 32) * 0.36, y: 32 + (END[s][1] - 32) * 0.36 + 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: color }, t));
+    lbl(pos, '+', '#ff8a7a'); lbl(neg, '−', '#8ac8ff');
+  } else if (c.p === 'F') {
+    for (const s of sides(c)) svg.append(el('line', { x1: 32, y1: 32, x2: END[s][0], y2: END[s][1], stroke: current > 0 ? '#ffd23d' : '#b8784a', 'stroke-width': 9 }));
+    const on = current > 0;
+    if (on) svg.append(el('circle', { cx: 32, cy: 32, r: 14 + current * 12, fill: '#ffe680', opacity: 0.25 + current * 0.3 }));
+    svg.append(el('circle', { cx: 32, cy: 32, r: 15, fill: on ? `hsl(48, 100%, ${50 + current * 30}%)` : '#3a3a44', stroke: '#e8e4dc', 'stroke-width': 3 }));
+    svg.append(el('path', { d: 'M24 34 l4 -6 l4 6 l4 -6 l4 6', fill: 'none', stroke: on ? '#8a4a10' : '#8a8a92', 'stroke-width': 2.5 }));
+    if (want !== undefined) {
+      svg.append(el('circle', { cx: 53, cy: 11, r: 9, fill: want ? '#3ec88a' : '#c23c3a' }));
+      svg.append(el('text', { x: 53, y: 16, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#fff' }, want ? '✓' : '✗'));
+    }
+  }
+  return svg;
+}
+
+function circuitoRound(sh: Shell, c: ChallengeDef, label: string, slack: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.circuito!;
+    const grid = parseGrid(d);
+    const H = grid.length, W = Math.max(...grid.map((r) => r.length));
+    const budget = minTurns(d) + slack;
+    let used = 0, done = false;
+    let cur = (() => { for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (grid[z][x]?.turn) return [x, z]; return [0, 0]; })();
+    const board = h('div', { class: 'cir-board', style: { gridTemplateColumns: `repeat(${W}, min(68px, calc((100vw - 80px) / ${W})))` } }), info = h('div', { class: 'ecu-tally' }), msg = h('div', { class: 'ds-msg' });
+    const render = () => {
+      const r = solve(grid);
+      const lampAt = new Map(r.lamps.map((l, i) => [`${l.x},${l.z}`, i]));
+      board.replaceChildren(...grid.flatMap((row, z) => Array.from({ length: W }, (_, x) => {
+        const cell = row[x] ?? { p: '.', rot: 0, turn: false } as Cell;
+        const li = lampAt.get(`${x},${z}`);
+        const node = h('div', { class: `cir-cell ${cell.turn ? 'turn' : ''} ${cur[0] === x && cur[1] === z && !done ? 'sel' : ''}`, onclick: () => { cur = [x, z]; rotate(); } });
+        node.append(circuitoCell(cell, r.live.has(`${x},${z}`) || (cell.p === 'B' && (r.short || r.lamps.some((l) => l.current > 0))), r.short, li !== undefined ? r.lamps[li].current : 0, li !== undefined ? d.on[li] : undefined));
+        return node;
+      })));
+      info.replaceChildren(
+        h('span', { class: `ecu-chip ${used < budget ? '' : 'bad'}` }, `Giros: ${used} de ${budget}`),
+        ...(r.short ? [h('span', { class: 'ecu-chip bad' }, '⚡ ¡Cortocircuito! La corriente vuelve a la pila sin pasar por ningún foco')] : []),
+        ...r.lamps.map((l, i) => h('span', { class: `ecu-chip ${(l.current > 0) === d.on[i] && !r.short ? 'ok' : 'bad'}` }, `Foco ${i + 1}: ${l.current > 0 ? (l.current > 0.9 ? 'prendido' : 'prendido, débil') : 'apagado'}`)));
+    };
+    const finish = async (hit: boolean) => {
+      done = true;
+      sh.setKeys(null);
+      render();
+      audio.play(hit ? 'good' : 'bad');
+      recordChallenge(c, hit && used <= budget - slack);
+      msg.replaceChildren(h('b', null, hit ? '¡Circuito cerrado!' : 'Se acabaron los giros.'), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    const rotate = () => {
+      if (done) return;
+      const cell = grid[cur[1]]?.[cur[0]];
+      if (!cell?.turn) return;
+      cell.rot = (cell.rot + 1) % 4;
+      used++;
+      audio.play('click');
+      render();
+      if (solved(d, grid)) void finish(true);
+      else if (used >= budget) void finish(false);
+    };
+    sh.setKeys((e) => {
+      const mv: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (mv[e.key]) { e.preventDefault(); cur = [Math.max(0, Math.min(W - 1, cur[0] + mv[e.key][0])), Math.max(0, Math.min(H - 1, cur[1] + mv[e.key][1]))]; render(); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rotate(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), board, info, msg);
     render();
   });
 }

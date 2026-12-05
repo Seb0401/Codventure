@@ -16,6 +16,9 @@
 //    forma del eco de Curie) y Matraz burbujeante (un matraz de vidrio con un líquido verde que hierve).
 //  - Ciencia, Galápagos 1835: Pinzón (con el pico que no le sirve), Tortuga gigante y el Pinzón quimera (la forma del
 //    eco de Darwin: picos de varios pinzones, caparazón de tortuga y la cresta de una iguana).
+//  - Ciencia, Colorado Springs 1899: Rayo globo (una bola de luz eléctrica con cara y chispas alrededor), Foco
+//    parpadeante (una bombilla de filamento con patas y su rosca, de corriente continua) y la Bobina viviente (la
+//    forma del eco de Tesla: una bobina gigante con su toroide arriba y rayos que giran).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -770,9 +773,94 @@ function tortuga(spec: ModelSpec) {
   return { body, height: 0.9 };
 }
 
+// ----- Ciencia: Colorado Springs, 1899 (la electricidad) -----
+
+/** Rayo globo: una bola de luz eléctrica que flota, con la cara adentro y chispas que la rodean. */
+function chispa(spec: ModelSpec) {
+  const v = new Vox();
+  const core = spec.body || '#bfe8ff', glow = spec.accent ?? '#5ec8ff';
+  // Esfera de luz: el borde más intenso, el centro más claro
+  for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) for (let z = -6; z <= 6; z++) {
+    const d = Math.hypot(x, y, z);
+    if (d > 6.2) continue;
+    if (d > 5 || (x * 7 + y * 3 + z * 5) % 9 === 0) v.set(x, 12 + y, z, d > 5.4 ? glow : core, true);
+  }
+  // Cara: ojos y una sonrisa de chispa
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 13, 6, 1, 2, 1, '#1a2a4a'); }
+  for (let x = -2; x <= 2; x++) v.set(x, 10 + (Math.abs(x) === 2 ? 1 : 0), 6, '#1a2a4a');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Chispas en zigzag que giran alrededor
+  const g = new Vox();
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2;
+    for (let i = 0; i < 6; i++) g.set(Math.round(Math.cos(a) * (8 + i)), (i % 2 ? 1 : -1) + k, Math.round(Math.sin(a) * (8 + i)), '#ffffff', true);
+  }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 12 * S, 0);
+  return { body, spin, height: 1 };
+}
+
+/** Foco parpadeante: una bombilla de corriente continua con patas, la rosca de bronce y el filamento por cara. */
+function foco(spec: ModelSpec) {
+  const v = new Vox();
+  const glass = spec.skin || '#fff2b0', fil = spec.body || '#ffb347', base = spec.accent ?? '#a8884a';
+  // Ampolla: una pera de vidrio (ancha arriba)
+  for (let y = 8; y <= 22; y++) {
+    const t = (y - 8) / 14, R = y < 12 ? 3 + (y - 8) * 0.6 : 5.6 * Math.sqrt(Math.max(0, 1 - ((y - 15) / 7.5) ** 2)) + (y < 15 ? 0.6 : 0);
+    for (let x = -7; x <= 7; x++) for (let z = -7; z <= 7; z++) {
+      const d = Math.hypot(x, z);
+      if (d > R || d < R - 1.2) continue;
+      v.set(x, y, z, t > 0.3 && (x + y + z) % 6 === 0 ? '#ffffff' : glass, true);
+    }
+  }
+  // La cara sobre el vidrio, al frente: ojos oscuros y la boca de filamento en zigzag, que brilla
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 17, 5, 1, 2, 1, spec.eyes ?? '#2a1a10'); }
+  for (let x = -3; x <= 3; x++) v.set(x, 13 + (x % 2 ? 1 : 0), 6, fil, true);
+  // Rosca de bronce con sus estrías
+  for (let y = 4; y <= 7; y++) for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, z) <= 3.2) v.set(x, y, z, y % 2 ? base : `#${new THREE.Color(base).offsetHSL(0, 0, -0.15).getHexString()}`);
+  v.box(-1, 3, -1, 3, 1, 3, '#2a2a2a');
+  // Patitas de cable
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 0, 0, 1, 3, 1, '#3a3a3a'); v.box(s * 2 - (s > 0 ? 0 : 1), 0, 1, 1, 1, 2, '#3a3a3a'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** Bobina viviente (el eco de Tesla transformado): la bobina secundaria de cobre, el toroide arriba con cara y rayos. */
+function bobina(spec: ModelSpec) {
+  const v = new Vox();
+  const copper = spec.body || '#c8783a', top = spec.skin || '#c8c8d0', arc = spec.accent ?? '#bfe8ff';
+  // Base de madera y la bobina primaria (pocas vueltas, gruesas)
+  for (let x = -7; x <= 7; x++) for (let z = -7; z <= 7; z++) if (Math.hypot(x, z) <= 7.2) v.set(x, 0, z, '#6a4a2a');
+  for (const y of [1, 3]) for (let a = 0; a < 48; a++) { const t = (a / 48) * Math.PI * 2; v.set(Math.round(Math.cos(t) * 6), y, Math.round(Math.sin(t) * 6), '#e8a050'); }
+  // Secundaria: un cilindro alto con vueltas finas (bandas claras y oscuras)
+  for (let y = 1; y <= 18; y++) for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) {
+    const d = Math.hypot(x, z);
+    if (d > 3.2 || d < 2.2) continue;
+    v.set(x, y, z, y % 2 ? copper : `#${new THREE.Color(copper).offsetHSL(0, 0, 0.12).getHexString()}`);
+  }
+  // Toroide (una dona de metal) arriba, con la cara al frente
+  for (let x = -7; x <= 7; x++) for (let y = -2; y <= 2; y++) for (let z = -7; z <= 7; z++) {
+    const ring = Math.hypot(Math.hypot(x, z) - 5, y);
+    if (ring <= 2.1) v.set(x, 21 + y, z, (x + z) % 5 === 0 ? `#${new THREE.Color(top).offsetHSL(0, 0, 0.1).getHexString()}` : top);
+  }
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 21, 7, 1, 2, 1, spec.eyes ?? '#c23cff', true); }
+  v.box(-1, 19, 7, 3, 1, 1, '#2a2a32');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Rayos que salen del toroide y giran
+  const g = new Vox();
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + 0.4;
+    let y = 0;
+    for (let i = 0; i < 9; i++) { y += (i * 7 + k) % 3 - 1; g.set(Math.round(Math.cos(a) * (8 + i)), y, Math.round(Math.sin(a) * (8 + i)), i % 3 ? arc : '#ffffff', true); }
+  }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 21 * S, 0);
+  return { body, spin, height: 1.3 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

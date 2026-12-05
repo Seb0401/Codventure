@@ -560,6 +560,15 @@ function weaponVox(v: Vox, shape: WeaponShape, c: string, side: number) {
     case 'chalk': v.box(1, 0, 3, 1, 1, 4, c); return;
     case 'quill': v.box(1, 0, 2, 1, 1, 4, '#3a2a20'); for (let i = 0; i < 8; i++) v.box(1, i, 6 - Math.floor(i / 3), 2, 1, 1, c); return;
     case 'rocket': v.box(0, -2, 2, 4, 10, 4, c); v.box(1, 8, 3, 2, 2, 2, '#c23c3a'); v.box(-1, -2, 2, 1, 3, 4, '#c23c3a'); v.box(4, -2, 2, 1, 3, 4, '#c23c3a'); v.box(1, -3, 3, 2, 1, 2, '#ffb347', true); return;
+    // Inventos: la antorcha (el fuego), el celular de 1973 (un ladrillo con antena), la pelota, la tablilla con cuñas,
+    // la hoz de pedernal, el plantón y la rueda maciza de madera
+    case 'torch': v.box(1, 0, 0, 2, 2, 10, '#6a4a2a'); v.box(0, -1, 9, 4, 4, 2, '#3a2a1a'); v.box(0, -1, 11, 4, 4, 3, c, true); v.box(1, 0, 14, 2, 2, 2, '#ffd23d', true); v.set(1, 1, 16, '#fff0a0', true); return;
+    case 'phone': v.box(0, -1, 2, 4, 3, 11, c); for (let z = 4; z <= 8; z += 2) for (const x of [0, 2]) v.set(x + 1, 2, z, shadeC(c, -0.25)); v.box(1, 2, 10, 2, 1, 2, '#5aff8a', true); v.box(1, 0, 13, 1, 1, 6, '#2a2a2a'); return;
+    case 'ball': for (let x = -2; x <= 5; x++) for (let y = -3; y <= 4; y++) for (let z = 3; z <= 10; z++) { const d = Math.hypot(x - 1.5, y - 0.5, z - 6.5); if (d <= 3.7) v.set(x, y, z, (Math.abs(x - 1.5) < 1.2 && y > 2) || (z > 9 && Math.abs(y) < 2) || (x < -1 && Math.abs(z - 6.5) < 1.2) ? '#1a1a1e' : c); } return;
+    case 'claytablet': v.box(-1, -2, 2, 6, 8, 2, c); for (let y = -1; y <= 4; y += 2) for (let x = -1; x <= 3; x += 2) v.set(x + ((y + 1) % 4 ? 1 : 0), y, 4, shadeC(c, -0.28)); return;
+    case 'sickle': v.box(1, 0, 0, 2, 2, 6, '#8a5a32'); for (let i = 0; i <= 9; i++) { const t = (i / 9) * Math.PI * 0.95; v.set(1, Math.round(Math.sin(t) * 4.5), 6 + Math.round((1 - Math.cos(t)) * 3), c); v.set(2, Math.round(Math.sin(t) * 4.5), 6 + Math.round((1 - Math.cos(t)) * 3), shadeC(c, -0.12)); } return;
+    case 'sapling': v.box(0, -1, 1, 4, 4, 3, '#8a5a32'); v.box(1, 0, 4, 1, 1, 6, '#5a3a20'); v.box(-1, -1, 7, 3, 3, 2, c); v.box(2, 0, 9, 3, 2, 2, shadeC(c, 0.1)); v.box(0, 0, 11, 3, 2, 2, c); return;
+    case 'wheel': for (let y = -5; y <= 5; y++) for (let z = -5; z <= 5; z++) { const d = Math.hypot(y, z); if (d <= 5.4) v.box(0, y, z + 7, 4, 1, 1, d > 4.4 ? shadeC(c, -0.2) : d < 1.2 ? '#3a2a1a' : (y + 20) % 3 === 0 ? shadeC(c, 0.08) : c); } return;
     case 'compass': v.box(0, -1, 3, 4, 1, 4, c); v.box(1, 0, 4, 2, 1, 2, '#f4f0e8'); v.set(2, 1, 4, '#c23c3a'); return;
     // Arco: vertical en la mano, con la cuerda
     case 'bow': for (let y = -10; y <= 10; y++) { const z = 4 + Math.round(3.5 * Math.cos((y / 10) * (Math.PI / 2))); v.set(1, y, z, c); v.set(2, y, z, shadeC(c, -0.15)); v.set(1, y, 4, '#e8e8e0'); } return;

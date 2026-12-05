@@ -5,16 +5,20 @@ import type { AreaId, Rarity, RoleId, Stats } from '../types';
 export interface AreaDef { id: AreaId; name: string; color: string; icon: string; beats: AreaId; why: string }
 
 /**
- * El ciclo: cada área le gana a la siguiente (×1,5) y pierde contra la anterior (×0,75).
- * Ciencia → Poder → Arte → Tecnología → Exploración → Filosofía → Matemáticas → Ciencia.
+ * El ciclo: cada área le gana a la siguiente (×1,5) y pierde contra la anterior (×0,75). Once áreas:
+ * Ciencia → Medicina → Deporte → Poder → Arte → Tecnología → Exploración → Economía → Filosofía → Fe → Matemáticas → Ciencia.
  */
 export const AREAS: AreaDef[] = [
-  { id: 'ciencia', name: 'Ciencia', color: '#3ec88a', icon: '⚛', beats: 'poder', why: 'La evidencia desarma a la propaganda.' },
+  { id: 'ciencia', name: 'Ciencia', color: '#3ec88a', icon: '⚛', beats: 'medicina', why: 'El laboratorio pone a prueba cada remedio.' },
+  { id: 'medicina', name: 'Medicina', color: '#ff6a7a', icon: '⚕', beats: 'deporte', why: 'El médico conoce el límite de cada cuerpo.' },
+  { id: 'deporte', name: 'Deporte', color: '#9ae84a', icon: '🏅', beats: 'poder', why: 'Cuatro oros en Berlín 1936 desmintieron a un régimen.' },
   { id: 'poder', name: 'Poder', color: '#c23c3a', icon: '♛', beats: 'arte', why: 'La censura calla al artista.' },
   { id: 'arte', name: 'Arte', color: '#e86ab0', icon: '✎', beats: 'tecnologia', why: 'La imaginación llega donde la máquina no.' },
   { id: 'tecnologia', name: 'Tecnología', color: '#5ec8ff', icon: '⚙', beats: 'exploracion', why: 'Con la máquina, ya no hay lugar lejano.' },
-  { id: 'exploracion', name: 'Exploración', color: '#e8a030', icon: '✈', beats: 'filosofia', why: 'Ver el mundo derrumba las ideas de escritorio.' },
-  { id: 'filosofia', name: 'Filosofía', color: '#b07aff', icon: '?', beats: 'matematicas', why: 'Pregunta por los cimientos de toda prueba.' },
+  { id: 'exploracion', name: 'Exploración', color: '#e8a030', icon: '✈', beats: 'economia', why: 'Una ruta nueva rompe cualquier monopolio.' },
+  { id: 'economia', name: 'Economía', color: '#b8865a', icon: '¤', beats: 'filosofia', why: 'Primero vivir, después filosofar.' },
+  { id: 'filosofia', name: 'Filosofía', color: '#b07aff', icon: '?', beats: 'fe', why: 'La duda pone a prueba toda creencia.' },
+  { id: 'fe', name: 'Fe y espiritualidad', color: '#f4e8b0', icon: '✧', beats: 'matematicas', why: 'La fe mueve montañas; la fórmula solo las mide.' },
   { id: 'matematicas', name: 'Matemáticas', color: '#ffd23d', icon: '∑', beats: 'ciencia', why: 'Sin cálculo, ninguna teoría se sostiene.' },
 ];
 export const areaById = new Map(AREAS.map((a) => [a.id, a]));

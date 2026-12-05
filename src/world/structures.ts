@@ -531,6 +531,113 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * El laboratorio de Tesla en Colorado Springs (1899): un galpón de tablas en la pradera, con techo a dos aguas. Del
+   * centro del techo sube una torre de vigas de madera en pirámide y, encima, un mástil con una bola de cobre (por ahí
+   * salían los rayos artificiales). En la puerta, el cartel que puso Tesla: «Prohibido pasar: gran peligro».
+   */
+  lab_tesla: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 8, H = 3.2;
+    const b = new Blocks();
+    const PLANK = ['#8a7a64', '#7a6a56', '#968670'], BEAM = '#6a5238';
+    for (let x = 0; x < W; x += 0.5) b.add(x, 0, 0, 0.5, H, D, PLANK[Math.round(x * 2) % 3]);
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.3, D + 0.1, '#5a4a3a');
+    // Techo a dos aguas (la cumbrera corre de este a oeste)
+    for (let k = 0; k < 5; k++) {
+      const inset = (D / 2 / 5) * k;
+      b.add(-0.3, H + k * 0.32, inset - 0.3, W + 0.6, 0.32, D - inset * 2 + 0.6, k % 2 ? '#4a3e34' : '#54463a');
+    }
+    // Torre de vigas en pirámide sobre el centro del techo
+    const cx = W / 2, cz = D / 2, y0 = H + 1.4, steps = 22;
+    for (let t = 0; t <= steps; t++) {
+      const y = y0 + t * 0.26, half = 2.2 - (t / steps) * 1.75;
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.add(cx + sx * half - 0.08, y, cz + sz * half - 0.08, 0.16, 0.27, 0.16, BEAM, { noLine: true });
+      if (t % 5 === 0) {
+        b.add(cx - half, y, cz - half - 0.06, half * 2, 0.12, 0.12, BEAM, { noLine: true });
+        b.add(cx - half, y, cz + half - 0.06, half * 2, 0.12, 0.12, BEAM, { noLine: true });
+        b.add(cx - half - 0.06, y, cz - half, 0.12, 0.12, half * 2, BEAM, { noLine: true });
+        b.add(cx + half - 0.06, y, cz - half, 0.12, 0.12, half * 2, BEAM, { noLine: true });
+      }
+    }
+    // Mástil y la bola de cobre
+    const top = y0 + steps * 0.26;
+    b.add(cx - 0.09, top, cz - 0.09, 0.18, 6.5, 0.18, '#5a4a3a');
+    const by = top + 6.9;
+    for (const [r, dy] of [[0.35, -0.42], [0.6, -0.22], [0.68, 0], [0.6, 0.22], [0.35, 0.42]] as const) b.add(cx - r, by + dy - 0.11, cz - r, r * 2, 0.22, r * 2, '#c8783a');
+    // Chispas alrededor de la bola
+    for (const [dx, dy, dz] of [[1, 0.3, 0.2], [-0.9, -0.2, 0.6], [0.3, 0.5, -1], [-0.4, 0.8, -0.5]] as const) b.add(cx + dx, by + dy, cz + dz, 0.12, 0.12, 0.12, '#bfe8ff', { glow: true, noLine: true });
+    // Ventanas a los costados y el portón al sur
+    for (let x = 1; x < W - 1; x += 2.4) b.add(x, 1.2, D - 0.02, 1, 0.9, 0.06, '#2a3440', { noLine: true });
+    for (let z = 1.2; z < D - 1; z += 2.4) for (const x of [-0.02, W - 0.04]) b.add(x, 1.2, z, 0.06, 0.9, 1, '#2a3440', { noLine: true });
+    b.add(W / 2 - 1.1, 0, D - 0.02, 2.2, 2.4, 0.08, '#4a3a2a');
+    b.add(W / 2 - 0.03, 0, D + 0.05, 0.06, 2.4, 0.04, '#2a1a10', { noLine: true });
+    b.add(W / 2 - 1, 2.38, D + 0.03, 2, 0.1, 0.05, '#bfe8ff', { glow: true, noLine: true });
+    // Cartel de peligro
+    b.add(W / 2 - 1.2, 2.6, D + 0.02, 2.4, 0.5, 0.06, '#e8dcc0');
+    b.add(W / 2 - 1, 2.76, D + 0.07, 2, 0.16, 0.02, '#a82a2a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Poste de luz de madera, con su travesaño y los aisladores de vidrio verde (la línea de la compañía eléctrica). */
+  poste: () => {
+    const b = new Blocks();
+    b.add(0.4, 0, 0.4, 0.2, 4.2, 0.2, '#6a4a2a');
+    b.add(-0.3, 3.7, 0.44, 1.6, 0.14, 0.12, '#6a4a2a');
+    for (const x of [-0.2, 0.2, 0.7, 1.1]) b.add(x, 3.84, 0.44, 0.1, 0.16, 0.1, '#5ab88a', { glass: true });
+    return { blocks: b };
+  },
+
+  /**
+   * La bobina gigante (el «transmisor amplificador») en el centro del laboratorio: la primaria ancha en el piso,
+   * la secundaria alta de cobre y el toroide arriba, del que saltan rayos.
+   */
+  bobina_gigante: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    const c = W / 2;
+    const oct = (r: number, y: number, h: number, color: string, opts?: { glow?: boolean; noLine?: boolean }) => {
+      b.add(c - r, y, c - r * 0.42, r * 2, h, r * 0.84, color, opts);
+      b.add(c - r * 0.42, y, c - r, r * 0.84, h, r * 2, color, opts);
+      b.add(c - r * 0.71, y, c - r * 0.71, r * 1.42, h, r * 1.42, color, opts);
+    };
+    oct(c, 0, 0.2, '#5a4030');
+    for (const y of [0.25, 0.55]) oct(c - 0.05, y, 0.1, '#e8a050', { noLine: true });
+    for (let y = 0.2; y < 3.6; y += 0.2) oct(0.45, y, 0.2, Math.round(y * 5) % 2 ? '#c8783a' : '#e09850', { noLine: true });
+    oct(c * 0.85, 3.6, 0.4, '#c8c8d0');
+    for (const [dx, dz] of [[1.5, 0.2], [-1.3, 0.9], [0.4, -1.6], [-0.8, -1.1]] as const) {
+      let x = c + dx * 0.8, y = 3.8, z = c + dz * 0.8;
+      for (let i = 0; i < 4; i++) { x += dx * 0.25; z += dz * 0.25; y += (i % 2 ? 0.15 : -0.1); b.add(x, y, z, 0.12, 0.12, 0.12, '#bfe8ff', { glow: true, noLine: true }); }
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * Casa de un pueblo del Oeste (Colorado, 1899): de tablas pintadas, techo a dos aguas escondido detrás de una
+   * fachada falsa más alta (para que parezca más grande desde la calle), un alero sobre la vereda con postes, puerta,
+   * ventanas y un letrero. Mira al sur.
+   */
+  casa_oeste: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 4, H = 2.4;
+    const b = new Blocks();
+    const wall = s.color ?? '#b89a72', trim = '#f0e8d8', dark = '#3a2a1e';
+    b.add(0, 0, 0, W, H, D - 0.6, wall);
+    // Techo a dos aguas (cumbrera de norte a sur)
+    for (let k = 0; k < 4; k++) { const inset = (W / 2 / 4) * k; b.add(inset - 0.1, H + k * 0.25, -0.1, W - inset * 2 + 0.2, 0.25, D - 0.5, '#5a4a3a'); }
+    // Fachada falsa al frente, más alta, con cornisa
+    b.add(-0.05, 0, D - 0.7, W + 0.1, H + 1.3, 0.15, wall);
+    b.add(-0.12, H + 1.3, D - 0.75, W + 0.24, 0.14, 0.25, trim);
+    b.add(0.15, H + 0.55, D - 0.56, W - 0.3, 0.45, 0.04, '#e8dcc0', { noLine: true });
+    b.add(0.3, H + 0.7, D - 0.53, W - 0.6, 0.12, 0.02, dark, { noLine: true });
+    // Puerta y ventana
+    b.add(W * 0.2, 0, D - 0.57, 0.6, 1.5, 0.04, dark, { noLine: true });
+    b.add(W * 0.2 + 0.85, 0.7, D - 0.57, 0.6, 0.7, 0.04, '#ffe6a0', { glow: true, noLine: true });
+    // Alero sobre la vereda con dos postes y la vereda de tablas
+    b.add(-0.05, 1.9, D - 0.6, W + 0.1, 0.1, 0.65, '#6a5238');
+    for (const x of [0.05, W - 0.15]) b.add(x, 0, D - 0.05, 0.1, 1.9, 0.1, '#6a5238');
+    b.add(0, 0, D - 0.55, W, 0.08, 0.6, '#8a6a4a');
+    return { blocks: b };
+  },
+
   /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
   farol: () => {
     const b = new Blocks();

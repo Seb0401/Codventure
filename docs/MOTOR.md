@@ -68,9 +68,10 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 
 ## Célebres
 
-- **Datos:** `data/celebres/roster.ts` (un `CelebSpec` por célebre: modelo, área, rol, rareza, habilidades, frases, aura) y `areas.ts` (áreas, roles, rarezas, precio de invocación). `index.ts` genera la unidad `c_<id>`, el eco `eco_<id>` (jefe), su arena `eco_<id>` y la Sala de los Ecos con un espejo por célebre; todo vive en el campo del Archivo.
+- **Datos:** `data/celebres/roster.ts`, `roster2.ts` y `roster3.ts` (un `CelebSpec` por célebre: modelo, área, rol, rareza, habilidades, frases, aura) y `areas.ts` (áreas, roles, rarezas, precio de invocación). `index.ts` genera la unidad `c_<id>`, el eco `eco_<id>` (jefe), su arena `eco_<id>` y la Sala de los Ecos con un espejo por célebre; todo vive en el campo del Archivo.
 - **Combate:** `Sim.addAlly` agrega al compañero (equipo jugador, IA por rol: sigue, cura, potencia, dispara o va al frente; si cae, vuelve a los 8 s). Los enemigos atacan al más cercano, o al defensor si está cerca. `areaMult` aplica la ventaja de área en `damage`.
 - **Guardado:** `fichas`, `celebres` (estrellas por repetido) y `companion`. Acciones de guion `{ celebre }`, `{ fichas }`, `{ invocar: true }`.
+- **Áreas:** once en ciclo (`areas.ts`); cada una le gana a la siguiente. Poder y Deporte pegan físico; las demás, ingenio. Los célebres anónimos (inventos sin autor) son `CelebSpec` normales con un nombre que no los delata.
 - **Vitrina:** botón Vitrina en la galería; fotos con `snapshot()` (ui/portrait.ts); aprobaciones vía `/__aprobaciones` (plugin de `vite.config.ts`, solo en desarrollo).
 
 ## Reliquias, tiendas, mejoras y vínculos
@@ -101,3 +102,6 @@ Selección natural por generaciones (`game/evolucion.ts`): el reto trae `pico: {
 
 ### Balancear la ecuación (Ciencia, química)
 Coeficientes de una reacción (`game/quimica.ts`): el reto trae `ecu: { left, right }` con fórmulas como se escriben («H2», «Ca(OH)2»). Cada sustancia muestra sus moléculas como bolitas de colores (una por átomo, `ELEMENTS`), y abajo se cuentan los átomos de cada elemento a los dos lados (verde si cuadran). Coeficientes de 1 a 6; vale solo la respuesta simplificada (si todos se pueden dividir, avisa sin gastar el intento). Tres comprobaciones por reacción; dos en la versión corta. `checkEcu` (validate) exige fórmulas que se entiendan, que no venga ya balanceada y que tenga una sola respuesta.
+
+### Cerrar el circuito (Ciencia, física)
+Circuitos de piezas que se giran (`game/circuito.ts`): el reto trae `circuito: { grid, on }`. Cada fila de `grid` son celdas separadas por espacios, pieza y giro: `I` recto, `L` codo, `T`, `X` cruz, `B` pila (+ al este y − al oeste sin girar), `F` foco (norte y sur sin girar), `.` vacío; en mayúscula se puede girar, en minúscula está fija. `on` dice qué focos tienen que prender, en orden de lectura. `solve` une los cables en nodos y resuelve las tensiones (cada foco es una resistencia igual), así que en serie brillan menos y en paralelo completos; si los dos polos quedan unidos por cable, es cortocircuito y nada prende. La corriente se ve en vivo (cables amarillos, focos con su brillo). Se gana al quedar como se pide; hay un límite de giros (`minTurns` más 3, o más 1 en la versión corta). `checkCircuito` (validate) exige una pila, focos, piezas para girar (a lo más 8), que no venga resuelto y que tenga solución.

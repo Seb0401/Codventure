@@ -43,7 +43,7 @@ export const MODOS: ModoDef[] = [
     ui: 'programacion',
     summon: {
       title: 'La computadora vieja',
-      pool: ['turing', 'lovelace', 'babbage', 'hopper', 'bernerslee', 'torvalds', 'hamilton', 'ritchie', 'stroustrup', 'lamarr', 'paulet', 'jobs', 'gates', 'pitagoras', 'hipatia'],
+      pool: ['turing', 'lovelace', 'babbage', 'hopper', 'bernerslee', 'torvalds', 'hamilton', 'ritchie', 'stroustrup', 'lamarr', 'paulet', 'jobs', 'gates', 'cooper', 'pitagoras', 'hipatia', 'ramanujan'],
       unlock: {
         epico: { flag: 'primer_examen', text: 'cuando apruebes tu primer examen final' },
         legendario: { flag: 'aprobado_lp1', text: 'cuando apruebes Lenguaje de Programación I' },

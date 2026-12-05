@@ -8,13 +8,14 @@ import type { AbilityDef, CelebrityDef, EntityDef, MapDef, QuestDef, Talk, UnitD
 import { AREAS, areaById, roleById, tierOf } from './areas';
 import { CELEBS as CELEBS1, type CelebSpec } from './roster';
 import { CELEBS2 } from './roster2';
+import { CELEBS3 } from './roster3';
 import { ECO_EXTRA } from './specials';
 import { RELIC_OF } from './reliquias';
 import { BOND_TALKS } from './vinculos';
 import { TECHS } from '../tecnologias/espiritus';
 
 /** Todos los célebres (antagonistas al final: sus espejos quedan juntos). */
-export const CELEBS: CelebSpec[] = [...CELEBS1.filter((c) => !c.antagonist), ...CELEBS2, ...CELEBS1.filter((c) => c.antagonist)];
+export const CELEBS: CelebSpec[] = [...CELEBS1.filter((c) => !c.antagonist), ...CELEBS2, ...CELEBS3, ...CELEBS1.filter((c) => c.antagonist)];
 export const celebUnitId = (id: string) => `c_${id}`;
 export const ecoUnitId = (id: string) => `eco_${id}`;
 export const ecoMapId = (id: string) => `eco_${id}`;
@@ -36,7 +37,7 @@ function celebUnit(c: CelebSpec): UnitDef {
     id: celebUnitId(c.id), name: c.name, title: c.title, field: 'archivo', model: c.model,
     stats: { ...base, hp: scale(base.hp, k), atk: scale(base.atk, k), def: scale(base.def, k) },
     growth: { hp: scale(base.hp * 0.1, k), atk: 0.8 * k, def: 0.5 * k },
-    element: c.area === 'poder' ? 'fisico' : 'ingenio', abilities: c.abilities.map((a) => a.id),
+    element: c.area === 'poder' || c.area === 'deporte' ? 'fisico' : 'ingenio', abilities: c.abilities.map((a) => a.id),
     bio: c.bio, celebre: info(c),
   };
 }

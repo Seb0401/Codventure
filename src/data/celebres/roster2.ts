@@ -148,14 +148,14 @@ export const CELEBS2: CelebSpec[] = [
     special: { name: 'Cruce de guisantes', shout: 'Tres a uno, tres a uno…', color: '#5aa040', every: 10, steps: [{ kind: 'rain', count: 8, power: 5, size: 0.7, color: '#5aa040' }] },
   },
   {
-    id: 'pasteur', name: 'Louis Pasteur', title: 'El de las vacunas', years: '1822-1895', area: 'ciencia', role: 'apoyo', rarity: 'legendario',
+    id: 'pasteur', name: 'Louis Pasteur', title: 'El de las vacunas', years: '1822-1895', area: 'medicina', role: 'apoyo', rarity: 'legendario',
     model: { skin: SK.claro, body: '#1e1e24', legs: '#2a2a32', accent: '#2a2a32', hair: { style: 'receding', color: '#5a4a3a' }, top: 'coat', accessories: ['full_beard', 'bowtie'], accessoryColor: '#16161c', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'flask', color: '#c8e8ff' } } },
     bio: 'Químico francés. Demostró que los microbios causan enfermedades y fermentaciones, inventó la pasteurización (calentar para que la leche no se malogre) y creó vacunas contra la rabia y el carbunco.',
     quote: 'La suerte favorece a la mente preparada.', corrupt: 'Que los microbios ganen.', freed: 'Lávate las manos. En serio: salva vidas.',
     aura: { hp: 8, def: 1 },
     abilities: [
       heal({ id: 'vacuna', name: 'Vacuna', description: 'Te prepara para lo que viene: te cura.', power: 13 }),
-      atk('ciencia', { id: 'microbios', name: 'Microbios', description: 'Una nube invisible que corroe.', shape: 'area', range: 5, area: 1.2, power: 5, cooldown: 3, fx: 'blast', color: '#a8e070', status: st('corroido', 0.6) }),
+      atk('medicina', { id: 'microbios', name: 'Microbios', description: 'Una nube invisible que corroe.', shape: 'area', range: 5, area: 1.2, power: 5, cooldown: 3, fx: 'blast', color: '#a8e070', status: st('corroido', 0.6) }),
     ],
     special: { name: 'Pasteurización', shout: '¡A calentar todo!', color: '#ff8a3a', every: 11, steps: [{ kind: 'zones', pattern: 'anillos', power: 7, color: '#ff8a3a' }, { kind: 'heal', at: 1.6, amount: 0.05 }] },
     phases: [{ atHp: 0.5, name: 'Cultivo', text: 'Abre sus frascos: los microbios llenan la arena.', arena: dark('#a8e070'),

@@ -172,6 +172,7 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Las épocas se juegan en cualquier orden** (2026-12-05): la Custodia abre todas las luces de Ciencia a la vez después de Bagdad. Todas tienen el mismo rango (enemigos de nivel 3-4 y el jefe en el 5).
 - **Curie, 1898:** el mapa es la calle Lhomond (faroles de gas), el patio de la Escuela de Física y Química y el cobertizo; la pelea con el jefe es dentro del cobertizo. Se entra por una luz verde del Archivo.
 - **Darwin, 1835:** tres islas chicas (San Cristóbal, Floreana y Santiago) unidas por bancos de arena, para que se vea que cada isla tiene lo suyo. Aparecen el capitán FitzRoy y el Beagle anclado en la bahía. Se entra por una luz ámbar del Archivo.
+- **Tesla, 1899** (2026-12-05): Colorado Springs, con el pueblo, la pradera y el laboratorio (torre de vigas, mástil y bola de cobre; adentro, la bobina gigante). Aparece su mecánico Kolman Czito. Minijuego propio: **cerrar el circuito** (girar cables para que prendan los focos justos, con serie, paralelo y cortocircuito). El eco se transforma en la bobina viviente. Se entra por una luz blanca que chispea, en el centro del atrio.
 - **La radiación se menciona con cuidado:** en 1898 no se sabía que era peligrosa. Curie cuenta, sin dramatizar, que su salud lo pagó y que sus cuadernos todavía brillan, y lo deja como lección de seguridad (tiempo, distancia y blindaje).
 
 ## Dos modos: Universidad e Historia (2026-12-04)
@@ -182,4 +183,11 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - Universidad: la computadora vieja del laboratorio ya no abre el Archivo; es la terminal de invocación de la universidad, solo con célebres de la computación y las matemáticas (Turing, Lovelace, Hopper, Hamilton, Pitágoras, Hipatia…). Las fichas de los exámenes sirven ahí. Épico se abre con el primer examen final; legendario, con LP1.
 - Universidad: la Definitiva se gana al aprobar el primer examen final (antes salía de romper el Bucle del Archivo).
 - Historia: la Sala de los Ecos invoca a todos los célebres, como antes.
+
+## Célebres del mundo, áreas nuevas e inventos (2026-12-05)
+- **Más global:** célebres de todo el mundo (África, Asia, Medio Oriente, Mesoamérica), no solo de Europa, EE. UU. y Perú. Esta tanda: Ibn Sina, Carrión, Rumi, Hildegarda de Bingen, Jesse Owens, Pelé, Mansa Musa, Zheng He, Nezahualcóyotl, Ramanujan, Wangari Maathai, Gutenberg y Martin Cooper.
+- **Cuatro áreas nuevas:** Medicina, Deporte, Economía y comercio, y Fe y espiritualidad. El ciclo queda de once: Ciencia → Medicina → Deporte → Poder → Arte → Tecnología → Exploración → Economía → Filosofía → Fe → Matemáticas → Ciencia. Deporte pega físico, como Poder. Pasteur pasa a Medicina; las carreras de empresa y negocios, a Economía.
+- **Fe con respeto:** figuras religiosas históricas y humanas (místicos, poetas, abadesas), nunca fundadores ni figuras sagradas de una religión. Su eco no se burla de la fe.
+- **Inventos y descubrimientos:** los que tienen autor son célebres normales (el celular con Martin Cooper, la imprenta con Gutenberg). Los que no tienen autor (el fuego, la rueda, la escritura, la agricultura) son **célebres anónimos**: alguien de su época, con un modelo acorde y un nombre que no lo delata («La que guardó la llama», «Quien hizo girar el barro», «El que contó con cuñas», «La que esperó la cosecha»). Se invocan y se recluta su eco como cualquier célebre.
+- La terminal de la Universidad suma a Martin Cooper y a Ramanujan.
 

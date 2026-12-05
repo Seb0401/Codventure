@@ -5,6 +5,7 @@ import type { CpuDef, ErDef, CapasDef } from '../game/modelos';
 import type { TrayDef } from '../game/fisica';
 import type { EcuDef } from '../game/quimica';
 import type { PicoDef } from '../game/evolucion';
+import type { CircuitoDef } from '../game/circuito';
 import type { SqlDef } from '../game/sql';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
@@ -44,7 +45,9 @@ export type WeaponShape = 'sword' | 'katana' | 'knife' | 'staff' | 'spear' | 'ha
   | 'axe' | 'scythe' | 'whip' | 'chain' | 'bow' | 'fan' | 'claws' | 'trident' | 'mace' | 'flail'
   // Cosas en la mano que no son armas: dicen quién es el personaje de un vistazo
   | 'dumbbell' | 'laptop' | 'tablet' | 'book' | 'clipboard' | 'marker' | 'mug'
-  | 'bulb' | 'coil' | 'brush' | 'telescope' | 'flask' | 'apple' | 'baton' | 'scroll' | 'guitar' | 'pipe' | 'gear' | 'chalk' | 'quill' | 'rocket' | 'compass';
+  | 'bulb' | 'coil' | 'brush' | 'telescope' | 'flask' | 'apple' | 'baton' | 'scroll' | 'guitar' | 'pipe' | 'gear' | 'chalk' | 'quill' | 'rocket' | 'compass'
+  // Inventos y descubrimientos: antorcha, celular de 1973, pelota, tablilla de barro, hoz, plantón y rueda
+  | 'torch' | 'phone' | 'ball' | 'claytablet' | 'sickle' | 'sapling' | 'wheel';
 
 /** Aspecto del equipo puesto: color de cada pieza visible. */
 export interface GearLook {
@@ -58,7 +61,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera';
+  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -325,7 +328,8 @@ export type ItemKind = 'consumible' | 'equipo' | 'clave' | 'reliquia';
 export type Rarity = 'comun' | 'poco_comun' | 'raro' | 'epico' | 'legendario' | 'historico' | 'mito';
 
 /** Área de un célebre: su tipo. Cada área le gana a la siguiente del ciclo (data/celebres/areas.ts). */
-export type AreaId = 'ciencia' | 'poder' | 'arte' | 'tecnologia' | 'exploracion' | 'filosofia' | 'matematicas';
+export type AreaId = 'ciencia' | 'poder' | 'arte' | 'tecnologia' | 'exploracion' | 'filosofia' | 'matematicas'
+  | 'medicina' | 'deporte' | 'economia' | 'fe';
 /** Rol de combate de un célebre (cómo pelea a tu lado). */
 export type RoleId = 'atacante' | 'tirador' | 'defensor' | 'apoyo';
 
@@ -459,7 +463,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -529,6 +533,8 @@ export interface ChallengeDef {
   ecu?: EcuDef;
   /** 'pico' (Ciencia, biología): la isla, sus pinzones y las generaciones; ver game/evolucion.ts. */
   pico?: PicoDef;
+  /** 'circuito' (Ciencia, física): la cuadrícula de piezas y qué focos tienen que prender; ver game/circuito.ts. */
+  circuito?: CircuitoDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -622,7 +628,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

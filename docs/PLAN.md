@@ -111,7 +111,9 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Newton, 1666: Woolsthorpe (casa de piedra, granero, huerto), tres experimentos, minijuego de trayectoria, eco de Newton que se transforma en la Gran Manzana (5 conceptos, 23 retos, 7 de trayectoria)
 - [x] Curie, 1898: la calle Lhomond, el patio y el cobertizo de París, tres pruebas, minijuego de balancear la ecuación, eco de Curie que se transforma en un átomo inestable (5 conceptos, 30 retos, 11 de ecuación)
 - [x] Darwin, 1835: tres islas de las Galápagos (San Cristóbal, Floreana y Santiago) unidas por bancos de arena, FitzRoy y el Beagle anclado, tres observaciones, minijuego del pico justo, eco de Darwin que se transforma en un pinzón quimera en el cráter (5 conceptos, 22 retos, 6 del pico)
-- [ ] Más épocas y célebres de Ciencia (Tesla, Einstein, Antúnez de Mayolo…), reliquias y banco de retos
+- [x] Célebres del mundo entero (13 nuevos), cuatro áreas nuevas (Medicina, Deporte, Economía, Fe: ciclo de once) e inventos sin autor como célebres anónimos (el fuego, la rueda, la escritura, la agricultura)
+- [x] Tesla, 1899: el pueblo de Colorado Springs (casas de tablas con fachada falsa), la pradera y el laboratorio con su torre y su mástil, tres pruebas, minijuego de cerrar el circuito, eco de Tesla que se transforma en la bobina viviente (5 conceptos, 23 retos, 7 de circuito)
+- [ ] Más épocas y célebres de Ciencia (Einstein, Antúnez de Mayolo…), reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos
 - [ ] Matemáticas, Arte, Historia, Filosofía (el orden se decide antes)

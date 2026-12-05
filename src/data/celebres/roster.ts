@@ -31,7 +31,7 @@ export interface CelebSpec {
 
 // ----- Ayudas para escribir habilidades cortas -----
 type A = Partial<AbilityDef> & { id: string; name: string; description: string };
-const el = (area: AreaId) => (area === 'poder' ? 'fisico' : 'ingenio');
+const el = (area: AreaId) => (area === 'poder' || area === 'deporte' ? 'fisico' : 'ingenio');
 export const atk = (area: AreaId, a: A & { shape: AbilityDef['shape'] }): AbilityDef => {
   const out = { field: 'archivo', element: el(area), kind: 'attack', range: 1, power: 6, cost: 2, cooldown: 2, fx: 'bolt', ...a } as AbilityDef;
   // Los disparos a distancia recargan al menos 2 s (si no, el eco dispara sin parar)

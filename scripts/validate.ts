@@ -5,6 +5,7 @@ import { checkCpu, checkEr, checkCapas } from '../src/game/modelos';
 import { checkTray } from '../src/game/fisica';
 import { checkEcu } from '../src/game/quimica';
 import { checkPico } from '../src/game/evolucion';
+import { checkCircuito } from '../src/game/circuito';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -317,6 +318,10 @@ for (const f of FIELDS) {
     if (r.kind === 'ecuacion') {
       if (!r.ecu) err(`${w}: ecuacion necesita ecu`);
       else for (const e of checkEcu(r.ecu)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'circuito') {
+      if (!r.circuito) err(`${w}: circuito necesita circuito`);
+      else for (const e of checkCircuito(r.circuito)) err(`${w}: ${e}`);
     }
     if (r.kind === 'pico') {
       if (!r.pico) err(`${w}: pico necesita pico`);

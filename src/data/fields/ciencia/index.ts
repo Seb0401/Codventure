@@ -1,14 +1,15 @@
 // Ciencia: el primer campo cultural (modo Historia). Viajes a las épocas en que nacieron las grandes ideas de la
-// ciencia (Newton en 1666, Curie en 1898, Darwin en 1835…), una época por archivo; aquí se juntan. Se entra por una
+// ciencia (Newton en 1666, Curie en 1898, Darwin en 1835, Tesla en 1899…), una época por archivo; aquí se juntan. Se entra por una
 // luz del Archivo que se abre después del prólogo. Cada época: un mapa, su célebre que enseña, retos, un minijuego
 // propio y el eco del célebre como jefe, que se transforma en el monstruo de su concepto. Al vencerlo, queda libre.
 import type { FieldDef } from '../../types';
 import { NEWTON } from './newton';
 import { CURIE } from './curie';
 import { DARWIN } from './darwin';
+import { TESLA } from './tesla';
 
 // Las épocas se juegan en cualquier orden (todas con enemigos de nivel 3-4 y el jefe en el 5)
-const EPOCAS = [NEWTON, CURIE, DARWIN];
+const EPOCAS = [NEWTON, CURIE, DARWIN, TESLA];
 
 export const CIENCIA: FieldDef = {
   id: 'ciencia', name: 'Ciencia', subtitle: 'Las leyes de la naturaleza, donde nacieron', color: '#4a9ad8',
@@ -23,5 +24,5 @@ export const CIENCIA: FieldDef = {
   celebrities: EPOCAS.flatMap((s) => s.celebrities),
   landmarks: EPOCAS.flatMap((s) => s.landmarks),
   quests: EPOCAS.flatMap((s) => s.quests),
-  topics: [{ id: 'newton', name: 'Newton, 1666' }, { id: 'curie', name: 'Curie, 1898' }, { id: 'darwin', name: 'Darwin, 1835' }],
+  topics: [{ id: 'newton', name: 'Newton, 1666' }, { id: 'curie', name: 'Curie, 1898' }, { id: 'darwin', name: 'Darwin, 1835' }, { id: 'tesla', name: 'Tesla, 1899' }],
 };
