@@ -865,6 +865,29 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .ecu-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; background: rgba(255,255,255,0.06); }
 .ecu-chip.ok { background: rgba(62,200,74,0.18); }
 .ecu-chip.bad { background: rgba(232,50,60,0.18); }
+.pico-box { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.pico-gen { font-size: 13px; opacity: 0.85; }
+.pico-event { font-style: italic; }
+.pico-food { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.pico-chip { padding: 2px 9px; border-radius: 10px; background: color-mix(in srgb, var(--fc) 30%, transparent); border: 1px solid var(--fc); }
+.pico-row { display: grid; grid-template-columns: 22px 170px 1fr 56px 86px; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 2px solid transparent; cursor: pointer; }
+.pico-row.on { border-color: #6ac86a; background: rgba(106,200,106,0.12); }
+.pico-row.gone { opacity: 0.5; cursor: default; }
+.pico-key { font-size: 11px; opacity: 0.7; text-align: center; border: 1px solid rgba(255,255,255,0.3); border-radius: 4px; }
+.pico-name { display: flex; flex-direction: column; line-height: 1.2; }
+.pico-name small { font-size: 11px; opacity: 0.75; }
+.pico-flock { display: flex; flex-wrap: wrap; gap: 3px; }
+.pico-n { font-weight: 700; text-align: right; }
+.pico-check { font-size: 12px; color: #8ae08a; }
+.pico-flock .pinzon { margin-right: 9px; }
+.pinzon { position: relative; display: inline-block; width: 18px; height: 15px; border-radius: 50% 60% 50% 50%; background: #4a3a2a; margin-right: 5px; }
+.pinzon::after { content: ''; position: absolute; top: 4px; left: 17px; border-style: solid; border-color: transparent transparent transparent #d8c0a0; }
+.pinzon::before { content: ''; position: absolute; top: 4px; left: 11px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.pinzon.pico-grueso::after { border-width: 5px 0 5px 8px; top: 2px; }
+.pinzon.pico-mediano::after { border-width: 3.5px 0 3.5px 6px; top: 4px; }
+.pinzon.pico-fino::after { border-width: 2px 0 2px 9px; top: 5px; }
+.pinzon.pico-largo::after { border-width: 2px 0 2px 14px; top: 5px; }
+.pinzon.dim { opacity: 0.2; }
 .tray-ctl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
 
 /* Título: los dos modos */

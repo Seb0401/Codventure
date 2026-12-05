@@ -14,11 +14,12 @@ import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
+import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
 import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '../game/quimica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -30,6 +31,7 @@ const RULES = {
   planificador: 'Llegan procesos. Cada vez que la CPU queda libre, elige (o toca 1-9) el proceso que pondría el algoritmo. Se arma el diagrama de Gantt.',
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
+  pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
   ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
   trayectoria: 'Elige el ángulo (← →) y la fuerza (↑ ↓) y lanza con Enter. La manzana tiene que caer en la canasta: tienes cuatro intentos por tiro (dos en plena pelea), y cada intento deja su estela.',
   capas: 'Llegan piezas una por una. Mándalas a su capa o a su grupo tocándolo (o con 1-7). Lee bien cada pieza: algunas se parecen.',
@@ -47,7 +49,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1181,6 +1183,88 @@ function ecuRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Pro
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), eq, tal,
       h('div', { class: 'tray-ctl' }, h('button', { class: 'btn primary', onclick: () => void check() }, 'Comprobar')), msg);
+    render();
+  });
+}
+
+// ----- El pico justo (Ciencia, biología): la comida cambia y sobreviven los pinzones con el pico que le sirve -----
+
+async function picoJusto(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['pico'] }, opts.short ? 1 : 2);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await picoRound(sh, c, `Isla ${i + 1} de ${list.length}`, opts.short ? 0 : 1)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} islas bien leídas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function picoRound(sh: Shell, c: ChallengeDef, label: string, slack: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.pico!;
+    let pop: Pop = { ...d.start }, gen = 0, mistakes = 0, busy = false;
+    const picked = new Set<Beak>();
+    const box = h('div', { class: 'pico-box' }), msg = h('div', { class: 'ds-msg' });
+    const go = h('button', { class: 'btn primary', onclick: () => void confirm() }, 'Siguiente generación') as HTMLButtonElement;
+    const finch = (b: Beak, dim = false) => h('span', { class: `pinzon pico-${b} ${dim ? 'dim' : ''}` });
+    const render = (prev?: Pop) => {
+      const g = d.gens[gen];
+      const rows = present(pop).concat(prev ? present(prev).filter((b) => !(pop[b] ?? 0)) : []);
+      box.replaceChildren(
+        h('div', { class: 'pico-gen' }, h('b', null, `Generación ${gen + 1} de ${d.gens.length}`), ` · Isla ${d.isla}`),
+        h('div', { class: 'pico-event' }, g.text),
+        h('div', { class: 'pico-food' }, 'Comida: ', ...g.food.map((f) => h('span', { class: 'pico-chip', style: { '--fc': FOODS[f].color } }, FOODS[f].name))),
+        ...rows.map((b) => {
+          const n = pop[b] ?? 0, was = prev?.[b];
+          const k = BEAK_ORDER.indexOf(b) + 1;
+          return h('div', { class: `pico-row ${picked.has(b) ? 'on' : ''} ${n ? '' : 'gone'}`, onclick: () => toggle(b) },
+            h('span', { class: 'pico-key' }, String(k)),
+            h('div', { class: 'pico-name' }, h('b', null, BEAKS[b].name), h('small', null, BEAKS[b].text)),
+            h('div', { class: 'pico-flock' }, ...Array.from({ length: Math.max(n, was ?? 0) }, (_, i) => finch(b, i >= n))),
+            h('span', { class: 'pico-n' }, was !== undefined && was !== n ? `${was} → ${n}` : String(n)),
+            h('span', { class: 'pico-check' }, picked.has(b) ? '✓ sobrevive' : ''));
+        }));
+    };
+    const toggle = (b: Beak) => {
+      if (busy || !(pop[b] ?? 0)) return;
+      if (picked.has(b)) picked.delete(b); else picked.add(b);
+      render();
+    };
+    const confirm = async () => {
+      if (busy) return;
+      busy = true;
+      go.hidden = true;
+      const g = d.gens[gen], right = survivors(pop, g.food);
+      const good = right.length === picked.size && right.every((b) => picked.has(b));
+      if (!good) mistakes++;
+      audio.play(good ? 'good' : 'bad');
+      const prev = pop;
+      pop = nextGen(pop, g.food);
+      picked.clear();
+      render(prev);
+      const fitNames = fits(g.food).map((b) => BEAKS[b].name.toLowerCase()).join(' y ');
+      msg.replaceChildren(h('b', null, good ? '¡Bien leído!' : 'No era así.'), ` Con ${g.food.map((f) => FOODS[f].name.toLowerCase()).join(' y ')}, sobrevive el ${fitNames}: tiene crías y se multiplica. Los demás quedan en la mitad.`);
+      await sh.button(gen + 1 < d.gens.length ? 'Siguiente generación' : 'Ver el final');
+      gen++;
+      msg.replaceChildren();
+      if (gen < d.gens.length && mistakes <= slack) { busy = false; go.hidden = false; render(); return; }
+      sh.setKeys(null);
+      const hit = mistakes <= slack;
+      recordChallenge(c, mistakes === 0);
+      const total = present(pop).reduce((s, b) => s + pop[b]!, 0);
+      box.replaceChildren(h('div', { class: 'pico-gen' }, h('b', null, hit ? 'La isla cambió' : 'Te equivocaste de más'), ` · ${total} pinzones al final`),
+        ...present(pop).map((b) => h('div', { class: 'pico-row' }, h('div', { class: 'pico-name' }, h('b', null, BEAKS[b].name)),
+          h('div', { class: 'pico-flock' }, ...Array.from({ length: pop[b]! }, () => finch(b))), h('span', { class: 'pico-n' }, String(pop[b])))));
+      msg.append(h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = Number(e.key);
+      if (k >= 1 && k <= 4) { e.preventDefault(); toggle(BEAK_ORDER[k - 1]); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void confirm(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box,
+      h('div', { class: 'tray-ctl' }, go), msg);
     render();
   });
 }

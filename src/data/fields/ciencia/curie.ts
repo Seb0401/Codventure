@@ -9,7 +9,7 @@ import type { AbilityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef
 
 const abilities: AbilityDef[] = [
   // Carta del jugador (la enseña Curie)
-  { id: 'rayos_radio', name: 'Ra · 226', icon: 'rayo', field: 'ciencia', description: 'Un rayo verde de radio que atraviesa a los enemigos en línea y los corroe. En el QTE, sigue el ritmo del contador: cada clic es un átomo que se desintegra.', element: 'fisico', kind: 'attack', shape: 'line', range: 5, power: 6, cost: 3, cooldown: 2, fx: 'beam', qte: 'ritmo', color: '#5aff8a', status: [{ id: 'corroido', turns: 2, chance: 0.35 }], concept: 'radiactividad' },
+  { id: 'rayos_radio', name: 'Ra · 226', icon: 'molecula', field: 'ciencia', description: 'Un rayo verde de radio que atraviesa a los enemigos en línea y los corroe. En el QTE, sigue el ritmo del contador: cada clic es un átomo que se desintegra.', element: 'fisico', kind: 'attack', shape: 'line', range: 5, power: 6, cost: 3, cooldown: 2, fx: 'beam', qte: 'ritmo', color: '#5aff8a', status: [{ id: 'corroido', turns: 2, chance: 0.35 }], concept: 'radiactividad' },
   // Enemigos
   { id: 'electron_veloz', name: 'Electrón veloz', field: 'ciencia', description: 'Un electrón que se escapó de su órbita.', element: 'fisico', kind: 'attack', shape: 'single', range: 4, power: 4, cost: 1, cooldown: 1, fx: 'bolt', color: '#3a8aff' },
   { id: 'burbuja_acida', name: 'Burbuja ácida', field: 'ciencia', description: 'Una burbuja que revienta y salpica: área que corroe.', element: 'caos', kind: 'attack', shape: 'area', range: 4, area: 1.1, power: 4, cost: 2, cooldown: 2, fx: 'blast', color: '#5ad88a', status: [{ id: 'corroido', turns: 2, chance: 0.4 }] },

@@ -110,7 +110,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Campo `ciencia` con su portal en el Archivo (luz azul del atrio, se abre tras Bagdad)
 - [x] Newton, 1666: Woolsthorpe (casa de piedra, granero, huerto), tres experimentos, minijuego de trayectoria, eco de Newton que se transforma en la Gran Manzana (5 conceptos, 23 retos, 7 de trayectoria)
 - [x] Curie, 1898: la calle Lhomond, el patio y el cobertizo de París, tres pruebas, minijuego de balancear la ecuación, eco de Curie que se transforma en un átomo inestable (5 conceptos, 30 retos, 11 de ecuación)
-- [ ] Darwin, 1835: las Galápagos, minijuego del pico justo, eco de Darwin que se transforma
+- [x] Darwin, 1835: tres islas de las Galápagos (San Cristóbal, Floreana y Santiago) unidas por bancos de arena, FitzRoy y el Beagle anclado, tres observaciones, minijuego del pico justo, eco de Darwin que se transforma en un pinzón quimera en el cráter (5 conceptos, 22 retos, 6 del pico)
 - [ ] Más épocas y célebres de Ciencia (Tesla, Einstein, Antúnez de Mayolo…), reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos

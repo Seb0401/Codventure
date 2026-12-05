@@ -488,6 +488,49 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * El HMS Beagle, anclado: casco negro con una franja blanca, cubierta de madera, tres mástiles con las velas
+   * recogidas en las vergas, el bauprés adelante (al este) y la bandera en la popa. Va sobre el agua.
+   */
+  beagle: (s) => {
+    const W = s.w ?? 9, D = s.d ?? 3;
+    const b = new Blocks();
+    const HULL = '#22201e', DECK = '#b08a5a', SAIL = '#ece4d0', MAST = '#6a4a2a';
+    // Casco: capas que se angostan hacia abajo y hacia la proa
+    for (let k = 0; k < 4; k++) {
+      const inX = k * 0.35, inZ = k * 0.25;
+      b.add(inX * 0.5, 1 - k * 0.3, inZ, W - inX * 2, 0.3, D - inZ * 2, HULL);
+    }
+    b.add(W - 0.2, 0.55, D / 2 - 0.5, 0.8, 0.5, 1, HULL);
+    b.add(W + 0.5, 0.75, D / 2 - 0.25, 0.4, 0.3, 0.5, HULL);
+    // Franja blanca con las portañolas de los cañones
+    b.add(-0.02, 0.95, -0.02, W + 0.04, 0.18, D + 0.04, '#e8e4dc');
+    for (let x = 1; x < W - 1; x += 1.2) for (const z of [-0.04, D - 0.02]) b.add(x, 0.97, z, 0.3, 0.14, 0.06, '#22201e', { noLine: true });
+    // Cubierta y borda
+    b.add(0.1, 1.15, 0.1, W - 0.2, 0.05, D - 0.2, DECK);
+    b.add(0, 1.15, 0, W, 0.25, 0.1, HULL); b.add(0, 1.15, D - 0.1, W, 0.25, 0.1, HULL);
+    // Popa más alta (la cámara del capitán) con ventanas
+    b.add(0, 1.15, 0, 1.6, 0.5, D, HULL);
+    for (let z = 0.4; z < D - 0.4; z += 0.7) b.add(-0.03, 1.3, z, 0.05, 0.2, 0.35, '#ffe6a0', { glow: true, noLine: true });
+    // Bauprés
+    b.add(W, 1.25, D / 2 - 0.06, 2.2, 0.12, 0.12, MAST);
+    // Mástiles con vergas y velas recogidas
+    for (const [x, h] of [[2.3, 4.2], [4.8, 5], [7.2, 4.4]] as const) {
+      b.add(x, 1.15, D / 2 - 0.1, 0.2, h, 0.2, MAST);
+      for (const y of [2.2, 3.4, h + 0.6]) if (y < h + 1.1) {
+        const half = y > 4 ? 0.8 : 1.2;
+        b.add(x + 0.05, y, D / 2 - half, 0.1, 0.1, half * 2, MAST);
+        b.add(x - 0.05, y - 0.22, D / 2 - half + 0.1, 0.3, 0.22, half * 2 - 0.2, SAIL);
+      }
+      b.add(x - 0.05, 1.15 + h, D / 2 - 0.15, 0.3, 0.12, 0.3, MAST);
+    }
+    // Bandera roja en la popa
+    b.add(0.2, 1.65, D / 2 - 0.03, 0.06, 1.2, 0.06, MAST);
+    b.add(-0.6, 2.4, D / 2 - 0.02, 0.8, 0.45, 0.04, '#b83a32', { noLine: true });
+    b.add(-0.6, 2.62, D / 2 - 0.01, 0.35, 0.23, 0.04, '#2a3a7a', { noLine: true });
+    return { blocks: b };
+  },
+
   /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
   farol: () => {
     const b = new Blocks();

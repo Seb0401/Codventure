@@ -171,6 +171,7 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Pruebas desde el título** mientras dure la etapa de pruebas: galería, minijuegos, ir a cualquier mapa y pelear contra cualquier jefe.
 - **Las épocas se juegan en cualquier orden** (2026-12-05): la Custodia abre todas las luces de Ciencia a la vez después de Bagdad. Todas tienen el mismo rango (enemigos de nivel 3-4 y el jefe en el 5).
 - **Curie, 1898:** el mapa es la calle Lhomond (faroles de gas), el patio de la Escuela de Física y Química y el cobertizo; la pelea con el jefe es dentro del cobertizo. Se entra por una luz verde del Archivo.
+- **Darwin, 1835:** tres islas chicas (San Cristóbal, Floreana y Santiago) unidas por bancos de arena, para que se vea que cada isla tiene lo suyo. Aparecen el capitán FitzRoy y el Beagle anclado en la bahía. Se entra por una luz ámbar del Archivo.
 - **La radiación se menciona con cuidado:** en 1898 no se sabía que era peligrosa. Curie cuenta, sin dramatizar, que su salud lo pagó y que sus cuadernos todavía brillan, y lo deja como lección de seguridad (tiempo, distancia y blindaje).
 
 ## Dos modos: Universidad e Historia (2026-12-04)

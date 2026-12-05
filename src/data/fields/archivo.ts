@@ -186,10 +186,10 @@ const vestibulo: MapDef = {
         { if: { all: [{ flag: 'escena_bagdad' }, { notFlag: 'custodia_ciencia' }] }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Las primeras ideas ya se sostienen solas.' },
           { who: 'custodia', text: 'Pero la Entropía cambió de presa: ahora va por las leyes de la naturaleza. Si se tuercen, nada de lo que se mide tiene sentido.' },
-          { who: 'custodia', text: 'Inglaterra, 1666: un joven llamado Isaac Newton mira caer una manzana… y las manzanas ya no caen. París, 1898: Marie Curie busca lo que brilla en una roca… y los átomos se desarman.' },
-          { who: 'custodia', text: 'Abrí dos luces en el atrio: la azul a Woolsthorpe, la verde a París. Ve en el orden que quieras.' },
-        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrieron dos luces: Woolsthorpe, 1666, y París, 1898' }] },
-        { if: { all: [{ flag: 'custodia_ciencia' }, { not: { all: [{ flag: 'newton_libre' }, { flag: 'curie_libre' }] } }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666, con Newton; la verde, a París, en 1898, con Curie. Ve en el orden que quieras.' }], actions: [{ heal: true }] },
+          { who: 'custodia', text: 'Inglaterra, 1666: un joven llamado Isaac Newton mira caer una manzana… y las manzanas ya no caen. París, 1898: Marie Curie busca lo que brilla en una roca… y los átomos se desarman. Galápagos, 1835: Charles Darwin mira pinzones… y ninguno tiene el pico que le sirve.' },
+          { who: 'custodia', text: 'Abrí tres luces en el atrio: la azul a Woolsthorpe, la verde a París y la ámbar a las Galápagos. Ve en el orden que quieras.' },
+        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrieron tres luces: Woolsthorpe, París y las Galápagos' }] },
+        { if: { all: [{ flag: 'custodia_ciencia' }, { not: { all: [{ flag: 'newton_libre' }, { flag: 'curie_libre' }, { flag: 'darwin_libre' }] } }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666, con Newton; la verde, a París, en 1898, con Curie; la ámbar, a las Galápagos, en 1835, con Darwin. Ve en el orden que quieras.' }], actions: [{ heal: true }] },
         { if: { flag: 'escena_bagdad' }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Con eso ya se puede escribir una receta que cualquiera siga… o una máquina.' },
           { who: 'custodia', text: 'La Entropía habló de engranajes, vapor y niebla. Eso es Londres, en 1843. Esa luz todavía no se abre.' },
@@ -270,6 +270,10 @@ const vestibulo: MapDef = {
     },
     {
       kind: 'exit', id: 'portal_curie', x: 9, z: 9, field: 'ciencia', zone: 'paris', to: [3, 16], label: 'Luz hacia París, 1898', color: '#5ad88a',
+      if: { flag: 'custodia_ciencia' },
+    },
+    {
+      kind: 'exit', id: 'portal_darwin', x: 13, z: 9, field: 'ciencia', zone: 'galapagos', to: [9, 22], label: 'Luz hacia las Galápagos, 1835', color: '#e8b84a',
       if: { flag: 'custodia_ciencia' },
     },
     {

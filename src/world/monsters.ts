@@ -14,6 +14,8 @@
 //    del eco de Newton) y Prisma revuelto (un prisma de vidrio que abre un abanico de colores mal ordenado).
 //  - Ciencia, París 1898: Átomo inestable (un núcleo de protones y neutrones con electrones en órbita; en grande, la
 //    forma del eco de Curie) y Matraz burbujeante (un matraz de vidrio con un líquido verde que hierve).
+//  - Ciencia, Galápagos 1835: Pinzón (con el pico que no le sirve), Tortuga gigante y el Pinzón quimera (la forma del
+//    eco de Darwin: picos de varios pinzones, caparazón de tortuga y la cresta de una iguana).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -701,9 +703,76 @@ function matraz(spec: ModelSpec) {
   return { body, spin, height: 1.2 };
 }
 
+// ----- Ciencia: Galápagos, 1835 (las especies y la selección natural) -----
+
+/** Pájaro de las Galápagos. `quimera`: el eco de Darwin, armado con pedazos de muchas especies. */
+function ave(spec: ModelSpec, quimera: boolean) {
+  const v = new Vox();
+  const feather = spec.body || '#4a3a2a', belly = spec.skin || '#8a7058', beak = spec.accent ?? '#d8c0a0', dark = new THREE.Color(feather).offsetHSL(0, 0, -0.1).getHexString();
+  // Cuerpo: un huevo echado, la panza más clara
+  for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) for (let z = -7; z <= 6; z++) {
+    if (Math.hypot(x / 5, y / 5, z / 6.5) > 1) continue;
+    v.set(x, 8 + y, z, y < -1 && z > -2 ? belly : (x * 5 + y * 3 + z) % 7 === 0 ? `#${dark}` : feather);
+  }
+  // Cabeza
+  for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) for (let z = -4; z <= 4; z++) if (Math.hypot(x, y, z) <= 3.8) v.set(x, 14 + y, 4 + z, feather);
+  // Ojos a los costados, mirando adelante
+  for (const s of [-1, 1]) { v.box(s > 0 ? 3 : -4, 15, 5, 1, 2, 2, '#ffffff'); v.set(s > 0 ? 4 : -4, 15, 6, spec.eyes ?? '#1a1a1a'); }
+  // Pico grueso (cascanueces): alto en la base y en punta
+  for (let k = 0; k < 4; k++) v.box(-2 + Math.floor(k / 2), 12 + Math.floor(k / 2), 8 + k, 4 - Math.floor(k / 2) * 2 || 1, 4 - k, 1, beak);
+  // Alas y cola
+  for (const s of [-1, 1]) v.box(s > 0 ? 5 : -6, 6, -5, 1, 5, 9, `#${dark}`);
+  v.box(-2, 9, -10, 4, 1, 4, `#${dark}`); v.box(-1, 10, -12, 2, 1, 2, `#${dark}`);
+  // Patas
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 0, 0, 1, 4, 1, '#5a4a3a'); v.box(s * 2 - (s > 0 ? 0 : 1), 0, 1, 1, 1, 2, '#5a4a3a'); }
+  if (quimera) {
+    // Un segundo pico, largo y fino (el del pinzón del cactus), saliendo de abajo
+    v.box(0, 11, 8, 1, 1, 7, '#e8d8b0');
+    // Caparazón de tortuga sobre la espalda
+    for (let x = -6; x <= 6; x++) for (let y = 0; y <= 4; y++) for (let z = -7; z <= 4; z++) {
+      if (Math.hypot(x / 6.5, y / 4.5, (z + 1.5) / 6.5) > 1) continue;
+      v.set(x, 12 + y, z, (Math.abs(x) + Math.abs(z)) % 4 === 0 ? '#3a3428' : '#6a6048');
+    }
+    // Cresta de púas de iguana marina
+    for (let z = -6; z <= 6; z += 2) v.box(0, 17 - Math.abs(z) / 3, z, 1, 3, 1, '#c8483a');
+  }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Semillas que giran alrededor (lo que comen; en la quimera, de todos los tipos)
+  const g = new Vox();
+  const seeds = quimera ? ['#8a5a32', '#e8c870', '#3a8a3a', '#ffd23d', '#8a5a32', '#e8c870'] : ['#8a5a32', '#8a5a32', '#e8c870'];
+  seeds.forEach((c, i) => { const a = (i / seeds.length) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 11), 0, Math.round(Math.sin(a) * 11), 2, 1, 2, c); });
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 10 * S, 0);
+  return { body, spin, height: 1 };
+}
+const pinzon = (spec: ModelSpec) => ave(spec, false);
+const quimera = (spec: ModelSpec) => ave(spec, true);
+
+/** Tortuga gigante de las Galápagos: caparazón de placas, patas como columnas y el cuello estirado hacia adelante. */
+function tortuga(spec: ModelSpec) {
+  const v = new Vox();
+  const shell = spec.body || '#5a5040', skin = spec.skin || '#8a8478', line = new THREE.Color(shell).offsetHSL(0, 0, -0.12).getHexString();
+  // Caparazón: media esfera alargada, con las placas marcadas y el borde de adelante levantado (en silla de montar)
+  for (let x = -9; x <= 9; x++) for (let y = 0; y <= 8; y++) for (let z = -10; z <= 10; z++) {
+    if (Math.hypot(x / 9, y / 7.5, z / 10) > 1) continue;
+    if (z > 7 && y < 4) continue;
+    const plate = (Math.abs(x) + 1) % 4 === 0 || (z + 20) % 5 === 0;
+    v.set(x, 4 + y, z, plate ? `#${line}` : shell);
+  }
+  // Patas
+  for (const [x, z] of [[-6, 5], [5, 5], [-6, -6], [5, -6]]) v.box(x, 0, z, 2, 5, 2, skin);
+  // Cuello y cabeza
+  v.box(-1, 5, 8, 3, 3, 5, skin);
+  v.box(-2, 6, 12, 5, 4, 4, skin);
+  for (const s of [-1, 1]) { v.box(s > 0 ? 2 : -2, 8, 14, 1, 1, 1, '#ffffff'); v.set(s > 0 ? 3 : -3, 8, 14, spec.eyes ?? '#1a1a1a'); }
+  v.box(-1, 6, 16, 3, 1, 1, '#3a3428');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.9 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
