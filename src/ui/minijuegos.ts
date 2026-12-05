@@ -14,13 +14,14 @@ import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
+import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
 import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
 import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '../game/quimica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -33,6 +34,7 @@ const RULES = {
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
+  relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
   circuito: 'Toca las piezas de cable para girarlas (o muévete con las flechas y gira con Espacio). La corriente sale del + de la pila y vuelve por el −: prende los focos marcados con ✓ y deja apagados los ✗. Ojo con el cortocircuito. Tienes un límite de giros.',
   ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
   trayectoria: 'Elige el ángulo (← →) y la fuerza (↑ ↓) y lanza con Enter. La manzana tiene que caer en la canasta: tienes cuatro intentos por tiro (dos en plena pelea), y cada intento deja su estela.',
@@ -51,7 +53,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1368,6 +1370,96 @@ function circuitoRound(sh: Shell, c: ChallengeDef, label: string, slack: number)
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), board, info, msg);
+    render();
+  });
+}
+
+// ----- Relojes y trenes (Ciencia, física): visto desde el andén, el reloj del tren va más lento -----
+
+async function relojes(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['relojes'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await relojRound(sh, c, `Tren ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} relojes bien leídos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Un reloj de estación en SVG: la aguja marca `sec` segundos de una vuelta de 60 (o «?» si está oculto). */
+function clockSvg(sec: number | null, label: string, color: string): HTMLElement {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (text) e.textContent = text;
+    return e;
+  };
+  const svg = el('svg', { viewBox: '0 0 100 100', class: 'rel-clock' });
+  svg.append(el('circle', { cx: 50, cy: 50, r: 44, fill: '#f8f4ea', stroke: color, 'stroke-width': 6 }));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    svg.append(el('line', { x1: 50 + Math.sin(a) * 34, y1: 50 - Math.cos(a) * 34, x2: 50 + Math.sin(a) * 40, y2: 50 - Math.cos(a) * 40, stroke: '#2a2a32', 'stroke-width': i % 3 ? 2 : 4 }));
+  }
+  if (sec === null) svg.append(el('text', { x: 50, y: 62, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: color }, '?'));
+  else {
+    const a = (sec / 60) * Math.PI * 2;
+    svg.append(el('line', { x1: 50, y1: 50, x2: 50 + Math.sin(a) * 34, y2: 50 - Math.cos(a) * 34, stroke: '#c23c3a', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    svg.append(el('circle', { cx: 50, cy: 50, r: 4, fill: '#c23c3a' }));
+  }
+  return h('div', { class: 'rel-clockbox' }, svg as unknown as HTMLElement, h('b', null, label), h('span', null, sec === null ? '¿ ? s' : `${Math.round(sec * 10) / 10} s`));
+}
+
+function relojRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.reloj!;
+    const right = Math.round(answerOf(d));
+    const max = d.ask === 'tren' ? d.t : Math.max(right + 6, Math.ceil(right * 1.5));
+    let val = d.ask === 'tren' ? d.t : d.t, left = tries, done = false;
+    const scene = h('div', { class: 'rel-scene' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'rel-ctl' });
+    const train = h('div', { class: 'rel-train' }, h('span', { class: 'rel-loco' }), h('span', { class: 'rel-car' }), h('span', { class: 'rel-car' }));
+    const render = (reveal = false) => {
+      const tren = d.ask === 'tren' ? (reveal ? answerOf(d) : null) : d.t;
+      const anden = d.ask === 'anden' ? (reveal ? answerOf(d) : null) : d.t;
+      scene.replaceChildren(
+        h('div', { class: 'rel-speed' }, `El tren va al ${pct(d.v)} de la velocidad de la luz`),
+        h('div', { class: 'rel-clocks' }, clockSvg(anden, 'Reloj del andén', '#3a6ab8'), clockSvg(tren, 'Reloj del tren', '#c8783a')),
+        h('div', { class: 'rel-track' }, train),
+        h('div', { class: 'rel-libreta' }, h('b', null, 'Libreta de Einstein (tics del tren por cada 10 del andén): '),
+          ...LIBRETA.map((l) => h('span', { class: `ecu-chip ${l.v === d.v ? 'ok' : ''}` }, l.text))));
+      ctl.replaceChildren(
+        h('button', { class: 'btn small', disabled: done || val <= 0, onclick: () => change(-1) }, '◀'),
+        h('b', { class: 'rel-val' }, `${val} s`),
+        h('button', { class: 'btn small', disabled: done || val >= max, onclick: () => change(1) }, '▶'),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Comprobar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const change = (dv: number) => { if (done) return; val = Math.max(0, Math.min(max, val + dv)); render(); };
+    const check = async () => {
+      if (done || left <= 0) return;
+      left--;
+      const hit = val === right;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        const hint = d.ask === 'tren' ? (val > d.t * 0.95 && d.v > 0.2 ? 'El reloj del tren va más lento: tiene que marcar menos.' : 'Busca la velocidad en la libreta.') : (val <= d.t ? 'Visto desde el andén, el tren va lento: en el andén pasó más tiempo.' : 'Busca la velocidad en la libreta.');
+        msg.replaceChildren(h('b', null, 'No es así.'), ` ${hint} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render(true);
+      train.classList.add('go');
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Bien leído!' : `Era ${right} s.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); change(-1); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); change(1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void check(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), scene, ctl, msg);
     render();
   });
 }

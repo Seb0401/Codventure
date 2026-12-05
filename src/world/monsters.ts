@@ -19,6 +19,9 @@
 //  - Ciencia, Colorado Springs 1899: Rayo globo (una bola de luz eléctrica con cara y chispas alrededor), Foco
 //    parpadeante (una bombilla de filamento con patas y su rosca, de corriente continua) y la Bobina viviente (la
 //    forma del eco de Tesla: una bobina gigante con su toroide arriba y rayos que giran).
+//  - Ciencia, Berna 1905: Reloj desfasado (un reloj de bolsillo con patas que marca otra hora), Fotón suelto (un
+//    paquete de luz: un rombo brillante con una onda de colores) y la Locomotora de luz (la forma del eco de Einstein:
+//    una locomotora aplastada por la velocidad, con estelas de luz).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -858,9 +861,93 @@ function bobina(spec: ModelSpec) {
   return { body, spin, height: 1.3 };
 }
 
+// ----- Ciencia: Berna, 1905 (la luz, el tiempo y la energía) -----
+
+/** Reloj desfasado: un reloj de bolsillo de pie, con patas, la tapa abierta y las agujas en una hora que no es. */
+function reloj(spec: ModelSpec) {
+  const v = new Vox();
+  const gold = spec.body || '#d8a830', face = spec.skin || '#f8f4ea', dark = new THREE.Color(gold).offsetHSL(0, 0, -0.15).getHexString();
+  // Caja redonda (un disco de pie, mirando adelante)
+  for (let x = -8; x <= 8; x++) for (let y = -8; y <= 8; y++) {
+    const d = Math.hypot(x, y);
+    if (d > 8.3) continue;
+    for (let z = -2; z <= 1; z++) v.set(x, 12 + y, z, d > 7 ? (z === 1 ? `#${dark}` : gold) : z === 1 ? face : gold);
+  }
+  // Marcas de las horas y las agujas torcidas
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; v.set(Math.round(Math.sin(a) * 6), 12 + Math.round(Math.cos(a) * 6), 2, '#2a2a32'); }
+  for (let k = 1; k <= 5; k++) v.set(Math.round(k * 0.9), 12 + Math.round(k * 0.4), 2, '#2a2a32');
+  for (let k = 1; k <= 4; k++) v.set(-k, 12 - Math.round(k * 0.8), 2, '#c23c3a');
+  // Ojos enojados arriba del centro
+  for (const s of [-1, 1]) { v.box(s * 3 - (s > 0 ? 1 : 0), 15, 2, 2, 1, 1, spec.eyes ?? '#1a1a1a'); v.set(s * 3 - (s > 0 ? 1 : 0) + (s > 0 ? 1 : 0), 16, 2, '#2a2a32'); }
+  // Corona (la perilla de dar cuerda) y el aro
+  v.box(-1, 21, -1, 3, 2, 2, gold); v.box(-2, 23, -1, 5, 1, 2, `#${dark}`);
+  // Tapa abierta atrás
+  for (let x = -7; x <= 7; x++) for (let y = -7; y <= 7; y++) if (Math.hypot(x, y) <= 7.3) v.set(x, 12 + y, -4 - Math.round((y + 7) * 0.25), `#${dark}`);
+  // Patas
+  for (const s of [-1, 1]) { v.box(s * 3 - (s > 0 ? 0 : 1), 0, -1, 1, 4, 1, '#3a3a3a'); v.box(s * 3 - (s > 0 ? 0 : 1), 0, 0, 1, 1, 2, '#3a3a3a'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Números sueltos que giran alrededor (las horas que se le escaparon)
+  const g = new Vox();
+  ['1', '2', '3'].forEach((n, i) => { const a = (i / 3) * Math.PI * 2; digit(g, n, Math.round(Math.cos(a) * 12) - 1, 0, Math.round(Math.sin(a) * 12), '#ffd23d'); });
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 10 * S, 0);
+  return { body, spin, height: 1.2 };
+}
+
+/** Fotón suelto: un paquete de luz (un rombo que brilla) con su onda de colores alrededor. */
+function foton(spec: ModelSpec) {
+  const v = new Vox();
+  const core = spec.body || '#fff6c0', edge = spec.accent ?? '#ffd23d';
+  for (let x = -6; x <= 6; x++) for (let y = -7; y <= 7; y++) for (let z = -6; z <= 6; z++) {
+    const d = Math.abs(x) + Math.abs(y) * 0.85 + Math.abs(z);
+    if (d > 7) continue;
+    if (d > 5.6 || (x * 3 + y * 5 + z) % 7 === 0) v.set(x, 11 + y, z, d > 6.2 ? edge : core, true);
+  }
+  for (const s of [-1, 1]) v.box(s * 2 - (s > 0 ? 0 : 1), 12, 4, 1, 2, 1, spec.eyes ?? '#2a2a4a');
+  v.box(-1, 9, 5, 3, 1, 1, '#2a2a4a');
+  const body = v.mesh(S, [0, 0, 0]);
+  // La onda: una sinusoide de los colores del arcoíris que gira
+  const g = new Vox();
+  const RAIN = ['#e8323c', '#ff8a2a', '#ffd23d', '#3ec84a', '#3a8aff', '#8a5aff'];
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; g.set(Math.round(Math.cos(a) * 10), Math.round(Math.sin(a * 3) * 3), Math.round(Math.sin(a) * 10), RAIN[i % 6], true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 11 * S, 0);
+  return { body, spin, height: 1.1 };
+}
+
+/** Locomotora de luz (el eco de Einstein transformado): una locomotora a vapor aplastada por la velocidad (se
+ *  encoge en el sentido en que avanza), con la cara en el frente y estelas de luz detrás. */
+function locomotora(spec: ModelSpec) {
+  const v = new Vox();
+  const iron = spec.body || '#2a2a32', red = spec.accent ?? '#c23c3a', brass = spec.skin || '#d8a830';
+  // Ruedas grandes a los costados
+  for (const z of [-3, 3]) for (const s of [-1, 1]) for (let a = 0; a < 24; a++) { const t = (a / 24) * Math.PI * 2; v.set(s * 6, 4 + Math.round(Math.sin(t) * 3.5), z + Math.round(Math.cos(t) * 3.5), red); }
+  for (const z of [-3, 3]) for (const s of [-1, 1]) v.box(s * 6, 3, z - 1, 1, 3, 3, red);
+  // Caldera: un cilindro aplastado en z (contracción de la longitud)
+  for (let z = -5; z <= 5; z++) for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) if (Math.hypot(x, y) <= 5) v.set(x, 12 + y, z, z % 3 === 0 ? brass : iron);
+  // Cabina atrás
+  v.box(-6, 8, -9, 13, 12, 4, iron); v.box(-6, 20, -10, 13, 1, 6, red);
+  for (const s of [-1, 1]) v.box(s > 0 ? 6 : -6, 13, -8, 1, 4, 2, '#ffe6a0', true);
+  // Chimenea
+  v.box(-2, 17, 1, 4, 6, 4, iron); v.box(-3, 23, 0, 6, 1, 6, iron);
+  // Cara al frente: el farol es el ojo del medio
+  v.box(-1, 14, 6, 3, 3, 1, '#ffe6a0', true);
+  for (const s of [-1, 1]) v.box(s * 3 - (s > 0 ? 0 : 1), 11, 6, 1, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -3; x <= 3; x++) v.set(x, 8, 6, '#1a1a1a');
+  // Quitapiedras
+  for (let k = 0; k < 4; k++) v.box(-5 + k, 1 + k, 6 + (3 - k), 11 - k * 2, 1, 1, red);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Estelas de luz detrás, que giran
+  const g = new Vox();
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; for (let i = 0; i < 8; i++) g.set(Math.round(Math.cos(a) * (9 + i * 0.6)), Math.round(Math.sin(a) * 6), -10 - i, i < 3 ? '#ffffff' : '#9fd8ff', true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 12 * S, 0);
+  return { body, spin, height: 1.3 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

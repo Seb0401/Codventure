@@ -638,6 +638,152 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * Edificio de París (fines del siglo XIX, estilo Haussmann): piedra color crema, planta baja con tiendas, ventanas
+   * altas en todos los lados, balcones corridos de hierro en el 2.º y el último piso, cornisa y techo mansarda de
+   * pizarra gris azulada con buhardillas y chimeneas. Decorado por los cuatro lados (sirve en cualquier manzana).
+   */
+  edificio_paris: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 4, F = 4, FH = 0.85, H = 0.9 + F * FH;
+    const b = new Blocks();
+    const STONE = s.color ?? '#e8dcc0', STONE_D = '#d4c6a4', SLATE = '#5a6474', IRON = '#2a2e34';
+    b.add(0, 0, 0, W, H, D, STONE);
+    b.add(-0.04, 0, -0.04, W + 0.08, 0.9, D + 0.08, STONE_D);
+    // Por cada lado: tiendas abajo, ventanas por piso y balcones
+    const sides: [number, number, number, number][] = [[0, D, 1, W], [0, 0, 1, W], [0, 0, 0, D], [W, 0, 0, D]];
+    sides.forEach(([x0, z0, ux, L], k) => {
+      const out = k === 0 ? 0.03 : k === 1 ? -0.07 : k === 2 ? -0.07 : 0.03;
+      const at = (u: number, y: number, w: number, h: number, c: string, opts?: { glow?: boolean; noLine?: boolean }) =>
+        ux ? b.add(x0 + u, y, z0 + out, w, h, 0.04, c, opts) : b.add(x0 + out, y, z0 + u, 0.04, h, w, c, opts);
+      for (let u = 0.35; u + 0.5 <= L - 0.2; u += 0.9) {
+        at(u, 0.1, 0.55, 0.65, u % 1.8 < 0.9 ? '#3a4a5a' : '#ffe6a0', { glow: u % 1.8 >= 0.9, noLine: true });
+        for (let f = 0; f < F; f++) at(u + 0.08, 0.9 + f * FH + 0.15, 0.4, 0.55, '#2a3440', { noLine: true });
+      }
+      for (const f of [1, F - 1]) at(0.05, 0.9 + f * FH + 0.12, L - 0.1, 0.1, IRON, { noLine: true });
+      for (const f of [1, F - 1]) for (let u = 0.1; u < L - 0.1; u += 0.15) at(u, 0.9 + f * FH + 0.02, 0.03, 0.12, IRON, { noLine: true });
+    });
+    // Cornisa
+    b.add(-0.12, H, -0.12, W + 0.24, 0.12, D + 0.24, '#f0e8d4');
+    // Mansarda de pizarra con buhardillas
+    for (let k = 0; k < 3; k++) { const i = 0.15 + k * 0.28; b.add(i, H + 0.12 + k * 0.3, i, W - i * 2, 0.3, D - i * 2, k % 2 ? SLATE : '#646e80'); }
+    for (let u = 0.5; u < W - 0.6; u += 1.1) for (const z of [0.05, D - 0.45]) { b.add(u, H + 0.15, z, 0.45, 0.5, 0.4, STONE); b.add(u + 0.1, H + 0.2, z < 1 ? z - 0.02 : z + 0.39, 0.25, 0.32, 0.04, '#2a3440', { noLine: true }); }
+    // Chimeneas con sus macetas de barro
+    for (const [x, z] of [[0.6, D / 2 - 0.2], [W - 0.9, D / 2 - 0.2]] as const) { b.add(x, H + 0.6, z, 0.35, 0.8, 0.4, '#c8b8a0'); for (let k = 0; k < 2; k++) b.add(x + 0.04 + k * 0.15, H + 1.4, z + 0.12, 0.1, 0.15, 0.12, '#c8683a'); }
+    return { blocks: b };
+  },
+
+  /**
+   * Casa del casco antiguo de Berna: arenisca gris verdosa, la planta baja con arcadas (las «Lauben», que hacen de
+   * vereda techada), tres pisos con ventanas y postigos, y un techo empinado de tejas rojizas. Mira al sur (`rot`).
+   */
+  casa_berna: (s) => {
+    // Cada casa con su altura (las de una misma calle no son iguales)
+    const W = s.w ?? 4, D = s.d ?? 4, H = 2.9 + ((Math.floor(s.x / 2) * 3 + s.z) % 4) * 0.3;
+    const b = new Blocks();
+    const STONE = s.color ?? '#b8b498', STONE_D = '#9a967c';
+    b.add(0, 0, 0, W, H, D - 1, STONE);
+    // Piso de arriba que avanza sobre la arcada y los pilares
+    b.add(0, 1.3, D - 1, W, H - 1.3, 1, STONE);
+    for (let x = 0; x <= W - 0.4; x += 1.2) b.add(x, 0, D - 0.4, 0.4, 1.3, 0.4, STONE_D);
+    b.add(0, 1.1, D - 0.35, W, 0.2, 0.35, STONE_D);
+    for (let x = 0.5; x < W - 0.5; x += 1.2) b.add(x, 0, D - 1.02, 0.7, 1.0, 0.04, '#5a4030', { noLine: true });
+    // Ventanas con postigos verdes y rojos, dos pisos
+    for (const y of [1.6, 2.5]) for (let x = 0.3; x < W - 0.5; x += 1) {
+      b.add(x + 0.1, y, D + 0.01, 0.4, 0.55, 0.04, '#2a3440', { noLine: true });
+      b.add(x - 0.05, y, D + 0.01, 0.13, 0.55, 0.05, (x * 10) % 2 ? '#3a7a4a' : '#a83a32', { noLine: true });
+      b.add(x + 0.52, y, D + 0.01, 0.13, 0.55, 0.05, (x * 10) % 2 ? '#3a7a4a' : '#a83a32', { noLine: true });
+    }
+    // Atrás: ventanas en todos los pisos (dan a los jardines) y una pared medianera marcada a cada lado
+    for (const y of [0.5, 1.6, 2.5]) for (let x = 0.4; x < W - 0.5; x += 1.1) b.add(x, y, -0.03, 0.4, 0.55, 0.04, '#2a3440', { noLine: true });
+    for (const x of [-0.04, W - 0.08]) b.add(x, 0, -0.04, 0.12, H, D + 0.08, STONE_D, { noLine: true });
+    // Techo empinado de tejas (cumbrera de este a oeste), con alero y una chimenea
+    const ROOF = (Math.floor(s.x / 2) + s.z) % 2 ? ['#a8583a', '#98502e'] : ['#8a4a32', '#7a422c'];
+    for (let k = 0; k < 5; k++) { const i = (D / 2 / 5) * k; b.add(-0.1, H + k * 0.38, i - 0.2, W + 0.2, 0.38, D - i * 2 + 0.4, ROOF[k % 2]); }
+    b.add(W - 1, H + 0.8, D / 2 - 0.6, 0.4, 1.4, 0.4, '#9a8a78');
+    b.add(W / 2 - 0.3, H + 0.4, D - 0.6, 0.6, 0.6, 0.5, '#98502e');
+    b.add(W / 2 - 0.18, H + 0.5, D - 0.12, 0.36, 0.35, 0.04, '#2a3440', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * La Torre del Reloj de Berna (Zytglogge): torre de piedra con un arco abajo, el gran reloj dorado y azul al frente,
+   * el reloj astronómico debajo, y arriba un techo en punta con su campanario y una esfera dorada.
+   */
+  zytglogge: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    b.add(0, 0, 0, W, 8, W, '#c8b890');
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.4, W + 0.1, '#9a8a68');
+    // Arco (se ve oscuro adentro) y franjas rojas y blancas de las esquinas
+    b.add(W / 2 - 0.6, 0, W - 0.02, 1.2, 1.8, 0.06, '#2a2420', { noLine: true });
+    for (const x of [-0.02, W - 0.12]) for (let y = 2; y < 8; y += 0.6) b.add(x, y, W - 0.12, 0.14, 0.3, 0.14, '#a83a32', { noLine: true });
+    // Gran reloj
+    b.add(W / 2 - 0.9, 5.2, W - 0.02, 1.8, 1.8, 0.06, '#2a3a7a');
+    b.add(W / 2 - 0.75, 5.35, W + 0.02, 1.5, 1.5, 0.04, '#e8c040', { noLine: true });
+    b.add(W / 2 - 0.55, 5.55, W + 0.05, 1.1, 1.1, 0.04, '#2a3a7a', { noLine: true });
+    b.add(W / 2 - 0.04, 6.1, W + 0.08, 0.08, 0.45, 0.03, '#e8c040', { noLine: true });
+    b.add(W / 2 - 0.04, 6.06, W + 0.08, 0.38, 0.08, 0.03, '#e8c040', { noLine: true });
+    // Reloj astronómico, más chico, debajo
+    b.add(W / 2 - 0.55, 2.4, W - 0.02, 1.1, 1.1, 0.06, '#1a1a2a');
+    b.add(W / 2 - 0.4, 2.55, W + 0.02, 0.8, 0.8, 0.04, '#e8c040', { noLine: true });
+    // Techo en punta con buhardilla de la campana y esfera dorada
+    for (let k = 0; k < 6; k++) { const i = k * 0.22; b.add(-0.2 + i, 8 + k * 0.42, -0.2 + i, W + 0.4 - i * 2, 0.42, W + 0.4 - i * 2, k % 2 ? '#8a4a32' : '#7a422c'); }
+    b.add(W / 2 - 0.3, 10.5, W / 2 - 0.3, 0.6, 1, 0.6, '#c8b890');
+    b.add(W / 2 - 0.12, 11.5, W / 2 - 0.12, 0.24, 0.24, 0.24, '#e8c040', { glow: true });
+    return { blocks: b };
+  },
+
+  /** Estación de tren de 1900: un galpón largo de piedra con ventanas en arco, un reloj al frente y el alero del andén. */
+  estacion: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 3, H = 2.6;
+    const b = new Blocks();
+    b.add(0, 0, 0, W, H, D, '#d8c8a8');
+    for (let x = 0.5; x < W - 0.6; x += 1.2) { b.add(x, 0.5, D + 0.01, 0.7, 1.4, 0.04, '#2a3440', { noLine: true }); b.add(x + 0.1, 1.9, D + 0.01, 0.5, 0.15, 0.04, '#2a3440', { noLine: true }); }
+    for (let k = 0; k < 3; k++) { const i = (D / 2 / 3) * k; b.add(-0.1, H + k * 0.3, i - 0.1, W + 0.2, 0.3, D - i * 2 + 0.2, '#5a6474'); }
+    // Reloj y alero del andén
+    b.add(W / 2 - 0.4, H - 0.1, D + 0.02, 0.8, 0.8, 0.06, '#f8f4ea');
+    b.add(W / 2 - 0.03, H + 0.3, D + 0.08, 0.06, 0.3, 0.02, '#1a1a1a', { noLine: true });
+    b.add(-0.2, 2.0, D, W + 0.4, 0.1, 1.4, '#6a6a72');
+    for (let x = 0.2; x < W; x += 2) b.add(x, 0, D + 1.2, 0.1, 2.0, 0.1, '#4a4a52');
+    return { blocks: b };
+  },
+
+  /** Vías de tren (durmientes de madera y dos rieles) de oeste a este, con un tren detenido: locomotora y vagones. */
+  vias: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 2;
+    const b = new Blocks();
+    for (let x = 0; x < W; x += 0.5) b.add(x + 0.1, 0, 0.2, 0.25, 0.06, D - 0.4, '#6a4a2a', { noLine: true });
+    for (const z of [0.55, D - 0.65]) b.add(0, 0.06, z, W, 0.06, 0.1, '#8a8a92', { noLine: true });
+    if (!s.color) return { blocks: b };
+    // Tren detenido (si trae color): locomotora negra y roja, dos vagones verdes
+    const c = s.color, y = 0.12, z = 0.25, d = D - 0.5;
+    b.add(0.4, y, z, 2.2, 0.9, d, '#2a2a32'); b.add(0.4, y + 0.9, z, 0.9, 0.7, d, '#2a2a32'); b.add(0.3, y + 1.6, z - 0.05, 1.1, 0.08, d + 0.1, '#c23c3a');
+    b.add(2.0, y + 0.9, z + d / 2 - 0.15, 0.3, 0.6, 0.3, '#2a2a32'); b.add(2.6, y, z + 0.1, 0.15, 0.5, d - 0.2, '#c23c3a');
+    for (const x0 of [3.0, 5.6]) {
+      b.add(x0, y, z, 2.4, 1.3, d, c);
+      b.add(x0 - 0.05, y + 1.3, z - 0.05, 2.5, 0.12, d + 0.1, '#3a3a3a');
+      for (let x = x0 + 0.25; x < x0 + 2.2; x += 0.55) for (const zz of [z - 0.02, z + d - 0.02]) b.add(x, y + 0.6, zz, 0.35, 0.4, 0.04, '#ffe6a0', { glow: true, noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /** La Oficina Federal de Patentes (Berna, 1905): edificio de piedra de tres pisos, ventanas ordenadas, escudo
+   *  suizo (cruz blanca sobre rojo) sobre la puerta y un techo de cobre verde. */
+  oficina_patentes: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 4, H = 3.6;
+    const b = new Blocks();
+    b.add(0, 0, 0, W, H, D, '#c8c0a8');
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.5, D + 0.1, '#9a927a');
+    for (const y of [0.9, 1.9, 2.8]) for (let x = 0.4; x < W - 0.5; x += 0.9) b.add(x, y, D + 0.01, 0.45, 0.6, 0.04, '#2a3440', { noLine: true });
+    b.add(W / 2 - 0.5, 0, D + 0.01, 1, 1.4, 0.06, '#5a4030');
+    b.add(W / 2 - 0.3, 1.55, D + 0.02, 0.6, 0.6, 0.05, '#c23c3a');
+    b.add(W / 2 - 0.2, 1.8, D + 0.06, 0.4, 0.1, 0.02, '#ffffff', { noLine: true });
+    b.add(W / 2 - 0.05, 1.65, D + 0.06, 0.1, 0.4, 0.02, '#ffffff', { noLine: true });
+    b.add(-0.15, H, -0.15, W + 0.3, 0.15, D + 0.3, '#e0d8c0');
+    for (let k = 0; k < 3; k++) { const i = 0.2 + k * 0.35; b.add(i, H + 0.15 + k * 0.3, i, W - i * 2, 0.3, D - i * 2, '#5a9a88'); }
+    return { blocks: b };
+  },
+
   /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
   farol: () => {
     const b = new Blocks();

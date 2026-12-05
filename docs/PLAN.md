@@ -113,7 +113,9 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Darwin, 1835: tres islas de las Galápagos (San Cristóbal, Floreana y Santiago) unidas por bancos de arena, FitzRoy y el Beagle anclado, tres observaciones, minijuego del pico justo, eco de Darwin que se transforma en un pinzón quimera en el cráter (5 conceptos, 22 retos, 6 del pico)
 - [x] Célebres del mundo entero (13 nuevos), cuatro áreas nuevas (Medicina, Deporte, Economía, Fe: ciclo de once) e inventos sin autor como célebres anónimos (el fuego, la rueda, la escritura, la agricultura)
 - [x] Tesla, 1899: el pueblo de Colorado Springs (casas de tablas con fachada falsa), la pradera y el laboratorio con su torre y su mástil, tres pruebas, minijuego de cerrar el circuito, eco de Tesla que se transforma en la bobina viviente (5 conceptos, 23 retos, 7 de circuito)
-- [ ] Más épocas y célebres de Ciencia (Einstein, Antúnez de Mayolo…), reliquias y banco de retos
+- [x] Einstein, 1905: el casco antiguo de Berna (la Kramgasse con arcadas, la Torre del Reloj, la estación con su tren y la oficina de patentes), Besso y Mileva Marić, tres pruebas, minijuego de relojes y trenes, eco de Einstein que se transforma en la locomotora de luz (5 conceptos, 22 retos, 8 de relojes)
+- [x] París con edificios de época: piedra crema, balcones de hierro y techos de pizarra con buhardillas (43 edificios)
+- [ ] Más épocas y célebres de Ciencia (Antúnez de Mayolo…), reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos
 - [ ] Matemáticas, Arte, Historia, Filosofía (el orden se decide antes)
