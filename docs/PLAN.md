@@ -115,7 +115,9 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Tesla, 1899: el pueblo de Colorado Springs (casas de tablas con fachada falsa), la pradera y el laboratorio con su torre y su mástil, tres pruebas, minijuego de cerrar el circuito, eco de Tesla que se transforma en la bobina viviente (5 conceptos, 23 retos, 7 de circuito)
 - [x] Einstein, 1905: el casco antiguo de Berna (la Kramgasse con arcadas, la Torre del Reloj, la estación con su tren y la oficina de patentes), Besso y Mileva Marić, tres pruebas, minijuego de relojes y trenes, eco de Einstein que se transforma en la locomotora de luz (5 conceptos, 22 retos, 8 de relojes)
 - [x] París con edificios de época: piedra crema, balcones de hierro y techos de pizarra con buhardillas (43 edificios)
-- [ ] Más épocas y célebres de Ciencia (Antúnez de Mayolo…), reliquias y banco de retos
+- [x] Invocaciones: en su última fase, el eco llama a lo que su célebre descubrió o creó, enorme sobre la arena (diez: el agujero negro de Einstein, el Sol de Galileo, la Luna que cae de Newton, el brillo del radio de Curie, la torre de Wardenclyffe de Tesla, el árbol de la vida de Darwin, la máquina voladora de Leonardo, la máquina analítica de Lovelace, la Bombe de Turing y la primera hoguera)
+- [x] Galileo, 1609: Padua (la calle del Bo con pórticos, el canal, la universidad con su torre y la casa de Galileo con su huerto y su altana), Mazzoleni y Cremonini, tres pruebas, minijuego de las lunas de Júpiter, eco de Galileo que se transforma en Júpiter vivo e invoca al Sol (5 conceptos, 21 retos, 8 de lunas)
+- [ ] Más épocas y célebres de Ciencia (Antúnez de Mayolo…), más invocaciones, reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos
 - [ ] Matemáticas, Arte, Historia, Filosofía (el orden se decide antes)

@@ -15,13 +15,14 @@ import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
 import { answerOf, LIBRETA, pct } from '../game/relatividad';
+import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
 import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
 import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '../game/quimica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -34,6 +35,7 @@ const RULES = {
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
+  lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
   relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
   circuito: 'Toca las piezas de cable para girarlas (o muévete con las flechas y gira con Espacio). La corriente sale del + de la pila y vuelve por el −: prende los focos marcados con ✓ y deja apagados los ✗. Ojo con el cortocircuito. Tienes un límite de giros.',
   ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
@@ -53,7 +55,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1460,6 +1462,80 @@ function relojRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), scene, ctl, msg);
+    render();
+  });
+}
+
+// ----- Las lunas de Júpiter (Ciencia, astronomía): predecir dónde estará una luna la noche siguiente -----
+
+async function lunas(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['lunas'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await lunaRound(sh, c, `Observación ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} lunas bien predichas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Una fila del ocular: Júpiter al centro y los puntitos de las lunas en sus casillas. */
+function lunaRow(label: string, dots: { slot: number; color: string; name: string; dim?: boolean }[], cursor?: number, cls = ''): HTMLElement {
+  const cells = Array.from({ length: SLOTS * 2 + 1 }, (_, i) => {
+    const slot = i - SLOTS;
+    const here = dots.filter((d) => d.slot === slot);
+    return h('div', { class: `lun-cell ${slot === 0 ? 'jup' : ''} ${cursor === slot ? 'cur' : ''}` },
+      slot === 0 ? h('span', { class: 'lun-jupiter' }) : null,
+      ...here.map((d) => h('span', { class: `lun-dot ${d.dim ? 'dim' : ''}`, title: d.name, style: { background: d.color, boxShadow: `0 0 6px ${d.color}` } })));
+  });
+  return h('div', { class: `lun-row ${cls}` }, h('small', { class: 'lun-night' }, label), h('div', { class: 'lun-strip' }, ...cells));
+}
+
+function lunaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.lunas!;
+    const right = lunaAnswer(d), m = MOONS[d.ask];
+    let cur = 0, left = tries, done = false;
+    const scope = h('div', { class: 'lun-scope' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'rel-ctl' });
+    const dotsOf = (night: number, only?: number) => MOONS.map((mm, i) => ({ slot: moonAt(d, i, night), color: mm.color, name: mm.name, dim: only !== undefined && i !== only }))
+      .filter((_, i) => only === undefined || i === only);
+    const render = (reveal = false) => {
+      const rows = Array.from({ length: d.nights }, (_, i) => lunaRow(`Noche ${i + 1}`, dotsOf(i + 1)));
+      const next = reveal ? lunaRow(`Noche ${d.nights + 1}`, dotsOf(d.nights + 1), undefined, 'next')
+        : lunaRow(`Noche ${d.nights + 1}`, [{ slot: cur, color: m.color, name: m.name }], cur, 'next ask');
+      scope.replaceChildren(
+        h('div', { class: 'lun-legend' }, ...MOONS.map((mm, i) => h('span', { class: `ecu-chip ${i === d.ask ? 'ok' : ''}` }, h('i', { class: 'lun-key', style: { background: mm.color } }), ` ${mm.name}`))),
+        ...rows, next);
+      ctl.replaceChildren(
+        h('button', { class: 'btn small', disabled: done || cur <= -SLOTS, onclick: () => move(-1) }, '◀'),
+        h('b', { class: 'rel-val' }, cur === 0 ? 'Junto a Júpiter' : `${Math.abs(cur)} ${cur < 0 ? 'a la izquierda' : 'a la derecha'}`),
+        h('button', { class: 'btn small', disabled: done || cur >= SLOTS, onclick: () => move(1) }, '▶'),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Comprobar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const move = (dv: number) => { if (done) return; cur = Math.max(-SLOTS, Math.min(SLOTS, cur + dv)); render(); };
+    const check = async () => {
+      if (done || left <= 0) return;
+      left--;
+      const hit = cur === right;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        msg.replaceChildren(h('b', null, 'No es ahí.'), ` ${m.name} tarda ${m.period} noches en dar la vuelta: busca qué hizo hace ${m.period} noches. Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render(true);
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Justo ahí!' : `Estaba ${right === 0 ? 'junto a Júpiter' : `${Math.abs(right)} ${right < 0 ? 'a la izquierda' : 'a la derecha'}`}.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void check(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), scope, ctl, msg);
     render();
   });
 }

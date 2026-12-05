@@ -186,10 +186,10 @@ const vestibulo: MapDef = {
         { if: { all: [{ flag: 'escena_bagdad' }, { notFlag: 'custodia_ciencia' }] }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Las primeras ideas ya se sostienen solas.' },
           { who: 'custodia', text: 'Pero la Entropía cambió de presa: ahora va por las leyes de la naturaleza. Si se tuercen, nada de lo que se mide tiene sentido.' },
-          { who: 'custodia', text: 'Inglaterra, 1666: un joven llamado Isaac Newton mira caer una manzana… y las manzanas ya no caen. París, 1898: Marie Curie busca lo que brilla en una roca… y los átomos se desarman. Galápagos, 1835: Charles Darwin mira pinzones… y ninguno tiene el pico que le sirve. Colorado, 1899: Nikola Tesla hace rayos en la pradera… y las chispas se le escapan. Berna, 1905: Albert Einstein piensa en la luz… y los relojes ya no se ponen de acuerdo.' },
-          { who: 'custodia', text: 'Abrí cinco luces en el atrio: la azul a Woolsthorpe, la verde a París, la ámbar a las Galápagos, la blanca, que chispea, a Colorado, y la violeta a Berna. Ve en el orden que quieras.' },
-        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrieron cinco luces: Woolsthorpe, París, las Galápagos, Colorado y Berna' }] },
-        { if: { all: [{ flag: 'custodia_ciencia' }, { not: { all: [{ flag: 'newton_libre' }, { flag: 'curie_libre' }, { flag: 'darwin_libre' }, { flag: 'tesla_libre' }, { flag: 'einstein_libre' }] } }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666, con Newton; la verde, a París, en 1898, con Curie; la ámbar, a las Galápagos, en 1835, con Darwin; la blanca, a Colorado, en 1899, con Tesla; la violeta, a Berna, en 1905, con Einstein. Ve en el orden que quieras.' }], actions: [{ heal: true }] },
+          { who: 'custodia', text: 'Inglaterra, 1666: un joven llamado Isaac Newton mira caer una manzana… y las manzanas ya no caen. París, 1898: Marie Curie busca lo que brilla en una roca… y los átomos se desarman. Galápagos, 1835: Charles Darwin mira pinzones… y ninguno tiene el pico que le sirve. Colorado, 1899: Nikola Tesla hace rayos en la pradera… y las chispas se le escapan. Berna, 1905: Albert Einstein piensa en la luz… y los relojes ya no se ponen de acuerdo. Padua, 1609: Galileo Galilei apunta su telescopio al cielo… y las lunas se le escapan.' },
+          { who: 'custodia', text: 'Abrí seis luces en el atrio: la azul a Woolsthorpe, la verde a París, la ámbar a las Galápagos, la blanca, que chispea, a Colorado, la violeta a Berna y la dorada a Padua. Ve en el orden que quieras.' },
+        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrieron seis luces: Woolsthorpe, París, las Galápagos, Colorado, Berna y Padua' }] },
+        { if: { all: [{ flag: 'custodia_ciencia' }, { not: { all: [{ flag: 'newton_libre' }, { flag: 'curie_libre' }, { flag: 'darwin_libre' }, { flag: 'tesla_libre' }, { flag: 'einstein_libre' }, { flag: 'galileo_libre' }] } }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666, con Newton; la verde, a París, en 1898, con Curie; la ámbar, a las Galápagos, en 1835, con Darwin; la blanca, a Colorado, en 1899, con Tesla; la violeta, a Berna, en 1905, con Einstein; la dorada, a Padua, en 1609, con Galileo. Ve en el orden que quieras.' }], actions: [{ heal: true }] },
         { if: { flag: 'escena_bagdad' }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Con eso ya se puede escribir una receta que cualquiera siga… o una máquina.' },
           { who: 'custodia', text: 'La Entropía habló de engranajes, vapor y niebla. Eso es Londres, en 1843. Esa luz todavía no se abre.' },
@@ -278,6 +278,10 @@ const vestibulo: MapDef = {
     },
     {
       kind: 'exit', id: 'portal_einstein', x: 9, z: 12, field: 'ciencia', zone: 'berna', to: [2, 15], label: 'Luz hacia Berna, 1905', color: '#b89aff',
+      if: { flag: 'custodia_ciencia' },
+    },
+    {
+      kind: 'exit', id: 'portal_galileo', x: 13, z: 12, field: 'ciencia', zone: 'padua', to: [2, 11], label: 'Luz hacia Padua, 1609', color: '#ffe680',
       if: { flag: 'custodia_ciencia' },
     },
     {

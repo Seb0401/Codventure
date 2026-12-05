@@ -8,13 +8,16 @@ import { getAbility, getUnit } from '../data/registry';
 import { glyph } from '../ui/glyph';
 import { icon } from '../ui/icons';
 import { FORMS } from '../data/forms';
-import type { ModelSpec } from '../data/types';
+import type { InvocacionVisual, ModelSpec } from '../data/types';
 import { h } from '../ui/dom';
 import type { Body, Sim, SimEvent, Strike } from './sim';
+import { buildInvocacion } from '../world/invocaciones';
 
 interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; warn?: HTMLElement; warnFor?: string; guard?: HTMLElement; guardKey?: string; dying: number; last: THREE.Vector3; walk: number }
 
 const RED = '#ff3b4e';
+/** Cuánto se acerca cada invocación desde el jefe hacia el jugador (0 = sobre el jefe). */
+const INVOKE_TOWARD: Partial<Record<InvocacionVisual, number>> = { sol: 0.6, torre_tesla: 0.4, arbol_vida: 0.45, ornitoptero: 0.5, maquina_analitica: 0.35, luna: 0.4, nube_radio: 0.3 };
 
 export class ActionView {
   root = new THREE.Group();
@@ -332,12 +335,32 @@ export class ActionView {
     switch (ev.type) {
       case 'special': {
         // Anuncio en grande del ataque especial
-        const el = h('div', { class: 'special-banner', style: { '--sc': ev.color } }, h('b', null, ev.name), h('span', null, ev.shout));
+        const el = h('div', { class: `special-banner ${ev.invocation ? 'invocation' : ''}`, style: { '--sc': ev.color } },
+          ev.invocation ? h('small', null, 'Invocación') : null, h('b', null, ev.name), h('span', null, ev.shout));
         this.ui.append(el);
         setTimeout(() => el.remove(), 2400);
         this.engine.rig.shake(0.35);
         const b = body(ev.id);
         if (b) this.ring(b.x, b.z, ev.color, 2.4);
+        break;
+      }
+      case 'invoke': {
+        // Invocación: la cosa enorme sobre la arena, la pantalla se oscurece en los bordes y la cámara se aleja
+        const inv = buildInvocacion(ev.visual, ev.color);
+        // Las altas se acercan un poco hacia el jugador (si no, quedan al fondo y la cámara las corta)
+        const f = INVOKE_TOWARD[ev.visual] ?? 0, pl = sim.player;
+        const ix = ev.x + (pl.x - ev.x) * f, iz = ev.z + (pl.z - ev.z) * f;
+        inv.obj.position.set(ix, this.y(ix, iz), iz);
+        this.root.add(inv.obj);
+        let t = 0;
+        this.fx.push({ obj: inv.obj, t: 0, life: ev.duration, tick: (k) => { t = k * ev.duration; inv.tick(k, t); } });
+        const veil = h('div', { class: 'invoke-veil', style: { '--sc': ev.color, animationDuration: `${ev.duration}s` } });
+        this.ui.append(veil);
+        setTimeout(() => veil.remove(), ev.duration * 1000);
+        const rig = this.engine.rig, before = rig.distGoal;
+        rig.distGoal = Math.min(26, before + 6);
+        setTimeout(() => { if (rig.distGoal === Math.min(26, before + 6)) rig.distGoal = before; }, ev.duration * 1000);
+        rig.shake(0.6);
         break;
       }
       case 'transform': {

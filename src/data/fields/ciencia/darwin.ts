@@ -6,6 +6,7 @@
 // comedero (minijuego del pico justo) y vencer al eco en el cráter de Santiago, donde se transforma en un pinzón
 // quimera. Rigor: escolar con chispa.
 import type { AbilityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../../types';
+import { INVOCACIONES } from '../../celebres/invocaciones';
 
 const abilities: AbilityDef[] = [
   // Carta del jugador (la enseña Darwin)
@@ -82,7 +83,7 @@ const units: UnitDef[] = [
         arena: { sky: '#2a1a14', fog: '#3a2418', light: '#ffb86a' },
         model: { shape: 'monster', monster: 'quimera', body: '#4a3a2a', skin: '#8a7058', accent: '#d8c0a0', eyes: '#c23cff', scale: 1.9 },
         summon: ['pinzon_revuelto', 'pinzon_revuelto'] },
-      { atHp: 0.3, name: 'La lucha por la vida', text: 'El cráter tiembla y llueven semillas de todas las islas.', haste: 1.15,
+      { atHp: 0.3, name: 'La lucha por la vida', special: INVOCACIONES.darwin, text: 'El cráter tiembla y llueven semillas de todas las islas.', haste: 1.15,
         hazard: { name: 'Lluvia de semillas', every: 3.5, count: 3, power: 5, color: '#8a5a32' } },
     ],
     bio: 'La sombra que la Entropía hizo de Darwin. Cree que él decide quién se adapta.',

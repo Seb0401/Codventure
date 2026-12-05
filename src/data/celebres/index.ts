@@ -4,12 +4,13 @@
 // - la arena de su eco ('eco_<id>'), y su espejo en la Sala de los Ecos (Archivo), con la terminal de invocación;
 // - su ficha en la Enciclopedia.
 // Viven en el campo del Archivo, que guarda todo lo aprendido.
-import type { AbilityDef, CelebrityDef, EntityDef, MapDef, QuestDef, Talk, UnitDef } from '../types';
+import type { BossPhase, AbilityDef, CelebrityDef, EntityDef, MapDef, QuestDef, Talk, UnitDef } from '../types';
 import { AREAS, areaById, roleById, tierOf } from './areas';
 import { CELEBS as CELEBS1, type CelebSpec } from './roster';
 import { CELEBS2 } from './roster2';
 import { CELEBS3 } from './roster3';
 import { ECO_EXTRA } from './specials';
+import { INVOCACIONES } from './invocaciones';
 import { RELIC_OF } from './reliquias';
 import { BOND_TALKS } from './vinculos';
 import { TECHS } from '../tecnologias/espiritus';
@@ -42,6 +43,13 @@ function celebUnit(c: CelebSpec): UnitDef {
   };
 }
 
+/** Si el célebre tiene invocación, su eco la usa en la última fase (reemplaza el especial de esa fase). */
+function conInvocacion(id: string, phases: BossPhase[]): BossPhase[] {
+  const inv = INVOCACIONES[id];
+  if (!inv || !phases.length) return phases;
+  return phases.map((p, i) => (i === phases.length - 1 ? { ...p, special: inv } : p));
+}
+
 function ecoUnit(c: CelebSpec): UnitDef {
   const base = roleById.get(c.role)!.base, k = tierOf(c.rarity).mult;
   const attacks = c.abilities.filter((a) => a.kind === 'attack').map((a) => a.id);
@@ -53,7 +61,7 @@ function ecoUnit(c: CelebSpec): UnitDef {
     growth: { hp: scale(6, k), atk: 1, def: 0.5 },
     element: 'caos', abilities: attacks, boss: true, kind: 'jefe', xp: scale(70, k), coins: scale(25, k),
     special: c.special ?? ECO_EXTRA[c.id]?.special,
-    phases: c.phases ?? ECO_EXTRA[c.id]?.phases ?? [{ atHp: 0.5, name: c.antagonist ? 'El peso de la historia' : 'El eco se quiebra', text: c.antagonist ? 'Su sombra crece, pero ya no engaña a nadie.' : `La estática del eco de ${c.name} se agrieta: ¡ya casi!`, arena: { sky: '#1a1024', fog: '#2a1838', light: c.antagonist ? '#ff6a5a' : '#c89aff' } }],
+    phases: conInvocacion(c.id, c.phases ?? ECO_EXTRA[c.id]?.phases ?? [{ atHp: 0.5, name: c.antagonist ? 'El peso de la historia' : 'El eco se quiebra', text: c.antagonist ? 'Su sombra crece, pero ya no engaña a nadie.' : `La estática del eco de ${c.name} se agrieta: ¡ya casi!`, arena: { sky: '#1a1024', fog: '#2a1838', light: c.antagonist ? '#ff6a5a' : '#c89aff' } }]),
     bio: c.antagonist ? c.bio : `El eco de ${c.name}, torcido por la Entropía. ${c.bio}`,
     lesson: c.antagonist ? c.freed : `Las ideas de ${c.name} se pueden torcer. Vencer al eco las libera.`,
     celebre: info(c),

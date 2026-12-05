@@ -4,6 +4,7 @@
 // al revés. Hay que hacer tres experimentos, embocar la manzana (minijuego Trayectoria) y vencer al eco, que se
 // transforma en la Gran Manzana. Rigor: escolar con chispa (lo que se ve en el colegio, bien dicho y con ejemplos).
 import type { AbilityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../../types';
+import { INVOCACIONES } from '../../celebres/invocaciones';
 
 const abilities: AbilityDef[] = [
   // Carta del jugador (la enseña Newton)
@@ -75,7 +76,7 @@ const units: UnitDef[] = [
         arena: { sky: '#1a1430', fog: '#2a1e40', light: '#8a7aff' },
         model: { shape: 'monster', monster: 'manzana', body: '#c8202a', skin: '#f0e0b0', eyes: '#c23cff', scale: 1.9 },
         summon: ['manzana_flotante', 'manzana_flotante'] },
-      { atHp: 0.3, name: 'Gravitación universal', text: 'La luna se acerca: todo cae hacia la manzana.', haste: 1.15,
+      { atHp: 0.3, name: 'Gravitación universal', special: INVOCACIONES.newton, text: 'La luna se acerca: todo cae hacia la manzana.', haste: 1.15,
         hazard: { name: 'Manzanas del cielo', every: 3.5, count: 3, power: 6, color: '#d83a2a' } },
     ],
     bio: 'La sombra que la Entropía hizo de Newton. Cree que las leyes de la naturaleza le obedecen a él.',

@@ -5,6 +5,7 @@
 // pruebas, leer los relojes del andén (minijuego) y vencer al eco en la oficina de patentes, donde se transforma en
 // la locomotora de luz. Rigor: escolar, con los números de verdad (la libreta trae los factores redondeados).
 import type { AbilityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../../types';
+import { INVOCACIONES } from '../../celebres/invocaciones';
 
 const abilities: AbilityDef[] = [
   // Carta del jugador (la enseña Einstein)
@@ -89,7 +90,7 @@ const units: UnitDef[] = [
         arena: { sky: '#181428', fog: '#221a38', light: '#ffe6a0' },
         model: { shape: 'monster', monster: 'locomotora', body: '#2a2a32', skin: '#d8a830', accent: '#c23c3a', eyes: '#c23cff', scale: 1.6 },
         summon: ['foton_suelto', 'foton_suelto'] },
-      { atHp: 0.3, name: 'Tiempo estirado', text: 'Los relojes de la oficina se detienen y vuelven a andar a saltos.', haste: 1.15,
+      { atHp: 0.3, name: 'Tiempo estirado', special: INVOCACIONES.einstein, text: 'Los relojes de la oficina se detienen y vuelven a andar a saltos.', haste: 1.15,
         hazard: { name: 'Segundos que caen', every: 3.5, count: 3, power: 5, color: '#ffd23d', status: [{ id: 'ralentizado', turns: 1, chance: 0.25 }] } },
     ],
     bio: 'La sombra que la Entropía hizo de Einstein. Quiere que el tiempo corra lento para los demás y rápido solo para él.',

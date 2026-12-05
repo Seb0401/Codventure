@@ -22,6 +22,9 @@
 //  - Ciencia, Berna 1905: Reloj desfasado (un reloj de bolsillo con patas que marca otra hora), Fotón suelto (un
 //    paquete de luz: un rombo brillante con una onda de colores) y la Locomotora de luz (la forma del eco de Einstein:
 //    una locomotora aplastada por la velocidad, con estelas de luz).
+//  - Ciencia, Padua 1609: Lente empañada (una lente de anteojo en su aro de latón, con patas, que ve todo borroso),
+//    Luna suelta (una lunita con cráteres que gira sola) y Júpiter vivo (la forma del eco de Galileo: el planeta con
+//    sus franjas, la Gran Mancha Roja de boca y sus cuatro lunas dando vueltas).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -945,9 +948,85 @@ function locomotora(spec: ModelSpec) {
   return { body, spin, height: 1.3 };
 }
 
+// ----- Ciencia: Padua, 1609 (el telescopio y el cielo) -----
+
+/** Lente empañada: una lente de anteojo de pie en su aro de latón, con dos patas y un ojo enorme detrás del vidrio. */
+function lente(spec: ModelSpec) {
+  const v = new Vox();
+  const brass = spec.body || '#c8a040', glass = spec.skin || '#cfe8f0';
+  for (let x = -7; x <= 7; x++) for (let y = -7; y <= 7; y++) {
+    const d = Math.hypot(x, y);
+    if (d > 7.4) continue;
+    if (d > 6) { for (let z = -1; z <= 1; z++) v.set(x, 12 + y, z, brass); continue; }
+    // Vidrio más grueso al centro (una lente convexa) y empañado en manchones
+    const thick = d < 3 ? 1 : 0;
+    const fog = (x * 7 + y * 13) % 5 === 0;
+    for (let z = -thick; z <= thick; z++) v.set(x, 12 + y, z, fog ? '#e8f0f4' : glass, !fog);
+  }
+  // El ojo, agrandado por la lente
+  v.box(-3, 10, 2, 6, 5, 1, '#f8f8f8');
+  v.box(-1, 11, 3, 3, 3, 1, spec.eyes ?? '#c23cff', true);
+  v.set(0, 12, 4, '#1a1a1a');
+  // Mango y patas
+  v.box(-1, 2, -1, 2, 4, 2, brass);
+  for (const s of [-1, 1]) { v.box(s * 3 - (s > 0 ? 0 : 1), 0, -1, 1, 3, 1, '#5a4030'); v.box(s * 3 - (s > 0 ? 0 : 1), 0, 0, 1, 1, 2, '#5a4030'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Destellos que dan vuelta (la luz que se le escapa desenfocada)
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 10), 0, Math.round(Math.sin(a) * 10), 1, 1, 1, '#fff6c0', true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 12 * S, 0);
+  return { body, spin, height: 1.2 };
+}
+
+/** Luna suelta: una lunita gris con cráteres, cara enojada y una estrellita que le da vueltas. */
+function lunita(spec: ModelSpec) {
+  const v = new Vox();
+  const rock = spec.body || '#c8c8c0', dark = spec.accent ?? '#8a8a84';
+  for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) for (let z = -6; z <= 6; z++) {
+    const d = Math.hypot(x, y, z);
+    if (d > 6.3 || d < 5) continue;
+    const crater = [[3, 2, 4], [-3, -2, 4], [4, -3, -3], [-2, 4, -4], [0, -5, 2]].some(([a, b, c]) => Math.hypot(x - a, y - b, z - c) < 2);
+    v.set(x, 9 + y, z, crater ? dark : rock);
+  }
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 10, 6, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(s * 2 - (s > 0 ? 0 : 1) - s, 12, 6, 2, 1, 1, '#4a4a4a'); }
+  v.box(-1, 7, 6, 3, 1, 1, '#4a4a4a');
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (const [x, y] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.set(10 + x, y, 0, '#fff6a0', true);
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 9 * S, 0);
+  return { body, spin, height: 0.9 };
+}
+
+/** Júpiter vivo (el eco de Galileo transformado): el planeta gigante con sus franjas, la Gran Mancha Roja como boca,
+ *  dos ojos encima y sus cuatro lunas galileanas dando vueltas alrededor. */
+function jupiter(spec: ModelSpec) {
+  const v = new Vox();
+  const BANDS = [spec.body || '#d8b888', spec.accent ?? '#b8865a', '#e8d0a8', '#a8784a', '#e0c49a'];
+  for (let x = -10; x <= 10; x++) for (let y = -9; y <= 9; y++) for (let z = -10; z <= 10; z++) {
+    const d = Math.hypot(x, y * 1.08, z);
+    if (d > 10 || d < 8.6) continue;
+    v.set(x, 12 + y, z, BANDS[Math.abs(Math.floor((y + 9) / 2.2)) % BANDS.length]);
+  }
+  // La Gran Mancha Roja: la boca
+  for (let x = -4; x <= 4; x++) for (let y = -2; y <= 1; y++) if ((x / 4.5) ** 2 + (y / 2) ** 2 <= 1) v.set(x, 8 + y, 10, Math.abs(x) < 3 && y > -2 && y < 1 ? '#7a1a1a' : '#c84a32');
+  for (const s of [-1, 1]) { v.box(s * 4 - (s > 0 ? 1 : 2), 14, 9, 3, 3, 2, '#f8f4ea'); v.box(s * 4 - (s > 0 ? 0 : 1), 14, 10, 1, 2, 1, spec.eyes ?? '#c23cff', true); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Las cuatro lunas en sus órbitas (cada una más lejos)
+  const g = new Vox();
+  [['#ffd23d', 13], ['#8ad8ff', 16], ['#ff8a5a', 19], ['#c8a0ff', 23]].forEach(([c, r], i) => {
+    const a = i * 1.7;
+    g.box(Math.round(Math.cos(a) * (r as number)) - 1, -1, Math.round(Math.sin(a) * (r as number)) - 1, 3, 3, 3, c as string, true);
+  });
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 12 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

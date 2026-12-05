@@ -5,6 +5,7 @@
 // pruebas, cerrar el circuito del tablero (minijuego) y vencer al eco dentro del laboratorio, donde se transforma en
 // la bobina viviente. Rigor: escolar con chispa.
 import type { AbilityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../../types';
+import { INVOCACIONES } from '../../celebres/invocaciones';
 
 const abilities: AbilityDef[] = [
   // Carta del jugador (la enseña Tesla)
@@ -83,7 +84,7 @@ const units: UnitDef[] = [
         arena: { sky: '#101828', fog: '#182038', light: '#bfe8ff' },
         model: { shape: 'monster', monster: 'bobina', body: '#c8783a', skin: '#c8c8d0', accent: '#bfe8ff', eyes: '#c23cff', scale: 1.8 },
         summon: ['rayo_globo', 'rayo_globo'] },
-      { atHp: 0.3, name: 'Sobrecarga', text: 'Las luces del pueblo parpadean y el piso se electrifica.', haste: 1.15,
+      { atHp: 0.3, name: 'Sobrecarga', special: INVOCACIONES.tesla, text: 'Las luces del pueblo parpadean y el piso se electrifica.', haste: 1.15,
         hazard: { name: 'Piso electrificado', every: 3.5, count: 3, power: 5, color: '#bfe8ff', status: [{ id: 'aturdido', turns: 1, chance: 0.25 }] } },
     ],
     bio: 'La sombra que la Entropía hizo de Tesla. Quiere toda la energía del mundo, y solo para él.',

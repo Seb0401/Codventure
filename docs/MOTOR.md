@@ -88,6 +88,12 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 - `BossPhase` suma `model` (transformación: evento `transform`, la vista rearma el modelo), `guard` (armadura), `hazard` (`HazardDef`: zonas que caen cerca del jugador cada tanto), `special` (cambia el especial) y `haste`.
 - Los especiales de los ecos están en `data/celebres/specials.ts` (primer grupo) o en el propio `CelebSpec` (`roster2.ts`). `validate` revisa piezas, secuaces y el orden de las fases.
 
+## Invocaciones (ecos)
+
+- **Datos:** `data/celebres/invocaciones.ts`, un `SpecialDef` por célebre (por ahora diez). El paso `invocacion` (`visual`, `duration`) pone lo que se ve; los demás pasos del especial (`pull`, `zones`, `beams`, `rain`, `ring`…) ponen el daño, que se esquiva como cualquier especial.
+- **Quién la usa:** el eco del célebre en su **última fase** (`conInvocacion` en `celebres/index.ts` reemplaza el especial de esa fase) y los ecos de las épocas de Ciencia, que la ponen a mano en su fase del 30 %.
+- **Cómo se ve:** la simulación manda el evento `invoke`; `ActionView` arma el visual con `world/invocaciones.ts` (Three.js, con `tick(k, t)` para animarlo), oscurece los bordes de la pantalla con su color, aleja la cámara y anuncia «Invocación» en grande. Las altas se acercan un poco hacia el jugador (`INVOKE_TOWARD`) para que la cámara no las corte.
+
 ## Peinados, barbas y ropa de época (célebres)
 - `hairVox` (world/voxel.ts) suma peinados reales: `wild` (Einstein), `periwig` (Newton), `queue` (Mozart), `horseshoe` y `bardo` (calvo arriba), `receding` (entradas), `slick`, `middlepart`, `ringlets` (Lovelace), `updo` (Curie), `crownbraids` (Frida), `braids` (Bartolina), `pageboy` (incas), `wavy`, `waves` (años 40), `cropcurl`, `forward` (Napoleón), `melon` (Cleopatra) y `flowing` (Leonardo).
 - Accesorios nuevos: barbas `full_beard`, `long_beard`, `goatee`, `sideburns` y `stubble` (del color del pelo), `unibrow`, sombreros `beret`, `bowler` y `diadem`, cuellos `cravat` y `bowtie`, `medal`; `sash` es un campo propio (banda cruzada).
@@ -108,3 +114,6 @@ Circuitos de piezas que se giran (`game/circuito.ts`): el reto trae `circuito: {
 
 ### Relojes y trenes (Ciencia, relatividad)
 Dilatación del tiempo (`game/relatividad.ts`): el reto trae `reloj: { v, t, ask }`, con la velocidad del tren como fracción de la de la luz, los segundos del reloj conocido y cuál se pregunta (`tren` o `anden`). Visto desde el andén, el reloj del tren marca el tiempo del andén dividido por γ (`gamma`). La libreta de Einstein (`LIBRETA`) trae cuántos tics da el tren por cada 10 del andén a 10 %, 60 %, 80 %, 87 % y 98 %, así que alcanza con multiplicar. Se elige el número con ← → y se comprueba; dos intentos por tren (uno en la versión corta), con pista si te equivocas hacia el lado imposible. `checkReloj` (validate) exige una velocidad de la libreta, un tiempo entero de 1 a 60 y una respuesta entera.
+
+### Las lunas de Júpiter (Ciencia, astronomía)
+Predecir órbitas vistas de canto (`game/lunas.ts`): el reto trae `lunas: { phases, nights, ask }`. Las cuatro lunas de Galileo (`MOONS`) tienen distancia y vuelta fijas (Ío 2 noches, Europa 4, Ganímedes 8, Calisto 16: la más lejana tarda más); `phases` dice dónde arranca cada una. Su posición es la distancia por el seno de su vuelta, redondeada a casillas del ocular (de −5 a 5, con Júpiter en 0). Se muestran las noches anotadas, una fila por noche, y el jugador pone la luna pedida en la noche siguiente (← →); dos intentos (uno en la versión corta), y la pista dice cuánto tarda su vuelta. `checkLunas` (validate) exige que se muestren al menos las noches de una vuelta (así la respuesta se puede deducir), que la luna se mueva y que la respuesta no sea igual a la última noche.

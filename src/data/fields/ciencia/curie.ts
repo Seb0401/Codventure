@@ -6,6 +6,7 @@
 // transforma en un átomo inestable. Rigor: escolar con chispa. El peligro de la radiación se cuenta con cuidado: en
 // esa época no se sabía, y hoy se trabaja con protección.
 import type { AbilityDef, ChallengeDef, ConceptDef, ItemDef, LandmarkDef, MapDef, QuestDef, UnitDef } from '../../types';
+import { INVOCACIONES } from '../../celebres/invocaciones';
 
 const abilities: AbilityDef[] = [
   // Carta del jugador (la enseña Curie)
@@ -78,7 +79,7 @@ const units: UnitDef[] = [
         arena: { sky: '#0e1a14', fog: '#163024', light: '#5aff8a' },
         model: { shape: 'monster', monster: 'atomo', body: '#e8504a', skin: '#b8b4ac', accent: '#5aff8a', eyes: '#c23cff', scale: 1.9 },
         summon: ['atomo_inestable', 'atomo_inestable'] },
-      { atHp: 0.3, name: 'Desintegración', text: 'El núcleo empieza a soltar pedazos: el aire se llena de partículas.', haste: 1.15,
+      { atHp: 0.3, name: 'Desintegración', special: INVOCACIONES.curie, text: 'El núcleo empieza a soltar pedazos: el aire se llena de partículas.', haste: 1.15,
         hazard: { name: 'Aire radiactivo', every: 4, count: 3, power: 5, color: '#5aff8a', status: [{ id: 'corroido', turns: 2, chance: 0.5 }] } },
     ],
     bio: 'La sombra que la Entropía hizo de Curie. Quiere que todo brille, sin importar el precio.',

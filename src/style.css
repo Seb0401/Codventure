@@ -920,3 +920,24 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .rel-libreta { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; font-size: 12px; max-width: 560px; }
 .rel-ctl { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 6px 0; }
 .rel-val { min-width: 54px; text-align: center; font-size: 20px; }
+/* Invocación de un eco: el anuncio más grande y un velo de su color en los bordes */
+.special-banner.invocation { top: 16%; }
+.special-banner.invocation small { font-size: 13px; letter-spacing: 6px; text-transform: uppercase; color: var(--sc); font-weight: 800; text-shadow: 0 0 10px #000; }
+.special-banner.invocation b { font-size: clamp(34px, 7vw, 72px); }
+.invoke-veil { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse at center, transparent 38%, color-mix(in srgb, var(--sc) 22%, rgba(0,0,0,.72)) 100%); animation: invoke-veil linear forwards; }
+@keyframes invoke-veil { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+/* Las lunas de Júpiter (Galileo): el ocular con una fila por noche */
+.lun-scope { display: flex; flex-direction: column; gap: 3px; align-items: center; margin: 8px auto; padding: 10px 14px; border-radius: 50% / 14%; background: radial-gradient(ellipse at center, #0e1430 0%, #05070f 75%); width: fit-content; max-width: 100%; }
+.lun-legend { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 6px; font-size: 12px; }
+.lun-key { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.lun-row { display: flex; align-items: center; gap: 8px; }
+.lun-night { width: 62px; text-align: right; color: #9aa4c8; font-size: 12px; }
+.lun-strip { display: grid; grid-template-columns: repeat(11, min(38px, calc((100vw - 150px) / 11))); height: 28px; }
+.lun-cell { position: relative; display: flex; align-items: center; justify-content: center; gap: 1px; }
+.lun-cell.cur { background: rgba(255, 210, 61, .14); border-radius: 6px; }
+.lun-jupiter { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: repeating-linear-gradient(0deg, #d8b888 0 3px, #b8865a 3px 5px, #e8d0a8 5px 7px); box-shadow: 0 0 8px rgba(255,220,160,.5); }
+.lun-dot { position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 50%; }
+.lun-dot.dim { opacity: .35; }
+.lun-row.next { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,.2); }
+.lun-row.ask .lun-dot { width: 10px; height: 10px; animation: lun-pulse 1s ease-in-out infinite; }
+@keyframes lun-pulse { 50% { transform: scale(1.4); } }

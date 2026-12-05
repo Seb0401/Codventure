@@ -9,7 +9,7 @@
 // Las cartas especiales piden un QTE: mientras dura, el mundo va en cámara lenta y la carta sale al resolverse
 // (clavarlo la potencia hasta ×1,6; fallarlo la deja normal).
 import { getAbility, getUnit } from '../data/registry';
-import type { AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase, RelicPerks, MinigameKind } from '../data/types';
+import type { InvocacionVisual, AbilityDef, AttackForm, QteKind, TraceDef , AreaId, RoleId , HazardDef, SpecialDef, SpecialStep, ModelSpec, BossPhase, RelicPerks, MinigameKind } from '../data/types';
 import { areaMult } from '../data/celebres/areas';
 import { formOf } from '../data/forms';
 import { rand } from '../game/rng';
@@ -156,7 +156,9 @@ export type SimEvent =
   | { type: 'status'; id: number; text: string; color: string }
   | { type: 'pickup'; kind: Pickup['kind']; value: number; item?: string }
   | { type: 'phase'; id: number; name: string; text: string; arena?: { sky: string; fog: string; light: string } }
-  | { type: 'special'; id: number; name: string; shout: string; color: string }
+  | { type: 'special'; id: number; name: string; shout: string; color: string; invocation?: boolean }
+  /** Invocación de un eco: algo enorme aparece sobre la arena. */
+  | { type: 'invoke'; id: number; visual: InvocacionVisual; x: number; z: number; duration: number; color: string }
   | { type: 'transform'; id: number; model: Partial<ModelSpec> }
   /** El jefe pide examen: la aventura pausa y pregunta, y llama a examResult. */
   | { type: 'exam'; id: number }
@@ -750,7 +752,7 @@ export class Sim {
   private startSpecial(b: Body, sp: SpecialDef) {
     const end = Math.max(...sp.steps.map((st) => (st.at ?? 0) + this.stepLength(st)));
     b.act = { kind: 'special', t: end + 0.6 };
-    this.events.push({ type: 'special', id: b.id, name: sp.name, shout: sp.shout, color: sp.color });
+    this.events.push({ type: 'special', id: b.id, name: sp.name, shout: sp.shout, color: sp.color, invocation: sp.steps.some((st) => st.kind === 'invocacion') });
     for (const st of sp.steps) this.later((st.at ?? 0) + 0.9, () => { if (!b.dead) this.runStep(b, st, sp.color); });
   }
 
@@ -760,7 +762,7 @@ export class Sim {
       case 'ring': return ((st.waves ?? 1) - 1) * (st.gap ?? 0.5) + 0.3;
       case 'beams': return 0.8 + (st.duration ?? 3);
       case 'charge': return st.times * 1.4;
-      case 'slow': case 'pull': return st.duration;
+      case 'slow': case 'pull': case 'invocacion': return st.duration;
       case 'zones': return (st.delay ?? 1.2) + 0.2;
       default: return 0.5;
     }
@@ -876,6 +878,9 @@ export class Sim {
         }
         break;
       case 'heal': b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * st.amount)); this.events.push({ type: 'status', id: b.id, text: 'Se recupera', color: '#6fdc8c' }); break;
+      case 'invocacion':
+        this.events.push({ type: 'invoke', id: b.id, visual: st.visual, x: b.x, z: b.z, duration: st.duration, color: c });
+        break;
       case 'minijuego':
         // Nadie pega mientras se juega: el jefe queda quieto e invulnerable hasta el resultado
         b.inv = 999; b.act = undefined;

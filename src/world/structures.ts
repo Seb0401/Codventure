@@ -784,6 +784,111 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * Casa de Padua (1609): estuco de colores cálidos (ocre, rosa, siena), la planta baja con pórticos de arcos (en
+   * Padua casi todas las calles tienen soportales), dos pisos con ventanas de marco blanco y postigos verdes, y un
+   * techo bajo de tejas. Mira al sur (`rot`); cada casa con su altura.
+   */
+  casa_padua: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 4, H = 2.7 + ((Math.floor(s.x / 2) * 5 + s.z) % 3) * 0.35;
+    const b = new Blocks();
+    const WALL = s.color ?? '#e0b070', TRIM = '#f4ead8', DARK = '#3a2a24';
+    b.add(0, 0, 0, W, H, D - 1, WALL);
+    b.add(0, 1.3, D - 1, W, H - 1.3, 1, WALL);
+    // Pórtico: pilares y arcos (el arco se ve como un hueco oscuro con punta redondeada)
+    for (let x = 0; x <= W - 0.3; x += 1) b.add(x, 0, D - 0.3, 0.3, 1.3, 0.3, TRIM);
+    for (let x = 0.3; x < W - 0.3; x += 1) { b.add(x + 0.1, 1.05, D - 0.02, 0.5, 0.12, 0.04, TRIM, { noLine: true }); b.add(x + 0.05, 1.17, D - 0.02, 0.6, 0.08, 0.04, TRIM, { noLine: true }); }
+    for (let x = 0.4; x < W - 0.5; x += 1) b.add(x, 0, D - 1.02, 0.5, 0.9, 0.04, DARK, { noLine: true });
+    // Ventanas con marco blanco y postigos verdes, dos pisos, también atrás
+    for (const y of [1.6, 2.4]) for (let x = 0.35; x < W - 0.5; x += 1) for (const [z, out] of [[D + 0.01, 1], [-0.05, -1]] as const) {
+      b.add(x + 0.05, y - 0.05, z, 0.5, 0.6, 0.04, TRIM, { noLine: true });
+      b.add(x + 0.12, y, z + out * 0.01, 0.36, 0.5, 0.04, '#2a3440', { noLine: true });
+      b.add(x - 0.08, y, z + out * 0.01, 0.12, 0.5, 0.05, '#3a6a4a', { noLine: true });
+      b.add(x + 0.46, y, z + out * 0.01, 0.12, 0.5, 0.05, '#3a6a4a', { noLine: true });
+    }
+    // Cornisa y techo bajo de tejas, a cuatro aguas
+    b.add(-0.1, H, -0.1, W + 0.2, 0.12, D + 0.2, TRIM);
+    for (let k = 0; k < 3; k++) { const i = 0.15 + k * 0.4; b.add(i - 0.1, H + 0.12 + k * 0.22, i - 0.1, W - i * 2 + 0.2, 0.22, D - i * 2 + 0.2, k % 2 ? '#b8603a' : '#a8562e'); }
+    b.add(W - 1.1, H + 0.3, 0.6, 0.35, 0.9, 0.35, '#c8a888');
+    return { blocks: b };
+  },
+
+  /**
+   * El Palazzo del Bo, la Universidad de Padua: un palacio de piedra clara con una galería de dos pisos al frente
+   * (columnas y arcos), escudos en la fachada y la torre del reloj a un costado. Ahí enseñó Galileo 18 años.
+   */
+  universidad_bo: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 5, H = 4;
+    const b = new Blocks();
+    const STONE = '#e8dcc4', TRIM = '#fff8ea', DARK = '#3a3028';
+    b.add(0, 0, 0, W, H, D - 1, STONE);
+    // Galería de dos pisos al frente: columnas, arcos y el piso de arriba
+    for (const y0 of [0, 1.9]) {
+      for (let x = 0; x <= W - 0.25; x += 1.25) b.add(x, y0, D - 0.3, 0.25, 1.7, 0.25, TRIM);
+      b.add(0, y0 + 1.7, D - 1, W, 0.2, 1, TRIM);
+      for (let x = 0.35; x < W - 0.8; x += 1.25) b.add(x, y0, D - 1.02, 0.8, 1.5, 0.04, DARK, { noLine: true });
+    }
+    b.add(0, 3.8, D - 1, W, 0.2, 1, STONE);
+    // Escudos y ventanas de arriba
+    for (let x = 1; x < W - 1; x += 2) b.add(x, 3.2, -0.05, 0.6, 0.5, 0.04, '#a83a32', { noLine: true });
+    b.add(-0.1, H, -0.1, W + 0.2, 0.15, D + 0.2, TRIM);
+    for (let k = 0; k < 3; k++) { const i = 0.2 + k * 0.45; b.add(i, H + 0.15 + k * 0.25, i, W - i * 2, 0.25, D - i * 2, k % 2 ? '#b8603a' : '#a8562e'); }
+    // Torre del reloj en la esquina
+    b.add(W - 2, 0, 0, 2, 7.5, 2, STONE);
+    b.add(W - 1.6, 5.6, 2.01, 1.2, 1.2, 0.05, '#f8f4ea');
+    b.add(W - 1.05, 6.15, 2.06, 0.1, 0.5, 0.02, DARK, { noLine: true });
+    b.add(W - 1.05, 6.15, 2.06, 0.4, 0.1, 0.02, DARK, { noLine: true });
+    for (let x = W - 1.8; x < W - 0.2; x += 0.5) b.add(x, 7.5, -0.1, 0.3, 0.4, 2.2, TRIM);
+    b.add(W - 2.1, 7.9, -0.1, 2.2, 0.15, 2.2, TRIM);
+    b.add(W - 1.4, 8.05, 0.6, 0.8, 0.8, 0.8, '#a8562e');
+    return { blocks: b };
+  },
+
+  /**
+   * La casa de Galileo en Padua (Borgo dei Vignali): casa de estuco ocre de dos pisos con su huerto, el taller de
+   * lentes en la planta baja (ventana iluminada) y arriba la «altana», una terraza de madera sobre el techo, con
+   * baranda, desde donde miraba el cielo de noche. Un telescopio chico apunta hacia arriba.
+   */
+  casa_galileo: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4, H = 3;
+    const b = new Blocks();
+    const WALL = '#e8b878', TRIM = '#f4ead8', WOOD = '#8a5a32';
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(W / 2 - 0.45, 0, D + 0.01, 0.9, 1.4, 0.06, '#5a3a24');
+    b.add(0.5, 0.5, D + 0.01, 1, 0.8, 0.05, '#ffe6a0', { glow: true, noLine: true });
+    b.add(W - 1.5, 0.5, D + 0.01, 1, 0.8, 0.05, '#2a3440', { noLine: true });
+    for (let x = 0.5; x < W - 0.6; x += 1.4) { b.add(x, 1.9, D + 0.01, 0.6, 0.7, 0.04, TRIM, { noLine: true }); b.add(x + 0.08, 1.95, D + 0.02, 0.44, 0.6, 0.04, '#2a3440', { noLine: true }); }
+    b.add(-0.1, H, -0.1, W + 0.2, 0.12, D + 0.2, TRIM);
+    for (let k = 0; k < 2; k++) { const i = 0.2 + k * 0.4; b.add(i, H + 0.12 + k * 0.22, i, W - i * 2, 0.22, D - i * 2, '#a8562e'); }
+    // La altana: pilotes, piso de tablas y baranda
+    const ax = W / 2 - 1.2, az = D / 2 - 1, ay = H + 1;
+    for (const [x, z] of [[ax, az], [ax + 2.2, az], [ax, az + 1.8], [ax + 2.2, az + 1.8]]) b.add(x, H + 0.3, z, 0.15, 0.75, 0.15, WOOD);
+    b.add(ax - 0.1, ay, az - 0.1, 2.6, 0.12, 2.2, '#a87a4a');
+    for (let x = ax - 0.1; x <= ax + 2.4; x += 0.3) { b.add(x, ay + 0.12, az - 0.1, 0.06, 0.45, 0.06, WOOD, { noLine: true }); b.add(x, ay + 0.12, az + 2.04, 0.06, 0.45, 0.06, WOOD, { noLine: true }); }
+    b.add(ax - 0.1, ay + 0.55, az - 0.1, 2.6, 0.08, 0.08, WOOD); b.add(ax - 0.1, ay + 0.55, az + 2.02, 2.6, 0.08, 0.08, WOOD);
+    // El telescopio chico, en su trípode, apuntando al cielo
+    b.add(ax + 1.1, ay + 0.12, az + 0.9, 0.08, 0.6, 0.08, WOOD);
+    for (let k = 0; k < 6; k++) b.add(ax + 0.7 + k * 0.14, ay + 0.6 + k * 0.12, az + 0.9, 0.16, 0.16, 0.16, k % 2 ? '#c8a040' : '#6a3a1e', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** El gran telescopio de la altana (arena del jefe): tubo de cuero con aros de latón, apuntando al cielo sobre un
+   *  trípode de madera, y una mesita con el cuaderno de dibujos de la Luna. */
+  telescopio: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    const WOOD = '#6a4a2a';
+    for (const [x, z] of [[0.2, 0.2], [W - 0.4, 0.2], [W / 2 - 0.1, W - 0.4]]) b.add(x, 0, z, 0.2, 2.2, 0.2, WOOD);
+    b.add(W / 2 - 0.3, 2.1, W / 2 - 0.3, 0.6, 0.3, 0.6, WOOD);
+    // El tubo sube hacia el norte (hacia el cielo, del lado opuesto a la cámara), con el ocular abajo
+    for (let k = 0; k < 16; k++) b.add(W / 2 - 0.3, 2.2 + k * 0.24, W / 2 + 1.2 - k * 0.2, 0.6, 0.36, 0.36, k % 4 === 0 ? '#c8a040' : '#7a3a1e');
+    b.add(W / 2 - 0.2, 2.25 + 16 * 0.24, W / 2 + 1.2 - 16 * 0.2, 0.4, 0.36, 0.12, '#cfe8f0', { glow: true, noLine: true });
+    b.add(W / 2 - 0.12, 2.05, W / 2 + 1.35, 0.24, 0.24, 0.2, '#c8a040');
+    b.add(W + 0.3, 0, 0.4, 1, 0.8, 0.7, WOOD);
+    b.add(W + 0.4, 0.8, 0.5, 0.8, 0.05, 0.5, '#f0e0b8', { noLine: true });
+    return { blocks: b };
+  },
+
   /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
   farol: () => {
     const b = new Blocks();

@@ -7,6 +7,7 @@ import { checkEcu } from '../src/game/quimica';
 import { checkPico } from '../src/game/evolucion';
 import { checkCircuito } from '../src/game/circuito';
 import { checkReloj } from '../src/game/relatividad';
+import { checkLunas } from '../src/game/lunas';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -319,6 +320,10 @@ for (const f of FIELDS) {
     if (r.kind === 'ecuacion') {
       if (!r.ecu) err(`${w}: ecuacion necesita ecu`);
       else for (const e of checkEcu(r.ecu)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'lunas') {
+      if (!r.lunas) err(`${w}: lunas necesita lunas`);
+      else for (const e of checkLunas(r.lunas)) err(`${w}: ${e}`);
     }
     if (r.kind === 'relojes') {
       if (!r.reloj) err(`${w}: relojes necesita reloj`);
