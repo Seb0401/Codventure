@@ -117,7 +117,8 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] París con edificios de época: piedra crema, balcones de hierro y techos de pizarra con buhardillas (43 edificios)
 - [x] Invocaciones: en su última fase, el eco llama a lo que su célebre descubrió o creó, enorme sobre la arena (diez: el agujero negro de Einstein, el Sol de Galileo, la Luna que cae de Newton, el brillo del radio de Curie, la torre de Wardenclyffe de Tesla, el árbol de la vida de Darwin, la máquina voladora de Leonardo, la máquina analítica de Lovelace, la Bombe de Turing y la primera hoguera)
 - [x] Galileo, 1609: Padua (la calle del Bo con pórticos, el canal, la universidad con su torre y la casa de Galileo con su huerto y su altana), Mazzoleni y Cremonini, tres pruebas, minijuego de las lunas de Júpiter, eco de Galileo que se transforma en Júpiter vivo e invoca al Sol (5 conceptos, 21 retos, 8 de lunas)
-- [ ] Más épocas y célebres de Ciencia (Antúnez de Mayolo…), más invocaciones, reliquias y banco de retos
+- [x] Invocaciones para todos los Legendarios (27 más): la flauta mágica de Mozart, la Novena, el Globo de Shakespeare, la noche estrellada, los sólidos de Platón, el Arco de Triunfo, los andenes de Pachacútec, la rueca de Gandhi, el Huáscar de Grau, el cóndor de Túpac Amaru II, la espada de Bolívar, el primer bug de Hopper, la red de Berners-Lee, el Apolo 11 de Hamilton, el reloj del fin de Oppenheimer, la imprenta, la rueda, el zigurat, la cosecha, los microbios de Pasteur, el Canon de Ibn Sina, el oro de Mansa Musa, la flota de Zheng He, las medallas de Owens, el balón de Pelé; sobrias para Hitler (las sombras de la guerra) y Stalin (el invierno del miedo)
+- [ ] Más épocas y célebres de Ciencia (Antúnez de Mayolo…), reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos
 - [ ] Matemáticas, Arte, Historia, Filosofía (el orden se decide antes)

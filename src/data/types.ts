@@ -236,7 +236,10 @@ export type SpecialStep =
   | { kind: 'invocacion'; at?: number; visual: InvocacionVisual; duration: number; color?: string };
 
 /** Lo que se ve en una invocación (world/invocaciones.ts). */
-export type InvocacionVisual = 'agujero_negro' | 'sol' | 'luna' | 'nube_radio' | 'torre_tesla' | 'arbol_vida' | 'ornitoptero' | 'maquina_analitica' | 'bombe' | 'hoguera';
+export type InvocacionVisual = 'agujero_negro' | 'sol' | 'luna' | 'nube_radio' | 'torre_tesla' | 'arbol_vida' | 'ornitoptero' | 'maquina_analitica' | 'bombe' | 'hoguera'
+  | 'flauta_magica' | 'novena' | 'teatro_globo' | 'noche_estrellada' | 'solidos' | 'arco_triunfo' | 'andenes' | 'charkha'
+  | 'huascar' | 'condor' | 'espada' | 'polilla' | 'red_web' | 'cohete' | 'reloj_juicio' | 'imprenta' | 'rueda_gigante'
+  | 'zigurat' | 'trigal' | 'microscopio' | 'canon_medicina' | 'oro' | 'junco' | 'medallas' | 'balon' | 'sombras' | 'invierno';
 
 /** Ataque especial característico de un jefe: se anuncia en grande y se repite cada `every` segundos. */
 export interface SpecialDef { name: string; shout: string; color: string; every: number; steps: SpecialStep[] }

@@ -17,7 +17,8 @@ interface BodyView { obj: THREE.Group; bar?: HTMLElement; fill?: HTMLElement; wa
 
 const RED = '#ff3b4e';
 /** Cuánto se acerca cada invocación desde el jefe hacia el jugador (0 = sobre el jefe). */
-const INVOKE_TOWARD: Partial<Record<InvocacionVisual, number>> = { sol: 0.6, torre_tesla: 0.4, arbol_vida: 0.45, ornitoptero: 0.5, maquina_analitica: 0.35, luna: 0.4, nube_radio: 0.3 };
+const INVOKE_TOWARD: Partial<Record<InvocacionVisual, number>> = { sol: 0.6, torre_tesla: 0.4, arbol_vida: 0.45, ornitoptero: 0.5, maquina_analitica: 0.35, luna: 0.4, nube_radio: 0.3,
+  novena: 0.3, noche_estrellada: 0.45, condor: 0.45, polilla: 0.45, red_web: 0.45, reloj_juicio: 0.5, medallas: 0.45, cohete: 0.4, microscopio: 0.3 };
 
 export class ActionView {
   root = new THREE.Group();
