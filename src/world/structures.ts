@@ -448,6 +448,58 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * El cobertizo de los Curie (París, 1898): un galpón de tablas en el patio de la escuela, con el techo de vidrio
+   * (en invierno hacía frío y en verano un calor de invernadero), una estufa de hierro con su tubo, ventanas con un
+   * vidrio roto y la puerta al sur. Adentro, por las rendijas, se ve un brillo verde.
+   */
+  cobertizo: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 6, H = 2.8;
+    const b = new Blocks();
+    const PLANK = ['#8a7058', '#7a6450', '#94785e'];
+    for (let x = 0; x < W; x += 0.5) b.add(x, 0, 0, 0.5, H, D, PLANK[Math.round(x * 2) % 3]);
+    // Zócalo de ladrillo
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.4, D + 0.1, '#8a4a3a');
+    // Techo a dos aguas de vidrio con montantes de hierro (la cumbrera corre de este a oeste)
+    const steps = 4;
+    for (let k = 0; k < steps; k++) {
+      const inset = (D / 2 / steps) * k;
+      b.add(-0.2, H + k * 0.3, inset - 0.2, W + 0.4, 0.3, D - inset * 2 + 0.4, '#a8c8d0', { glass: true });
+      for (let x = 0; x <= W; x += 1.25) b.add(x - 0.05, H + k * 0.3 + 0.28, inset - 0.2, 0.1, 0.06, D - inset * 2 + 0.4, '#3a3a40', { noLine: true });
+      for (const x of [0, W - 0.3]) b.add(x, H + k * 0.3, inset, 0.3, 0.3, D - inset * 2, PLANK[k % 3]);
+    }
+    // Estufa: el tubo sale por el techo
+    b.add(W - 2.2, H, D / 2 - 0.2, 0.4, 2.2, 0.4, '#2a2a2e');
+    b.add(W - 2.3, H + 2.2, D / 2 - 0.3, 0.6, 0.15, 0.6, '#2a2a2e');
+    // Ventanas al sur (una con el vidrio roto) y el brillo de adentro
+    for (const [x, broken] of [[1, false], [W - 2.4, true]] as const) {
+      b.add(x - 0.08, 1, D - 0.02, 1.56, 1.16, 0.06, '#e8e0d0', { noLine: true });
+      b.add(x, 1.08, D + 0.02, 1.4, 1, 0.05, broken ? '#2a3a2a' : '#5aa878', { noLine: true });
+      if (broken) b.add(x + 0.2, 1.3, D + 0.04, 0.5, 0.5, 0.04, '#9affb0', { glow: true, noLine: true });
+      b.add(x + 0.67, 1.08, D + 0.05, 0.06, 1, 0.04, '#e8e0d0', { noLine: true });
+    }
+    // Puerta doble al centro
+    b.add(W / 2 - 0.7, 0, D - 0.02, 1.4, 2, 0.08, '#5a3e2a');
+    b.add(W / 2 - 0.03, 0, D + 0.05, 0.06, 2, 0.04, '#3a2a1a', { noLine: true });
+    b.add(W / 2 - 0.6, 1.94, D + 0.03, 1.2, 0.1, 0.05, '#9affb0', { glow: true, noLine: true });
+    // Un letrero clavado
+    b.add(W / 2 - 1, 2.25, D + 0.02, 2, 0.4, 0.06, '#e8dcc0');
+    b.add(W / 2 - 0.8, 2.37, D + 0.07, 1.6, 0.12, 0.02, '#3a2a20', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
+  farol: () => {
+    const b = new Blocks();
+    b.add(0.35, 0, 0.35, 0.3, 0.25, 0.3, '#2a3a32');
+    b.add(0.44, 0.25, 0.44, 0.12, 2.3, 0.12, '#2a3a32');
+    b.add(0.3, 2.5, 0.3, 0.4, 0.06, 0.4, '#2a3a32');
+    b.add(0.34, 2.56, 0.34, 0.32, 0.4, 0.32, '#ffe6a0', { glow: true, noLine: true });
+    b.add(0.28, 2.96, 0.28, 0.44, 0.08, 0.44, '#2a3a32');
+    b.add(0.44, 3.04, 0.44, 0.12, 0.12, 0.12, '#2a3a32');
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

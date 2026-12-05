@@ -851,6 +851,20 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 /* Trayectoria (Ciencia): el tiro de la manzana */
 .tray-canvas { display: block; width: 100%; max-width: 640px; margin: 8px auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); }
 .tray-read { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; margin: 4px 0 8px; }
+.ecu-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; }
+.ecu-op { font-size: 22px; font-weight: 700; opacity: 0.8; }
+.ecu-sp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 10px; border: 2px solid transparent; background: rgba(255,255,255,0.04); cursor: pointer; min-width: 64px; }
+.ecu-sp.sel { border-color: var(--accent, #4a9ad8); background: rgba(255,255,255,0.08); }
+.ecu-step { display: flex; align-items: center; gap: 4px; }
+.ecu-coef { font-size: 22px; min-width: 18px; text-align: center; }
+.ecu-form { font-size: 18px; font-weight: 600; font-family: Lora, serif; }
+.ecu-mols { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 150px; min-height: 22px; }
+.ecu-mol { display: inline-flex; gap: 1px; padding: 2px; border-radius: 9px; background: rgba(0,0,0,0.25); }
+.ecu-atom { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 8px; font-weight: 700; color: #1a1a1a; border: 1px solid rgba(0,0,0,0.45); box-shadow: inset -2px -2px 0 rgba(0,0,0,0.18); }
+.ecu-tally { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 8px; font-size: 13px; }
+.ecu-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; background: rgba(255,255,255,0.06); }
+.ecu-chip.ok { background: rgba(62,200,74,0.18); }
+.ecu-chip.bad { background: rgba(232,50,60,0.18); }
 .tray-ctl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
 
 /* Título: los dos modos */

@@ -109,7 +109,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [x] Decidir qué mecánicas se adaptan y cuáles se eliminan (DECISIONES: «Ciencia, primer campo cultural»)
 - [x] Campo `ciencia` con su portal en el Archivo (luz azul del atrio, se abre tras Bagdad)
 - [x] Newton, 1666: Woolsthorpe (casa de piedra, granero, huerto), tres experimentos, minijuego de trayectoria, eco de Newton que se transforma en la Gran Manzana (5 conceptos, 23 retos, 7 de trayectoria)
-- [ ] Curie, 1898: el cobertizo de París, minijuego de balancear la ecuación, eco de Curie que se transforma
+- [x] Curie, 1898: la calle Lhomond, el patio y el cobertizo de París, tres pruebas, minijuego de balancear la ecuación, eco de Curie que se transforma en un átomo inestable (5 conceptos, 30 retos, 11 de ecuación)
 - [ ] Darwin, 1835: las Galápagos, minijuego del pico justo, eco de Darwin que se transforma
 - [ ] Más épocas y célebres de Ciencia (Tesla, Einstein, Antúnez de Mayolo…), reliquias y banco de retos
 

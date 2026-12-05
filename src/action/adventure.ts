@@ -359,7 +359,7 @@ export class Adventure {
           if (def.look === 'escalera') { obj = buildStairMark(); break; }
           // Portal épico: del color del campo al que lleva (o violeta si lleva a una arena de jefe)
           const to = getMap(def.field ?? game.s.field, def.zone);
-          const color = to.music === 'combate' ? '#c23cff' : def.field ? getField(def.field).color : '#ffd23d';
+          const color = def.color ?? (to.music === 'combate' ? '#c23cff' : def.field ? getField(def.field).color : '#ffd23d');
           obj = buildEpicPortal(color, !check(def.lockedUnless), this.def.theme.props?.rock ?? '#8a7a68');
           break;
         }

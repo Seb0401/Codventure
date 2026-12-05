@@ -186,9 +186,10 @@ const vestibulo: MapDef = {
         { if: { all: [{ flag: 'escena_bagdad' }, { notFlag: 'custodia_ciencia' }] }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Las primeras ideas ya se sostienen solas.' },
           { who: 'custodia', text: 'Pero la Entropía cambió de presa: ahora va por las leyes de la naturaleza. Si se tuercen, nada de lo que se mide tiene sentido.' },
-          { who: 'custodia', text: 'Inglaterra, 1666. Un joven llamado Isaac Newton mira caer una manzana en la granja de su madre… y las manzanas ya no caen. Abrí una luz azul en el atrio. Ve.' },
-        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrió una luz hacia Woolsthorpe, 1666' }] },
-        { if: { all: [{ flag: 'custodia_ciencia' }, { notFlag: 'newton_libre' }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666. Newton te espera junto a su huerto.' }], actions: [{ heal: true }] },
+          { who: 'custodia', text: 'Inglaterra, 1666: un joven llamado Isaac Newton mira caer una manzana… y las manzanas ya no caen. París, 1898: Marie Curie busca lo que brilla en una roca… y los átomos se desarman.' },
+          { who: 'custodia', text: 'Abrí dos luces en el atrio: la azul a Woolsthorpe, la verde a París. Ve en el orden que quieras.' },
+        ], actions: [{ flag: 'custodia_ciencia' }, { heal: true }, { toast: 'Se abrieron dos luces: Woolsthorpe, 1666, y París, 1898' }] },
+        { if: { all: [{ flag: 'custodia_ciencia' }, { not: { all: [{ flag: 'newton_libre' }, { flag: 'curie_libre' }] } }] }, lines: [{ who: 'custodia', text: 'La luz azul del atrio lleva a Woolsthorpe, en 1666, con Newton; la verde, a París, en 1898, con Curie. Ve en el orden que quieras.' }], actions: [{ heal: true }] },
         { if: { flag: 'escena_bagdad' }, lines: [
           { who: 'custodia', text: 'El plan, la condición y la repetición, a salvo. Con eso ya se puede escribir una receta que cualquiera siga… o una máquina.' },
           { who: 'custodia', text: 'La Entropía habló de engranajes, vapor y niebla. Eso es Londres, en 1843. Esa luz todavía no se abre.' },
@@ -266,6 +267,10 @@ const vestibulo: MapDef = {
     {
       kind: 'exit', id: 'portal_grecia', x: 9, z: 11, field: 'prologo', zone: 'liceo', to: [5, 25], label: 'Luz hacia Grecia',
       if: { flag: 'custodia_grecia' },
+    },
+    {
+      kind: 'exit', id: 'portal_curie', x: 9, z: 9, field: 'ciencia', zone: 'paris', to: [3, 16], label: 'Luz hacia París, 1898', color: '#5ad88a',
+      if: { flag: 'custodia_ciencia' },
     },
     {
       kind: 'exit', id: 'portal_ciencia', x: 9, z: 7, field: 'ciencia', zone: 'woolsthorpe', to: [3, 25], label: 'Luz hacia Woolsthorpe, 1666',

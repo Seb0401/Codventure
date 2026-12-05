@@ -169,6 +169,9 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Jefe de cada época:** el **eco del célebre**, que en su fase se **transforma en el monstruo o la mascota de su concepto** (por ejemplo, una manzana que cae hacia arriba, un átomo inestable, un pinzón quimera). Al vencerlo, el célebre queda libre.
 - **Ciclo 7 de la carrera (después):** en un **pabellón de laboratorios aparte** (IA, Móviles, Distribuida y los demás).
 - **Pruebas desde el título** mientras dure la etapa de pruebas: galería, minijuegos, ir a cualquier mapa y pelear contra cualquier jefe.
+- **Las épocas se juegan en cualquier orden** (2026-12-05): la Custodia abre todas las luces de Ciencia a la vez después de Bagdad. Todas tienen el mismo rango (enemigos de nivel 3-4 y el jefe en el 5).
+- **Curie, 1898:** el mapa es la calle Lhomond (faroles de gas), el patio de la Escuela de Física y Química y el cobertizo; la pelea con el jefe es dentro del cobertizo. Se entra por una luz verde del Archivo.
+- **La radiación se menciona con cuidado:** en 1898 no se sabía que era peligrosa. Curie cuenta, sin dramatizar, que su salud lo pagó y que sus cuadernos todavía brillan, y lo deja como lección de seguridad (tiempo, distancia y blindaje).
 
 ## Dos modos: Universidad e Historia (2026-12-04)
 - El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.

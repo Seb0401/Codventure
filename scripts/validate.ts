@@ -3,6 +3,7 @@
 import { checkDfa, checkDs } from '../src/game/estructuras';
 import { checkCpu, checkEr, checkCapas } from '../src/game/modelos';
 import { checkTray } from '../src/game/fisica';
+import { checkEcu } from '../src/game/quimica';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -311,6 +312,10 @@ for (const f of FIELDS) {
     if (r.kind === 'trayectoria') {
       if (!r.tray) err(`${w}: trayectoria necesita tray`);
       else for (const e of checkTray(r.tray)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'ecuacion') {
+      if (!r.ecu) err(`${w}: ecuacion necesita ecu`);
+      else for (const e of checkEcu(r.ecu)) err(`${w}: ${e}`);
     }
     if (r.kind === 'capas') {
       if (!r.capas) err(`${w}: capas necesita capas y piezas`);

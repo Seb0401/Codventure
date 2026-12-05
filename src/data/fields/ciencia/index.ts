@@ -4,8 +4,10 @@
 // propio y el eco del célebre como jefe, que se transforma en el monstruo de su concepto. Al vencerlo, queda libre.
 import type { FieldDef } from '../../types';
 import { NEWTON } from './newton';
+import { CURIE } from './curie';
 
-const EPOCAS = [NEWTON];
+// Las épocas se juegan en cualquier orden (todas con enemigos de nivel 3-4 y el jefe en el 5)
+const EPOCAS = [NEWTON, CURIE];
 
 export const CIENCIA: FieldDef = {
   id: 'ciencia', name: 'Ciencia', subtitle: 'Las leyes de la naturaleza, donde nacieron', color: '#4a9ad8',
@@ -20,5 +22,5 @@ export const CIENCIA: FieldDef = {
   celebrities: EPOCAS.flatMap((s) => s.celebrities),
   landmarks: EPOCAS.flatMap((s) => s.landmarks),
   quests: EPOCAS.flatMap((s) => s.quests),
-  topics: [{ id: 'newton', name: 'Newton, 1666' }],
+  topics: [{ id: 'newton', name: 'Newton, 1666' }, { id: 'curie', name: 'Curie, 1898' }],
 };

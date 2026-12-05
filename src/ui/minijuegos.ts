@@ -14,10 +14,11 @@ import { applyOp, parseOp, removalIndex, runDfa } from '../game/estructuras';
 import { ALGO_NAME, CARDS, schedule, type Card } from '../game/modelos';
 import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '../game/sql';
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
+import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '../game/quimica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -29,6 +30,7 @@ const RULES = {
   planificador: 'Llegan procesos. Cada vez que la CPU queda libre, elige (o toca 1-9) el proceso que pondría el algoritmo. Se arma el diagrama de Gantt.',
   er: 'Mira las entidades y elige la cardinalidad de cada relación: uno a uno, uno a muchos, muchos a uno o muchos a muchos. Al terminar, comprueba.',
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
+  ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
   trayectoria: 'Elige el ángulo (← →) y la fuerza (↑ ↓) y lanza con Enter. La manzana tiene que caer en la canasta: tienes cuatro intentos por tiro (dos en plena pelea), y cada intento deja su estela.',
   capas: 'Llegan piezas una por una. Mándalas a su capa o a su grupo tocándolo (o con 1-7). Lee bien cada pieza: algunas se parecen.',
   vista: 'Escribe (o elige) el pedazo de código que falta hasta que tu página se vea igual a la meta. Tienes tres intentos por página.',
@@ -45,7 +47,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1106,3 +1108,79 @@ function trayRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Pr
   });
 }
 
+
+// ----- Balancear la ecuación (Ciencia, química): coeficientes hasta que cuadren los átomos, que se ven como bolitas -----
+
+async function ecuacion(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['ecuacion'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await ecuRound(sh, c, `Reacción ${i + 1} de ${list.length}`, opts.short ? 2 : 3)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} reacciones balanceadas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function ecuRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.ecu!;
+    const forms = [...d.left, ...d.right];
+    // Los átomos de cada molécula, en el orden de la fórmula (para dibujarla)
+    const atoms = forms.map((f) => Object.entries(parseFormula(f)).flatMap(([el, n]) => new Array<string>(n).fill(el)));
+    const coefs = forms.map(() => 1);
+    let sel = 0, left = tries, done = false;
+    const eq = h('div', { class: 'ecu-eq' }), tal = h('div', { class: 'ecu-tally' }), msg = h('div', { class: 'ds-msg' });
+    const ball = (el: string) => h('span', { class: 'ecu-atom', title: ELEMENTS[el].name, style: { background: ELEMENTS[el].color } }, el);
+    const render = () => {
+      const parts: (HTMLElement | string)[] = [];
+      forms.forEach((f, k) => {
+        if (k === d.left.length) parts.push(h('span', { class: 'ecu-op' }, '→'));
+        else if (k) parts.push(h('span', { class: 'ecu-op' }, '+'));
+        parts.push(h('div', { class: `ecu-sp ${k === sel && !done ? 'sel' : ''}`, onclick: () => { if (!done) { sel = k; render(); } } },
+          h('div', { class: 'ecu-step' },
+            h('button', { class: 'btn small', disabled: done || coefs[k] >= COEF.max, onclick: (e: Event) => { e.stopPropagation(); change(k, 1); } }, '▲'),
+            h('b', { class: 'ecu-coef' }, String(coefs[k])),
+            h('button', { class: 'btn small', disabled: done || coefs[k] <= COEF.min, onclick: (e: Event) => { e.stopPropagation(); change(k, -1); } }, '▼')),
+          h('div', { class: 'ecu-form' }, pretty(f)),
+          h('div', { class: 'ecu-mols' }, ...Array.from({ length: coefs[k] }, () => h('span', { class: 'ecu-mol' }, ...atoms[k].map(ball))))));
+      });
+      eq.replaceChildren(...parts);
+      tal.replaceChildren(...tally(d, coefs).map((t) => h('span', { class: `ecu-chip ${t.left === t.right ? 'ok' : 'bad'}` },
+        ball(t.el), ` ${ELEMENTS[t.el].name}: ${t.left} | ${t.right}`)),
+        h('span', { class: 'ecu-chip' }, `Comprobaciones: ${left}`));
+    };
+    const change = (k: number, dv: number) => {
+      if (done) return;
+      sel = k;
+      coefs[k] = Math.max(COEF.min, Math.min(COEF.max, coefs[k] + dv));
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      const bal = balanced(d, coefs), g = common(coefs);
+      // Balanceada pero con números de más: se avisa sin gastar la comprobación
+      if (bal && g > 1) { msg.replaceChildren(h('b', null, 'Cuadra, pero se puede simplificar.'), ` Todos se pueden dividir entre ${g}: usa los números más chicos.`); audio.play('bad'); return; }
+      left--;
+      const hit = bal;
+      audio.play(hit ? 'good' : 'bad');
+      const off = tally(d, coefs).filter((t) => t.left !== t.right).map((t) => ELEMENTS[t.el].name);
+      msg.replaceChildren(h('b', null, hit ? '¡Balanceada!' : `No cuadra: ${off.join(', ')}.`), hit || left === 0 ? '' : ` Te quedan ${left} comprobacion${left === 1 ? '' : 'es'}.`);
+      if (hit || left === 0) {
+        done = true;
+        sh.setKeys(null);
+        render();
+        recordChallenge(c, hit && left === tries - 1);
+        msg.append(h('div', { class: 'ch-explain' }, c.explain));
+        await sh.button('Seguir');
+        res(hit);
+      } else render();
+    };
+    sh.setKeys((e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); sel = (sel + (e.key === 'ArrowLeft' ? forms.length - 1 : 1)) % forms.length; render(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); change(sel, e.key === 'ArrowUp' ? 1 : -1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void check(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), eq, tal,
+      h('div', { class: 'tray-ctl' }, h('button', { class: 'btn primary', onclick: () => void check() }, 'Comprobar')), msg);
+    render();
+  });
+}

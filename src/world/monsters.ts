@@ -12,6 +12,8 @@
 //    (jefa: una noria del Tigris que gira sin condición de salida).
 //  - Ciencia, Woolsthorpe 1666: Manzana que flota (una manzana enojada con su lunita en órbita; en grande, la forma
 //    del eco de Newton) y Prisma revuelto (un prisma de vidrio que abre un abanico de colores mal ordenado).
+//  - Ciencia, París 1898: Átomo inestable (un núcleo de protones y neutrones con electrones en órbita; en grande, la
+//    forma del eco de Curie) y Matraz burbujeante (un matraz de vidrio con un líquido verde que hierve).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -606,9 +608,102 @@ function prisma(spec: ModelSpec) {
   return { body, spin, height: 1.3 };
 }
 
+// ----- Ciencia: París, 1898 (los átomos y la radiactividad) -----
+
+/**
+ * Átomo inestable: un núcleo de bolitas (protones rojos y neutrones grises) con cara, que brilla en verde por las
+ * grietas porque le sobra energía. Alrededor, tres órbitas inclinadas con sus electrones. En grande es el eco de Curie.
+ */
+function atomo(spec: ModelSpec) {
+  const v = new Vox();
+  const pro = spec.body || '#e8504a', neu = spec.skin || '#b8b4ac', glow = spec.accent ?? '#5aff8a';
+  const cy = 12;
+  // Núcleo: bolitas (protones y neutrones) repartidas sobre una esfera, cada una con su borde más oscuro
+  const N = 16, centers: [number, number, number][] = [[0, 0, 0]];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+    centers.push([Math.cos(a) * r * 4.6, y * 4.6, Math.sin(a) * r * 4.6]);
+  }
+  const colorOf = (k: number) => (k % 3 === 1 ? neu : pro);
+  for (let x = -8; x <= 8; x++) for (let y = -8; y <= 8; y++) for (let z = -8; z <= 8; z++) {
+    let best = -1, bd = 99, second = 99;
+    centers.forEach(([cx, cyy, cz], k) => { const d = Math.hypot(x - cx, y - cyy, z - cz); if (d < bd) { second = bd; bd = d; best = k; } else if (d < second) second = d; });
+    if (bd > 2.9) continue;
+    const c = colorOf(best);
+    // Entre bolita y bolita, una raya oscura: así se ven separadas
+    v.set(x, cy + y, z, second - bd < 0.7 ? `#${new THREE.Color(c).offsetHSL(0, 0, -0.18).getHexString()}` : c);
+  }
+  // Destellos verdes: le sobra energía
+  for (const [x, y, z] of [[-6, 2, 3], [6, -2, 3], [3, 6, -2], [-3, -6, 2], [6, 3, -3], [-5, 4, -4]] as const) v.set(x, cy + y, z, glow, true);
+  // Cara al frente, sobre las bolitas
+  for (const s of [-1, 1]) {
+    v.box(s * 2 - (s > 0 ? 0 : 2), cy + 1, 7, 2, 2, 1, '#ffffff');
+    v.set(s * 2 - (s > 0 ? -1 : 2), cy + 1, 8, spec.eyes ?? '#1a1a1a');
+    v.box(s * 2 - (s > 0 ? 0 : 2), cy + 3, 7, 2, 1, 1, '#3a0a0a');
+  }
+  v.box(-1, cy - 2, 7, 3, 1, 1, '#3a0a0a');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Tres órbitas finas, como el dibujo clásico del átomo, con un electrón cada una
+  const g = new Vox();
+  const R = 13, tilt = 1.15;
+  for (const [o, phi] of [0, 2.094, 4.189].entries()) {
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
+      const x0 = R * Math.cos(a), y0 = R * Math.sin(a) * Math.sin(tilt), z0 = R * Math.sin(a) * Math.cos(tilt);
+      const x = Math.round(x0 * Math.cos(phi) + z0 * Math.sin(phi)), z = Math.round(-x0 * Math.sin(phi) + z0 * Math.cos(phi)), y = Math.round(y0);
+      if (k === o * 9) g.box(x - 1, y - 1, z - 1, 2, 2, 2, '#3a8aff', true);
+      else if (k % 2 === 0) g.set(x, y, z, '#a8d8ff', true);
+    }
+  }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, cy * S, 0);
+  return { body, spin, height: 1.3 };
+}
+
+/**
+ * Matraz burbujeante: un matraz de vidrio (ancho abajo, cuello angosto) con un líquido verde que hierve solo. Tiene
+ * la cara en el líquido y las burbujas le salen por el cuello.
+ */
+function matraz(spec: ModelSpec) {
+  const v = new Vox();
+  const glass = spec.skin || '#d8eef0', liquid = spec.body || '#5ad88a', dark = new THREE.Color(liquid).offsetHSL(0, 0, -0.12).getHexString();
+  // El vidrio sobre el líquido se ve del color del líquido, más claro
+  const wet = `#${new THREE.Color(liquid).lerp(new THREE.Color(glass), 0.35).getHexString()}`;
+  // Cuerpo cónico: radio de 7 abajo a 3 arriba (y 1..12); cuello y 13..19
+  for (let y = 1; y <= 19; y++) {
+    const R = y <= 12 ? 7 - (y - 1) * (4 / 11) : 2.2;
+    for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) {
+      const d = Math.hypot(x, z);
+      if (d > R + 0.4) continue;
+      const shell = d > R - 0.8 || y === 1;
+      if (shell) v.set(x, y, z, y <= 8 && y > 1 ? ((x * 3 + y + z) % 7 === 0 ? `#${dark}` : wet) : glass);
+      else if (y <= 8) v.set(x, y, z, (x + y + z) % 5 === 0 ? `#${dark}` : liquid);
+    }
+  }
+  // Borde del cuello
+  for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, z) <= 3.2 && Math.hypot(x, z) > 2) v.set(x, 20, z, '#ffffff');
+  // Cara en el líquido (al frente, sobre el vidrio)
+  for (const s of [-1, 1]) {
+    v.box(s * 2 - (s > 0 ? 1 : 0), 5, 6, 2, 2, 1, '#ffffff');
+    v.set(s * 2 - (s > 0 ? 0 : 1), 5, 7, spec.eyes ?? '#1a1a1a');
+  }
+  v.box(-1, 3, 6, 3, 1, 1, '#1a3a2a');
+  // Rayas de medida en el vidrio
+  for (const y of [4, 6, 8]) v.box(-7 + Math.round((y - 1) * (4 / 11)), y, 2, 1, 1, 2, '#ffffff');
+  // La superficie del líquido, un poco más clara
+  for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) if (Math.hypot(x, z) <= 4.6) v.set(x, 9, z, `#${new THREE.Color(liquid).offsetHSL(0, 0, 0.1).getHexString()}`);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Burbujas que suben por el cuello
+  const g = new Vox();
+  for (const [x, y, z, s] of [[0, 0, 0, 2], [2, 3, 1, 1], [-2, 5, -1, 2], [1, 8, -1, 1], [-1, 10, 1, 1]] as const) g.box(x, y, z, s, s, s, '#9affb0', true);
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 21 * S, 0);
+  return { body, spin, height: 1.2 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
