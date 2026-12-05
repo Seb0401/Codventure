@@ -173,15 +173,14 @@ const vestibulo: MapDef = {
     { kind: 'npc', id: 'npc_librero', x: 16, z: 12, unit: 'librero', facing: Math.PI, if: { flag: 'custodia_hablo' },
       talks: [{ lines: [{ who: 'librero', text: '¿Buscas algo? Tengo copias de casi todo lo que se escribió dos veces.' }], actions: [{ tienda: 'tienda_archivo' }] }] },
     { kind: 'exit', id: 'puerta_ecos', x: 11, z: 3, zone: 'sala_ecos', to: [17, 9], label: 'La Sala de los Ecos', if: { flag: 'custodia_hablo' } },
-    { kind: 'exit', id: 'salida_uls', x: 13, z: 15, field: 'programacion', zone: 'aulas_p3', to: [53, 18], label: 'Volver a la ULS', if: { flag: 'pc_vieja' } },
     {
       kind: 'npc', id: 'npc_custodia', x: 11, z: 9, unit: 'custodia',
       talks: [
         { if: { notFlag: 'custodia_hablo' }, lines: [
-          { who: 'custodia', text: 'Llegaste por la luz de esa vieja máquina. Bienvenido al Archivo, donde se guarda todo lo que la humanidad ha aprendido.' },
+          { who: 'custodia', text: 'Llegaste por la luz de tu computadora. Bienvenido al Archivo, donde se guarda todo lo que la humanidad ha aprendido.' },
           { who: 'custodia', text: 'O se guardaba. Algo está corrompiendo las ideas: errores que caminan, nulos que flotan, bucles que no terminan.' },
           { who: 'yo', text: '¿Y yo qué puedo hacer?' },
-          { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar: eso ya lo viste en tu clase. Toma: otro concepto, la Secuencia. Pasos en orden, uno tras otro. Aquí lo llaman «Paso a Paso a Paso».' },
+          { who: 'custodia', text: 'Aprender. Lo que aprendes, lo puedes usar: cada idea que entiendes se vuelve una carta. Toma la primera, la Secuencia. Pasos en orden, uno tras otro. Aquí lo llaman «Paso a Paso a Paso».' },
           { who: 'custodia', text: 'Empieza por el patio del este. Y cuando quieras practicar, la terminal de aquí al lado te espera.' },
         ], actions: [{ learn: 'secuencia' }, { flag: 'custodia_hablo' }, { flag: 'u_cartas' }] },
         { if: { all: [{ flag: 'escena_bagdad' }, { notFlag: 'custodia_ciencia' }] }, lines: [

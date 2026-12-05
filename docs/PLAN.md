@@ -105,7 +105,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [ ] Más cursos de la malla: ciclos 7 en adelante
 
 ## Etapa 7: Primer campo cultural, Ciencia
-- [ ] Dividir el juego en dos modos (Universidad e Historia), pensando en separarlos en dos juegos más adelante
+- [x] Dividir el juego en dos modos (Universidad e Historia), pensando en separarlos en dos juegos más adelante
 - [x] Decidir qué mecánicas se adaptan y cuáles se eliminan (DECISIONES: «Ciencia, primer campo cultural»)
 - [x] Campo `ciencia` con su portal en el Archivo (luz azul del atrio, se abre tras Bagdad)
 - [x] Newton, 1666: Woolsthorpe (casa de piedra, granero, huerto), tres experimentos, minijuego de trayectoria, eco de Newton que se transforma en la Gran Manzana (5 conceptos, 23 retos, 7 de trayectoria)

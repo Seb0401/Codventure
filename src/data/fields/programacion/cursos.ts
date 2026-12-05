@@ -1504,7 +1504,7 @@ function cursoEntities(cu: Curso): EntityDef[] {
       if: { all: [DIA, { any: [{ notFlag: `examen_${k}` }, { flag: `aprobado_${k}` }] }] }, talks },
     { kind: 'enemy', id: `final_${k}`, x: cu.x, z: cu.z, group: [profe], level: cu.level, boss: true,
       if: { all: [{ flag: `examen_${k}` }, { notFlag: `aprobado_${k}` }] }, intro: cu.intro,
-      onWin: [{ flag: `aprobado_${k}` }, { learn: cu.firma }, { coins: 40 }, { fichas: 2 },
+      onWin: [{ flag: `aprobado_${k}` }, { learn: cu.firma }, { coins: 40 }, { fichas: 2 }, { flag: 'primer_examen' }, { flag: 'u_definitiva' },
         { toast: `¡Curso aprobado! Nueva carta: ${abilityName(cu.firma)}` }] },
   ];
 }

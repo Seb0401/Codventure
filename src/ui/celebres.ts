@@ -1,5 +1,6 @@
 // Célebres: la colección (menú) y la invocación con fichas. Todo sale de los datos (data/celebres): tipo (área), rol,
 // rareza y estrellas. Las fichas se ganan jugando; nunca hay dinero real de por medio.
+import { getModo } from '../data/modos';
 import { getUnit } from '../data/registry';
 import { AREAS, CELEB_TIERS, MAX_DUPES, ROLES, SUMMON_COST, areaById, roleById, tierOf } from '../data/celebres/areas';
 import { CELEBS, RECRUITABLE, celebById, celebUnitId, isTech } from '../data/celebres';
@@ -134,9 +135,20 @@ const OPENERS = [
 ];
 
 /** Saca un célebre al azar según la rareza (solo las rarezas ya desbloqueadas). */
+/** Lo que se puede invocar en el modo actual: célebres, y qué rarezas ya se abrieron. */
+function summonable() {
+  const m = getModo(game.modo).summon;
+  const pool = RECRUITABLE.filter((c) => !m.pool || m.pool.includes(c.id));
+  const tiers = CELEB_TIERS.filter((t) => pool.some((c) => c.rarity === t.rarity));
+  const open = (t: (typeof CELEB_TIERS)[number]) => { const u = m.unlock[t.rarity]; return !u || game.flag(u.flag); };
+  const text = (t: (typeof CELEB_TIERS)[number]) => m.unlock[t.rarity]?.text ?? 'siempre';
+  return { pool, tiers, open, text, title: m.title };
+}
+
 function roll(): string {
-  const tiers = CELEB_TIERS.filter((t) => !t.unlock || game.flag(t.unlock));
-  const pools = tiers.map((t) => ({ t, list: RECRUITABLE.filter((c) => c.rarity === t.rarity) })).filter((p) => p.list.length);
+  const { pool, tiers: all, open } = summonable();
+  const tiers = all.filter(open);
+  const pools = tiers.map((t) => ({ t, list: pool.filter((c) => c.rarity === t.rarity) })).filter((p) => p.list.length);
   const total = pools.reduce((s, p) => s + p.t.weight, 0);
   let x = Math.random() * total;
   for (const p of pools) {
@@ -152,19 +164,20 @@ export function openSummon(): Promise<void> {
     const body = h('div', { class: 'sum-body' });
     const close = () => { el.remove(); window.removeEventListener('keydown', onKey, true); resolve(); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    const S = summonable();
     const rates = () => {
-      const tiers = CELEB_TIERS.filter((t) => !t.unlock || game.flag(t.unlock));
+      const tiers = S.tiers.filter(S.open);
       const total = tiers.reduce((s, t) => s + t.weight, 0);
-      return h('div', { class: 'sum-rates' }, ...CELEB_TIERS.map((t) => {
+      return h('div', { class: 'sum-rates' }, ...S.tiers.map((t) => {
         const on = tiers.includes(t), r = rarityInfo(t.rarity);
-        return h('span', { class: `chip ${on ? '' : 'off'}`, style: { '--cc': r.color } }, on ? `${stars(t.stars)} ${r.name} ${Math.round((t.weight / total) * 100)} %` : `${r.name}: se abre ${t.unlockText}`);
+        return h('span', { class: `chip ${on ? '' : 'off'}`, style: { '--cc': r.color } }, on ? `${stars(t.stars)} ${r.name} ${Math.round((t.weight / total) * 100)} %` : `${r.name}: se abre ${S.text(t)}`);
       }));
     };
     const idle = () => body.replaceChildren(
       h('div', { class: 'sum-orb' }, '✦'),
       h('p', null, h('b', null, String(game.fichas())), ` fichas · cada invocación cuesta ${SUMMON_COST}`),
       rates(),
-      h('p', { class: 'small muted' }, 'Las fichas se ganan venciendo jefes, cumpliendo misiones y liberando ecos. Si sale alguien que ya tienes, gana una estrella (+6 % a todo).'),
+      h('p', { class: 'small muted' }, `Las fichas se ganan ${game.modo === 'universidad' ? 'aprobando exámenes y cumpliendo misiones' : 'venciendo jefes, cumpliendo misiones y liberando ecos'}. Si sale alguien que ya tienes, gana una estrella (+6 % a todo).`),
       h('div', { class: 'sum-btns' },
         h('button', { class: 'btn', disabled: game.fichas() < SUMMON_COST, onclick: summon }, `Invocar (${SUMMON_COST} fichas)`),
         h('button', { class: 'btn', onclick: close }, 'Cerrar')));
@@ -188,7 +201,7 @@ export function openSummon(): Promise<void> {
           h('button', { class: 'btn', disabled: game.fichas() < SUMMON_COST, onclick: summon }, `Otra vez (${SUMMON_COST})`),
           h('button', { class: 'btn', onclick: idle }, 'Volver')));
     };
-    const el = mount(h('div', { class: 'modal' }, h('div', { class: 'panel summon' }, h('h2', null, 'Ecos del Archivo'), body)));
+    const el = mount(h('div', { class: 'modal' }, h('div', { class: 'panel summon' }, h('h2', null, S.title), body)));
     window.addEventListener('keydown', onKey, true);
     idle();
   });

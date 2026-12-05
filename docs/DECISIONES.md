@@ -169,3 +169,13 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Jefe de cada época:** el **eco del célebre**, que en su fase se **transforma en el monstruo o la mascota de su concepto** (por ejemplo, una manzana que cae hacia arriba, un átomo inestable, un pinzón quimera). Al vencerlo, el célebre queda libre.
 - **Ciclo 7 de la carrera (después):** en un **pabellón de laboratorios aparte** (IA, Móviles, Distribuida y los demás).
 - **Pruebas desde el título** mientras dure la etapa de pruebas: galería, minijuegos, ir a cualquier mapa y pelear contra cualquier jefe.
+
+## Dos modos: Universidad e Historia (2026-12-04)
+- El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.
+- Cada modo tiene su propia partida guardada; no se comparte nada (ni cartas, ni nivel, ni célebres). La Universidad conserva la llave de guardado de siempre.
+- Cada campo pertenece a un solo modo (`data/modos.ts`); `comun` va en los dos. Ninguna salida cruza de un modo al otro y las misiones de un modo no aparecen en el otro (validate lo revisa).
+- El prólogo (la caverna, Grecia, Bagdad) es de Historia. La partida de Historia empieza en el Archivo: la luz de tu computadora te trae.
+- Universidad: la computadora vieja del laboratorio ya no abre el Archivo; es la terminal de invocación de la universidad, solo con célebres de la computación y las matemáticas (Turing, Lovelace, Hopper, Hamilton, Pitágoras, Hipatia…). Las fichas de los exámenes sirven ahí. Épico se abre con el primer examen final; legendario, con LP1.
+- Universidad: la Definitiva se gana al aprobar el primer examen final (antes salía de romper el Bucle del Archivo).
+- Historia: la Sala de los Ecos invoca a todos los célebres, como antes.
+

@@ -3,6 +3,7 @@
 import { checkDfa, checkDs } from '../src/game/estructuras';
 import { checkCpu, checkEr, checkCapas } from '../src/game/modelos';
 import { checkTray } from '../src/game/fisica';
+import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
 import { execFileSync } from 'node:child_process';
@@ -523,6 +524,24 @@ for (const R of RUNNERS) {
   }
   if (tmp) rmSync(tmp, { recursive: true, force: true });
   console.log(`${R.name}: ${n} programas comprobados con ${exe}`);
+}
+
+// ----- Modos: cada campo es de un modo, y ninguna salida cruza de un modo al otro (para poder separarlos) -----
+{
+  const modeOf = new Map<string, string>();
+  for (const m of MODOS) for (const id of m.fields) if (id !== 'comun') {
+    if (modeOf.has(id)) err(`modo ${m.id}: el campo ${id} ya es del modo ${modeOf.get(id)}`);
+    modeOf.set(id, m.id);
+  }
+  for (const f of FIELDS) {
+    if (f.id === 'comun') continue;
+    if (!modeOf.has(f.id)) { err(`campo ${f.id}: no pertenece a ningún modo (data/modos.ts)`); continue; }
+    for (const map of f.maps) for (const e of map.entities) {
+      if (e.kind !== 'exit' || !e.field || e.field === f.id) continue;
+      if (modeOf.get(e.field) !== modeOf.get(f.id)) err(`mapa ${f.id}/${map.id} · ${e.id}: lleva al campo ${e.field}, que es de otro modo`);
+    }
+  }
+  for (const m of MODOS) if (!mapById.has(`${m.start.field}/${m.start.zone}`)) err(`modo ${m.id}: el mapa de inicio ${m.start.field}/${m.start.zone} no existe`);
 }
 
 // ----- Resumen -----

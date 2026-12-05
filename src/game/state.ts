@@ -24,6 +24,8 @@ export interface SaveData {
   look: Partial<ModelSpec>;
   /** Carrera (raza) elegida al empezar. */
   career?: string;
+  /** Modo de la partida (si falta, es una partida de antes de los modos: Universidad). */
+  modo?: ModoId;
   members: MemberState[];
   /** Quiénes pelean (hasta MAX_ACTIVE). El resto espera en El Archivo. */
   active: string[];
@@ -90,7 +92,10 @@ export const MIN_DECK = 4;
 export const MAX_DECK = 10;
 export const MAX_COPIES = 3;
 export const MAX_LEVEL = 60;
-const KEY = 'codventure.save.v1';
+import { getModo, type ModoId } from '../data/modos';
+
+/** Llave del guardado de un modo (cada modo guarda aparte). */
+const keyOf = (m: ModoId) => getModo(m).saveKey;
 
 /** EXP para pasar del nivel `lv` al siguiente. */
 export const xpToNext = (lv: number) => Math.round(30 + lv * lv * 6);
@@ -115,13 +120,14 @@ function newMember(id: string, level = 1): MemberState {
   return { id, level, xp: 0, hp: st.hp, energy: st.energy, learned: [] };
 }
 
-export function newSave(name: string, look: Partial<ModelSpec> = {}, career = 'software'): SaveData {
+export function newSave(name: string, look: Partial<ModelSpec> = {}, career = 'software', modo: ModoId = 'universidad'): SaveData {
+  // Cada modo empieza en su lugar: la Universidad en el campus, el primer día; la Historia en el Archivo
+  const st = getModo(modo).start;
   return {
-    v: 1, name, look, career,
+    v: 1, name, look, career, modo,
     members: [newMember('yo')], active: ['yo'],
-    inventory: { galleta: 1 }, coins: 0, flags: {},
-    // El juego empieza en la ULS, el primer día de clases (el Archivo se abre desde el laboratorio)
-    field: 'programacion', zone: 'campus', pos: [46, 53],
+    inventory: { galleta: 1 }, coins: 0, flags: { [`modo_${modo}`]: true },
+    field: st.field, zone: st.zone, pos: [...st.pos],
     seen: [], codex: [], retos: {}, answered: 0, kills: {}, quests: {}, playMs: 0,
   };
 }
@@ -132,11 +138,13 @@ class Game {
   noSave = false;
 
   // ----- Guardado -----
-  hasSave() { try { return !!localStorage.getItem(KEY); } catch { return false; } }
-  save() { if (this.noSave) return; try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* sin almacenamiento: la partida dura la sesión */ } }
-  load(): boolean {
+  /** Modo de la partida en curso. */
+  get modo(): ModoId { return this.s.modo ?? 'universidad'; }
+  hasSave(m: ModoId) { try { return !!localStorage.getItem(keyOf(m)); } catch { return false; } }
+  save() { if (this.noSave) return; try { localStorage.setItem(keyOf(this.modo), JSON.stringify(this.s)); } catch { /* sin almacenamiento: la partida dura la sesión */ } }
+  load(m: ModoId): boolean {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(keyOf(m));
       if (!raw) return false;
       const d = JSON.parse(raw) as SaveData;
       if (d.v !== 1) return false;
@@ -150,6 +158,8 @@ class Game {
       d.answered ??= 0;
       d.kills ??= {};
       d.quests ??= {};
+      d.modo ??= m;
+      d.flags[`modo_${m}`] = true;
       this.s = d;
       // Desbloqueos (partidas de antes del ritmo poco a poco): lo que ya se tenía, sigue
       if (this.cards().length) d.flags.u_cartas = true;
@@ -158,7 +168,7 @@ class Game {
       return true;
     } catch { return false; }
   }
-  wipe() { try { localStorage.removeItem(KEY); } catch { /* nada que borrar */ } }
+  wipe(m: ModoId) { try { localStorage.removeItem(keyOf(m)); } catch { /* nada que borrar */ } }
 
   // ----- Grupo -----
   member(id: string) { return this.s.members.find((m) => m.id === id); }

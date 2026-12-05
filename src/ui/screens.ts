@@ -1,3 +1,4 @@
+import { MODOS, getModo, type ModoId } from '../data/modos';
 import { celebresPanel } from './celebres';
 // Pantallas fuera del mundo: título, nueva partida y el menú (grupo, mazo, inventario, opciones).
 import { CAREERS, careerById } from '../data/carreras';
@@ -13,7 +14,7 @@ import { logo } from './logo';
 import { glyph } from './glyph';
 import { FORMS, formOf } from '../data/forms';
 
-export type TitleChoice = 'nueva' | 'continuar' | 'galeria' | 'minijuegos' | 'mapas' | 'jefes';
+export type TitleChoice = `nueva:${ModoId}` | `continuar:${ModoId}` | 'galeria' | 'minijuegos' | 'mapas' | 'jefes';
 
 /** Pantalla de título. Devuelve 'nueva' o 'continuar' (o una de las pruebas: la galería o los minijuegos). */
 export function titleScreen(): Promise<TitleChoice> {
@@ -22,9 +23,13 @@ export function titleScreen(): Promise<TitleChoice> {
     const el = mount(h('div', { class: 'title-screen' },
       logo(),
       h('div', { class: 'logo-sub' }, 'Un RPG táctico para aprender cualquier campo del saber'),
+      // Los dos modos, cada uno con su partida
+      h('div', { class: 'modos' }, ...MODOS.map((m) => h('div', { class: `modo-card modo-${m.id}` },
+        h('b', null, m.name), h('small', null, m.subtitle),
+        h('div', { class: 'modo-btns' },
+          game.hasSave(m.id) ? h('button', { class: 'btn primary', onclick: () => go(`continuar:${m.id}`) }, 'Continuar') : null,
+          h('button', { class: `btn ${game.hasSave(m.id) ? 'small' : 'primary'}`, onclick: () => go(`nueva:${m.id}`) }, 'Nueva partida'))))),
       h('div', { class: 'menu-col' },
-        game.hasSave() ? h('button', { class: 'btn primary', onclick: () => go('continuar') }, 'Continuar') : null,
-        h('button', { class: `btn ${game.hasSave() ? '' : 'primary'}`, onclick: () => go('nueva') }, 'Nueva partida'),
         // Mientras dure la etapa de pruebas
         h('div', { class: 'title-tests' },
           h('button', { class: 'btn small', onclick: () => go('galeria') }, 'Galería'),
@@ -39,7 +44,7 @@ export function titleScreen(): Promise<TitleChoice> {
 }
 
 /** Nombre del protagonista. */
-export function newGameScreen(): Promise<{ name: string; career: string }> {
+export function newGameScreen(modo: ModoId): Promise<{ name: string; career: string }> {
   return new Promise((res) => {
     const input = h('input', { class: 'name-in', value: 'Estudiante', maxLength: 18 }) as HTMLInputElement;
     let career = 'software';
@@ -54,12 +59,12 @@ export function newGameScreen(): Promise<{ name: string; career: string }> {
     }, h('b', null, c.name), h('small', null, c.available ? `${c.trait.name}: ${c.trait.text}` : 'Próximamente'))));
     renderCareers();
     const el = mount(h('div', { class: 'title-screen' }, h('div', { class: 'panel setup' },
-      h('div', { class: 'label' }, 'Nueva partida'),
+      h('div', { class: 'label' }, `Nueva partida · ${getModo(modo).name}`),
       h('h2', null, '¿Cómo te llamas?'),
       input,
-      h('h3', { class: 'career-h' }, '¿Qué estudias en la ULS?'),
+      h('h3', { class: 'career-h' }, modo === 'universidad' ? '¿Qué estudias en la ULS?' : '¿Qué estudias?'),
       careers,
-      game.hasSave() ? h('p', { class: 'muted small' }, 'Empezar de nuevo borra la partida guardada.') : null,
+      game.hasSave(modo) ? h('p', { class: 'muted small' }, `Empezar de nuevo borra la partida guardada de ${getModo(modo).name}.`) : null,
       h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: go }, 'Empezar')),
     )));
     setTimeout(() => input.select(), 30);
@@ -74,7 +79,7 @@ export function openMenu(onQuit: () => void, onClose?: () => void) {
   const close = () => { el.remove(); window.removeEventListener('keydown', onKey, true); onClose?.(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); } };
   const render = () => {
-    tabs.replaceChildren(...(['grupo', 'mazo', 'celebres', 'objetos', 'opciones'] as const).filter((t) => (t !== 'mazo' || game.flag('u_mazo')) && (t !== 'celebres' || game.flag('zona:sala_ecos') || Object.keys(game.s.celebres ?? {}).length > 0)).map((t) =>
+    tabs.replaceChildren(...(['grupo', 'mazo', 'celebres', 'objetos', 'opciones'] as const).filter((t) => (t !== 'mazo' || game.flag('u_mazo')) && (t !== 'celebres' || game.flag('zona:sala_ecos') || game.flag('pc_vieja') || Object.keys(game.s.celebres ?? {}).length > 0)).map((t) =>
       h('button', { class: `btn ${t === tab ? 'sel' : ''}`, onclick: () => { tab = t; render(); } }, t === 'grupo' ? 'Grupo' : t === 'mazo' ? 'Mazo' : t === 'celebres' ? 'Célebres' : t === 'objetos' ? 'Objetos' : 'Opciones')));
     if (tab === 'grupo') body.replaceChildren(...game.s.members.map(memberCard));
     else if (tab === 'mazo') body.replaceChildren(deckPanel());

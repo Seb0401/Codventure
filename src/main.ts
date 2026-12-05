@@ -11,6 +11,7 @@ import { clearUi, h, toast } from './ui/dom';
 import { newGameScreen, openMenu, titleScreen } from './ui/screens';
 import { bossPicker, mapPicker, minigamePicker, setupBossTest } from './ui/pruebas';
 import { careerById } from './data/carreras';
+import { MODOS, getModo, type ModoId } from './data/modos';
 import { openEncyclopedia } from './ui/encyclopedia';
 
 const engine = new Engine(document.getElementById('app')!);
@@ -51,10 +52,7 @@ async function startWorld() {
   if (!game.flag('intro_vista')) {
     game.setFlag('intro_vista');
     adventure.setBusy(true);
-    await showDialogue([
-      { who: 'narrador', text: 'Primer día de clases en la ULS. Arequipa amanece con sol, como siempre, y el sillar de la fachada brilla.' },
-      { who: 'narrador', text: 'Tu primera clase es Introducción a la Programación. La flecha dorada te muestra el camino.' },
-    ]);
+    await showDialogue(getModo(game.modo).intro);
     adventure.setBusy(false);
     await adventure.lesson('mover');
     game.save();
@@ -76,7 +74,7 @@ async function toTitle() {
   const spin = engine.add((dt, t) => { engine.rig.yawGoal += dt * 0.08; bg.update(t); });
   let choice = await titleScreen();
   // Pruebas: se abren como página aparte (con un botón para volver al título)
-  while (choice !== 'nueva' && choice !== 'continuar') {
+  while (!choice.startsWith('nueva:') && !choice.startsWith('continuar:')) {
     if (choice === 'galeria') { location.search = '?galeria'; return; }
     if (choice === 'minijuegos') {
       const p = await minigamePicker();
@@ -90,14 +88,15 @@ async function toTitle() {
     }
     choice = await titleScreen();
   }
-  if (choice === 'nueva') {
-    const { name, career } = await newGameScreen();
-    game.wipe();
-    game.s = newSave(name, careerById.get(career)?.look ?? {}, career);
+  const [accion, modo] = choice.split(':') as ['nueva' | 'continuar', ModoId];
+  if (accion === 'nueva') {
+    const { name, career } = await newGameScreen(modo);
+    game.wipe(modo);
+    game.s = newSave(name, careerById.get(career)?.look ?? {}, career, modo);
     game.save();
-  } else if (!game.load()) {
+  } else if (!game.load(modo)) {
     toast('No se pudo cargar la partida: empieza una nueva.');
-    game.s = newSave('Estudiante');
+    game.s = newSave('Estudiante', {}, 'software', modo);
   }
   spin();
   engine.scene.remove(bg.group);
@@ -132,8 +131,9 @@ else if (qs.has('jefe')) {
 } else if (qs.has('prueba')) {
   // ?prueba=zona&hora=noche&flags=clase_1,pc_vieja&en=x,z — partida temporal para probar (no se guarda)
   game.noSave = true;
-  game.s = newSave('Prueba');
-  game.s.field = qs.get('campo') || 'programacion';
+  const campo = qs.get('campo') || 'programacion';
+  game.s = newSave('Prueba', {}, 'software', MODOS.find((m) => m.fields.includes(campo))?.id ?? 'universidad');
+  game.s.field = campo;
   game.s.zone = qs.get('prueba') || getField(game.s.field).maps[0].id;
   for (const f of (qs.get('flags') ?? 'intro_vista').split(',').filter(Boolean)) game.setFlag(f);
   game.setFlag('intro_vista');

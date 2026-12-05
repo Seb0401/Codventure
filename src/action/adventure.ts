@@ -1,6 +1,7 @@
 // La aventura en tiempo real: explorar y pelear en el mismo mapa. Une la simulación (action/sim.ts), su dibujo
 // (action/view.ts), los controles, la HUD, las misiones, los PNJ, los cofres, las salidas y los retos.
 // Las habilidades son cartas: la mano de 3 va en los botones y las cartas especiales lanzan su QTE (ui/qte.ts).
+import { getModo } from '../data/modos';
 import * as THREE from 'three';
 import type { Engine } from '../engine/engine';
 import { GameMap } from '../world/map';
@@ -902,7 +903,8 @@ export class Adventure {
 
   // ----- Misiones -----
 
-  private allQuests(): QuestDef[] { return FIELDS.flatMap((f) => f.quests ?? []); }
+  /** Las misiones del modo de la partida (las del otro modo no existen aquí). */
+  private allQuests(): QuestDef[] { const m = getModo(game.modo); return FIELDS.filter((f) => m.fields.includes(f.id)).flatMap((f) => f.quests ?? []); }
 
   /** Avanza las misiones cuyos pasos se cumplieron y entrega premios. */
   private checkQuests() {
