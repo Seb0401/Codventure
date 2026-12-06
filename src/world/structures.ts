@@ -889,6 +889,128 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * Casa de Huallanca (Áncash, 1913): muros de adobe revocados de barro, zócalo blanqueado, puerta y ventanita de
+   * madera pintada, un balconcito de madera y techo de teja a dos aguas (la cumbrera de este a oeste). Mira al sur.
+   */
+  casa_andina: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = 2.1 + ((s.x + s.z) % 2) * 0.4;
+    const b = new Blocks();
+    const ADB = s.color ?? '#c8a07a', CAL = '#f0e8d8', DOOR = ['#2a6a8a', '#3a7a4a', '#8a3a2a'][(s.x * 3 + s.z) % 3];
+    b.add(0, 0, 0, W, H, D, ADB);
+    b.add(-0.02, 0, -0.02, W + 0.04, 0.5, D + 0.04, CAL);
+    b.add(W / 2 - 0.4, 0, D + 0.01, 0.8, 1.5, 0.06, DOOR);
+    b.add(0.35, 1.0, D + 0.01, 0.6, 0.6, 0.06, DOOR, { noLine: true });
+    b.add(0.45, 1.1, D + 0.03, 0.4, 0.4, 0.04, '#2a2420', { noLine: true });
+    // Balconcito de madera en el alto
+    if (W >= 3) {
+      b.add(W - 1.2, H - 0.7, D, 1, 0.08, 0.4, '#6a4a2a');
+      for (let x = W - 1.2; x <= W - 0.25; x += 0.24) b.add(x, H - 0.62, D + 0.34, 0.05, 0.4, 0.05, '#6a4a2a', { noLine: true });
+    }
+    // Teja a dos aguas: escalones que suben hacia la cumbrera, con alero
+    const steps = 4;
+    for (let k = 0; k < steps; k++) {
+      const inset = (D / 2 / steps) * k;
+      b.add(-0.12, H + k * 0.16, inset - 0.18, W + 0.24, 0.16, D - inset * 2 + 0.36, k % 2 ? '#b85a3a' : '#a84e32');
+    }
+    b.add(-0.12, H + steps * 0.16, D / 2 - 0.12, W + 0.24, 0.08, 0.24, '#8a3a22');
+    return { blocks: b };
+  },
+
+  /**
+   * El campamento de Antúnez de Mayolo: una carpa de lona, la mesa de campaña con planos y el teodolito en su
+   * trípode, la mira de topógrafo pintada a franjas, cajones con instrumentos y un farol.
+   */
+  campamento: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 3;
+    const b = new Blocks();
+    const LONA = '#d8ccaa', LONA_D = '#bfb08a', WOOD = '#7a5a3a';
+    // Carpa: un prisma de lona (escalones que se cierran arriba)
+    for (let k = 0; k < 5; k++) b.add(0.1 + k * 0.22, k * 0.36, 0.1, 2.2 - k * 0.44, 0.36, D - 0.4, k % 2 ? LONA_D : LONA);
+    b.add(0.95, 0, D - 0.32, 0.5, 1.1, 0.04, '#3a3024', { noLine: true });
+    b.add(1.15, 1.8, 0.05, 0.1, 0.4, D - 0.3, WOOD);
+    // Mesa de campaña con un plano desplegado
+    b.add(W - 1.7, 0, 0.3, 0.1, 0.8, 0.1, WOOD); b.add(W - 0.4, 0, 0.3, 0.1, 0.8, 0.1, WOOD);
+    b.add(W - 1.7, 0, 1.1, 0.1, 0.8, 0.1, WOOD); b.add(W - 0.4, 0, 1.1, 0.1, 0.8, 0.1, WOOD);
+    b.add(W - 1.8, 0.8, 0.2, 1.5, 0.08, 1.1, WOOD);
+    b.add(W - 1.7, 0.88, 0.3, 1.2, 0.02, 0.8, '#e8e4f0', { noLine: true });
+    b.add(W - 1.5, 0.9, 0.5, 0.8, 0.02, 0.06, '#2a6a8a', { noLine: true });
+    b.add(W - 1.2, 0.9, 0.35, 0.06, 0.02, 0.6, '#2a6a8a', { noLine: true });
+    // Teodolito en su trípode
+    for (const [x, z] of [[W - 0.9, D - 1.1], [W - 0.4, D - 1.1], [W - 0.65, D - 0.6]]) b.add(x, 0, z, 0.07, 1.2, 0.07, WOOD);
+    b.add(W - 0.8, 1.2, D - 0.95, 0.35, 0.2, 0.3, '#c8a040');
+    b.add(W - 0.9, 1.4, D - 0.86, 0.55, 0.12, 0.12, '#3a3a42');
+    // La mira de topógrafo, a franjas rojas y blancas
+    for (let k = 0; k < 8; k++) b.add(0.2, k * 0.3, D - 0.2, 0.12, 0.3, 0.06, k % 2 ? '#f4f0e8' : '#c83a2a');
+    // Cajones y el farol
+    b.add(2.4, 0, D - 0.7, 0.6, 0.4, 0.5, '#8a6a42'); b.add(2.5, 0.4, D - 0.65, 0.4, 0.3, 0.4, '#9a7a4a');
+    b.add(2.6, 0.7, D - 0.55, 0.2, 0.25, 0.2, '#ffe6a0', { glow: true, noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * Puente colgante sobre el río: dos pares de postes de madera, sogas que cuelgan en curva y un tablero de tablas
+   * de oeste a este (`w` casillas). Se camina por encima (las casillas de abajo son 'b').
+   */
+  puente_colgante: (s) => {
+    const W = s.w ?? 5;
+    const b = new Blocks();
+    const WOOD = '#6a4a2a', SOGA = '#c8b080';
+    for (let x = 0; x < W; x += 0.34) b.add(x, 0.02, 0.15, 0.3, 0.08, 0.7, (Math.round(x * 3) % 2) ? '#8a6a42' : '#7a5a3a');
+    for (const x of [-0.1, W - 0.1]) for (const z of [0.05, 0.85]) b.add(x, 0, z, 0.2, 1.5, 0.2, WOOD);
+    // Sogas: bajan hacia el centro y vuelven a subir, con tirantes al tablero
+    for (const z of [0.1, 0.88]) for (let x = 0; x < W; x += 0.25) {
+      const t = x / W, y = 1.4 - Math.sin(t * Math.PI) * 0.75;
+      b.add(x, y, z, 0.25, 0.05, 0.04, SOGA, { noLine: true });
+      if (Math.round(x * 4) % 3 === 0) b.add(x + 0.1, 0.1, z, 0.03, y - 0.1, 0.03, SOGA, { noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * Catarata en la pared del cañón: un peñasco de roca escalonado y, por su cara sur, el chorro del deshielo que cae
+   * en hilos blancos y celestes hasta una poza de espuma. Alto `h` casillas (4 si falta).
+   */
+  catarata: (s) => {
+    const W = s.w ?? 2, H = s.h ?? 4;
+    const b = new Blocks();
+    const ROCK = ['#6a6258', '#7a7062', '#5e574e'];
+    // El peñasco: bloques que se achican hacia arriba, con salientes
+    for (let y = 0; y < H; y += 0.5) {
+      const inset = (y / H) * 0.35;
+      b.add(inset - 0.3, y, 0, W - inset * 2 + 0.6, 0.5, 0.7 - inset * 0.5, ROCK[Math.round(y * 2) % 3]);
+    }
+    b.add(-0.4, H, 0, W + 0.8, 0.3, 0.6, '#8a8072');
+    // El chorro: hilos de ancho y largo distintos que bajan por el frente
+    const mid = W / 2;
+    for (let y = 0; y < H; y += 0.25) for (const [dx, w] of [[-0.35, 0.18], [-0.12, 0.22], [0.12, 0.16], [0.3, 0.14]] as const) {
+      const k = Math.round(y * 4 + dx * 10);
+      const c = k % 5 === 0 ? '#ffffff' : k % 2 ? '#9fdcff' : '#c8f0ff';
+      b.add(mid + dx - w / 2, y, 0.72 + (y < 0.75 ? (0.75 - y) * 0.4 : 0), w, 0.25, 0.1, c, { glow: c === '#ffffff', noLine: true });
+    }
+    // Poza de espuma al pie
+    b.add(mid - 0.8, 0, 0.7, 1.6, 0.1, 0.9, '#e8f4f8', { noLine: true });
+    b.add(mid - 0.5, 0.1, 0.9, 1, 0.08, 0.5, '#ffffff', { glow: true, noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * Bocatoma: el muro de piedra donde el canal toma agua del río, con la compuerta de madera y su manivela de
+   * hierro. Por ahí empezaría el Cañón del Pato: el agua entra a un túnel y cae, cientos de metros más abajo.
+   */
+  bocatoma: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    const STONE = ['#8a8478', '#9a9488', '#7a7468'];
+    for (let x = 0; x < W; x += 0.5) for (let y = 0; y < 1.5; y += 0.5) b.add(x, y, 0, 0.5, 0.5, D, STONE[Math.round(x * 2 + y * 2) % 3]);
+    b.add(W / 2 - 0.5, 0.2, D - 0.02, 1, 1.1, 0.1, '#5a3a22');
+    for (let y = 0.3; y < 1.3; y += 0.25) b.add(W / 2 - 0.5, y, D + 0.06, 1, 0.05, 0.03, '#3a2a1a', { noLine: true });
+    b.add(W / 2 - 0.06, 1.5, D - 0.3, 0.12, 0.8, 0.12, '#3a3a42');
+    b.add(W / 2 - 0.35, 2.25, D - 0.3, 0.7, 0.08, 0.12, '#3a3a42');
+    b.add(W / 2 - 0.35, 2.25, D - 0.42, 0.08, 0.08, 0.3, '#c8a040');
+    return { blocks: b };
+  },
+
   /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
   farol: () => {
     const b = new Blocks();

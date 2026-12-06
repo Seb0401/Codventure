@@ -941,3 +941,23 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .lun-row.next { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,.2); }
 .lun-row.ask .lun-dot { width: 10px; height: 10px; animation: lun-pulse 1s ease-in-out infinite; }
 @keyframes lun-pulse { 50% { transform: scale(1.4); } }
+/* Agua y energía (Antúnez de Mayolo): el canal, el agua que cae, la turbina y los focos del pueblo */
+.agu-scene { display: flex; gap: 18px; justify-content: center; align-items: stretch; margin: 8px auto; padding: 10px 16px; border-radius: 12px; background: linear-gradient(180deg, #6a7a8a 0%, #8a7a62 55%, #5a4a3a 100%); width: fit-content; max-width: 100%; }
+.agu-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; min-height: 236px; }
+.agu-col.pueblo { justify-content: center; gap: 8px; background: rgba(10,14,30,.55); border-radius: 10px; padding: 8px 12px; }
+.agu-rio { font-size: 12px; background: #2f8fd8; color: #fff; border-radius: 6px; padding: 2px 8px; }
+.agu-canal { font-size: 12px; background: #5ec8ff; color: #0a2a3a; border-radius: 4px; padding: 1px 8px; font-weight: 700; }
+.agu-cae { position: relative; display: flex; align-items: flex-start; gap: 6px; }
+.agu-tubo { background: repeating-linear-gradient(180deg, #5ec8ff 0 8px, #c8f0ff 8px 12px); border-radius: 3px; opacity: .65; transition: height .2s, width .2s; }
+.agu-tubo.flow { opacity: 1; animation: agu-flow .4s linear infinite; }
+@keyframes agu-flow { to { background-position: 0 12px; } }
+.agu-alto { font-size: 12px; color: #fff; text-shadow: 0 0 4px #000; }
+.agu-casa { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #e8dcc0; }
+.agu-rueda { width: 34px; height: 34px; border-radius: 50%; border: 5px dashed #c8a040; background: #3a3a42; }
+.agu-rueda.spin { animation: agu-spin 1s linear infinite; }
+@keyframes agu-spin { to { transform: rotate(360deg); } }
+.agu-focos { display: grid; grid-template-columns: repeat(5, 18px); gap: 6px; }
+.agu-foco { width: 18px; height: 18px; border-radius: 50%; background: #2a2a30; border: 2px solid #4a4a52; }
+.agu-foco.on { background: #ffe680; border-color: #fff6c0; box-shadow: 0 0 10px #ffe680; }
+.agu-foco.over { background: #ff6a4a; border-color: #ffc0a0; box-shadow: 0 0 10px #ff6a4a; animation: lun-pulse .4s ease-in-out infinite; }
+.agu-ctl { display: flex; flex-direction: column; align-items: center; }

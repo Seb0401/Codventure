@@ -8,6 +8,7 @@ import type { PicoDef } from '../game/evolucion';
 import type { CircuitoDef } from '../game/circuito';
 import type { RelojDef } from '../game/relatividad';
 import type { LunasDef } from '../game/lunas';
+import type { AguaDef } from '../game/agua';
 import type { SqlDef } from '../game/sql';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
@@ -63,7 +64,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter';
+  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -476,7 +477,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -552,6 +553,8 @@ export interface ChallengeDef {
   reloj?: RelojDef;
   /** 'lunas' (Ciencia, astronomía): las fases de las lunas de Júpiter, las noches anotadas y cuál se predice; ver game/lunas.ts. */
   lunas?: LunasDef;
+  /** 'agua' (Ciencia, energía): la potencia que pide el pueblo y qué se fija (caudal o caída), con el agua del río; ver game/agua.ts. */
+  agua?: AguaDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -645,7 +648,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

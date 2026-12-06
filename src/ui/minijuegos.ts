@@ -16,13 +16,14 @@ import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '..
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
 import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
+import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
 import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
 import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '../game/quimica';
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -36,6 +37,7 @@ const RULES = {
   sql: 'Mira las tablas y el resultado que se busca. Toca cada hueco de la consulta y elige la línea (o usa 1-4). Al llenarlos, ejecútala: tiene que dar lo mismo.',
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
   lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
+  agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
   relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
   circuito: 'Toca las piezas de cable para girarlas (o muévete con las flechas y gira con Espacio). La corriente sale del + de la pila y vuelve por el −: prende los focos marcados con ✓ y deja apagados los ✗. Ojo con el cortocircuito. Tienes un límite de giros.',
   ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
@@ -55,7 +57,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1536,6 +1538,95 @@ function lunaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Pr
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), scope, ctl, msg);
+    render();
+  });
+}
+
+// ----- Agua y energía (Ciencia, con Antúnez de Mayolo): caudal × caída = potencia -----
+
+async function aguaEnergia(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['agua'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await aguaRound(sh, c, `Pueblo ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} pueblos con luz`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const FOCOS = 10;
+
+function aguaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.agua!;
+    const modo = modoOf(d), max = maxCaudal(d);
+    // Arranca en un punto que no sirve (en el medio de lo posible)
+    let q = d.caudal ?? Math.min(max, 3), hh = d.caida ?? 100, left = tries, done = false;
+    if (sirve(d, q, hh)) { if (modo === 'caudal') q = q > 1 ? q - 1 : q + 1; else hh = hh > 10 ? hh - 10 : hh + 10; }
+    let shown: number | null = null;
+    const scene = h('div', { class: 'agu-scene' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'agu-ctl' });
+    const render = () => {
+      const p = shown, lit = p === null ? 0 : Math.round(Math.min(p, d.need) / d.need * FOCOS), over = p !== null && p > d.need;
+      const tubo = h('div', { class: `agu-tubo ${p !== null ? 'flow' : ''}`, style: { height: `${Math.round(20 + hh * 0.38)}px`, width: `${6 + q * 2}px` } });
+      const rueda = h('div', { class: `agu-rueda ${p !== null ? 'spin' : ''}`, style: p !== null ? { animationDuration: `${Math.max(0.25, 3 - p / Math.max(d.need, 1) * 2.2)}s` } : {} });
+      scene.replaceChildren(
+        h('div', { class: 'agu-col' },
+          h('div', { class: 'agu-rio' }, d.rio !== undefined ? `Río: ${d.rio} m³/s · chacras: ${d.deja} m³/s` : 'Río Santa'),
+          h('div', { class: 'agu-canal' }, `${q} m³/s`),
+          h('div', { class: 'agu-cae' }, tubo, h('span', { class: 'agu-alto' }, `${hh} m`)),
+          h('div', { class: 'agu-casa' }, rueda, h('small', null, 'Turbina'))),
+        h('div', { class: 'agu-col pueblo' },
+          h('b', null, `El pueblo pide ${d.need.toLocaleString('es')} kW`),
+          h('div', { class: 'agu-focos' }, ...Array.from({ length: FOCOS }, (_, i) => h('span', { class: `agu-foco ${i < lit ? (over ? 'over' : 'on') : ''}` }))),
+          p !== null ? h('small', null, `10 × ${q} × ${hh} = ${p.toLocaleString('es')} kW`) : h('small', null, '10 × caudal × caída = ?')));
+      const qBtns = modo !== 'caida' ? [
+        h('button', { class: 'btn small', disabled: done || q <= CAUDALES[0], onclick: () => move(-1, 0) }, '▼'),
+        h('b', { class: 'rel-val' }, `${q} m³/s`),
+        h('button', { class: 'btn small', disabled: done || q >= CAUDALES[CAUDALES.length - 1], onclick: () => move(1, 0) }, '▲')] : [h('span', { class: 'ecu-chip' }, `Caudal fijo: ${q} m³/s`)];
+      const hBtns = modo !== 'caudal' ? [
+        h('button', { class: 'btn small', disabled: done || hh <= CAIDAS[0], onclick: () => move(0, -1) }, '◀'),
+        h('b', { class: 'rel-val' }, `${hh} m`),
+        h('button', { class: 'btn small', disabled: done || hh >= CAIDAS[CAIDAS.length - 1], onclick: () => move(0, 1) }, '▶')] : [h('span', { class: 'ecu-chip' }, `Caída fija: ${hh} m`)];
+      ctl.replaceChildren(h('div', { class: 'rel-ctl' }, ...qBtns), h('div', { class: 'rel-ctl' }, ...hBtns),
+        h('div', { class: 'rel-ctl' }, h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Abrir la compuerta'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`)));
+    };
+    const move = (dq: number, dh: number) => {
+      if (done) return;
+      if (dq && modo !== 'caida') q = Math.max(CAUDALES[0], Math.min(CAUDALES[CAUDALES.length - 1], q + dq));
+      if (dh && modo !== 'caudal') hh = Math.max(CAIDAS[0], Math.min(CAIDAS[CAIDAS.length - 1], hh + dh * 10));
+      shown = null;
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      left--;
+      const p = potencia(q, hh), hit = sirve(d, q, hh);
+      shown = p;
+      audio.play(hit ? 'good' : 'bad');
+      const why = q > max ? `Da ${p.toLocaleString('es')} kW, pero así el río se queda sin agua para las chacras: puedes usar hasta ${max} m³/s.`
+        : p < d.need ? `Da ${p.toLocaleString('es')} kW: faltan ${(d.need - p).toLocaleString('es')}. ${modo === 'caida' ? 'Más caída.' : modo === 'caudal' ? 'Más agua.' : 'Más agua o más caída.'}`
+          : p > d.need ? `Da ${p.toLocaleString('es')} kW: sobran ${(p - d.need).toLocaleString('es')} y los cables se recalientan. ${modo === 'caida' ? 'Menos caída.' : modo === 'caudal' ? 'Menos agua.' : 'Menos agua o menos caída.'}` : '';
+      if (!hit && left > 0) {
+        msg.replaceChildren(h('b', null, 'No da justo.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const [sq, sc] = soluciones(d)[0] ?? [q, hh];
+      msg.replaceChildren(h('b', null, hit ? '¡Se prende el pueblo!' : `${why} Servía, por ejemplo, ${sq} m³/s cayendo ${sc} m.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault();
+      if (k === 'ArrowUp') move(1, 0); else if (k === 'ArrowDown') move(-1, 0);
+      else if (k === 'ArrowRight') move(0, 1); else if (k === 'ArrowLeft') move(0, -1);
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); void check(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), scene, ctl, msg);
     render();
   });
 }

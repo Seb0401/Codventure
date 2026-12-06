@@ -8,6 +8,7 @@ import { checkPico } from '../src/game/evolucion';
 import { checkCircuito } from '../src/game/circuito';
 import { checkReloj } from '../src/game/relatividad';
 import { checkLunas } from '../src/game/lunas';
+import { checkAgua } from '../src/game/agua';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -349,6 +350,10 @@ for (const f of FIELDS) {
     if (r.kind === 'lunas') {
       if (!r.lunas) err(`${w}: lunas necesita lunas`);
       else for (const e of checkLunas(r.lunas)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'agua') {
+      if (!r.agua) err(`${w}: agua necesita agua`);
+      else for (const e of checkAgua(r.agua)) err(`${w}: ${e}`);
     }
     if (r.kind === 'relojes') {
       if (!r.reloj) err(`${w}: relojes necesita reloj`);

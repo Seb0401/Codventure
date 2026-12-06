@@ -25,6 +25,9 @@
 //  - Ciencia, Padua 1609: Lente empañada (una lente de anteojo en su aro de latón, con patas, que ve todo borroso),
 //    Luna suelta (una lunita con cráteres que gira sola) y Júpiter vivo (la forma del eco de Galileo: el planeta con
 //    sus franjas, la Gran Mancha Roja de boca y sus cuatro lunas dando vueltas).
+//  - Ciencia, Cañón del Pato 1913: Gota desbocada (una gota de río con cara, que salpica), Piedra de huaico (un
+//    canto rodado con barro, pesado) y el Huaico vivo (la forma del eco de Antúnez: una ola de barro y piedras con
+//    ojos, que arrastra todo cuesta abajo).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -1024,9 +1027,86 @@ function jupiter(spec: ModelSpec) {
   return { body, spin, height: 1.6 };
 }
 
+// ----- Ciencia: el Cañón del Pato, 1913 (el agua que baja de los Andes) -----
+
+/** Gota desbocada: una gota de agua del río Santa, transparente y con cara, con gotitas que saltan a su alrededor. */
+function gota(spec: ModelSpec) {
+  const v = new Vox();
+  const water = spec.body || '#5ec8ff', light = spec.accent ?? '#c8f0ff';
+  for (let x = -5; x <= 5; x++) for (let y = 0; y <= 14; y++) for (let z = -5; z <= 5; z++) {
+    // Abajo redonda, arriba en punta
+    const r = y < 6 ? Math.sqrt(Math.max(0, 25 - (y - 5) ** 2)) : 5 * (1 - (y - 5) / 9.5);
+    const d = Math.hypot(x, z);
+    if (d > r + 0.3 || d < r - 1.3) continue;
+    v.set(x, y, z, (x + y) % 6 === 0 ? light : water, (x - z + y) % 7 === 0);
+  }
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 5, 4, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(s * 2 - (s > 0 ? 0 : 1) - s, 7, 4, 2, 1, 1, '#1e4a6a'); }
+  v.box(-1, 3, 5, 3, 1, 1, '#1e4a6a');
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 8), (k % 2) * 2, Math.round(Math.sin(a) * 8), 1, 2, 1, light, true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 4 * S, 0);
+  return { body, spin, height: 0.9 };
+}
+
+/** Piedra de huaico: un canto rodado gris, chorreando barro, con cara de pocos amigos y piedritas que lo siguen. */
+function piedra(spec: ModelSpec) {
+  const v = new Vox();
+  const rock = spec.body || '#8a8478', mud = spec.accent ?? '#7a5a3a';
+  for (let x = -7; x <= 7; x++) for (let y = -6; y <= 6; y++) for (let z = -6; z <= 6; z++) {
+    const d = Math.hypot(x / 1.15, y, z);
+    // Bulto irregular: se le muerden pedazos
+    if (d > 6.2 - ((x * 3 + y * 5 + z * 7) % 4 === 0 ? 0.8 : 0) || d < 4.6) continue;
+    v.set(x, 7 + y, z, y < -2 || (y < 1 && (x + z) % 3 === 0) ? mud : (x + y + z) % 4 === 0 ? shadeBrick(rock) : rock);
+  }
+  for (const s of [-1, 1]) { v.box(s * 3 - (s > 0 ? 0 : 1), 8, 5, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(s * 3 - (s > 0 ? 0 : 1) - s, 10, 5, 2, 1, 1, '#3a3430'); }
+  v.box(-2, 5, 6, 5, 1, 1, '#3a3430');
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4; g.box(Math.round(Math.cos(a) * 10), 0, Math.round(Math.sin(a) * 10), 2, 2, 2, k % 2 ? mud : rock); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 2 * S, 0);
+  return { body, spin, height: 1.0 };
+}
+
+/** Huaico vivo (el eco de Antúnez transformado): una ola de barro y agua que se levanta, con piedras y troncos
+ *  metidos adentro, dos ojos y una boca de espuma; alrededor giran cantos rodados que arrastra. */
+function huaico(spec: ModelSpec) {
+  const v = new Vox();
+  const mud = spec.body || '#7a5a3a', water = spec.accent ?? '#5ec8ff', rock = '#8a8478', foam = '#e8f4f8';
+  // Perfil de una ola que rompe (visto de costado): la espalda sube suave, el frente es cóncavo y arriba el labio se
+  // curva hacia adelante. Se estira a lo ancho (x), más angosta arriba.
+  for (let y = 0; y <= 19; y++) {
+    const back = -7 + y * 0.3;
+    const front = y <= 13 ? 6 - 4.5 * Math.sin(Math.PI * y / 15) : 2 + (y - 13) * 1.4;
+    const from = y <= 13 ? back : front - 3.5;
+    const half = Math.round(10 - y * 0.3);
+    for (let x = -half; x <= half; x++) for (let z = Math.round(from); z <= Math.round(front); z++) {
+      const edge = z >= Math.round(front) - 0 || y === 19 || Math.abs(x) === half;
+      const c = y >= 15 && (x + z + y) % 2 === 0 ? foam
+        : y < 6 ? ((x * 3 + z * 5 + y) % 6 === 0 ? rock : mud)
+          : y < 10 ? ((x + y) % 3 === 0 ? water : mud)
+            : (x * 5 + y * 3 + z) % 5 === 0 ? foam : water;
+      v.set(x, y, z, c, edge && (c === water || c === foam) && (x + y) % 3 === 0);
+    }
+  }
+  // Troncos y piedras que arrastra, asomando del barro
+  v.box(-9, 2, 4, 7, 1, 1, '#5a3a22'); v.box(5, 1, 3, 3, 3, 3, rock); v.box(-4, 4, 3, 2, 2, 2, rock); v.box(7, 6, 1, 1, 4, 1, '#5a3a22');
+  // Cara en el frente cóncavo: ojos grandes y boca de espuma
+  for (const s of [-1, 1]) { v.box(s * 4 - (s > 0 ? 1 : 2), 9, 3, 3, 3, 1, '#f8f4ea'); v.box(s * 4 - (s > 0 ? 0 : 1), 9, 4, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(s * 4 - (s > 0 ? 1 : 2), 12, 3, 3, 1, 1, '#3a2a1a'); }
+  v.box(-3, 5, 4, 7, 2, 1, '#2a1e14'); for (let x = -3; x <= 3; x += 2) v.set(x, 6, 5, foam);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 15) - 1, (k % 3) * 2, Math.round(Math.sin(a) * 15) - 1, 3, 3, 3, k % 2 ? rock : mud); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 3 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
