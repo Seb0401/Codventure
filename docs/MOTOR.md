@@ -90,7 +90,7 @@ Codventure partió del motor de NewVoid (etapa 1, combate táctico por turnos). 
 
 ## Invocaciones (ecos)
 
-- **Datos:** `data/celebres/invocaciones.ts`, un `SpecialDef` por célebre (todos los Legendarios). Los visuales están en `world/invocaciones.ts` (la primera tanda), `invocaciones2.ts` (la segunda) e `invocaciones3.ts` (los Épicos), con las piezas comunes en `invoca_util.ts`. El paso `invocacion` (`visual`, `duration`) pone lo que se ve; los demás pasos del especial (`pull`, `zones`, `beams`, `rain`, `ring`…) ponen el daño, que se esquiva como cualquier especial.
+- **Datos:** `data/celebres/invocaciones.ts`, un `SpecialDef` por célebre (todos los Legendarios). Los visuales están en `world/invocaciones.ts` (la primera tanda), `invocaciones2.ts` (la segunda) , `invocaciones3.ts` (los Épicos) e `invocaciones4.ts` (los Raros), con las piezas comunes en `invoca_util.ts`. El paso `invocacion` (`visual`, `duration`) pone lo que se ve; los demás pasos del especial (`pull`, `zones`, `beams`, `rain`, `ring`…) ponen el daño, que se esquiva como cualquier especial.
 - **Quién la usa:** el eco del célebre en su **última fase** (`conInvocacion` en `celebres/index.ts` reemplaza el especial de esa fase) y los ecos de las épocas de Ciencia, que la ponen a mano en su fase del 30 %.
 - **Cómo se ve:** la simulación manda el evento `invoke`; `ActionView` arma el visual con `world/invocaciones.ts` (Three.js, con `tick(k, t)` para animarlo), oscurece los bordes de la pantalla con su color, aleja la cámara y anuncia «Invocación» en grande. Las altas se acercan un poco hacia el jugador (`INVOKE_TOWARD`) para que la cámara no las corte.
 

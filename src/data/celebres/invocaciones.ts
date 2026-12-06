@@ -1,7 +1,7 @@
 // Invocaciones: el ataque más grande de un eco, en su última fase. Llama a lo que su célebre descubrió o creó (un
 // agujero negro, el Sol, la Luna que cae…) y eso aparece enorme sobre la arena (world/invocaciones.ts). Cada una es un
 // especial normal: el paso «invocacion» pone lo que se ve y los demás pasos ponen el daño, que se puede esquivar.
-// Todos los Legendarios y Épicos tienen la suya. Las de los antagonistas (Hitler y Stalin) son sobrias: muestran el daño que
+// Todos los Legendarios, Épicos y Raros tienen la suya. Las de los antagonistas (Hitler y Stalin) son sobrias: muestran el daño que
 // causaron, sin gritos de gloria ni símbolos.
 import type { SpecialDef } from '../types';
 
@@ -286,6 +286,36 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4 },
     { kind: 'heal', at: 2, amount: 0.03 },
     { kind: 'ring', at: 3, count: 10, power: 4 } ] },
+  // ----- Cuarta tanda: los Raros -----
+  paulet: { name: 'El motor de Paulet', shout: 'Antes que nadie, el fuego líquido.', color: '#6ac8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'motor_paulet', duration: 5 },
+    { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4, delay: 1.4, status: [{ id: 'quemado', turns: 1, chance: 0.25 }] },
+    { kind: 'ring', at: 2.8, count: 8, power: 4 } ] },
+  antunez: { name: 'El Cañón del Pato', shout: 'El agua que cae puede encender un país.', color: '#8ad8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'turbina', duration: 5 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4, color: '#8ad8ff' },
+    { kind: 'beams', at: 2.4, count: 2, power: 4, turn: 0.6, duration: 2.5, len: 6, color: '#ffd23d' } ] },
+  franklin: { name: 'La Fotografía 51', shout: 'La ciencia y la vida diaria no se pueden separar.', color: '#6ac8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'foto51', duration: 5 },
+    { kind: 'zones', at: 0.8, pattern: 'x', power: 4 },
+    { kind: 'zones', at: 2.6, pattern: 'espiral', power: 4 } ] },
+  lamarr: { name: 'El salto de frecuencia', shout: 'Que la señal salte, y nadie la podrá atrapar.', color: '#ff8ad8', every: 17, steps: [
+    { kind: 'invocacion', visual: 'salto_frecuencia', duration: 5 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4 },
+    { kind: 'zones', at: 2, pattern: 'ajedrez', power: 4 },
+    { kind: 'zones', at: 3.2, pattern: 'cruz', power: 4 } ] },
+  mendel: { name: 'Los guisantes', shout: 'Tres verdes por cada amarilla.', color: '#6ad86a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'guisantes', duration: 5 },
+    { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 4 },
+    { kind: 'heal', at: 2, amount: 0.03 } ] },
+  tello: { name: 'Las cabezas clavas', shout: 'Chavín es la raíz.', color: '#c8b08a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'cabezas_clavas', duration: 5 },
+    { kind: 'zones', at: 1, pattern: 'anillos', power: 4, delay: 1.4 },
+    { kind: 'ring', at: 3, count: 7, power: 4 } ] },
+  carrion: { name: 'Las titiras', shout: 'Aún no he muerto, amigo mío; ahora les toca a ustedes terminar la obra.', color: '#ff8a6a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'titiras', duration: 5 },
+    { kind: 'rain', at: 0.8, count: 8, power: 4, target: 'arena', radius: 5, spread: 3, color: '#c8b08a' },
+    { kind: 'zones', at: 3, pattern: 'x', power: 4 } ] },
 };
 
 /** El especial con invocación para la última fase de un eco (el de su célebre). */

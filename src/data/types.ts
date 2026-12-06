@@ -240,7 +240,8 @@ export type InvocacionVisual = 'agujero_negro' | 'sol' | 'luna' | 'nube_radio' |
   | 'flauta_magica' | 'novena' | 'teatro_globo' | 'noche_estrellada' | 'solidos' | 'arco_triunfo' | 'andenes' | 'charkha'
   | 'huascar' | 'condor' | 'espada' | 'polilla' | 'red_web' | 'cohete' | 'reloj_juicio' | 'imprenta' | 'rueda_gigante'
   | 'zigurat' | 'trigal' | 'microscopio' | 'canon_medicina' | 'oro' | 'junco' | 'medallas' | 'balon' | 'sombras' | 'invierno'
-  | 'bombilla' | 'maquina_diferencias' | 'pinguino' | 'smartphone' | 'computadora' | 'letra_c' | 'plus_plus' | 'celular' | 'astrolabio' | 'diagrama_feynman' | 'punto_azul' | 'triangulo' | 'colibri_nazca' | 'infinito' | 'bosque' | 'corona_flores' | 'guitarra' | 'molinos' | 'heraldos' | 'quipu' | 'maquina_escribir' | 'faro' | 'illimani' | 'preguntas' | 'bambu' | 'acueducto' | 'avion' | 'polo' | 'derviche' | 'mandala';
+  | 'bombilla' | 'maquina_diferencias' | 'pinguino' | 'smartphone' | 'computadora' | 'letra_c' | 'plus_plus' | 'celular' | 'astrolabio' | 'diagrama_feynman' | 'punto_azul' | 'triangulo' | 'colibri_nazca' | 'infinito' | 'bosque' | 'corona_flores' | 'guitarra' | 'molinos' | 'heraldos' | 'quipu' | 'maquina_escribir' | 'faro' | 'illimani' | 'preguntas' | 'bambu' | 'acueducto' | 'avion' | 'polo' | 'derviche' | 'mandala'
+  | 'motor_paulet' | 'turbina' | 'foto51' | 'salto_frecuencia' | 'guisantes' | 'cabezas_clavas' | 'titiras';
 
 /** Ataque especial característico de un jefe: se anuncia en grande y se repite cada `every` segundos. */
 export interface SpecialDef { name: string; shout: string; color: string; every: number; steps: SpecialStep[] }

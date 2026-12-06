@@ -1,0 +1,127 @@
+// Invocaciones (cuarta tanda): las de los Raros. Las más chicas, pero cada una con lo suyo. Mismo formato que
+// world/invocaciones2.ts. La de Carrión se cuenta con respeto: la jeringa con la que se inoculó la verruga para
+// estudiarla y las titiras (los mosquitos que la transmiten), no su muerte.
+import * as THREE from 'three';
+import { ball, box, cyl, flat, glow, inv, motes, ringFlat, solid } from './invoca_util';
+
+/** Pedro Paulet: su motor de combustible líquido (1895), la tobera encendida con llama azul que ruge. */
+const motorPaulet = (c: string) => inv((core) => {
+  const steel = solid('#9aa0a8', '#3a4048', 0.2);
+  const chamber = cyl(0.8, 0.8, 1.6, steel, 16); chamber.position.y = 3.8; core.add(chamber);
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.3, 1.8, 20, 1, true), new THREE.MeshStandardMaterial({ color: '#7a8088', side: THREE.DoubleSide })); nozzle.position.y = 2.2; core.add(nozzle);
+  for (const s of [-1, 1]) { const pipe = cyl(0.12, 0.12, 2.4, solid('#c8a040'), 8); pipe.position.set(s * 1.1, 4.4, 0); core.add(pipe); const tank = ball(0.5, solid(s > 0 ? '#3a6ac8' : '#c83a2a'), 12); tank.position.set(s * 1.1, 5.7, 0); core.add(tank); }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.6, 14, 1, true), glow('#6ac8ff', 0.85)); flame.rotation.x = Math.PI; flame.position.y = 0.4; core.add(flame);
+  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.6, 10, 1, true), glow('#ffffff', 0.95)); inner.rotation.x = Math.PI; inner.position.y = 0.9; core.add(inner);
+  core.add(ringFlat(1.5, 4, glow(c, 0.3)));
+  return (_k, t) => { const f = 1 + Math.sin(t * 40) * 0.12; flame.scale.set(f, 1 + Math.sin(t * 33) * 0.15, f); core.position.x = Math.sin(t * 50) * 0.03; };
+});
+
+/** Antúnez de Mayolo: el agua del Cañón del Pato que cae y mueve la turbina; la luz sale por los cables. */
+const turbina = (c: string) => inv((core) => {
+  const rock = solid('#7a6a5a');
+  const cliff = box(4, 5, 1.2, rock); cliff.position.set(0, 2.5, -2); core.add(cliff);
+  const fall = box(1.2, 4.6, 0.2, glow('#8ad8ff', 0.75)); fall.position.set(0, 2.5, -1.3); core.add(fall);
+  const wheel = new THREE.Group();
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 8, 24), solid('#5a6068')));
+  for (let k = 0; k < 10; k++) { const b = box(0.2, 0.7, 0.5, solid('#8a9098')); const a = (k / 10) * Math.PI * 2; b.position.set(Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0); b.rotation.z = a; wheel.add(b); }
+  wheel.position.set(0, 1.2, -0.6); core.add(wheel);
+  const house = box(2, 1.4, 1.4, solid('#e0d8c8')); house.position.set(2.4, 0.7, 0.4); core.add(house);
+  const sparks: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i++) { const s = ball(0.18, glow(c, 1), 8); s.userData.i = i; sparks.push(s); core.add(s); }
+  const spray = motes(80, '#e0f4ff', 0.2, () => new THREE.Vector3((Math.random() - 0.5) * 2.5, Math.random() * 1.2, -1 + Math.random()));
+  core.add(spray, flat(5, glow('#1a5a8a', 0.3)));
+  return (_k, t) => { wheel.rotation.z = -t * 4; spray.rotation.y = t; sparks.forEach((s) => { const i = s.userData.i as number, u = (t * 0.6 + i / 8) % 1, a = (i / 8) * Math.PI * 2; s.position.set(2.4 + Math.cos(a) * u * 4, 1.6 + u * 2.5, 0.4 + Math.sin(a) * u * 4); }); };
+});
+
+/** Rosalind Franklin: la doble hélice del ADN que gira, con la cruz de la Fotografía 51 detrás. */
+const foto51 = (c: string) => inv((core) => {
+  const helix = new THREE.Group();
+  for (let i = 0; i < 22; i++) {
+    const a = i * 0.55, y = i * 0.25;
+    const p1 = ball(0.2, solid('#6ac8ff'), 8), p2 = ball(0.2, solid('#ff8a6a'), 8);
+    p1.position.set(Math.cos(a) * 1, y, Math.sin(a) * 1); p2.position.set(-Math.cos(a) * 1, y, -Math.sin(a) * 1);
+    const rung = box(2, 0.07, 0.07, solid(i % 2 ? '#ffd23d' : '#6ad86a')); rung.position.y = y; rung.rotation.y = -a;
+    helix.add(p1, p2, rung);
+  }
+  helix.position.y = 0.4; core.add(helix);
+  const plate = new THREE.Group();
+  plate.add(new THREE.Mesh(new THREE.CircleGeometry(2.4, 32), new THREE.MeshBasicMaterial({ color: '#0a0a12', transparent: true, opacity: 0.8 })));
+  for (const s of [-1, 1]) for (let k = 1; k <= 5; k++) for (const u of [-1, 1]) { const d = ball(0.12, glow(c, 0.9), 6); d.position.set(s * k * 0.3 * 0.7, u * k * 0.4, 0.02); plate.add(d); }
+  plate.position.set(0, 3, -2.2); core.add(plate);
+  return (_k, t) => { helix.rotation.y = t * 1.2; };
+});
+
+/** Hedy Lamarr: el salto de frecuencia. Barras de radio que saltan de canal en canal, como su piano de 88 teclas. */
+const saltoFrecuencia = (c: string) => inv((core) => {
+  const keys: THREE.Mesh[] = [];
+  for (let i = 0; i < 22; i++) { const k = box(0.3, 0.2, 1.4, solid(i % 7 === 2 || i % 7 === 5 ? '#1a1a1e' : '#f4f4f0')); k.position.set(-3.3 + i * 0.32, 0.2, 2.5); keys.push(k); core.add(k); }
+  const bars: THREE.Mesh[] = [];
+  for (let i = 0; i < 12; i++) { const b = box(0.4, 1, 0.4, glow(i % 2 ? c : '#ffffff', 0.85)); b.position.set(-3.3 + i * 0.6, 0, 0); bars.push(b); core.add(b); }
+  const tower = cyl(0.1, 0.2, 4.5, solid('#8a8a92'), 6); tower.position.set(0, 2.25, -2); core.add(tower);
+  const waves: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) { const w = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 28), glow(c, 0.7)); w.rotation.x = Math.PI / 2; w.position.set(0, 4.5, -2); waves.push(w); core.add(w); }
+  return (_k, t) => {
+    const hop = Math.floor(t * 4);
+    bars.forEach((b, i) => { const h = 0.3 + ((hop * 7 + i * 13) % 11 === 0 ? 3 : ((hop + i) % 5) * 0.25); b.scale.y = h; b.position.y = h / 2; });
+    keys.forEach((k, i) => { k.position.y = 0.2 - ((hop * 5 + i * 3) % 22 === 0 ? 0.12 : 0); });
+    waves.forEach((w, i) => { const u = (t * 0.6 + i / 3) % 1; w.scale.setScalar(0.3 + u * 3); (w.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - u); });
+  };
+});
+
+/** Gregor Mendel: plantas de guisante que crecen, con vainas que se abren; tres verdes por cada amarilla. */
+const guisantes = (c: string) => inv((core) => {
+  const plants: THREE.Group[] = [];
+  for (let i = 0; i < 8; i++) {
+    const p = new THREE.Group(), a = (i / 8) * Math.PI * 2;
+    const stem = cyl(0.06, 0.08, 2.2, solid('#4a8a3a'), 5); stem.position.y = 1.1; p.add(stem);
+    for (let l = 0; l < 3; l++) { const leaf = ball(0.3, solid('#6ab84a'), 6); leaf.scale.set(1, 0.3, 0.6); leaf.position.set(l % 2 ? 0.3 : -0.3, 0.6 + l * 0.6, 0); p.add(leaf); }
+    const pod = new THREE.Group();
+    const shell = ball(0.3, solid('#6ab84a'), 8); shell.scale.set(2, 0.6, 0.8); pod.add(shell);
+    for (let k = 0; k < 4; k++) { const pea = ball(0.12, solid(i % 4 === 3 ? '#f0d040' : '#6ad86a'), 6); pea.position.set(-0.36 + k * 0.24, 0.12, 0); pod.add(pea); }
+    pod.position.set(0.3, 2, 0); p.add(pod);
+    p.position.set(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4); p.userData.i = i; plants.push(p); core.add(p);
+  }
+  const grid = new THREE.Group();
+  for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { const cell = box(0.9, 0.9, 0.08, glow(x + y === 2 ? '#f0d040' : '#6ad86a', 0.75)); cell.position.set(x - 0.5, y - 0.5, 0); grid.add(cell); }
+  grid.position.y = 3.2; core.add(grid, flat(4.5, glow(c, 0.15)));
+  return (k, t) => { plants.forEach((p, i) => { p.scale.setScalar(Math.max(0.01, Math.min(1, (k - i * 0.03) / 0.15))); p.rotation.z = Math.sin(t * 2 + i) * 0.06; }); grid.rotation.y = Math.sin(t) * 0.6; };
+});
+
+/** Julio C. Tello: las cabezas clavas de Chavín, que salen de la tierra alrededor y miran hacia adentro. */
+const cabezasClavas = (c: string) => inv((core) => {
+  const stone = solid('#9a8e7e'), dark = solid('#4a4238'), heads: THREE.Group[] = [];
+  for (let i = 0; i < 7; i++) {
+    const h = new THREE.Group(), a = (i / 7) * Math.PI * 2;
+    h.add(box(1.4, 1.5, 1.3, stone));
+    for (const s of [-1, 1]) { const eye = box(0.35, 0.3, 0.1, dark); eye.position.set(s * 0.35, 0.25, 0.66); h.add(eye); const pupil = box(0.12, 0.12, 0.1, solid('#1a1a1a')); pupil.position.set(s * 0.35, 0.3, 0.7); h.add(pupil); const fang = box(0.12, 0.35, 0.1, solid('#e8e0d0')); fang.position.set(s * 0.25, -0.45, 0.66); h.add(fang); }
+    const mouth = box(0.9, 0.12, 0.1, dark); mouth.position.set(0, -0.3, 0.66); h.add(mouth);
+    const nose = box(0.3, 0.3, 0.2, stone); nose.position.set(0, 0, 0.72); h.add(nose);
+    const tenon = box(0.5, 1.2, 0.5, stone); tenon.position.set(0, 0, -1.1); h.add(tenon);
+    h.position.set(Math.cos(a) * 4, 0, Math.sin(a) * 4); h.rotation.y = -a - Math.PI / 2; h.userData.i = i; heads.push(h); core.add(h);
+  }
+  core.add(ringFlat(3.4, 4.6, solid('#6a5e4e')), flat(3.4, glow(c, 0.2)));
+  return (k, t) => heads.forEach((h, i) => { const up = Math.min(1, Math.max(0, (k - i * 0.04) / 0.15)); h.position.y = -1 + up * 1.9 + Math.sin(t * 2 + i) * 0.05; });
+});
+
+/** Daniel Alcides Carrión: la jeringa con que se inoculó para estudiar la verruga, y las titiras que la transmiten. */
+const titiras = (c: string) => inv((core) => {
+  const syr = new THREE.Group();
+  const barrel = cyl(0.45, 0.45, 3, glow('#e8f4ff', 0.45), 16); syr.add(barrel);
+  const liquid = cyl(0.38, 0.38, 1.6, glow(c, 0.8), 14); liquid.position.y = -0.6; syr.add(liquid);
+  const plunger = cyl(0.08, 0.08, 1.6, solid('#c8c8d0'), 6); plunger.position.y = 2; syr.add(plunger);
+  const thumb = cyl(0.5, 0.5, 0.1, solid('#c8c8d0'), 12); thumb.position.y = 2.8; syr.add(thumb);
+  const needle = cyl(0.03, 0.03, 1.4, solid('#e0e0e8'), 6); needle.position.y = -2.2; syr.add(needle);
+  syr.position.y = 3.3; syr.rotation.z = 0.3; core.add(syr);
+  const flies: THREE.Group[] = [];
+  for (let i = 0; i < 18; i++) {
+    const f = new THREE.Group(); f.add(ball(0.08, solid('#8a7a5a'), 6));
+    for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CircleGeometry(0.14, 6), new THREE.MeshBasicMaterial({ color: '#e8e8e0', side: THREE.DoubleSide, transparent: true, opacity: 0.7 })); w.position.x = s * 0.12; w.userData.s = s; f.add(w); }
+    f.userData.i = i; flies.push(f); core.add(f);
+  }
+  core.add(flat(4, glow(c, 0.2)));
+  return (_k, t) => { syr.rotation.y = Math.sin(t) * 0.4; flies.forEach((f) => { const i = f.userData.i as number, a = t * (1.2 + (i % 4) * 0.3) + i; f.position.set(Math.cos(a) * (2 + (i % 5) * 0.4), 1 + ((i * 0.37 + t * 0.3) % 3), Math.sin(a * 1.3) * (2 + (i % 3) * 0.5)); f.children.forEach((w) => { if (w.userData.s) w.rotation.y = (w.userData.s as number) * Math.sin(t * 40) * 0.8; }); }); };
+});
+
+export const BUILDERS4 = {
+  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras,
+};
