@@ -40,3 +40,15 @@ export function rebolt(line: THREE.Line) {
   line.geometry.setFromPoints(pts);
 }
 
+/** Arma una invocación: arma el contenido en `core` y anima con `anim`; entra y sale con `pop`. */
+export function inv(build: (core: THREE.Group, obj: THREE.Group) => (k: number, t: number) => void, popIt = true): Invocacion {
+  const obj = new THREE.Group(), core = new THREE.Group();
+  obj.add(core);
+  const anim = build(core, obj);
+  return { obj, tick: (k, t) => { if (popIt) core.scale.setScalar(pop(k)); anim(k, t); } };
+}
+
+export const flat = (r: number, m: THREE.Material, y = 0.05) => { const c = new THREE.Mesh(new THREE.CircleGeometry(r, 40), m); c.rotation.x = -Math.PI / 2; c.position.y = y; return c; };
+export const ringFlat = (a: number, b: number, m: THREE.Material, y = 0.06) => { const c = new THREE.Mesh(new THREE.RingGeometry(a, b, 48), m); c.rotation.x = -Math.PI / 2; c.position.y = y; return c; };
+export const cyl = (r1: number, r2: number, h: number, m: THREE.Material, seg = 12) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+

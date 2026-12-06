@@ -1,7 +1,7 @@
 // Invocaciones: el ataque más grande de un eco, en su última fase. Llama a lo que su célebre descubrió o creó (un
 // agujero negro, el Sol, la Luna que cae…) y eso aparece enorme sobre la arena (world/invocaciones.ts). Cada una es un
 // especial normal: el paso «invocacion» pone lo que se ve y los demás pasos ponen el daño, que se puede esquivar.
-// Todos los Legendarios tienen la suya. Las de los antagonistas (Hitler y Stalin) son sobrias: muestran el daño que
+// Todos los Legendarios y Épicos tienen la suya. Las de los antagonistas (Hitler y Stalin) son sobrias: muestran el daño que
 // causaron, sin gritos de gloria ni símbolos.
 import type { SpecialDef } from '../types';
 
@@ -163,6 +163,129 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'invocacion', visual: 'invierno', duration: 6 },
     { kind: 'zones', at: 0.8, pattern: 'lineas', power: 5, color: '#c8d0e0', status: [{ id: 'aturdido', turns: 1, chance: 0.25 }] },
     { kind: 'zones', at: 3, pattern: 'ajedrez', power: 5, color: '#c8d0e0' } ] },
+  // ----- Tercera tanda: los Épicos (pegan un poco menos) -----
+  edison: { name: 'La bombilla', shout: 'No fracasé: encontré diez mil maneras que no funcionan.', color: '#ffd86a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'bombilla', duration: 5.5 },
+    { kind: 'ring', at: 1.2, count: 10, power: 4, waves: 2, gap: 0.8 },
+    { kind: 'zones', at: 3, pattern: 'anillos', power: 4 } ] },
+  babbage: { name: 'La máquina diferencial', shout: 'Que las tablas las calcule el vapor.', color: '#c8a040', every: 17, steps: [
+    { kind: 'invocacion', visual: 'maquina_diferencias', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4 },
+    { kind: 'zones', at: 2.6, pattern: 'ajedrez', power: 4 } ] },
+  torvalds: { name: 'El pingüino', shout: 'Hablar es fácil. Muéstrame el código.', color: '#ffd23d', every: 17, steps: [
+    { kind: 'invocacion', visual: 'pinguino', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'cruz', power: 4 },
+    { kind: 'ring', at: 2.6, count: 10, power: 4 } ] },
+  jobs: { name: 'El teléfono táctil', shout: 'Un teléfono, un reproductor y una conexión a internet: uno solo.', color: '#8ac8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'smartphone', duration: 5.5 },
+    { kind: 'rain', at: 0.8, count: 10, power: 4, target: 'arena', radius: 5, spread: 3 },
+    { kind: 'zones', at: 3, pattern: 'x', power: 4 } ] },
+  gates: { name: 'Una computadora en cada escritorio', shout: 'Una computadora en cada escritorio y en cada casa.', color: '#3a8aff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'computadora', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 4 },
+    { kind: 'rain', at: 2.6, count: 8, power: 4, target: 'arena', radius: 5, spread: 3 } ] },
+  ritchie: { name: 'La letra C', shout: 'Hola, mundo.', color: '#6aff8a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'letra_c', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4, color: '#6aff8a' },
+    { kind: 'zones', at: 2.6, pattern: 'cruz', power: 4, color: '#6aff8a' } ] },
+  stroustrup: { name: 'C más más', shout: 'Un paso más allá de C.', color: '#5a8aff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'plus_plus', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'cruz', power: 4 },
+    { kind: 'zones', at: 2.4, pattern: 'x', power: 4 } ] },
+  cooper: { name: 'El primer celular', shout: 'Te llamo desde la calle. Sí, desde la calle.', color: '#ff6a5a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'celular', duration: 5.5 },
+    { kind: 'ring', at: 0.8, count: 10, power: 4, waves: 3, gap: 0.8 },
+    { kind: 'zones', at: 3.2, pattern: 'anillos', power: 4 } ] },
+  hipatia: { name: 'El astrolabio', shout: 'Defiende tu derecho a pensar.', color: '#ffd86a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'astrolabio', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4 },
+    { kind: 'ring', at: 2.8, count: 10, power: 4, spin: 0.3 } ] },
+  feynman: { name: 'El diagrama', shout: 'Si crees que entiendes la cuántica, no la entiendes.', color: '#ff8ad8', every: 17, steps: [
+    { kind: 'invocacion', visual: 'diagrama_feynman', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'x', power: 4 },
+    { kind: 'beams', at: 2.4, count: 2, power: 4, turn: 0.6, duration: 2.5, len: 7, color: '#ff8ad8' } ] },
+  sagan: { name: 'El punto azul pálido', shout: 'Somos polvo de estrellas.', color: '#6ab8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'punto_azul', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'espiral', power: 4, delay: 1.5 },
+    { kind: 'rain', at: 3, count: 8, power: 4, target: 'arena', radius: 5, spread: 3, color: '#e8d8ff' } ] },
+  pitagoras: { name: 'El triángulo', shout: 'Todo es número.', color: '#ffd23d', every: 17, steps: [
+    { kind: 'invocacion', visual: 'triangulo', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'cruz', power: 4 },
+    { kind: 'zones', at: 2.6, pattern: 'x', power: 4 } ] },
+  reiche: { name: 'El colibrí de Nazca', shout: 'Solo se entienden desde el cielo.', color: '#ffc070', every: 17, steps: [
+    { kind: 'invocacion', visual: 'colibri_nazca', duration: 5.5 },
+    { kind: 'zones', at: 1, pattern: 'lineas', power: 4, delay: 1.5 },
+    { kind: 'zones', at: 3.2, pattern: 'espiral', power: 4 } ] },
+  ramanujan: { name: 'El infinito', shout: 'Cada número es mi amigo.', color: '#c89aff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'infinito', duration: 5.5 },
+    { kind: 'ring', at: 0.8, count: 12, power: 4, waves: 2, gap: 0.8, spin: 0.3 },
+    { kind: 'zones', at: 3, pattern: 'anillos', power: 4 } ] },
+  maathai: { name: 'El cinturón verde', shout: 'Hasta que no cavas un hoyo y plantas un árbol, no has hecho nada.', color: '#6ad86a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'bosque', duration: 5.5 },
+    { kind: 'zones', at: 1, pattern: 'espiral', power: 4, delay: 1.5 },
+    { kind: 'heal', at: 2, amount: 0.04 } ] },
+  frida: { name: 'La corona de flores', shout: 'Pies, ¿para qué los quiero si tengo alas para volar?', color: '#ff3a6a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'corona_flores', duration: 5.5 },
+    { kind: 'rain', at: 0.8, count: 10, power: 4, target: 'arena', radius: 5, spread: 3, color: '#ff6ad8' },
+    { kind: 'zones', at: 3, pattern: 'anillos', power: 4 } ] },
+  chabuca: { name: 'La flor de la canela', shout: 'Jazmines en el pelo y rosas en la cara.', color: '#ff8a6a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'guitarra', duration: 5.5 },
+    { kind: 'ring', at: 0.8, count: 10, power: 4, waves: 2, gap: 0.9 },
+    { kind: 'zones', at: 3, pattern: 'espiral', power: 4 } ] },
+  cervantes: { name: 'Los molinos', shout: '¡Non fuyades, cobardes y viles criaturas!', color: '#c8a070', every: 17, steps: [
+    { kind: 'invocacion', visual: 'molinos', duration: 5.5 },
+    { kind: 'beams', at: 0.8, count: 4, power: 4, turn: 0.8, duration: 3, len: 7, color: '#c8a070' },
+    { kind: 'zones', at: 3.4, pattern: 'x', power: 4 } ] },
+  vallejo: { name: 'Los heraldos negros', shout: 'Hay golpes en la vida, tan fuertes… ¡Yo no sé!', color: '#5a5a6a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'heraldos', duration: 5.5 },
+    { kind: 'rain', at: 0.8, count: 10, power: 4, target: 'arena', radius: 5, spread: 3, color: '#3a3a4a' },
+    { kind: 'zones', at: 3, pattern: 'cruz', power: 4 } ] },
+  garcilaso: { name: 'El quipu', shout: 'Lo que los nudos guardaron, lo cuento yo.', color: '#e8c040', every: 17, steps: [
+    { kind: 'invocacion', visual: 'quipu', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4 },
+    { kind: 'zones', at: 2.6, pattern: 'ajedrez', power: 4 } ] },
+  vargasllosa: { name: 'La máquina de escribir', shout: 'Escribir es una forma de rebelarse.', color: '#d8d0c0', every: 17, steps: [
+    { kind: 'invocacion', visual: 'maquina_escribir', duration: 5.5 },
+    { kind: 'rain', at: 0.8, count: 10, power: 4, target: 'arena', radius: 5, spread: 3, color: '#f4ead0' },
+    { kind: 'zones', at: 3, pattern: 'lineas', power: 4 } ] },
+  cleopatra: { name: 'El Faro de Alejandría', shout: 'Alejandría ilumina al mundo.', color: '#ffb040', every: 17, steps: [
+    { kind: 'invocacion', visual: 'faro', duration: 5.5 },
+    { kind: 'beams', at: 0.8, count: 1, power: 5, turn: 1.2, duration: 4, len: 8, color: '#ffd23d' },
+    { kind: 'zones', at: 3, pattern: 'anillos', power: 4 } ] },
+  bartolina: { name: 'El viento del Illimani', shout: '¡Volveremos, y seremos más!', color: '#c8e0ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'illimani', duration: 5.5 },
+    { kind: 'rain', at: 0.8, count: 10, power: 4, target: 'arena', radius: 5, spread: 3, color: '#8a8a8a' },
+    { kind: 'zones', at: 3, pattern: 'lineas', power: 4, color: '#c8e0ff' } ] },
+  socrates: { name: 'Las preguntas', shout: 'Solo sé que no sé nada.', color: '#c8d8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'preguntas', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 4, status: [{ id: 'confundido', turns: 1, chance: 0.3 }] },
+    { kind: 'ring', at: 3, count: 8, power: 4 } ] },
+  confucio: { name: 'Las tablillas', shout: 'Aprender sin pensar es inútil; pensar sin aprender, peligroso.', color: '#c8b06a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'bambu', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'cruz', power: 4 },
+    { kind: 'zones', at: 2.6, pattern: 'anillos', power: 4 } ] },
+  nezahualcoyotl: { name: 'El acueducto', shout: 'Amo el canto del cenzontle.', color: '#6ac8ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'acueducto', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4, color: '#6ac8ff' },
+    { kind: 'heal', at: 2, amount: 0.03 },
+    { kind: 'zones', at: 3, pattern: 'espiral', power: 4 } ] },
+  earhart: { name: 'El Electra', shout: 'Lo más difícil es decidirse a actuar.', color: '#ff6a5a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'avion', duration: 5.5 },
+    { kind: 'rain', at: 0.8, count: 10, power: 4, target: 'arena', radius: 5, spread: 4 },
+    { kind: 'zones', at: 3, pattern: 'anillos', power: 4 } ] },
+  amundsen: { name: 'El Polo Sur', shout: 'La victoria espera al que lo tiene todo en orden.', color: '#c8e0ff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'polo', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 4, color: '#c8e0ff', status: [{ id: 'aturdido', turns: 1, chance: 0.2 }] },
+    { kind: 'ring', at: 3, count: 10, power: 4 } ] },
+  rumi: { name: 'El giro', shout: 'Lo que buscas te está buscando.', color: '#ffd86a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'derviche', duration: 5.5 },
+    { kind: 'ring', at: 0.6, count: 12, power: 4, waves: 3, gap: 0.8, spin: 0.4 },
+    { kind: 'zones', at: 3.2, pattern: 'espiral', power: 4 } ] },
+  hildegarda: { name: 'La visión', shout: 'Soy una pluma en el aliento de Dios.', color: '#c89aff', every: 17, steps: [
+    { kind: 'invocacion', visual: 'mandala', duration: 5.5 },
+    { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4 },
+    { kind: 'heal', at: 2, amount: 0.03 },
+    { kind: 'ring', at: 3, count: 10, power: 4 } ] },
 };
 
 /** El especial con invocación para la última fase de un eco (el de su célebre). */

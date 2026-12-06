@@ -3,19 +3,7 @@
 // nunca nada heroico ni símbolos de sus regímenes. Mismo formato que world/invocaciones.ts.
 import * as THREE from 'three';
 
-import { ball, box, glow, motes, pop, solid, type Invocacion } from './invoca_util';
-
-/** Arma una invocación: arma el contenido en `core` y anima con `anim`; entra y sale con `pop`. */
-function inv(build: (core: THREE.Group, obj: THREE.Group) => (k: number, t: number) => void, popIt = true): Invocacion {
-  const obj = new THREE.Group(), core = new THREE.Group();
-  obj.add(core);
-  const anim = build(core, obj);
-  return { obj, tick: (k, t) => { if (popIt) core.scale.setScalar(pop(k)); anim(k, t); } };
-}
-
-const flat = (r: number, m: THREE.Material, y = 0.05) => { const c = new THREE.Mesh(new THREE.CircleGeometry(r, 40), m); c.rotation.x = -Math.PI / 2; c.position.y = y; return c; };
-const ringFlat = (a: number, b: number, m: THREE.Material, y = 0.06) => { const c = new THREE.Mesh(new THREE.RingGeometry(a, b, 48), m); c.rotation.x = -Math.PI / 2; c.position.y = y; return c; };
-const cyl = (r1: number, r2: number, h: number, m: THREE.Material, seg = 12) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+import { ball, box, cyl, flat, glow, inv, motes, pop, ringFlat, solid } from './invoca_util';
 
 // ===================== Arte =====================
 
