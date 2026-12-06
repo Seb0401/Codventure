@@ -125,7 +125,9 @@ Detalle en [MOTOR.md](MOTOR.md).
 - [ ] Más épocas y célebres de Ciencia, reliquias y banco de retos
 
 ## Etapa 8 en adelante: más campos
-- [ ] Matemáticas, Arte, Historia, Filosofía (el orden se decide antes)
+- [x] Arte, primera época: Van Gogh en Arlés, 1888 (la Casa Amarilla, la terraza del café de noche, las calles, el muelle del Ródano, los trigales con girasoles y cipreses, el puente de Langlois), Roulin, Gauguin y Marie Ginoux, tres pruebas (la paleta, la noche y la pincelada), minijuego La rueda de colores, eco de Van Gogh que se transforma en el cielo en remolino e invoca la noche estrellada (5 conceptos, 23 retos, 10 de color). Se abre junto con Ciencia, por una luz amarilla en la glorieta al este del atrio
+- [ ] Más épocas de Arte
+- [ ] Matemáticas, Historia, Filosofía (el orden se decide antes)
 - [ ] Más cursos de la universidad (estructuras de datos, BD, redes...), con ideas del Codventure anterior
 
 ## Pendiente (sin etapa)

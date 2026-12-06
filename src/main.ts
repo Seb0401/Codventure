@@ -117,7 +117,7 @@ window.addEventListener('beforeunload', () => { if (adventure) { adventure.saveM
 (globalThis as unknown as Record<string, unknown>).codventure = { game, engine, THREE };
 
 // ?galeria abre la galería de modelos en vez del juego
-// ?minijuego=duelo|reparar|pesca|terminal|vista|clase|estructura|automata|planificador|er|sql|capas|trayectoria|ecuacion|pico|circuito|relojes|lunas|agua (&rival=excel&corto&campo=git) prueba un minijuego suelto
+// ?minijuego=duelo|reparar|pesca|terminal|vista|clase|estructura|automata|planificador|er|sql|capas|trayectoria|ecuacion|pico|circuito|relojes|lunas|agua|color (&rival=excel&corto&campo=git) prueba un minijuego suelto
 const qs = new URLSearchParams(location.search);
 const mj = qs.get('minijuego');
 // Botón para volver al título desde las pruebas
@@ -146,7 +146,7 @@ else if (qs.has('jefe')) {
   engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
   backToTitle();
   void startWorld();
-} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas' || mj === 'trayectoria' || mj === 'ecuacion' || mj === 'pico' || mj === 'circuito' || mj === 'relojes' || mj === 'lunas' || mj === 'agua') {
+} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas' || mj === 'trayectoria' || mj === 'ecuacion' || mj === 'pico' || mj === 'circuito' || mj === 'relojes' || mj === 'lunas' || mj === 'agua' || mj === 'color') {
   if (qs.has('campo')) game.s.field = qs.get('campo')!;
   // &demo: aprieta Enter en la portada (para capturas sin manos)
   if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);

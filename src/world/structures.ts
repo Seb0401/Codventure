@@ -1011,6 +1011,138 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * La Casa Amarilla (Arlés, 1888): la casa de esquina de la plaza Lamartine que Van Gogh alquiló y pintó. Fachada
+   * amarilla de dos pisos, postigos y puerta verdes, techo bajo de tejas, y abajo, a un costado, el almacén vecino
+   * con el toldo rosado. Mira al sur.
+   */
+  casa_amarilla: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4, H = 3.2;
+    const b = new Blocks();
+    const YEL = '#f0c840', GREEN = '#2a7a4a', TRIM = '#f4ead0';
+    b.add(0, 0, 0, W, H, D, YEL);
+    b.add(0, 0, 0, W, 0.3, D, '#d8a830');
+    // Puerta y ventanas con postigos verdes, también en el costado este (la esquina)
+    b.add(1, 0, D + 0.01, 0.8, 1.5, 0.06, GREEN);
+    for (const x of [2.4, 3.6]) if (x < W - 0.6) { b.add(x, 0.5, D + 0.01, 0.6, 0.9, 0.05, '#2a3440', { noLine: true }); b.add(x - 0.12, 0.5, D + 0.02, 0.12, 0.9, 0.05, GREEN, { noLine: true }); b.add(x + 0.6, 0.5, D + 0.02, 0.12, 0.9, 0.05, GREEN, { noLine: true }); }
+    for (let x = 0.5; x < W - 0.5; x += 1.2) { b.add(x, 1.9, D + 0.01, 0.6, 0.9, 0.05, '#2a3440', { noLine: true }); b.add(x - 0.12, 1.9, D + 0.02, 0.12, 0.9, 0.05, GREEN, { noLine: true }); b.add(x + 0.6, 1.9, D + 0.02, 0.12, 0.9, 0.05, GREEN, { noLine: true }); }
+    for (let z = 0.6; z < D - 0.6; z += 1.3) { b.add(W + 0.01, 1.9, z, 0.05, 0.9, 0.6, '#2a3440', { noLine: true }); b.add(W + 0.02, 1.9, z - 0.12, 0.05, 0.9, 0.12, GREEN, { noLine: true }); }
+    // Techo bajo de tejas
+    b.add(-0.12, H, -0.12, W + 0.24, 0.1, D + 0.24, TRIM);
+    for (let k = 0; k < 3; k++) { const i = 0.15 + k * 0.4; b.add(i - 0.1, H + 0.1 + k * 0.18, i - 0.1, W - i * 2 + 0.2, 0.18, D - i * 2 + 0.2, k % 2 ? '#c8683a' : '#b85a32'); }
+    b.add(W - 1, H + 0.3, 0.6, 0.3, 0.7, 0.3, '#e8d8b8');
+    // El almacén vecino, con su toldo rosado
+    b.add(-2.2, 0, 0.3, 2.2, 2.4, D - 0.3, '#e8d8b8');
+    b.add(-2.2, 1.6, D, 2.2, 0.08, 0.7, '#e8909a');
+    b.add(-2.3, 2.4, 0.2, 2.4, 0.15, D, '#b85a32');
+    return { blocks: b };
+  },
+
+  /**
+   * Casa de Arlés: estuco claro (crema, ocre o rosado), dos o tres pisos, postigos de madera de color, techo bajo
+   * de tejas canal. Mira al sur.
+   */
+  casa_provenza: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = 2.6 + ((s.x * 3 + s.z) % 3) * 0.45;
+    const b = new Blocks();
+    const WALL = s.color ?? '#e8d8b8', SHUT = ['#4a7aa8', '#3a7a4a', '#8a5a3a'][(s.x + s.z * 2) % 3];
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(W / 2 - 0.35, 0, D + 0.01, 0.7, 1.4, 0.06, '#5a3a24');
+    for (let y = 1.7; y < H - 0.5; y += 0.9) for (let x = 0.4; x < W - 0.5; x += 1.1) {
+      b.add(x, y, D + 0.01, 0.5, 0.6, 0.05, '#2a3440', { noLine: true });
+      b.add(x - 0.1, y, D + 0.02, 0.1, 0.6, 0.05, SHUT, { noLine: true }); b.add(x + 0.5, y, D + 0.02, 0.1, 0.6, 0.05, SHUT, { noLine: true });
+    }
+    b.add(-0.1, H, -0.1, W + 0.2, 0.08, D + 0.2, '#f4ead0');
+    for (let k = 0; k < 3; k++) { const i = 0.15 + k * 0.35; b.add(i - 0.1, H + 0.08 + k * 0.16, i - 0.1, W - i * 2 + 0.2, 0.16, D - i * 2 + 0.2, k % 2 ? '#c8683a' : '#b85a32'); }
+    return { blocks: b };
+  },
+
+  /**
+   * La terraza del café, de noche (Plaza del Foro, Arlés): fachada con un gran toldo amarillo encendido, la luz de
+   * gas que lo baña, mesitas redondas con sillas en la vereda y una ventana iluminada. Mira al sur.
+   */
+  cafe_terraza: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 3, H = 3;
+    const b = new Blocks();
+    const WALL = '#e8c890', AWN = '#ffd23d';
+    b.add(0, 0, 0, W, H, D - 1.4, WALL);
+    b.add(0.4, 0, D - 1.39, W - 0.8, 1.5, 0.05, '#ffb848', { glow: true, noLine: true });
+    for (let x = 0.4; x < W - 0.4; x += 1) b.add(x + 0.45, 0, D - 1.37, 0.08, 1.5, 0.05, '#5a3a24', { noLine: true });
+    for (let x = 0.4; x < W - 0.6; x += 1.1) b.add(x, 2, D - 1.39, 0.6, 0.7, 0.05, '#3a4a6a', { noLine: true });
+    // El toldo: inclinado hacia la vereda, encendido
+    for (let k = 0; k < 3; k++) b.add(-0.1, 1.95 - k * 0.12, D - 1.4 + k * 0.4, W + 0.2, 0.1, 0.42, AWN, { glow: k === 0, noLine: true });
+    b.add(W - 0.4, 1.4, D - 0.25, 0.1, 0.4, 0.1, '#3a3a32'); b.add(W - 0.5, 1.75, D - 0.35, 0.3, 0.3, 0.3, '#fff0a0', { glow: true, noLine: true });
+    // Mesitas con sillas
+    for (const [x, z] of [[0.8, D - 0.7], [2.2, D - 0.5], [3.4, D - 0.8]]) {
+      if (x > W - 0.4) continue;
+      b.add(x, 0, z, 0.08, 0.6, 0.08, '#3a3a32'); b.add(x - 0.22, 0.6, z - 0.22, 0.52, 0.05, 0.52, '#e8e0d0');
+      b.add(x - 0.5, 0, z, 0.25, 0.35, 0.25, '#8a5a3a'); b.add(x - 0.5, 0.35, z - 0.03, 0.25, 0.3, 0.05, '#8a5a3a');
+    }
+    b.add(-0.1, H, -0.1, W + 0.2, 0.1, D - 1.2, '#f4ead0');
+    for (let k = 0; k < 2; k++) b.add(0.2 + k * 0.3, H + 0.1 + k * 0.18, 0.2 + k * 0.3, W - 0.4 - k * 0.6, 0.18, D - 1.8 - k * 0.6, '#b85a32');
+    return { blocks: b };
+  },
+
+  /**
+   * El puente de Langlois: un puente levadizo de madera sobre el canal, con sus dos vigas altas, las cadenas y el
+   * contrapeso; los estribos de piedra a cada lado. Cruza de oeste a este (`w` casillas); se camina por encima.
+   */
+  puente_langlois: (s) => {
+    const W = s.w ?? 5;
+    const b = new Blocks();
+    const WOOD = '#8a6a3a', STONE = '#d8c8a0';
+    b.add(-0.4, -0.3, -0.1, 0.9, 0.4, 1.2, STONE); b.add(W - 0.5, -0.3, -0.1, 0.9, 0.4, 1.2, STONE);
+    for (let x = 0; x < W; x += 0.3) b.add(x, 0.03, 0.1, 0.28, 0.08, 0.8, (Math.round(x * 3) % 2) ? '#a88a52' : WOOD);
+    for (const z of [0.05, 0.85]) b.add(0, 0.1, z, W, 0.06, 0.06, WOOD);
+    // Las vigas altas en el centro, el travesaño y las cadenas
+    const mx = W / 2;
+    for (const z of [0, 0.88]) for (const x of [mx - 0.7, mx + 0.6]) b.add(x, 0, z, 0.12, 2.6, 0.12, WOOD);
+    b.add(mx - 0.9, 2.6, -0.1, 1.8, 0.14, 1.2, WOOD);
+    for (const z of [0.02, 0.9]) { b.add(mx - 1.6, 2.4, z, 3.2, 0.1, 0.08, WOOD); for (let k = 0; k < 6; k++) b.add(mx - 1.5 + k * 0.08, 2.35 - k * 0.38, z + 0.02, 0.04, 0.38, 0.04, '#3a3a3a', { noLine: true }); }
+    return { blocks: b };
+  },
+
+  /** Ciprés de Provenza: alto, angosto y verde oscuro, como una llama (Van Gogh los pintó una y otra vez). */
+  cipres: (s) => {
+    const H = s.h ?? 4.5;
+    const b = new Blocks();
+    b.add(0.42, 0, 0.42, 0.16, 0.4, 0.16, '#4a3a2a');
+    for (let y = 0.3; y < H; y += 0.25) {
+      const t = y / H, r = 0.36 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 0.05;
+      const tw = Math.sin(y * 2.3) * 0.06;
+      b.add(0.5 - r + tw, y, 0.5 - r, r * 2, 0.25, r * 2, (Math.round(y * 4) % 3) ? '#1e4a2a' : '#2a5a32', { noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /** Caballete de pintor con un lienzo a medio pintar (cielo azul, trigal amarillo) y la caja de pinturas al pie. */
+  caballete: () => {
+    const b = new Blocks();
+    const WOOD = '#8a6a3a';
+    b.add(0.3, 0, 0.6, 0.06, 1.6, 0.06, WOOD); b.add(0.65, 0, 0.6, 0.06, 1.6, 0.06, WOOD); b.add(0.48, 0, 0.25, 0.06, 1.5, 0.06, WOOD);
+    b.add(0.25, 0.75, 0.62, 0.5, 0.05, 0.08, WOOD);
+    b.add(0.2, 0.8, 0.68, 0.6, 0.3, 0.04, '#ffd23d', { noLine: true });
+    b.add(0.2, 1.1, 0.68, 0.6, 0.35, 0.04, '#3a6ad8', { noLine: true });
+    b.add(0.55, 1.3, 0.7, 0.1, 0.1, 0.03, '#fff6c0', { noLine: true });
+    b.add(0.15, 0, 0.85, 0.5, 0.2, 0.3, '#6a4a2a');
+    for (const [x, c] of [[0.2, '#e8202a'], [0.32, '#ffd23d'], [0.44, '#2a5ad8'], [0.56, '#2aa84a']] as const) b.add(x, 0.2, 0.92, 0.08, 0.05, 0.08, c, { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Girasoles: una mata de flores altas con la corola amarilla y el centro café, mirando al sur (w × d casillas). */
+  girasoles: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2;
+    const b = new Blocks();
+    for (let x = 0.2; x < W; x += 0.45) for (let z = 0.2; z < D; z += 0.5) {
+      const h = 0.9 + ((Math.round(x * 7 + z * 13)) % 4) * 0.12;
+      b.add(x + 0.07, 0, z + 0.07, 0.06, h, 0.06, '#4a7a2a', { noLine: true });
+      b.add(x - 0.05, h * 0.5, z + 0.02, 0.18, 0.05, 0.12, '#5a9a3a', { noLine: true });
+      b.add(x - 0.08, h, z + 0.05, 0.36, 0.36, 0.05, '#ffc820', { noLine: true });
+      b.add(x + 0.03, h + 0.1, z + 0.09, 0.14, 0.14, 0.03, '#6a3a1a', { noLine: true });
+    }
+    return { blocks: b };
+  },
+
   /** Farol de gas de París: poste de hierro verde oscuro, linterna de vidrio que brilla. */
   farol: () => {
     const b = new Blocks();

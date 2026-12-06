@@ -16,6 +16,7 @@ import { fillQuery, runSql, sameResult, type SqlResult, type SqlTable } from '..
 import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../game/fisica';
 import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
+import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
 import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
@@ -23,7 +24,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -38,6 +39,7 @@ const RULES = {
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
   lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
+  color: 'Mira lo que pide el cuadro. A veces hay que mezclar dos pinturas de la paleta para lograr un color (dos vecinas en la rueda dan la del medio); otras, elegir en la rueda su complementario, el opuesto, que lo hace brillar. Toca los colores (o usa ← → y Espacio) y luego Pintar. Dos intentos por cuadro (uno en plena pelea).',
   relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
   circuito: 'Toca las piezas de cable para girarlas (o muévete con las flechas y gira con Espacio). La corriente sale del + de la pila y vuelve por el −: prende los focos marcados con ✓ y deja apagados los ✗. Ojo con el cortocircuito. Tienes un límite de giros.',
   ecuacion: 'Cambia los números de adelante (← → eliges la sustancia, ↑ ↓ el número) hasta que haya los mismos átomos de cada color a los dos lados, y comprueba con Enter. Vale la respuesta con los números más chicos. Tienes tres comprobaciones (dos en plena pelea).',
@@ -57,7 +59,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1627,6 +1629,92 @@ function aguaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Pr
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), scene, ctl, msg);
+    render();
+  });
+}
+
+// ----- La rueda de colores (Arte, con Van Gogh): mezclar pinturas y elegir complementarios -----
+
+async function ruedaColores(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['color'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await colorRound(sh, c, `Cuadro ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cuadros pintados`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const colorName = (r: number | 'pardo' | 'sucio') => r === 'pardo' ? 'un gris pardo, apagado' : r === 'sucio' ? 'un color sucio, entre dos' : WHEEL[r].name;
+const colorHex = (r: number | 'pardo' | 'sucio') => r === 'pardo' ? PARDO : r === 'sucio' ? '#8a7a4a' : WHEEL[r].hex;
+
+function colorRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.color!;
+    const mez = d.modo === 'mezcla';
+    // En la mezcla se eligen dos pinturas de la paleta; en el complemento, una de la rueda
+    const opciones = mez ? d.paleta! : WHEEL.map((_, i) => i);
+    let cur = 0, picked: number[] = [], left = tries, done = false;
+    const lienzo = h('div', { class: 'col-lienzo' }), pots = h('div', { class: mez ? 'col-paleta' : 'col-rueda' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'rel-ctl' });
+    const result = (): number | 'pardo' | 'sucio' | null => mez ? (picked.length === 2 ? mezcla(picked[0], picked[1]) : null) : (picked.length ? picked[0] : null);
+    const render = () => {
+      const r = result();
+      // El lienzo: en la mezcla, lo que pide el cuadro y lo que va saliendo; en el complemento, el color del cuadro
+      // de fondo con el elegido en el centro (así se ve si «vibra»)
+      lienzo.replaceChildren(mez
+        ? h('div', { class: 'col-par' },
+          h('div', { class: 'col-sw' }, h('span', { style: { background: WHEEL[d.target].hex } }), h('small', null, `Pide: ${WHEEL[d.target].name}`)),
+          h('div', { class: 'col-sw' }, h('span', { style: { background: r === null ? 'transparent' : colorHex(r) }, class: r === null ? 'empty' : '' }), h('small', null, r === null ? 'Tu mezcla' : colorName(r))))
+        : h('div', { class: 'col-vibra', style: { background: WHEEL[d.target].hex } }, h('span', { style: { background: r === null ? 'transparent' : colorHex(r) }, class: r === null ? 'empty' : '' }), h('small', null, WHEEL[d.target].name)));
+      pots.replaceChildren(...opciones.map((ci, k) => {
+        const ang = (ci / WHEEL.length) * Math.PI * 2 - Math.PI / 2;
+        return h('button', { class: `col-pot ${picked.includes(ci) ? 'on' : ''} ${cur === k ? 'cur' : ''} ${!mez && ci === d.target ? 'tgt' : ''}`, title: WHEEL[ci].name, disabled: done,
+          style: { background: WHEEL[ci].hex, ...(mez ? {} : { left: `${50 + Math.cos(ang) * 40}%`, top: `${50 + Math.sin(ang) * 40}%` }) },
+          onclick: () => { cur = k; toggle(); } });
+      }));
+      ctl.replaceChildren(
+        h('span', { class: 'ecu-chip' }, mez ? `Elegidas: ${picked.map((p) => WHEEL[p].name).join(' + ') || 'ninguna'}` : `Elegido: ${picked.length ? WHEEL[picked[0]].name : 'ninguno'}`),
+        h('button', { class: 'btn primary', disabled: done || picked.length < (mez ? 2 : 1), onclick: () => void check() }, 'Pintar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const toggle = () => {
+      if (done) return;
+      const ci = opciones[cur];
+      if (picked.includes(ci)) picked = picked.filter((p) => p !== ci);
+      else if (mez) picked = [...picked.slice(-1), ci];
+      else picked = [ci];
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      const r = result();
+      if (r === null) return;
+      left--;
+      const hit = mez ? r === d.target : r === complemento(d.target);
+      audio.play(hit ? 'good' : 'bad');
+      const why = mez ? `Salió ${colorName(r)}.${r === 'pardo' ? ' Son opuestas en la rueda: se apagan.' : r === 'sucio' ? ' Para un color limpio, elige dos que estén a 2 o 4 pasos en la rueda.' : ''}`
+        : `${WHEEL[r as number].name[0].toUpperCase()}${WHEEL[r as number].name.slice(1)} no es el opuesto del ${WHEEL[d.target].name}: busca el que está del otro lado de la rueda.`;
+      if (!hit && left > 0) {
+        msg.replaceChildren(h('b', null, 'No es ese.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        picked = [];
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const sol = mez ? (() => { const p = d.paleta!; for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (mezcla(p[i], p[j]) === d.target) return `${WHEEL[p[i]].name} con ${WHEEL[p[j]].name}`; return ''; })() : WHEEL[complemento(d.target)].name;
+      msg.replaceChildren(h('b', null, hit ? '¡Así se pinta!' : `${why} Era ${sol}.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); cur = (cur - 1 + opciones.length) % opciones.length; render(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); cur = (cur + 1) % opciones.length; render(); }
+      else if (e.key === ' ') { e.preventDefault(); toggle(); }
+      else if (e.key === 'Enter') { e.preventDefault(); void check(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), h('div', { class: 'col-scene' }, lienzo, pots), ctl, msg);
     render();
   });
 }

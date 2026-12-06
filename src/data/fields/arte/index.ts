@@ -1,0 +1,24 @@
+// Arte: el segundo campo cultural (modo Historia). Viajes a donde nacieron las grandes obras y las ideas del arte
+// (Van Gogh en Arlés, 1888…), una época por archivo; aquí se juntan. Se entra por una luz del Archivo que se abre
+// después del prólogo, junto con las de Ciencia. Cada época: un mapa, su célebre que enseña, retos, un minijuego
+// propio y el eco del célebre como jefe, que se transforma en su obra hecha monstruo. Al vencerlo, queda libre.
+import type { FieldDef } from '../../types';
+import { VANGOGH } from './vangogh';
+
+const EPOCAS = [VANGOGH];
+
+export const ARTE: FieldDef = {
+  id: 'arte', name: 'Arte', subtitle: 'Los colores y las formas, donde nacieron', color: '#e8a030',
+  ui: { accent: '#e8a030', accent2: '#f8e4b8', font: 'Lora' },
+  energyName: 'Inspiración', coinName: 'Monedas',
+  units: EPOCAS.flatMap((s) => s.units),
+  abilities: EPOCAS.flatMap((s) => s.abilities),
+  items: EPOCAS.flatMap((s) => s.items),
+  maps: EPOCAS.flatMap((s) => s.maps),
+  concepts: EPOCAS.flatMap((s) => s.concepts),
+  challenges: EPOCAS.flatMap((s) => s.challenges),
+  celebrities: EPOCAS.flatMap((s) => s.celebrities),
+  landmarks: EPOCAS.flatMap((s) => s.landmarks),
+  quests: EPOCAS.flatMap((s) => s.quests),
+  topics: [{ id: 'vangogh', name: 'Van Gogh, 1888' }],
+};

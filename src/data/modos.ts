@@ -52,7 +52,7 @@ export const MODOS: ModoDef[] = [
   },
   {
     id: 'historia', name: 'Historia', subtitle: 'El Archivo: viaja a donde nacieron las ideas y libera a los célebres',
-    saveKey: 'codventure.historia.v1', fields: ['comun', 'archivo', 'prologo', 'ciencia'],
+    saveKey: 'codventure.historia.v1', fields: ['comun', 'archivo', 'prologo', 'ciencia', 'arte'],
     start: { field: 'archivo', zone: 'vestibulo', pos: [11, 14] },
     intro: [
       { who: 'narrador', text: 'Es tarde y sigues estudiando. La pantalla de tu computadora parpadea, se llena de una luz dorada… y te traga.' },

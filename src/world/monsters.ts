@@ -28,6 +28,9 @@
 //  - Ciencia, Cañón del Pato 1913: Gota desbocada (una gota de río con cara, que salpica), Piedra de huaico (un
 //    canto rodado con barro, pesado) y el Huaico vivo (la forma del eco de Antúnez: una ola de barro y piedras con
 //    ojos, que arrastra todo cuesta abajo).
+//  - Arte, Arlés 1888: Pincel rebelde (un pincel de cerdas cargadas que salpica pintura), Mancha de óleo (un pegote
+//    espeso de pintura con pinceladas en relieve) y el Cielo en remolino (la forma del eco de Van Gogh: un torbellino
+//    de pinceladas azules y amarillas con la luna y las estrellas, y un ciprés como llama).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -1104,9 +1107,84 @@ function huaico(spec: ModelSpec) {
   return { body, spin, height: 1.6 };
 }
 
+// ----- Arte: Arlés, 1888 (el color y la pincelada) -----
+
+/** Pincel rebelde: un pincel de pie, mango de madera, virola de latón y cerdas cargadas de amarillo, con ojos en la
+ *  virola y gotas de pintura que le dan vueltas. */
+function pincel(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#8a5a32', paint = spec.accent ?? '#ffd23d';
+  v.box(-1, 8, -1, 3, 10, 3, wood);
+  v.box(-1, 17, -1, 3, 1, 3, shadeBrick(wood));
+  v.box(-2, 4, -2, 5, 4, 5, '#c8a040');
+  for (let y = 0; y < 4; y++) { const r = y < 2 ? 2 : 1; v.box(-r, y, -r, r * 2 + 1, 1, r * 2 + 1, y === 0 ? paint : '#e8d8b0'); }
+  v.box(-2, 1, -2, 5, 1, 5, paint);
+  for (const s of [-1, 1]) { v.box(s - (s > 0 ? 0 : 0), 5, 3, 1, 2, 1, spec.eyes ?? '#c23cff', true); }
+  v.box(-1, 4, 3, 3, 1, 1, '#3a2a1a');
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  ['#ffd23d', '#2a5ad8', '#e8202a', '#2aa84a'].forEach((c, k) => { const a = (k / 4) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 7), 0, Math.round(Math.sin(a) * 7), 1, 2, 1, c, true); });
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 6 * S, 0);
+  return { body, spin, height: 1.1 };
+}
+
+/** Mancha de óleo: un pegote espeso de pintura azul, con crestas de pinceladas en relieve (empaste), ojos y una
+ *  espátula clavada encima. */
+function mancha(spec: ModelSpec) {
+  const v = new Vox();
+  const c1 = spec.body || '#2a5ad8', c2 = spec.accent ?? '#ffd23d';
+  for (let x = -7; x <= 7; x++) for (let z = -6; z <= 6; z++) {
+    const d = Math.hypot(x / 1.1, z);
+    if (d > 6.6) continue;
+    const top = Math.round(6 - d * 0.7 + Math.sin(x * 1.3 + z * 0.7) * 1.3);
+    for (let y = 0; y <= top; y++) {
+      // Pinceladas: franjas curvas de otro color, como en el empaste
+      const stroke = Math.round(x * 0.8 + Math.sin(z * 0.9) * 2) % 4 === 0;
+      v.set(x, y, z, y === top && stroke ? c2 : y === top && (x + z) % 3 === 0 ? '#e8f0ff' : c1);
+    }
+  }
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 5, 5, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(s * 2 - (s > 0 ? 0 : 1) - s, 7, 5, 2, 1, 1, '#1a2a4a'); }
+  v.box(-1, 3, 6, 3, 1, 1, '#1a2a4a');
+  // La espátula clavada
+  v.box(3, 7, -2, 1, 5, 1, '#8a5a32'); v.box(2, 5, -2, 3, 2, 1, '#c8c8d0');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.85 };
+}
+
+/** El cielo en remolino (el eco de Van Gogh transformado): un disco de pinceladas azules y amarillas que gira, con un
+ *  ojo grande al centro, la luna en cuarto creciente y estrellas con su halo, y un ciprés oscuro como una llama. */
+function remolino(spec: ModelSpec) {
+  const v = new Vox();
+  const blue = spec.body || '#1e3a8a', yel = spec.accent ?? '#ffd23d';
+  // El disco: espiral de franjas, de pie y mirando al frente
+  for (let x = -11; x <= 11; x++) for (let y = -11; y <= 11; y++) {
+    const r = Math.hypot(x, y);
+    if (r > 11.3) continue;
+    const a = Math.atan2(y, x);
+    const band = Math.floor((a / (Math.PI * 2)) * 6 + r * 0.45 + 12) % 3;
+    const c = band === 0 ? yel : band === 1 ? blue : '#4a7ad8';
+    for (let z = -1; z <= (r < 4 ? 1 : 0); z++) v.set(x, 13 + y, z, c, c === yel && (x + y) % 2 === 0);
+  }
+  // El ojo al centro
+  v.box(-3, 11, 2, 7, 5, 1, '#f8f4ea'); v.box(-1, 12, 3, 3, 3, 1, spec.eyes ?? '#c23cff', true); v.set(0, 13, 4, '#1a1a1a');
+  // La luna creciente arriba a la derecha y estrellas
+  for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) if (Math.hypot(x, y) <= 3.2 && Math.hypot(x - 1.6, y - 1) > 2.6) v.set(14 + x, 22 + y, 0, '#ffe680', true);
+  for (const [x, y] of [[-13, 20], [-9, 25], [12, 6], [-14, 8]]) { v.box(x, y, 0, 1, 1, 1, '#fff6c0', true); v.box(x - 1, y, -1, 3, 1, 1, yel); v.box(x, y - 1, -1, 1, 3, 1, yel); }
+  // El ciprés: una llama oscura a un costado, del suelo hacia arriba
+  for (let y = 0; y < 26; y++) { const w = Math.max(0, Math.round(2.6 * Math.sin(Math.PI * Math.min(1, y / 24)))); v.box(-13 - w + Math.round(Math.sin(y * 0.5)), y, 1, w * 2 + 1, 1, 2, y % 3 ? '#1e4a2a' : '#2a5a32'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Estrellitas que giran alrededor
+  const g = new Vox();
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 16), Math.round(Math.sin(a) * 4), Math.round(Math.sin(a) * 16), 2, 2, 2, k % 2 ? yel : '#fff6c0', true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 13 * S, 0);
+  return { body, spin, height: 1.8 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
