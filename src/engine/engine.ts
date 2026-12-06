@@ -94,7 +94,7 @@ export class Engine {
   sun: THREE.DirectionalLight;
   hemi: THREE.HemisphereLight;
   private updaters = new Set<Updater>();
-  private clock = new THREE.Clock();
+  private clock = new THREE.Timer();
   private raycaster = new THREE.Raycaster();
   private plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private taps = new Set<TapHandler>();
@@ -107,7 +107,7 @@ export class Engine {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch() ? 1.75 : 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -204,6 +204,7 @@ export class Engine {
   add(u: Updater) { this.updaters.add(u); return () => this.updaters.delete(u); }
 
   private frame() {
+    this.clock.update();
     const dt = Math.min(this.clock.getDelta(), 0.05);
     this.time += dt;
     for (const u of [...this.updaters]) u(dt, this.time);

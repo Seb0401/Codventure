@@ -26,6 +26,30 @@ import { STRUCTURE_KINDS } from '../src/world/structures';
 import { AREAS, ROLES } from '../src/data/celebres/areas';
 import type { Action, Condition, EntityDef, MapDef, Talk } from '../src/data/types';
 
+// ----- ¿Dos condiciones pueden cumplirse a la vez? Lógica proposicional: cada flag (o cualquier otra condición) es
+// una variable; se prueban todas las combinaciones (las condiciones de una casilla tienen pocas). -----
+const condOf = (e: EntityDef): Condition | undefined => ('if' in e ? e.if : undefined);
+function exclusive(a?: Condition, b?: Condition): boolean {
+  if (!a || !b) return false;
+  const vars: string[] = [];
+  const key = (c: Condition) => ('flag' in c ? c.flag : 'notFlag' in c ? c.notFlag : JSON.stringify(c));
+  const collect = (c: Condition) => {
+    if ('all' in c) c.all.forEach(collect); else if ('any' in c) c.any.forEach(collect); else if ('not' in c) collect(c.not);
+    else if (!vars.includes(key(c))) vars.push(key(c));
+  };
+  collect(a); collect(b);
+  if (vars.length > 12) return false;
+  const ev = (c: Condition, v: Map<string, boolean>): boolean =>
+    'all' in c ? c.all.every((x) => ev(x, v)) : 'any' in c ? c.any.some((x) => ev(x, v)) : 'not' in c ? !ev(c.not, v)
+      : 'notFlag' in c ? !v.get(key(c)) : !!v.get(key(c));
+  for (let m = 0; m < 1 << vars.length; m++) {
+    const v = new Map(vars.map((x, i) => [x, !!(m & (1 << i))]));
+    if (ev(a, v) && ev(b, v)) return false;
+  }
+  return true;
+}
+
+
 const errors: string[] = [];
 const warns: string[] = [];
 const err = (m: string) => errors.push(m);
@@ -181,7 +205,7 @@ function checkMap(fieldId: string, m: MapDef) {
   }
   if (!walk(...m.spawn)) err(`${where}: el punto de entrada ${m.spawn} no se camina`);
   const ids = new Set<string>();
-  const taken = new Map<string, string>();
+  const taken = new Map<string, EntityDef[]>();
   for (const e of m.entities) {
     const ew = `${where} · ${e.id}`;
     if (ids.has(e.id)) err(`${ew}: id repetido`);
@@ -189,8 +213,9 @@ function checkMap(fieldId: string, m: MapDef) {
     // Un cartel oculto puede ir sobre una construcción (la computadora vieja): se lee desde al lado
     if (!walk(e.x, e.z) && !(e.kind === 'sign' && e.model === 'oculto')) err(`${ew}: está sobre una casilla que no se camina (${at(e.x, e.z)})`);
     const k = `${e.x},${e.z}`;
-    if (taken.has(k)) warn(`${ew}: comparte casilla con ${taken.get(k)}`);
-    taken.set(k, e.id);
+    // Compartir casilla está bien si nunca aparecen a la vez (el profe y su examen final)
+    for (const o of taken.get(k) ?? []) if (!exclusive(condOf(e), condOf(o))) warn(`${ew}: comparte casilla con ${o.id}`);
+    taken.set(k, [...(taken.get(k) ?? []), e]);
     checkCond('if' in e ? e.if : undefined, ew);
     checkEntity(fieldId, e, ew);
   }

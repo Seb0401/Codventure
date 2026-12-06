@@ -13,6 +13,7 @@ import { bossPicker, mapPicker, minigamePicker, setupBossTest } from './ui/prueb
 import { careerById } from './data/carreras';
 import { MODOS, getModo, type ModoId } from './data/modos';
 import { openEncyclopedia } from './ui/encyclopedia';
+import { playMinigame } from './ui/minijuegos';
 
 const engine = new Engine(document.getElementById('app')!);
 let adventure: Adventure | null = null;
@@ -150,7 +151,7 @@ else if (qs.has('jefe')) {
   // &demo: aprieta Enter en la portada (para capturas sin manos)
   if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);
   backToTitle();
-  void import('./ui/minijuegos').then(async (m) => {
-    for (;;) await m.playMinigame({ tipo: mj, rival: qs.get('rival') ?? undefined, skill: Number(qs.get('skill') ?? 0.5) }, { short: qs.has('corto') });
-  });
+  void (async () => {
+    for (;;) await playMinigame({ tipo: mj, rival: qs.get('rival') ?? undefined, skill: Number(qs.get('skill') ?? 0.5) }, { short: qs.has('corto') });
+  })();
 } else void toTitle();
