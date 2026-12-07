@@ -1008,3 +1008,7 @@ button.her-c { cursor: pointer; }
 .her-tallo { border-radius: 4px 4px 2px 2px; width: 10px; height: 30px; background: var(--pc); }
 .her-tallo.rec { height: 14px; }
 .her-tallo.sm { width: 8px; height: 22px; } .her-tallo.sm.rec { height: 10px; }
+/* La perspectiva (Leonardo) */
+.per-lienzo { margin: 8px auto; padding: 10px; border-radius: 10px; background: #8a6a3a; width: fit-content; max-width: 100%; }
+.per-svg { display: block; width: 440px; max-width: 100%; height: auto; cursor: crosshair; }
+.per-dir { cursor: pointer; }

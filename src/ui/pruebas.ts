@@ -31,7 +31,7 @@ function pickerScreen<T>(title: string, items: { label: string; sub: string; val
 /** Prueba de minijuegos: cuál, de qué campo y si en versión corta. null = volver al título. */
 export function minigamePicker(): Promise<{ tipo: MinigameKind; campo: string; corto: boolean } | null> {
   // El campo que mejor le queda a cada uno (sus retos están ahí)
-  const CAMPO: Partial<Record<MinigameKind, string>> = { terminal: 'git', vista: 'web', clase: 'java', trayectoria: 'ciencia', ecuacion: 'ciencia', pico: 'ciencia', circuito: 'ciencia', relojes: 'ciencia', lunas: 'ciencia', agua: 'ciencia', color: 'arte', herencia: 'ciencia' };
+  const CAMPO: Partial<Record<MinigameKind, string>> = { terminal: 'git', vista: 'web', clase: 'java', trayectoria: 'ciencia', ecuacion: 'ciencia', pico: 'ciencia', circuito: 'ciencia', relojes: 'ciencia', lunas: 'ciencia', agua: 'ciencia', color: 'arte', herencia: 'ciencia', perspectiva: 'arte' };
   const campos = CAMPOS().filter((f) => !['archivo', 'prologo'].includes(f.id));
   return new Promise((res) => {
     let tipo: MinigameKind = 'duelo', campo = 'programacion', corto = false;

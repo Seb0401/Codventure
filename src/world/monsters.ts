@@ -33,6 +33,8 @@
 //    de pinceladas azules y amarillas con la luna y las estrellas, y un ciprés como llama).
 //  - Ciencia, Brünn 1865: Vaina rebelde (una vaina de guisante abierta, con guisantes revueltos), Abeja revuelta (del
 //    colmenar del monasterio) y la Enredadera (la forma del eco de Mendel: una mata gigante de guisantes enredados).
+//  - Arte, Florencia 1503: Boceto vivo (un hombre a sanguina que se despega del papel), Carro blindado (el tanque de
+//    madera que dibujó Leonardo) y la Máquina voladora (la forma del eco de Leonardo: un ornitóptero de alas de murciélago).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -1281,9 +1283,82 @@ function enredadera(spec: ModelSpec) {
   return { body, spin, height: 1.8 };
 }
 
+// ----- Arte: Florencia, 1503 (Leonardo) -----
+
+/** Boceto vivo: una hoja de papel de pie, color sepia, con un hombre dibujado a sanguina que se despega del papel
+ *  (los brazos abiertos, como el de Vitruvio, y un círculo alrededor); los trazos sueltos le dan vueltas. */
+function boceto(spec: ModelSpec) {
+  const v = new Vox();
+  const paper = spec.body || '#e8d8b0', ink = spec.accent ?? '#9a4a2a';
+  for (let x = -6; x <= 6; x++) for (let y = 0; y <= 17; y++) v.set(x, y + 1, 0, (x + y * 3) % 11 === 0 ? '#d8c498' : paper);
+  for (let y = 1; y <= 18; y++) v.set(-7, y, 0, '#c8b080');
+  // El círculo y el hombre con los brazos abiertos, en relieve
+  for (let k = 0; k < 40; k++) { const a = (k / 40) * Math.PI * 2; v.set(Math.round(Math.cos(a) * 5.5), 9 + Math.round(Math.sin(a) * 5.5), 1, ink); }
+  v.box(-1, 13, 1, 3, 3, 1, ink); v.box(0, 6, 1, 1, 7, 1, ink); v.box(-5, 11, 1, 11, 1, 1, ink);
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) v.set(sx * (1 + k), 5 - k, 1, ink);
+  v.set(-1, 14, 2, spec.eyes ?? '#c23cff', true); v.set(1, 14, 2, spec.eyes ?? '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 8), k % 2, Math.round(Math.sin(a) * 8), 3, 1, 1, ink); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 9 * S, 0);
+  return { body, spin, height: 1.0 };
+}
+
+/** Carro blindado: el tanque que Leonardo dibujó en 1487, una tortuga de madera en forma de cono con cañoncitos
+ *  asomando alrededor, chapas de metal y una torreta arriba; adentro, dos ojos que miran por la mirilla. */
+function carro(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#8a6a3a', metal = spec.accent ?? '#7a7a82';
+  for (let y = 0; y <= 9; y++) {
+    const r = 9 - y * 0.85;
+    for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) {
+      const d = Math.hypot(x, z);
+      if (d > r || (d < r - 1.6 && y < 9)) continue;
+      v.set(x, 2 + y, z, (Math.round(Math.atan2(z, x) * 4) + y) % 5 === 0 ? metal : (y % 3 === 0 ? shadeBrick(wood) : wood));
+    }
+  }
+  v.box(-2, 11, -2, 5, 3, 5, wood); v.box(-3, 14, -3, 7, 1, 7, metal);
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const x = Math.round(Math.cos(a) * 9), z = Math.round(Math.sin(a) * 9); v.box(x, 3, z, 1, 1, 1, '#3a3a3a'); v.box(Math.round(Math.cos(a) * 10), 3, Math.round(Math.sin(a) * 10), 1, 1, 1, '#2a2a2a'); }
+  for (const sx of [-1, 1]) v.box(sx * 1 - (sx > 0 ? 0 : 1), 12, 3, 1, 1, 1, spec.eyes ?? '#c23cff', true);
+  for (const [x, z] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) v.box(x - 1, 0, z - 1, 3, 2, 3, '#5a4028');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.9 };
+}
+
+/** La máquina voladora (el eco de Leonardo transformado): un ornitóptero de madera y tela, con alas de murciélago
+ *  enormes de varillas y lienzo, el armazón con poleas y un ojo grande donde iría el piloto. */
+function ornitoptero(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#8a6a3a', cloth = spec.accent ?? '#e8d8b0';
+  // El armazón: un bote largo de varillas
+  for (let z = -8; z <= 8; z++) { const r = Math.round(2.5 * Math.cos((z / 9) * Math.PI / 2)); v.box(-r, 12 - Math.abs(z) / 4, z, r * 2 + 1, 1, 1, wood); v.set(-r, 13, z, wood); v.set(r, 13, z, wood); }
+  v.box(-1, 13, -1, 3, 3, 3, '#f8f4ea'); v.box(0, 14, 2, 1, 1, 1, spec.eyes ?? '#c23cff', true);
+  v.box(-3, 16, -2, 7, 1, 1, wood); for (const x of [-3, 3]) v.box(x, 14, -2, 1, 2, 1, wood);
+  // La cola
+  for (let k = 0; k < 5; k++) v.box(-k, 12, -9 - k, k * 2 + 1, 1, 1, cloth);
+  // Patas como trípode
+  for (const [x, z] of [[-2, 3], [2, 3], [0, -4]]) for (let y = 0; y < 11; y++) v.set(x + Math.round((x / 3) * (11 - y) / 4), y, z, wood);
+  // Las alas: varillas y lienzo en abanico, abiertas a los lados
+  for (const sx of [-1, 1]) for (let x = 2; x <= 16; x++) {
+    const span = Math.round(5 * Math.sin((x / 16) * Math.PI) + 1);
+    for (let z = -span; z <= span; z++) {
+      const rib = x % 4 === 0 || Math.abs(z) === span;
+      v.set(sx * x, 14 + Math.round(Math.sin(x / 5) * 2), z - Math.round(x / 6), rib ? wood : cloth);
+    }
+  }
+  const body = v.mesh(S, [0, 0, 0]);
+  // Poleas y engranajes que giran alrededor
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 12), 0, Math.round(Math.sin(a) * 12), 2, 2, 1, k % 2 ? '#c8a040' : wood); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 4 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

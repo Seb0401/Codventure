@@ -4,8 +4,9 @@
 // propio y el eco del célebre como jefe, que se transforma en su obra hecha monstruo. Al vencerlo, queda libre.
 import type { FieldDef } from '../../types';
 import { VANGOGH } from './vangogh';
+import { LEONARDO } from './leonardo';
 
-const EPOCAS = [VANGOGH];
+const EPOCAS = [VANGOGH, LEONARDO];
 
 export const ARTE: FieldDef = {
   id: 'arte', name: 'Arte', subtitle: 'Los colores y las formas, donde nacieron', color: '#e8a030',
@@ -20,5 +21,5 @@ export const ARTE: FieldDef = {
   celebrities: EPOCAS.flatMap((s) => s.celebrities),
   landmarks: EPOCAS.flatMap((s) => s.landmarks),
   quests: EPOCAS.flatMap((s) => s.quests),
-  topics: [{ id: 'vangogh', name: 'Van Gogh, 1888' }],
+  topics: [{ id: 'vangogh', name: 'Van Gogh, 1888' }, { id: 'leonardo', name: 'Leonardo, 1503' }],
 };

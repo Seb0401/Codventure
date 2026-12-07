@@ -17,6 +17,7 @@ import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../gam
 import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
 import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
+import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
 import { cuadro, cuantasDom, domDe4, gametos, GENOS, genoTxt, muestra, padresSirven, RASGOS, type Geno, type RasgoId } from '../game/herencia';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
@@ -25,7 +26,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -40,6 +41,7 @@ const RULES = {
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
   lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
+  perspectiva: 'Dibuja como Leonardo. Las líneas que se alejan se juntan en el punto de fuga, sobre el horizonte: márcalo (toca el lienzo o usa las flechas). Lo lejano se ve más chico: dale a la figura lejana el alto justo (↑ ↓). Y la sombra cae del lado contrario a la luz: elige hacia dónde (← →). Trazar (Enter) comprueba. Dos intentos por boceto (uno en plena pelea).',
   herencia: 'Cada planta lleva dos letras para un rasgo, una de cada padre. La mayúscula (dominante) se ve aunque venga sola; la minúscula (recesiva), solo si vienen dos. Llena el cuadro (cada casilla junta la letra de su fila con la de su columna), cuenta cuántos hijos muestran el rasgo o elige a los padres. Toca para cambiar (o ← → y ↑ ↓) y luego Cruzar. Dos intentos por cruce (uno en plena pelea).',
   color: 'Mira lo que pide el cuadro. A veces hay que mezclar dos pinturas de la paleta para lograr un color (dos vecinas en la rueda dan la del medio); otras, elegir en la rueda su complementario, el opuesto, que lo hace brillar. Toca los colores (o usa ← → y Espacio) y luego Pintar. Dos intentos por cuadro (uno en plena pelea).',
   relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
@@ -61,7 +63,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1846,6 +1848,143 @@ function herenciaRound(sh: Shell, c: ChallengeDef, label: string, tries: number)
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), scene, ctl, msg);
+    render();
+  });
+}
+
+// ----- La perspectiva (Arte, con Leonardo): el punto de fuga, el tamaño que da la distancia y la sombra -----
+
+async function perspectiva(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['perspectiva'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await perspectivaRound(sh, c, `Boceto ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} bocetos bien hechos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function perspectivaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.perspectiva!;
+    const NS = 'http://www.w3.org/2000/svg', U = 36, INK = '#5a3a1a', RED = '#b8402a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    let pt: [number, number] = [Math.round(ANCHO / 2), Math.round(ALTO / 2)];
+    let alto = 1, dir = 0, left = tries, done = false;
+    const maxH = d.cerca ? d.cerca.h : 1;
+    const box = h('div', { class: 'per-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'rel-ctl' });
+    const figura = (svg: SVGElement, x: number, pies: number, hh: number, color: string, dash = false) => {
+      const w = hh * 0.32 * U, top = (pies - hh) * U;
+      const g = el('g', { stroke: color, 'stroke-width': 2, fill: dash ? 'none' : `${color}33`, ...(dash ? { 'stroke-dasharray': '4 3' } : {}) });
+      g.append(el('circle', { cx: x * U, cy: top + hh * 0.11 * U, r: hh * 0.11 * U }));
+      g.append(el('rect', { x: x * U - w / 2, y: top + hh * 0.22 * U, width: w, height: hh * 0.78 * U, rx: w * 0.25 }));
+      svg.append(g);
+    };
+    const render = () => {
+      const svg = el('svg', { viewBox: `-4 -4 ${ANCHO * U + 8} ${ALTO * U + 8}`, class: 'per-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: ANCHO * U, height: ALTO * U, fill: '#f2e6c8', stroke: '#c8b080' }));
+      if (d.modo === 'fuga') {
+        // Puntos de la cuadrícula (donde se puede marcar) y las líneas a medio camino
+        for (let x = 0; x <= ANCHO; x++) for (let y = 0; y <= ALTO; y++) svg.append(el('circle', { cx: x * U, cy: y * U, r: 1.5, fill: '#c8b080' }));
+        const [fx, fy] = d.fuga!;
+        for (const [x, y] of d.lineas!) {
+          const k = done ? 1 : 0.5;
+          svg.append(el('line', { x1: x * U, y1: y * U, x2: (x + (fx - x) * k) * U, y2: (y + (fy - y) * k) * U, stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        }
+        if (done) { svg.append(el('line', { x1: 0, y1: fy * U, x2: ANCHO * U, y2: fy * U, stroke: '#3a7ab8', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' })); svg.append(el('circle', { cx: fx * U, cy: fy * U, r: 7, fill: '#3a7ab8' })); }
+        svg.append(el('circle', { cx: pt[0] * U, cy: pt[1] * U, r: 9, fill: 'none', stroke: RED, 'stroke-width': 3 }));
+        svg.append(el('circle', { cx: pt[0] * U, cy: pt[1] * U, r: 2.5, fill: RED }));
+        svg.addEventListener('click', (e) => {
+          if (done) return;
+          const r = svg.getBoundingClientRect(), sx = (ANCHO * U + 8) / r.width;
+          pt = [Math.max(0, Math.min(ANCHO, Math.round(((e.clientX - r.left) * sx - 4) / U))), Math.max(0, Math.min(ALTO, Math.round(((e.clientY - r.top) * sx - 4) / U)))];
+          render();
+        });
+      } else if (d.modo === 'tamano') {
+        const H = d.horizonte!, cc = d.cerca!, L = d.lejos!;
+        svg.append(el('rect', { x: 0, y: H * U, width: ANCHO * U, height: (ALTO - H) * U, fill: '#d8c8a0' }));
+        svg.append(el('line', { x1: 0, y1: H * U, x2: ANCHO * U, y2: H * U, stroke: '#3a7ab8', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+        svg.append(el('text', { x: 6, y: H * U - 6, 'font-size': 12, fill: '#3a7ab8' }, 'horizonte'));
+        for (let y = 0; y <= ALTO; y++) svg.append(el('text', { x: ANCHO * U - 4, y: y * U + 4, 'font-size': 10, fill: '#a8946a', 'text-anchor': 'end' }, String(y)));
+        figura(svg, 3, cc.y, cc.h, INK);
+        if (done) figura(svg, 8, L, alturaLejos(d), '#3a7ab8', true);
+        figura(svg, 8, L, alto, RED);
+      } else {
+        const cx = ANCHO / 2 * U, cy = ALTO / 2 * U, L = DIRS[d.luz!];
+        if (dir >= 0) { const s = DIRS[dir]; svg.append(el('ellipse', { cx: cx + s.dx * 52, cy: cy + 30 + s.dy * 26, rx: 46, ry: 18, fill: '#5a4a3a', opacity: 0.45 })); }
+        svg.append(el('ellipse', { cx, cy: cy + 30, rx: 40, ry: 10, fill: '#c8b090' }));
+        const gid = `per-g-${c.id}`;
+        const grad = el('radialGradient', { id: gid, cx: 0.5 + L.dx * 0.25, cy: 0.5 + L.dy * 0.25, r: 0.75 });
+        grad.append(el('stop', { offset: '0%', 'stop-color': '#fff4dc' }), el('stop', { offset: '55%', 'stop-color': '#c89a6a' }), el('stop', { offset: '100%', 'stop-color': '#4a2e1a' }));
+        const defs = el('defs', {}); defs.append(grad); svg.append(defs);
+        svg.append(el('circle', { cx, cy, r: 46, fill: `url(#${gid})` }));
+        const lx = cx + L.dx * 150, ly = cy + L.dy * 110;
+        svg.append(el('circle', { cx: lx, cy: ly, r: 14, fill: '#ffd23d', stroke: '#e8a020', 'stroke-width': 3 }));
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; svg.append(el('line', { x1: lx + Math.cos(a) * 18, y1: ly + Math.sin(a) * 18, x2: lx + Math.cos(a) * 25, y2: ly + Math.sin(a) * 25, stroke: '#e8a020', 'stroke-width': 2.5 })); }
+        DIRS.forEach((s, k) => {
+          const ax = cx + s.dx * 95, ay = cy + s.dy * 95;
+          const b = el('g', { class: `per-dir ${k === dir ? 'on' : ''}`, transform: `translate(${ax} ${ay}) rotate(${k * 45})` });
+          b.append(el('circle', { cx: 0, cy: 0, r: 13, fill: k === dir ? RED : '#e8dcc0', stroke: INK, 'stroke-width': 1.5 }));
+          b.append(el('path', { d: 'M0,-7 L5,3 L-5,3 Z', fill: k === dir ? '#fff' : INK }));
+          b.addEventListener('click', () => { if (!done) { dir = k; render(); } });
+          svg.append(b);
+        });
+      }
+      box.replaceChildren(svg);
+      ctl.replaceChildren(
+        d.modo === 'tamano' ? h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || alto <= 1, onclick: () => { alto--; render(); } }, '−'),
+          h('span', { class: 'ecu-chip' }, `Alto: ${alto} casilla${alto === 1 ? '' : 's'}`),
+          h('button', { class: 'btn', disabled: done || alto >= maxH, onclick: () => { alto++; render(); } }, '+'))
+          : h('span', { class: 'ecu-chip' }, d.modo === 'fuga' ? `Punto: (${pt[0]}, ${pt[1]})` : `La sombra cae hacia ${DIRS[dir].name}`),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Trazar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit = false, why = '';
+      if (d.modo === 'fuga') {
+        hit = pt[0] === d.fuga![0] && pt[1] === d.fuga![1];
+        why = 'Prolonga las líneas con la vista: el punto de fuga es donde se cruzan todas.';
+      } else if (d.modo === 'tamano') {
+        const ok2 = alturaLejos(d);
+        hit = alto === ok2;
+        why = alto > ok2 ? 'Muy grande: lo lejano se ve más chico.' : 'Muy chica: no está tan lejos.';
+        why += ` Fíjate en cuánto le falta a cada una para llegar al horizonte.`;
+      } else {
+        hit = dir === sombraDe(d.luz!);
+        why = 'La sombra cae del lado contrario a la luz.';
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      if (!hit && d.modo === 'sombra') dir = sombraDe(d.luz!);
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const sol = d.modo === 'fuga' ? ` Era (${d.fuga![0]}, ${d.fuga![1]}), en el horizonte.` : d.modo === 'tamano' ? ` Eran ${alturaLejos(d)} casillas (en azul).` : ` Caía hacia ${DIRS[sombraDe(d.luz!)].name}.`;
+      msg.replaceChildren(h('b', null, hit ? '¡Así se dibuja!' : `${why}${sol}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(k)) return;
+      e.preventDefault();
+      if (k === 'Enter') { void check(); return; }
+      if (d.modo === 'fuga') {
+        if (k === 'ArrowLeft') pt = [Math.max(0, pt[0] - 1), pt[1]]; else if (k === 'ArrowRight') pt = [Math.min(ANCHO, pt[0] + 1), pt[1]];
+        else if (k === 'ArrowUp') pt = [pt[0], Math.max(0, pt[1] - 1)]; else pt = [pt[0], Math.min(ALTO, pt[1] + 1)];
+      } else if (d.modo === 'tamano') { if (k === 'ArrowUp' || k === 'ArrowRight') alto = Math.min(maxH, alto + 1); else alto = Math.max(1, alto - 1); }
+      else dir = (dir + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : 7)) % 8;
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
     render();
   });
 }

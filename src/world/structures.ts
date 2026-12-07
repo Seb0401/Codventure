@@ -1329,6 +1329,187 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  // ----- Florencia, 1503: el Duomo, el Palazzo Vecchio, el Ponte Vecchio, las casas y el taller de Leonardo -----
+
+  /**
+   * Santa María del Fiore: la nave de mármol blanco con franjas verdes y paneles rosados, y al norte la gran cúpula
+   * octogonal de ladrillo rojo de Brunelleschi, con sus ocho nervios blancos y la linterna arriba. La fachada mira al
+   * sur (en 1503 todavía estaba sin terminar: se ve lisa, de piedra).
+   */
+  duomo: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 10;
+    const b = new Blocks();
+    const MARBLE = '#f0ece0', GREEN = '#3a6a4a', PINK = '#d8a098', RED = '#c8603a';
+    const oct = (cx: number, cz: number, r: number, y: number, h: number, c: string, o: { noLine?: boolean } = {}) => {
+      const t = r * 0.414, m = r * 0.707;
+      b.add(cx - r, y, cz - t, r * 2, h, t * 2, c, o); b.add(cx - t, y, cz - r, t * 2, h, r * 2, c, o); b.add(cx - m, y, cz - m, m * 2, h, m * 2, c, o);
+    };
+    // La nave, con franjas de mármol verde y paneles rosados
+    const z0 = W * 0.55, H = 3.6;
+    b.add(0.4, 0, z0, W - 0.8, H, D - z0, MARBLE);
+    for (let y = 0.6; y < H; y += 1.1) b.add(0.38, y, z0, W - 0.76, 0.12, D - z0 + 0.02, GREEN, { noLine: true });
+    for (let z = z0 + 0.6; z < D - 0.6; z += 1.3) for (const x of [0.37, W - 0.42]) b.add(x, 1.1, z, 0.05, 1.1, 0.6, PINK, { noLine: true });
+    for (let k = 0; k < 3; k++) b.add(0.4 + k * 0.5, H + k * 0.35, z0, W - 0.8 - k, 0.35, D - z0, k % 2 ? '#a85a3a' : '#984e32');
+    // La fachada lisa, con la puerta y un rosetón
+    b.add(0.2, 0, D - 0.2, W - 0.4, H + 1.4, 0.3, '#d8ccb0');
+    b.add(W / 2 - 0.6, 0, D + 0.08, 1.2, 1.8, 0.06, '#4a3420');
+    b.add(W / 2 - 0.55, 2.6, D + 0.08, 1.1, 1.1, 0.06, '#3a4a6a', { noLine: true });
+    // El tambor y la cúpula de Brunelleschi
+    const cx = W / 2, cz = z0 * 0.92, R = W * 0.46;
+    oct(cx, cz, R, 0, H + 1.2, MARBLE);
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + Math.PI / 8; b.add(cx + Math.cos(a) * R * 0.95 - 0.2, H - 0.2, cz + Math.sin(a) * R * 0.95 - 0.2, 0.4, 0.5, 0.4, '#3a4a6a', { noLine: true }); }
+    oct(cx, cz, R + 0.08, H + 1.2, 0.2, GREEN);
+    const DH = R * 1.1;
+    for (let y = 0; y < DH; y += 0.3) {
+      const t = y / DH, r = R * Math.sqrt(Math.max(0, 1 - t * t)) * (1 - t * 0.15);
+      if (r < 0.35) break;
+      oct(cx, cz, r, H + 1.4 + y, 0.3, (Math.round(y / 0.3) % 4) ? RED : '#b8563a', { noLine: true });
+      // Los nervios blancos, en las esquinas del octógono
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b.add(cx + dx * r - 0.09, H + 1.4 + y, cz + dz * r - 0.09, 0.18, 0.3, 0.18, MARBLE, { noLine: true });
+    }
+    // La linterna
+    const top = H + 1.4 + DH * 0.93;
+    oct(cx, cz, 0.45, top, 0.9, MARBLE);
+    b.add(cx - 0.2, top + 0.9, cz - 0.2, 0.4, 0.6, 0.4, MARBLE);
+    b.add(cx - 0.12, top + 1.5, cz - 0.12, 0.24, 0.24, 0.24, GOLD, { glow: true });
+    return { blocks: b };
+  },
+
+  /** El baptisterio de San Juan, frente al Duomo: octogonal, de mármol blanco con franjas y arcos verdes y un techo de pirámide baja. */
+  baptisterio: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    const r = W / 2, cx = W / 2, cz = W / 2;
+    const oct = (rr: number, y: number, h: number, c: string) => { const t = rr * 0.414, m = rr * 0.707; b.add(cx - rr, y, cz - t, rr * 2, h, t * 2, c); b.add(cx - t, y, cz - rr, t * 2, h, rr * 2, c); b.add(cx - m, y, cz - m, m * 2, h, m * 2, c); };
+    oct(r, 0, 3, '#f0ece0');
+    for (const y of [0.9, 2.0]) oct(r + 0.02, y, 0.1, '#3a6a4a');
+    b.add(cx - 0.4, 0, W + 0.01 - (r - r * 0.707) * 0, 0.8, 1.4, 0.06, '#c8a040');
+    for (let k = 0; k < 4; k++) oct(r * (0.95 - k * 0.22), 3 + k * 0.3, 0.3, k % 2 ? '#e8e4d8' : '#d8d4c8');
+    b.add(cx - 0.15, 4.2, cz - 0.15, 0.3, 0.5, 0.3, '#f0ece0');
+    return { blocks: b };
+  },
+
+  /**
+   * El Palazzo Vecchio (la Signoria): un palacio-fortaleza de piedra áspera, con ventanas góticas dobles, una franja
+   * de ménsulas y almenas arriba, y la torre de Arnolfo, alta y delgada, con su reloj y su campanario almenado. Mira al sur.
+   */
+  palazzo_vecchio: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 5, H = 6;
+    const b = new Blocks();
+    const STONE = '#b8a888', DARK = '#9a8a6a';
+    b.add(0, 0, 0, W, H, D, STONE);
+    for (let y = 0.4; y < 1.8; y += 0.45) b.add(-0.02, y, D - 0.02, W + 0.04, 0.05, 0.06, DARK, { noLine: true });
+    b.add(W / 2 - 0.5, 0, D + 0.01, 1, 1.5, 0.06, '#3a2a1a');
+    for (const y of [2.2, 3.9]) for (let x = 0.6; x < W - 0.5; x += 1.2) { b.add(x, y, D + 0.01, 0.6, 1.0, 0.05, '#2a2a32', { noLine: true }); b.add(x + 0.27, y, D + 0.03, 0.06, 1.0, 0.04, STONE, { noLine: true }); }
+    // Ménsulas y almenas
+    b.add(-0.25, H, -0.25, W + 0.5, 0.7, D + 0.5, STONE);
+    for (let x = -0.2; x < W + 0.2; x += 0.5) b.add(x, H - 0.3, D + 0.15, 0.2, 0.3, 0.12, DARK, { noLine: true });
+    for (let x = -0.25; x < W + 0.2; x += 0.6) for (const z of [-0.25, D + 0.05]) b.add(x, H + 0.7, z, 0.3, 0.35, 0.2, STONE);
+    for (let z = -0.25; z < D + 0.2; z += 0.6) for (const x of [-0.25, W + 0.05]) b.add(x, H + 0.7, z, 0.2, 0.35, 0.3, STONE);
+    // La torre de Arnolfo, sobre el frente
+    const tx = W * 0.55, tz = D - 1.6, T = 1.1;
+    b.add(tx, H + 0.7, tz, T, 4.5, T, STONE);
+    b.add(tx + 0.25, H + 3.4, tz + T + 0.01, 0.6, 0.6, 0.05, '#2a3a6a'); b.add(tx + 0.5, H + 3.65, tz + T + 0.03, 0.08, 0.3, 0.03, GOLD, { noLine: true });
+    b.add(tx - 0.25, H + 5.2, tz - 0.25, T + 0.5, 0.5, T + 0.5, STONE);
+    for (let k = 0; k < 3; k++) b.add(tx - 0.25 + k * 0.6, H + 5.7, tz + T + 0.05, 0.25, 0.3, 0.2, STONE);
+    for (const x of [tx, tx + T - 0.2]) for (const z of [tz, tz + T - 0.2]) b.add(x, H + 5.7, z, 0.2, 1.1, 0.2, STONE);
+    b.add(tx - 0.1, H + 6.8, tz - 0.1, T + 0.2, 0.25, T + 0.2, STONE);
+    b.add(tx + 0.3, H + 7.05, tz + 0.3, 0.5, 0.6, 0.5, STONE);
+    b.add(tx + 0.45, H + 7.65, tz + 0.45, 0.2, 0.4, 0.2, '#5a5a5a');
+    return { blocks: b };
+  },
+
+  /**
+   * El Ponte Vecchio: el puente de piedra sobre el Arno, con tres arcos bajos y, a los dos lados, las tiendas colgadas
+   * sobre el agua, de colores, con postigos de madera. Cruza de norte a sur (`d` casillas); se camina por el medio.
+   */
+  ponte_vecchio: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 5;
+    const b = new Blocks();
+    const STONE = '#d8c090';
+    b.add(0, -0.4, 0, W, 0.4, D, STONE);
+    for (let z = 0.4; z < D; z += D / 3) for (const x of [0, W - 0.6]) b.add(x, -1, z, 0.6, 0.6, 0.6, '#b8a070');
+    for (let z = 0; z < D; z += 0.4) b.add(1, -0.02, z, W - 2, 0.04, 0.38, (Math.round(z * 2.5) % 2) ? '#c8b088' : '#b8a078', { noLine: true });
+    const C = ['#e8b060', '#d88a50', '#e8c880', '#c8704a'];
+    for (const side of [0, 1]) for (let z = 0.1, k = 0; z < D - 0.4; z += 1.25, k++) {
+      const x = side ? W - 1 : 0;
+      b.add(x + 0.05, 0, z, 0.9, 1.9, 1.15, C[(k + side) % 4]);
+      b.add(x + (side ? -0.02 : 0.93), 0.1, z + 0.2, 0.04, 1.2, 0.75, '#6a4a2a', { noLine: true });
+      b.add(x - 0.05, 1.9, z - 0.05, 1.1, 0.12, 1.25, '#a8583a');
+      b.add(x + (side ? 0.75 : -0.15), 0.4, z + 0.15, 0.3, 1.2, 0.85, '#8a5a3a');
+    }
+    return { blocks: b };
+  },
+
+  /** Casa de Florencia: piedra o estuco ocre, planta baja almohadillada, ventanas en arco y un alero ancho de madera bajo el techo de tejas. Mira al sur. */
+  casa_florencia: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = 3 + ((s.x * 2 + s.z * 3) % 3) * 0.5;
+    const b = new Blocks();
+    const WALL = s.color ?? ['#e0c898', '#d8b888', '#e8d8b8', '#c8b090'][(s.x + s.z * 3) % 4];
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(-0.03, 0, -0.03, W + 0.06, 1.3, D + 0.06, '#b8a880');
+    for (let y = 0.3; y < 1.3; y += 0.33) b.add(-0.04, y, D - 0.01, W + 0.08, 0.04, 0.06, '#9a8a6a', { noLine: true });
+    b.add(W / 2 - 0.4, 0, D + 0.02, 0.8, 1.2, 0.06, '#4a3420');
+    for (let y = 1.7; y < H - 0.5; y += 1.0) for (let x = 0.4; x < W - 0.5; x += 1.0) {
+      b.add(x, y, D + 0.01, 0.5, 0.6, 0.05, '#2a2e3a', { noLine: true });
+      b.add(x - 0.05, y + 0.6, D + 0.02, 0.6, 0.12, 0.05, '#f0e4c8', { noLine: true });
+    }
+    b.add(-0.4, H, -0.4, W + 0.8, 0.12, D + 0.8, '#6a4a2a');
+    for (let k = 0; k < 3; k++) { const i = 0.1 + k * 0.4; b.add(i - 0.3, H + 0.12 + k * 0.18, i - 0.3, W - i * 2 + 0.6, 0.18, D - i * 2 + 0.6, k % 2 ? '#b85a32' : '#a85030'); }
+    return { blocks: b };
+  },
+
+  /**
+   * El taller de Leonardo: una logia con arcos abierta al frente; adentro, un caballete con un retrato de mujer
+   * sobre un paisaje azulado, una mesa con papeles y una maqueta de máquina voladora colgando del techo. Mira al sur.
+   */
+  taller_leonardo: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4, H = 3.2;
+    const b = new Blocks();
+    const WALL = '#e0c898', STONE = '#c8b890', WOOD = '#7a5a3a';
+    b.add(0, 0, 0, W, H, 0.4, WALL); b.add(0, 0, 0, 0.4, H, D, WALL); b.add(W - 0.4, 0, 0, 0.4, H, D, WALL);
+    b.add(0, 0.01, 0, W, 0.06, D, '#b89a6a', { noLine: true });
+    // Arcos del frente
+    for (let x = 0; x <= W - 0.3; x += (W - 0.3) / 3) b.add(x, 0, D - 0.4, 0.3, H, 0.4, STONE);
+    b.add(0, H - 0.5, D - 0.4, W, 0.5, 0.4, STONE);
+    b.add(-0.3, H, -0.3, W + 0.6, 0.12, D + 0.6, WOOD);
+    for (let k = 0; k < 3; k++) { const i = 0.1 + k * 0.45; b.add(i - 0.2, H + 0.12 + k * 0.2, i - 0.2, W - i * 2 + 0.4, 0.2, D - i * 2 + 0.4, k % 2 ? '#b85a32' : '#a85030'); }
+    // El caballete con el retrato: paisaje azulado, figura oscura, cara clara
+    const ex = W * 0.3;
+    b.add(ex, 0, 1.6, 0.06, 1.7, 0.06, WOOD); b.add(ex + 0.8, 0, 1.6, 0.06, 1.7, 0.06, WOOD);
+    b.add(ex - 0.05, 0.6, 1.7, 0.95, 1.15, 0.05, '#6a8a8a', { noLine: true });
+    b.add(ex + 0.15, 0.6, 1.73, 0.55, 0.65, 0.04, '#3a2a1e', { noLine: true });
+    b.add(ex + 0.32, 1.22, 1.73, 0.22, 0.26, 0.04, '#d8b088', { noLine: true });
+    b.add(ex + 0.28, 1.42, 1.735, 0.3, 0.14, 0.04, '#2a1e16', { noLine: true });
+    // Mesa con papeles y la maqueta colgando
+    b.add(W * 0.6, 0.75, 0.8, 1.4, 0.08, 0.8, WOOD); for (const [x, z] of [[0.6, 0.85], [0.6, 1.5], [0.6 + 1.3 / W, 0.85]]) b.add(W * x, 0, z, 0.08, 0.75, 0.08, WOOD);
+    for (let k = 0; k < 3; k++) b.add(W * 0.6 + 0.1 + k * 0.4, 0.83, 0.9 + (k % 2) * 0.2, 0.35, 0.02, 0.45, '#f0e4c0', { noLine: true });
+    const mx = W * 0.65, mz = 2.2;
+    b.add(mx + 0.4, 2.2, mz, 0.03, H - 2.2, 0.03, '#3a3a3a', { noLine: true });
+    b.add(mx + 0.25, 2.1, mz - 0.2, 0.35, 0.12, 0.45, WOOD);
+    b.add(mx - 0.6, 2.18, mz - 0.1, 0.85, 0.03, 0.35, '#e8d8b0'); b.add(mx + 0.6, 2.18, mz - 0.1, 0.85, 0.03, 0.35, '#e8d8b0');
+    return { blocks: b };
+  },
+
+  /**
+   * El muro de la Batalla de Anghiari (Salón de los Quinientos): una pared enorme con el boceto a medio pintar de
+   * jinetes y caballos que pelean por un estandarte, en ocres y rojos sobre el revoque. Mira al sur.
+   */
+  mural_anghiari: (s) => {
+    const W = s.w ?? 9;
+    const b = new Blocks();
+    b.add(0, 0, 0.6, W, 3.6, 0.3, '#e8dcc0');
+    b.add(0.3, 0.9, 0.88, W - 0.6, 2.4, 0.04, '#d8c49a', { noLine: true });
+    const INK = ['#6a3a1e', '#8a4a2a', '#a85a32', '#5a4a3a'];
+    // Caballos encabritados y jinetes, en manchas y trazos
+    const cx = W / 2;
+    for (const [x, y, w, hh, k] of [[cx - 2.2, 1.3, 1.4, 0.6, 0], [cx - 2.4, 1.9, 0.4, 0.5, 0], [cx - 1, 1.6, 0.3, 0.8, 1], [cx + 0.6, 1.2, 1.5, 0.6, 2], [cx + 1.9, 1.8, 0.35, 0.5, 2], [cx + 0.5, 1.8, 0.3, 0.7, 3], [cx - 0.5, 2.4, 1.3, 0.12, 3], [cx - 0.1, 2.5, 0.1, 0.55, 1], [cx - 2.0, 1.0, 0.1, 0.35, 0], [cx - 1.3, 1.0, 0.1, 0.35, 0], [cx + 0.9, 0.95, 0.1, 0.3, 2], [cx + 1.8, 0.95, 0.1, 0.3, 2]] as const)
+      b.add(x, y, 0.93, w, hh, 0.04, INK[k], { noLine: true });
+    b.add(cx - 0.2, 2.95, 0.93, 0.6, 0.3, 0.04, '#c8402a', { noLine: true });
+    b.add(0, 3.6, 0.55, W, 0.25, 0.4, '#c8b890');
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

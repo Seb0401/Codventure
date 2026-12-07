@@ -127,6 +127,7 @@ Detalle en [MOTOR.md](MOTOR.md).
 
 ## Etapa 8 en adelante: más campos
 - [x] Arte, primera época: Van Gogh en Arlés, 1888 (la Casa Amarilla, la terraza del café de noche, las calles, el muelle del Ródano, los trigales con girasoles y cipreses, el puente de Langlois), Roulin, Gauguin y Marie Ginoux, tres pruebas (la paleta, la noche y la pincelada), minijuego La rueda de colores, eco de Van Gogh que se transforma en el cielo en remolino e invoca la noche estrellada (5 conceptos, 23 retos, 10 de color). Se abre junto con Ciencia, por una luz amarilla en la glorieta al este del atrio
+- [x] Arte, segunda época: Leonardo en Florencia, 1503 (el Duomo con la cúpula de Brunelleschi y el baptisterio, el taller, la Plaza de la Señoría con el Palazzo Vecchio, el Arno con el Ponte Vecchio y la otra orilla con cipreses), Lisa Gherardini, Salaì y un carnicero del puente, tres pruebas (las proporciones, el sfumato y el cuaderno), minijuego La perspectiva, eco de Leonardo en el Salón de los Quinientos que se transforma en la máquina voladora e invoca su vuelo (5 conceptos, 25 retos, 10 de perspectiva). Su luz, color sanguina, está en la glorieta del Arte
 - [ ] Más épocas de Arte
 - [ ] Matemáticas, Historia, Filosofía (el orden se decide antes)
 - [ ] Más cursos de la universidad (estructuras de datos, BD, redes...), con ideas del Codventure anterior
