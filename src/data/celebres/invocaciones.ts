@@ -304,7 +304,7 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'zones', at: 0.8, pattern: 'lineas', power: 4 },
     { kind: 'zones', at: 2, pattern: 'ajedrez', power: 4 },
     { kind: 'zones', at: 3.2, pattern: 'cruz', power: 4 } ] },
-  mendel: { name: 'Los guisantes', shout: 'Tres verdes por cada amarilla.', color: '#6ad86a', every: 17, steps: [
+  mendel: { name: 'Los guisantes', shout: 'Tres amarillas por cada verde.', color: '#6ad86a', every: 17, steps: [
     { kind: 'invocacion', visual: 'guisantes', duration: 5 },
     { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 4 },
     { kind: 'heal', at: 2, amount: 0.03 } ] },

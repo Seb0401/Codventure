@@ -10,9 +10,10 @@ import { TESLA } from './tesla';
 import { EINSTEIN } from './einstein';
 import { GALILEO } from './galileo';
 import { ANTUNEZ } from './antunez';
+import { MENDEL } from './mendel';
 
 // Las épocas se juegan en cualquier orden (todas con enemigos de nivel 3-4 y el jefe en el 5)
-const EPOCAS = [NEWTON, CURIE, DARWIN, TESLA, EINSTEIN, GALILEO, ANTUNEZ];
+const EPOCAS = [NEWTON, CURIE, DARWIN, TESLA, EINSTEIN, GALILEO, ANTUNEZ, MENDEL];
 
 export const CIENCIA: FieldDef = {
   id: 'ciencia', name: 'Ciencia', subtitle: 'Las leyes de la naturaleza, donde nacieron', color: '#4a9ad8',
@@ -27,5 +28,5 @@ export const CIENCIA: FieldDef = {
   celebrities: EPOCAS.flatMap((s) => s.celebrities),
   landmarks: EPOCAS.flatMap((s) => s.landmarks),
   quests: EPOCAS.flatMap((s) => s.quests),
-  topics: [{ id: 'newton', name: 'Newton, 1666' }, { id: 'curie', name: 'Curie, 1898' }, { id: 'darwin', name: 'Darwin, 1835' }, { id: 'tesla', name: 'Tesla, 1899' }, { id: 'einstein', name: 'Einstein, 1905' }, { id: 'galileo', name: 'Galileo, 1609' }, { id: 'antunez', name: 'Antúnez de Mayolo, 1913' }],
+  topics: [{ id: 'newton', name: 'Newton, 1666' }, { id: 'curie', name: 'Curie, 1898' }, { id: 'darwin', name: 'Darwin, 1835' }, { id: 'tesla', name: 'Tesla, 1899' }, { id: 'einstein', name: 'Einstein, 1905' }, { id: 'galileo', name: 'Galileo, 1609' }, { id: 'antunez', name: 'Antúnez de Mayolo, 1913' }, { id: 'mendel', name: 'Mendel, 1865' }],
 };

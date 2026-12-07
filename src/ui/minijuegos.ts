@@ -17,6 +17,7 @@ import { ANGLES, SPEEDS, options as trayOptions, shoot, type Shot } from '../gam
 import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
 import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
+import { cuadro, cuantasDom, domDe4, gametos, GENOS, genoTxt, muestra, padresSirven, RASGOS, type Geno, type RasgoId } from '../game/herencia';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
 import { BEAKS, BEAK_ORDER, FOODS, fits, nextGen, present, survivors, type Beak, type Pop } from '../game/evolucion';
@@ -24,7 +25,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -39,6 +40,7 @@ const RULES = {
   pico: 'Mira qué comida hay en la isla y marca los pinzones que sobreviven esta generación (teclas 1 a 4), luego Enter. Sobreviven los que tienen el pico justo para esa comida: tienen crías y se multiplican; los demás pasan hambre. Puedes equivocarte una vez por isla (ninguna en plena pelea).',
   lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
+  herencia: 'Cada planta lleva dos letras para un rasgo, una de cada padre. La mayúscula (dominante) se ve aunque venga sola; la minúscula (recesiva), solo si vienen dos. Llena el cuadro (cada casilla junta la letra de su fila con la de su columna), cuenta cuántos hijos muestran el rasgo o elige a los padres. Toca para cambiar (o ← → y ↑ ↓) y luego Cruzar. Dos intentos por cruce (uno en plena pelea).',
   color: 'Mira lo que pide el cuadro. A veces hay que mezclar dos pinturas de la paleta para lograr un color (dos vecinas en la rueda dan la del medio); otras, elegir en la rueda su complementario, el opuesto, que lo hace brillar. Toca los colores (o usa ← → y Espacio) y luego Pintar. Dos intentos por cuadro (uno en plena pelea).',
   relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
   circuito: 'Toca las piezas de cable para girarlas (o muévete con las flechas y gira con Espacio). La corriente sale del + de la pila y vuelve por el −: prende los focos marcados con ✓ y deja apagados los ✗. Ojo con el cortocircuito. Tienes un límite de giros.',
@@ -59,7 +61,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1715,6 +1717,135 @@ function colorRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), h('div', { class: 'col-scene' }, lienzo, pots), ctl, msg);
+    render();
+  });
+}
+
+// ----- El cuadro de los cruces (Ciencia, con Mendel): llenar el cuadro, contar hijos, adivinar a los padres -----
+
+async function cuadroCruces(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['herencia'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await herenciaRound(sh, c, `Cruce ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cruces bien hechos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Un guisante (o una flor, o una planta) que muestra el rasgo. */
+function pea(rasgo: RasgoId, dom: boolean, small = false): HTMLElement {
+  const f = dom ? RASGOS[rasgo].dom : RASGOS[rasgo].rec;
+  return h('span', { class: `her-pea her-${rasgo} ${dom ? 'dom' : 'rec'} ${small ? 'sm' : ''}`, title: f.name, style: { '--pc': f.hex } });
+}
+
+function herenciaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.herencia!;
+    const R = RASGOS[d.rasgo];
+    const modo = d.modo;
+    let padres: [Geno, Geno] = d.padres ? [...d.padres] : [2, 2];
+    let celdas: (Geno | null)[] = [null, null, null, null];
+    let cuantas = 0, cur = 0, left = tries, done = false;
+    const total = d.total ?? 4;
+    const bad = new Set<number>();
+    const scene = h('div', { class: 'her-scene' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'rel-ctl' });
+    const planta = (k: 0 | 1) => {
+      const g = padres[k], sel = modo === 'padres' && !done;
+      return h(sel ? 'button' : 'div', { class: `her-padre ${sel && cur === k ? 'cur' : ''}`, disabled: done || undefined, onclick: sel ? () => { cur = k; cycle(); } : undefined },
+        h('small', null, `Planta ${k + 1}`), pea(d.rasgo, g > 0), h('b', null, genoTxt(g, d.rasgo)), h('small', null, muestra(g, d.rasgo).name), sel ? h('i', null, '▲ ▼') : null);
+    };
+    // El cuadro: arriba, los factores de la planta 2; a la izquierda, los de la planta 1
+    const grid = (show: boolean) => {
+      const L = R.letra, l = L.toLowerCase();
+      const ga = gametos(padres[0]), gb = gametos(padres[1]), sol = cuadro(padres[0], padres[1]).flat();
+      const cells: HTMLElement[] = [h('span', { class: 'her-x' }, '×'), ...gb.map((x) => h('span', { class: 'her-h' }, x ? L : l))];
+      ga.forEach((x, i) => {
+        cells.push(h('span', { class: 'her-h' }, x ? L : l));
+        gb.forEach((_, j) => {
+          const k = i * 2 + j;
+          const v = modo === 'cuadro' && !show ? celdas[k] : show ? sol[k] : null;
+          const txt = v === null ? '?' : genoTxt(v, d.rasgo);
+          cells.push(modo === 'cuadro' && !done
+            ? h('button', { class: `her-c ${cur === k ? 'cur' : ''} ${bad.has(k) ? 'bad' : ''}`, onclick: () => { cur = k; cycle(); } }, v === null ? '?' : pea(d.rasgo, v > 0, true), v === null ? null : h('b', null, txt))
+            : h('span', { class: `her-c ${v === null ? 'empty' : ''}` }, v === null ? '?' : pea(d.rasgo, v > 0, true), v === null ? null : h('b', null, txt)));
+        });
+      });
+      return h('div', { class: 'her-grid' }, ...cells);
+    };
+    const render = () => {
+      const parts: HTMLElement[] = [h('div', { class: 'her-padres' }, planta(0), h('span', { class: 'her-por' }, '×'), planta(1))];
+      if (modo === 'cuadro' || done) parts.push(grid(done));
+      else if (modo === 'cuantas') {
+        const n = Math.min(total, 16), k = Math.round(cuantas * n / total);
+        parts.push(h('div', { class: 'her-hijos' }, h('small', null, `${total} hijos`), h('div', { class: 'her-fila' }, ...Array.from({ length: n }, (_, i) => pea(d.rasgo, i < k, true)))));
+      } else {
+        const hj = d.hijos!;
+        parts.push(h('div', { class: 'her-hijos' }, h('small', null, 'Los hijos salieron así'), h('div', { class: 'her-fila' }, pea(d.rasgo, true), h('b', null, `${hj.dom} ${R.dom.name}${hj.dom === 1 ? '' : 's'}`), h('span', null, ' : '), pea(d.rasgo, false), h('b', null, `${hj.rec} ${R.rec.name}${hj.rec === 1 ? '' : 's'}`))));
+      }
+      scene.replaceChildren(...parts);
+      ctl.replaceChildren(
+        modo === 'cuantas' ? h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || cuantas <= 0, onclick: () => { cuantas = Math.max(0, cuantas - total / 4); render(); } }, '−'),
+          h('span', { class: 'ecu-chip' }, `${cuantas} ${R.dom.name}${cuantas === 1 ? '' : 's'}, ${total - cuantas} ${R.rec.name}${total - cuantas === 1 ? '' : 's'}`),
+          h('button', { class: 'btn', disabled: done || cuantas >= total, onclick: () => { cuantas = Math.min(total, cuantas + total / 4); render(); } }, '+'))
+          : h('span', { class: 'ecu-chip' }, modo === 'cuadro' ? 'Toca una casilla para cambiarla' : 'Toca una planta para cambiarla'),
+        h('button', { class: 'btn primary', disabled: done || (modo === 'cuadro' && celdas.includes(null)), onclick: () => void check() }, 'Cruzar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const cycle = (dir = 1) => {
+      if (done) return;
+      const ord: Geno[] = [2, 1, 0];
+      if (modo === 'cuadro') { const v = celdas[cur]; celdas[cur] = v === null ? ord[0] : ord[(ord.indexOf(v) + dir + 3) % 3]; bad.delete(cur); }
+      else if (modo === 'padres') { const k = cur as 0 | 1; padres[k] = ord[(ord.indexOf(padres[k]) + dir + 3) % 3]; }
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      const sol = cuadro(padres[0], padres[1]).flat();
+      let hit = false, why = '';
+      if (modo === 'cuadro') {
+        if (celdas.includes(null)) return;
+        bad.clear(); celdas.forEach((v, k) => { if (v !== sol[k]) bad.add(k); });
+        hit = bad.size === 0;
+        why = `${bad.size} casilla${bad.size === 1 ? '' : 's'} no cuadra${bad.size === 1 ? '' : 'n'}: cada una junta la letra de su fila con la de su columna.`;
+      } else if (modo === 'cuantas') {
+        hit = cuantas === cuantasDom(d);
+        why = `Piensa en el cuadro: de cada 4 casillas, ¿cuántas llevan al menos una ${R.letra} mayúscula?`;
+      } else {
+        hit = padresSirven(d, padres[0], padres[1]);
+        const k = domDe4(padres[0], padres[1]);
+        why = k === 4 ? `Con esos padres, todos los hijos salen ${R.dom.name}s.` : k === 0 ? `Con esos padres, todos los hijos salen ${R.rec.name}s.` : `Con esos padres salen ${k} ${R.dom.name}${k === 1 ? '' : 's'} por cada ${4 - k} ${R.rec.name}${4 - k === 1 ? '' : 's'}.`;
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      if (!hit && modo === 'padres') { // Muestra un par que sí sirve
+        const ok = GENOS.flatMap((a) => GENOS.map((b) => [a, b] as [Geno, Geno])).find(([a, b]) => padresSirven(d, a, b));
+        if (ok) padres = ok;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const solTxt = modo === 'cuantas' ? ` Eran ${cuantasDom(d)} de ${total}.` : modo === 'padres' ? ` Sirve ${genoTxt(padres[0], d.rasgo)} × ${genoTxt(padres[1], d.rasgo)}.` : ' Así queda el cuadro.';
+      msg.replaceChildren(h('b', null, hit ? '¡Así se hereda!' : `${why}${solTxt}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const n = modo === 'cuadro' ? 4 : 2;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (modo === 'cuantas') cuantas = Math.max(0, cuantas - total / 4); else cur = (cur - 1 + n) % n; render(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (modo === 'cuantas') cuantas = Math.min(total, cuantas + total / 4); else cur = (cur + 1) % n; render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (modo === 'cuantas') { cuantas = Math.min(total, cuantas + total / 4); render(); } else cycle(-1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (modo === 'cuantas') { cuantas = Math.max(0, cuantas - total / 4); render(); } else cycle(1); }
+      else if (e.key === ' ') { e.preventDefault(); if (modo !== 'cuantas') cycle(1); }
+      else if (e.key === 'Enter') { e.preventDefault(); void check(); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), scene, ctl, msg);
     render();
   });
 }

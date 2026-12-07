@@ -31,6 +31,8 @@
 //  - Arte, Arlés 1888: Pincel rebelde (un pincel de cerdas cargadas que salpica pintura), Mancha de óleo (un pegote
 //    espeso de pintura con pinceladas en relieve) y el Cielo en remolino (la forma del eco de Van Gogh: un torbellino
 //    de pinceladas azules y amarillas con la luna y las estrellas, y un ciprés como llama).
+//  - Ciencia, Brünn 1865: Vaina rebelde (una vaina de guisante abierta, con guisantes revueltos), Abeja revuelta (del
+//    colmenar del monasterio) y la Enredadera (la forma del eco de Mendel: una mata gigante de guisantes enredados).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -1182,9 +1184,106 @@ function remolino(spec: ModelSpec) {
   return { body, spin, height: 1.8 };
 }
 
+// ----- Ciencia: Brünn, 1865 (los guisantes de Mendel) -----
+
+/** Vaina rebelde: una vaina de guisante de pie, verde y curva, abierta al frente; adentro, guisantes amarillos y
+ *  verdes revueltos, y dos de ellos son los ojos. Dos hojitas como brazos y un zarcillo enrulado arriba. */
+function vaina(spec: ModelSpec) {
+  const v = new Vox();
+  const pod = spec.body || '#6ab040', peaY = spec.accent ?? '#f0d020', peaG = '#4a9a30';
+  // La cáscara: alta, puntiaguda arriba y abajo, chata de adelante hacia atrás, con la boca abierta al frente
+  for (let y = 0; y <= 18; y++) {
+    const half = Math.round(4.2 * Math.sin(Math.PI * (y + 0.5) / 19));
+    for (let x = -half; x <= half; x++) for (let z = -2; z <= 1; z++) {
+      if (z >= 0 && Math.abs(x) < half - 0.5 && y > 1 && y < 17) continue;
+      v.set(x, y, z + Math.round(Math.sin(y / 18 * Math.PI) * 1.5), (x + y) % 6 === 0 ? shadeBrick(pod) : pod);
+    }
+  }
+  // Los guisantes en fila, redondos, asomando: amarillos y verdes revueltos; el de arriba tiene los ojos
+  [[3, peaG], [7, peaY], [11, peaG], [14, peaY]].forEach(([y, c]) => {
+    const yy = y as number, zz = Math.round(Math.sin(yy / 18 * Math.PI) * 1.5);
+    for (let x = -1; x <= 1; x++) for (let dy = -1; dy <= 1; dy++) for (let z = 0; z <= 2; z++) if (Math.abs(x) + Math.abs(dy) + Math.abs(z - 1) <= 2) v.set(x, yy + dy, z + zz, c as string);
+  });
+  const ez = Math.round(Math.sin(14 / 18 * Math.PI) * 1.5) + 3;
+  v.set(-1, 14, ez, spec.eyes ?? '#c23cff', true); v.set(1, 14, ez, spec.eyes ?? '#c23cff', true);
+  v.box(-1, 12, ez - 1, 3, 1, 1, '#2a3a1a');
+  // Hojitas como brazos y el zarcillo enrulado arriba
+  for (const sx of [-1, 1]) { v.box(sx * 5 - (sx > 0 ? 0 : 2), 9, -1, 3, 1, 2, '#4a9a3a'); v.box(sx * 7 - (sx > 0 ? 0 : 0), 10, -1, 1, 1, 2, '#4a9a3a'); }
+  for (let k = 0; k < 7; k++) v.set(Math.round(Math.cos(k * 1.1) * 2), 19 + k, -1 + Math.round(Math.sin(k * 1.1) * 2), '#7ac050');
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 8), 0, Math.round(Math.sin(a) * 8), 2, 2, 2, k % 2 ? peaG : peaY); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 5 * S, 0);
+  return { body, spin, height: 1.0 };
+}
+
+/** Abeja revuelta: una abeja del colmenar del monasterio, regordeta, a franjas amarillas y negras, con alas de vidrio
+ *  que zumban, aguijón y antenas; la Entropía le dejó los ojos morados. */
+function abeja(spec: ModelSpec) {
+  const v = new Vox();
+  const yel = spec.body || '#f0b820', blk = '#2a2420';
+  for (let x = -5; x <= 5; x++) for (let y = -4; y <= 4; y++) for (let z = -7; z <= 6; z++) {
+    if (Math.hypot(x / 5, y / 4.2, z / 7) > 1) continue;
+    v.set(x, 9 + y, z, Math.floor((z + 7) / 2.5) % 2 ? yel : blk);
+  }
+  v.box(-3, 7, 6, 7, 5, 3, blk);
+  for (const sx of [-1, 1]) { v.box(sx * 2 - (sx > 0 ? 0 : 1), 9, 9, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(sx * 2 - (sx > 0 ? 0 : 1), 12, 8, 1, 3, 1, blk); v.box(sx * 3 - (sx > 0 ? 0 : 1), 15, 8, 1, 1, 1, blk); }
+  v.box(0, 8, -9, 1, 1, 2, blk);
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) v.box(sx * 3 - (sx > 0 ? 0 : 1), 3 + k, -2 + k * 2, 1, 3, 1, blk);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (const sx of [-1, 1]) for (let x = 1; x <= 6; x++) for (let z = -3; z <= 2; z++) if (Math.hypot(x - 3.5, z + 0.5) < 3.3) g.set(sx * x - (sx > 0 ? 0 : 1), 0, z, '#d8ecf8', (x + z) % 3 === 0);
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 14 * S, 0);
+  return { body, spin, height: 1.0 };
+}
+
+/** La enredadera (el eco de Mendel transformado): una mata gigante de guisantes revueltos, tallos y zarcillos
+ *  enredados que suben, vainas colgando, flores púrpuras y blancas mezcladas, y un ojo al centro entre las hojas. */
+function enredadera(spec: ModelSpec) {
+  const v = new Vox();
+  const leaf = spec.body || '#3a8a3a', acc = spec.accent ?? '#9a3ab8';
+  const leafL = '#5aaa3a', pod = '#7ac050';
+  // Cuatro tallos gruesos que bajan al suelo, abiertos como raíces
+  for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (let y = 0; y < 8; y++) {
+    const o = Math.round((8 - y) * 0.7);
+    v.box(dx * (2 + o) - (dx < 0 ? 1 : 0), y, dz * (2 + o) - (dz < 0 ? 1 : 0), 2, 1, 2, y % 3 ? leaf : shadeBrick(leaf));
+  }
+  // La mata: una bola de follaje, con hojas claras y oscuras
+  for (let x = -8; x <= 8; x++) for (let y = -7; y <= 7; y++) for (let z = -7; z <= 7; z++) {
+    const d = Math.hypot(x / 8, y / 7, z / 7);
+    if (d > 1 || d < 0.72) continue;
+    const k = (x * 5 + y * 3 + z * 7 + 99) % 7;
+    v.set(x, 15 + y, z, k === 0 ? leafL : k === 3 ? shadeBrick(leaf) : leaf);
+  }
+  // Flores púrpuras y blancas revueltas por la superficie, y vainas que cuelgan
+  for (let k = 0; k < 18; k++) {
+    const a = k * 2.4, h = 15 + Math.round(Math.sin(k * 1.7) * 5);
+    const r = Math.sqrt(Math.max(0, 1 - ((h - 15) / 7) ** 2));
+    const fx = Math.round(Math.cos(a) * 8 * r), fz = Math.round(Math.sin(a) * 7 * r);
+    v.box(fx, h, fz, 1, 1, 1, k % 2 ? acc : '#f4f0f8', k % 2 === 1);
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = k * 0.785 + 0.3, px = Math.round(Math.cos(a) * 7), pz = Math.round(Math.sin(a) * 6);
+    v.box(px, 6, pz, 1, 4, 1, pod); v.set(px, 7, pz, k % 4 === 3 ? '#5aa040' : '#f0d020');
+  }
+  // La cara al frente: dos ojos y una boca de guisantes
+  for (const sx of [-1, 1]) { v.box(sx * 3 - (sx > 0 ? 0 : 2), 16, 6, 3, 3, 2, '#f8f4ea'); v.box(sx * 3 - (sx > 0 ? -1 : 1), 16, 8, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(sx * 3 - (sx > 0 ? 0 : 2), 19, 6, 3, 1, 2, '#1e4a1e'); }
+  v.box(-3, 11, 6, 7, 2, 2, '#1e3a1a'); for (let x = -2; x <= 2; x += 2) v.set(x, 12, 8, x === 0 ? '#5aa040' : '#f0d020');
+  // Zarcillos enrulados arriba
+  for (const [sx, sz] of [[-4, 0], [3, -2], [0, 3]]) for (let t = 0; t < 10; t++) v.set(sx + Math.round(Math.cos(t * 0.9) * 2), 22 + t, sz + Math.round(Math.sin(t * 0.9) * 2), pod);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 14), (k % 2) * 2, Math.round(Math.sin(a) * 14), 2, 2, 2, k % 4 === 3 ? '#5aa040' : '#f0d020'); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 6 * S, 0);
+  return { body, spin, height: 1.8 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

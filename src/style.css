@@ -978,3 +978,33 @@ h2 { font-family: var(--font-field); margin: 6px 0 12px; }
 .col-pot.on { border-color: #fff; box-shadow: 0 0 0 3px #3a2a1a, 0 0 10px rgba(255,255,255,.8); }
 .col-pot.tgt::after { content: '★'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; text-shadow: 0 0 3px #000; }
 .col-rueda .col-pot { overflow: visible; }
+/* El cuadro de los cruces (Mendel) */
+.her-scene { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 8px auto; padding: 12px 18px; border-radius: 12px; background: #e4ecd4; color: #2a3a1a; width: fit-content; max-width: 100%; }
+.her-padres { display: flex; align-items: center; gap: 14px; }
+.her-por { font-size: 22px; font-weight: 800; color: #5a6a4a; }
+.her-padre { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 84px; padding: 6px 10px; border-radius: 10px; background: #f4f8ea; border: 2px solid #b8c8a0; color: #2a3a1a; font: inherit; }
+.her-padre b { font-size: 18px; letter-spacing: 1px; }
+.her-padre small { font-size: 11px; color: #5a6a4a; }
+.her-padre i { font-style: normal; font-size: 10px; color: #7a8a6a; }
+button.her-padre { cursor: pointer; }
+.her-padre.cur, .her-c.cur { outline: 2px dashed #2a3a1a; outline-offset: 2px; }
+.her-grid { display: grid; grid-template-columns: 34px 72px 72px; grid-auto-rows: auto; gap: 4px; align-items: center; justify-items: center; }
+.her-h, .her-x { font-size: 18px; font-weight: 800; color: #3a5a2a; }
+.her-x { color: #8a9a7a; }
+.her-c { width: 72px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 8px; background: #f8fbf0; border: 2px solid #b8c8a0; color: #2a3a1a; font: inherit; font-size: 20px; padding: 0; }
+.her-c b { font-size: 14px; letter-spacing: 1px; }
+.her-c.empty { color: #9aaa8a; }
+button.her-c { cursor: pointer; }
+.her-c.bad { border-color: #d84a3a; background: #fbe8e2; }
+.her-hijos { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.her-hijos small { font-size: 12px; color: #5a6a4a; }
+.her-fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 300px; align-items: center; }
+.her-step { display: inline-flex; gap: 6px; align-items: center; }
+.her-pea { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), transparent 45%), var(--pc); border: 2px solid rgba(0,0,0,.25); flex: none; }
+.her-pea.sm { width: 18px; height: 18px; }
+.her-forma.rec { border-radius: 42% 58% 46% 54% / 55% 42% 58% 45%; box-shadow: inset -3px -2px 0 rgba(0,0,0,.18), inset 3px 3px 0 rgba(0,0,0,.08); }
+.her-flor { border-radius: 50% 0; transform: rotate(45deg); }
+.her-flor.rec { border-color: #b8a8c8; }
+.her-tallo { border-radius: 4px 4px 2px 2px; width: 10px; height: 30px; background: var(--pc); }
+.her-tallo.rec { height: 14px; }
+.her-tallo.sm { width: 8px; height: 22px; } .her-tallo.sm.rec { height: 10px; }

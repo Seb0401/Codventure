@@ -1155,6 +1155,180 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  // ----- Brünn, 1865: la abadía de Santo Tomás (Mendel), el huerto de guisantes, la Escuela Real y la ciudad -----
+
+  /**
+   * La basílica de la Asunción (Brünn Viejo): gótica, de ladrillo rojo, con el hastial escalonado al frente, una
+   * ventana alta en punta con su rosetón, contrafuertes y una aguja fina sobre el tejado. Mira al sur.
+   */
+  iglesia_gotica: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 6, H = 4.6;
+    const b = new Blocks();
+    const BRICK = '#a8503a', BRICK_D = '#8a3e2c', STONE = '#d8ccb0';
+    b.add(0, 0, 0, W, H, D, BRICK);
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.35, D + 0.1, STONE);
+    // Contrafuertes en los costados y en las esquinas del frente
+    for (let z = 0.6; z < D; z += 1.6) for (const x of [-0.35, W]) b.add(x, 0, z, 0.35, H - 0.8, 0.4, BRICK_D);
+    for (const x of [-0.2, W - 0.4]) b.add(x, 0, D - 0.1, 0.6, H + 0.4, 0.5, BRICK_D);
+    // Ventanas altas en punta, a los costados
+    for (let z = 1.2; z < D - 0.6; z += 1.6) for (const x of [-0.02, W - 0.03]) { b.add(x, 1.2, z, 0.05, 2.2, 0.5, '#3a4a6a', { noLine: true }); b.add(x, 3.4, z + 0.1, 0.05, 0.3, 0.3, '#3a4a6a', { noLine: true }); }
+    // El hastial escalonado del frente, con la gran ventana y el rosetón
+    for (let k = 0; k < 6; k++) { const i = k * (W / 13); b.add(i, H + k * 0.55, D - 0.5, W - i * 2, 0.55, 0.5, k % 2 ? BRICK : BRICK_D); }
+    b.add(W / 2 - 0.12, H + 3.3, D - 0.4, 0.24, 0.6, 0.24, STONE);
+    b.add(W / 2 - 0.6, 1.4, D + 0.01, 1.2, 2.6, 0.06, '#3a4a6a', { noLine: true });
+    for (let y = 1.7; y < 4; y += 0.55) b.add(W / 2 - 0.6, y, D + 0.03, 1.2, 0.06, 0.04, STONE, { noLine: true });
+    b.add(W / 2 - 0.04, 1.4, D + 0.03, 0.08, 2.6, 0.04, STONE, { noLine: true });
+    b.add(W / 2 - 0.45, 4.3, D + 0.01, 0.9, 0.9, 0.06, '#c8a040', { noLine: true });
+    b.add(W / 2 - 0.25, 4.5, D + 0.03, 0.5, 0.5, 0.05, '#3a4a6a', { noLine: true });
+    // Portal en arco
+    b.add(W / 2 - 0.55, 0, D + 0.01, 1.1, 1.2, 0.08, '#4a2a1a');
+    b.add(W / 2 - 0.75, 0, D, 0.2, 1.4, 0.2, STONE); b.add(W / 2 + 0.55, 0, D, 0.2, 1.4, 0.2, STONE); b.add(W / 2 - 0.75, 1.3, D, 1.5, 0.2, 0.2, STONE);
+    // Tejado a dos aguas (cumbrera de norte a sur), alto y empinado
+    for (let k = 0; k < 7; k++) { const i = (W / 2 / 7) * k; b.add(i - 0.15, H + k * 0.5, -0.15, W - i * 2 + 0.3, 0.5, D - 0.3, k % 2 ? '#5a4a42' : '#4a3e38'); }
+    // La aguja sobre el tejado
+    b.add(W / 2 - 0.3, H + 3.4, D / 2 - 0.3, 0.6, 1, 0.6, '#5a6a5a');
+    for (let k = 0; k < 5; k++) { const r = 0.28 - k * 0.055; b.add(W / 2 - r, H + 4.4 + k * 0.45, D / 2 - r, r * 2, 0.45, r * 2, '#4a6a5a'); }
+    b.add(W / 2 - 0.04, H + 6.6, D / 2 - 0.04, 0.08, 0.5, 0.08, GOLD, { glow: true });
+    return { blocks: b };
+  },
+
+  /**
+   * La abadía de Santo Tomás: el convento barroco de los agustinos, largo y de dos pisos, estuco ocre con pilastras
+   * blancas, filas de ventanas, un portal con frontón al centro y techo de tejas con buhardillas. Mira al sur.
+   */
+  monasterio: (s) => {
+    const W = s.w ?? 12, D = s.d ?? 4, H = 4.2;
+    const b = new Blocks();
+    const WALL = s.color ?? '#e8c888', TRIM = '#f6f0e0';
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.4, D + 0.1, '#c8b898');
+    b.add(-0.05, 2.05, D, W + 0.1, 0.12, 0.08, TRIM);
+    b.add(-0.1, H - 0.2, -0.1, W + 0.2, 0.22, D + 0.2, TRIM);
+    // Pilastras y ventanas en dos pisos
+    for (let x = 0; x <= W; x += 2) b.add(Math.min(x, W - 0.25), 0.4, D - 0.02, 0.25, H - 0.6, 0.12, TRIM, { noLine: true });
+    for (let x = 0.55; x < W - 0.5; x += 1) {
+      if (Math.abs(x + 0.35 - W / 2) < 0.9) continue;
+      for (const y of [0.9, 2.6]) { b.add(x, y, D + 0.01, 0.6, 1.0, 0.05, '#3a4658', { noLine: true }); b.add(x - 0.06, y - 0.08, D + 0.02, 0.72, 0.08, 0.05, TRIM, { noLine: true }); b.add(x - 0.06, y + 1.0, D + 0.02, 0.72, 0.12, 0.05, TRIM, { noLine: true }); }
+    }
+    // Portal al centro, con frontón y escudo
+    b.add(W / 2 - 0.9, 0, D, 1.8, 3.2, 0.25, TRIM);
+    b.add(W / 2 - 0.5, 0, D + 0.2, 1.0, 1.7, 0.08, '#5a3a24');
+    for (let k = 0; k < 3; k++) b.add(W / 2 - 1.1 + k * 0.3, 3.2 + k * 0.22, D, 2.2 - k * 0.6, 0.22, 0.3, TRIM);
+    b.add(W / 2 - 0.25, 2.3, D + 0.22, 0.5, 0.6, 0.06, GOLD, { noLine: true });
+    // Techo de tejas (cumbrera de oeste a este) con buhardillas
+    for (let k = 0; k < 5; k++) { const i = (D / 2 / 5) * k; b.add(-0.15, H + k * 0.4, i - 0.15, W + 0.3, 0.4, D - i * 2 + 0.3, k % 2 ? '#a8583a' : '#98502e'); }
+    for (let x = 1.5; x < W - 1; x += 3) { b.add(x, H + 0.3, D - 0.7, 0.7, 0.75, 0.6, TRIM); b.add(x + 0.15, H + 0.45, D - 0.08, 0.4, 0.45, 0.04, '#3a4658', { noLine: true }); b.add(x - 0.08, H + 1.05, D - 0.75, 0.86, 0.14, 0.7, '#98502e'); }
+    for (const x of [1, W - 1.5]) b.add(x, H + 1.2, D / 2 - 0.25, 0.5, 1.2, 0.5, '#b8a890');
+    return { blocks: b };
+  },
+
+  /**
+   * El huerto de guisantes de Mendel: hileras de matas trepando por varas (de oeste a este), con hojas, vainas verdes,
+   * flores púrpuras y blancas, y algunas flores tapadas con bolsitas de papel para que ningún insecto les traiga polen.
+   */
+  guisantal: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 2;
+    const b = new Blocks();
+    for (let z = 0.3; z < D; z += 0.9) {
+      b.add(0.05, 0, z - 0.12, W - 0.1, 0.1, 0.36, '#7a5a3a', { noLine: true });
+      // Varas cada tanto, para que trepen
+      for (let x = 0.1; x < W; x += 1.3) b.add(x, 0, z + 0.02, 0.04, 1.15, 0.04, '#a88a5a', { noLine: true });
+      // Matas: tallo y hojas en racimos a distintas alturas, vainas, flores y alguna bolsita
+      for (let x = 0.15; x < W - 0.1; x += 0.32) {
+        const k = Math.round(x * 13 + z * 7);
+        const h = 0.65 + (k % 4) * 0.1;
+        b.add(x + 0.04, 0.05, z + 0.04, 0.03, h, 0.03, '#3c8a32', { noLine: true });
+        for (let y = 0.2; y < h; y += 0.22) {
+          const o = ((k + Math.round(y * 10)) % 3 - 1) * 0.05;
+          b.add(x - 0.06 + o, y, z - 0.05, 0.18, 0.12, 0.16, (Math.round(y * 10) + k) % 2 ? '#4a9a3a' : '#5aaa42', { noLine: true });
+        }
+        if (k % 3 === 0) b.add(x + 0.1, h * 0.5, z + 0.1, 0.05, 0.16, 0.05, '#8ad050', { noLine: true });
+        if (k % 6 === 4) b.add(x - 0.02, h - 0.02, z - 0.02, 0.12, 0.13, 0.12, '#f4ecd8');
+        else if (k % 2) b.add(x, h, z + 0.04, 0.08, 0.07, 0.06, k % 5 === 1 ? '#f4f0f8' : '#9a3ab8', { noLine: true });
+      }
+    }
+    return { blocks: b };
+  },
+
+  /** Colmenar: tres colmenas de madera pintada sobre un banco, con su techito, junto a los frutales del monasterio. */
+  colmena: (s) => {
+    const W = s.w ?? 2;
+    const b = new Blocks();
+    b.add(0.1, 0, 0.3, W - 0.2, 0.35, 0.4, '#7a5a3a');
+    const C = ['#e8c060', '#6a9ab8', '#c86a4a'];
+    for (let k = 0; k * 0.65 + 0.15 < W - 0.4; k++) {
+      const x = 0.15 + k * 0.65;
+      b.add(x, 0.35, 0.25, 0.5, 0.5, 0.5, C[k % 3]);
+      b.add(x + 0.15, 0.4, 0.76, 0.2, 0.05, 0.02, '#2a2420', { noLine: true });
+      b.add(x - 0.05, 0.85, 0.2, 0.6, 0.08, 0.6, '#8a5a3a');
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * La Escuela Real (Oberrealschule) de Brünn: donde Mendel daba clases de física y de historia natural, y donde en
+   * 1865 leyó su trabajo ante la Sociedad de Historia Natural. Tres pisos neoclásicos, planta baja almohadillada,
+   * ventanas en fila y un portal con columnas. Mira al sur.
+   */
+  escuela_real: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 4, H = 5.4;
+    const b = new Blocks();
+    const WALL = s.color ?? '#dcd4c0', BASE = '#c4baa2', TRIM = '#f4f0e4';
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(0, 0, 0, W, 1.7, D, BASE);
+    for (let y = 0.35; y < 1.7; y += 0.35) b.add(-0.02, y, D - 0.02, W + 0.04, 0.04, 0.06, '#a89e86', { noLine: true });
+    b.add(-0.08, 1.7, -0.08, W + 0.16, 0.14, D + 0.16, TRIM);
+    b.add(-0.15, H - 0.25, -0.15, W + 0.3, 0.3, D + 0.3, TRIM);
+    for (let x = 0.5; x < W - 0.5; x += 1.1) {
+      if (Math.abs(x + 0.3 - W / 2) < 0.8) continue;
+      b.add(x, 0.5, D + 0.01, 0.6, 0.9, 0.05, '#3a4658', { noLine: true });
+      for (const y of [2.1, 3.7]) { b.add(x, y, D + 0.01, 0.6, 1.1, 0.05, '#3a4658', { noLine: true }); b.add(x - 0.08, y + 1.1, D + 0.02, 0.76, 0.14, 0.06, TRIM, { noLine: true }); }
+    }
+    // Portal con columnas y el frontón
+    b.add(W / 2 - 0.6, 0, D + 0.01, 1.2, 1.6, 0.06, '#4a3a2a');
+    for (const x of [W / 2 - 1.1, W / 2 + 0.85]) b.add(x, 0, D, 0.25, 3.2, 0.25, TRIM);
+    b.add(W / 2 - 1.3, 3.2, D - 0.05, 2.6, 0.3, 0.4, TRIM);
+    for (let k = 0; k < 3; k++) b.add(W / 2 - 1.2 + k * 0.4, 3.5 + k * 0.2, D - 0.02, 2.4 - k * 0.8, 0.2, 0.35, TRIM);
+    // Techo bajo, a cuatro aguas
+    for (let k = 0; k < 3; k++) { const i = 0.2 + k * 0.45; b.add(i - 0.2, H + 0.05 + k * 0.3, i - 0.2, W - i * 2 + 0.4, 0.3, D - i * 2 + 0.4, k % 2 ? '#7a6a62' : '#6a5a52'); }
+    return { blocks: b };
+  },
+
+  /** Casa de Brünn: dos o tres pisos de estuco de color, ventanas con marco blanco y techo empinado de tejas con una buhardilla. Mira al sur. */
+  casa_brno: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = 2.8 + ((s.x * 2 + s.z) % 3) * 0.5;
+    const b = new Blocks();
+    const WALL = s.color ?? ['#e8d8b0', '#d8c0a0', '#e0e4d0', '#e8c8b0'][(s.x + s.z) % 4];
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(-0.04, 0, -0.04, W + 0.08, 0.35, D + 0.08, '#b8ac94');
+    b.add(W / 2 - 0.35, 0, D + 0.01, 0.7, 1.35, 0.06, '#5a3a24');
+    for (let y = 1.65; y < H - 0.5; y += 0.95) for (let x = 0.35; x < W - 0.5; x += 0.95) {
+      b.add(x, y, D + 0.01, 0.48, 0.62, 0.05, '#3a4658', { noLine: true });
+      b.add(x - 0.06, y - 0.06, D + 0.02, 0.6, 0.06, 0.05, '#f6f0e0', { noLine: true });
+    }
+    const ROOF = (s.x + s.z) % 2 ? ['#a8583a', '#98502e'] : ['#8a4a32', '#7a422c'];
+    for (let k = 0; k < 5; k++) { const i = (D / 2 / 5) * k; b.add(-0.1, H + k * 0.36, i - 0.15, W + 0.2, 0.36, D - i * 2 + 0.3, ROOF[k % 2]); }
+    b.add(W / 2 - 0.3, H + 0.3, D - 0.55, 0.6, 0.6, 0.5, WALL);
+    b.add(W / 2 - 0.18, H + 0.4, D - 0.04, 0.36, 0.35, 0.04, '#3a4658', { noLine: true });
+    b.add(W / 2 - 0.4, H + 0.9, D - 0.6, 0.8, 0.12, 0.6, ROOF[1]);
+    return { blocks: b };
+  },
+
+  /** Pizarra de tiza en la pared (1865): marco de madera, pizarra verde oscuro y, en tiza, un cruce de guisantes. Mira al sur. */
+  pizarra_tiza: (s) => {
+    const W = s.w ?? 4;
+    const b = new Blocks();
+    b.add(0, 0.9, 0.7, W, 1.9, 0.12, '#7a5a3a');
+    b.add(0.1, 1.0, 0.8, W - 0.2, 1.7, 0.05, '#2a3a32', { noLine: true });
+    // El cuadro de 2 × 2 en tiza, con tres guisantes amarillos y uno verde; al lado, dos filas de guisantes contados
+    const chalk = '#e8ece0', x0 = 0.4, y0 = 1.2, c = 0.55;
+    for (let k = 0; k <= 2; k++) { b.add(x0, y0 + k * c, 0.86, c * 2 + 0.04, 0.04, 0.02, chalk, { noLine: true }); b.add(x0 + k * c, y0, 0.86, 0.04, c * 2 + 0.04, 0.02, chalk, { noLine: true }); }
+    [[0, 1, '#f0d020'], [1, 1, '#f0d020'], [0, 0, '#f0d020'], [1, 0, '#6ab040']].forEach(([i, j, col]) => b.add(x0 + (i as number) * c + 0.17, y0 + (j as number) * c + 0.17, 0.86, 0.22, 0.22, 0.03, col as string, { noLine: true }));
+    for (let k = 0; k < Math.floor((W - 1.9) / 0.22); k++) { b.add(1.9 + k * 0.22, 2.1, 0.86, 0.13, 0.13, 0.02, k % 4 === 3 ? '#6ab040' : '#f0d020', { noLine: true }); b.add(1.9 + k * 0.22, 1.7, 0.86, 0.13, 0.04, 0.02, chalk, { noLine: true }); }
+    b.add(0.2, 0.95, 0.88, W - 0.4, 0.06, 0.1, '#8a6a4a');
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;
