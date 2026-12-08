@@ -18,6 +18,7 @@ import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
 import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
+import { answerOf as quipuAnswer, nudos, POSICIONES, posicionesDe, valor } from '../game/quipu';
 import { cuadro, cuantasDom, domDe4, gametos, GENOS, genoTxt, muestra, padresSirven, RASGOS, type Geno, type RasgoId } from '../game/herencia';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
 import { minTurns, parseGrid, sides, solve, solved, type Cell } from '../game/circuito';
@@ -26,7 +27,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -42,6 +43,7 @@ const RULES = {
   lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
   perspectiva: 'Dibuja como Leonardo. Las líneas que se alejan se juntan en el punto de fuga, sobre el horizonte: márcalo (toca el lienzo o usa las flechas). Lo lejano se ve más chico: dale a la figura lejana el alto justo (↑ ↓). Y la sombra cae del lado contrario a la luz: elige hacia dónde (← →). Trazar (Enter) comprueba. Dos intentos por boceto (uno en plena pelea).',
+  quipu: 'Cuenta como un quipucamayoc. Cada cuerda guarda un número: arriba los millares, luego las centenas y las decenas, con nudos simples; abajo las unidades, con un nudo largo de tantas vueltas como el número (el 1 es un nudo en ocho). Donde no hay nudos, hay un cero. Lee la cuerda, anuda el número o anuda la cuerda de arriba con la suma de todas. Elige la posición (← →), cambia los nudos (↑ ↓ o los botones) y Enter comprueba. Dos intentos por cuerda (uno en plena pelea).',
   herencia: 'Cada planta lleva dos letras para un rasgo, una de cada padre. La mayúscula (dominante) se ve aunque venga sola; la minúscula (recesiva), solo si vienen dos. Llena el cuadro (cada casilla junta la letra de su fila con la de su columna), cuenta cuántos hijos muestran el rasgo o elige a los padres. Toca para cambiar (o ← → y ↑ ↓) y luego Cruzar. Dos intentos por cruce (uno en plena pelea).',
   color: 'Mira lo que pide el cuadro. A veces hay que mezclar dos pinturas de la paleta para lograr un color (dos vecinas en la rueda dan la del medio); otras, elegir en la rueda su complementario, el opuesto, que lo hace brillar. Toca los colores (o usa ← → y Espacio) y luego Pintar. Dos intentos por cuadro (uno en plena pelea).',
   relojes: 'Un tren pasa muy rápido por el andén. Visto desde el andén, el reloj del tren va más lento. Mira la velocidad, busca en la libreta cuántos tics da el reloj del tren por cada 10 del andén, y pon cuánto marca el reloj que falta (← → y Enter). Dos intentos por tren (uno en plena pelea).',
@@ -63,7 +65,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -1985,6 +1987,139 @@ function perspectivaRound(sh: Shell, c: ChallengeDef, label: string, tries: numb
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ----- El quipu (Historia, con Pachacútec): leer y anudar números en base diez, y la cuerda que suma -----
+
+async function quipu(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['quipu'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await quipuRound(sh, c, `Cuerda ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cuerdas bien contadas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Colores de las cuerdas colgantes (algodón y lana teñidos). */
+const QUIPU_COLORS = ['#c8402a', '#e8c040', '#3a7ab8', '#4a8a4a', '#8a4a8a'];
+
+function quipuRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.quipu!;
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const P = posicionesDe(d), first = 4 - P; // índice en POSICIONES de la primera posición visible
+    const target = quipuAnswer(d);
+    let k = [0, 0, 0, 0], cur = 3, left = tries, done = false;
+    const box = h('div', { class: 'qui-tela' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const BAND = 62, TOP = 34;
+    /** Dibuja una cuerda colgante con sus nudos en x. */
+    const cuerda = (svg: SVGElement, x: number, kn: number[], color: string, opts2: { ghost?: boolean; sel?: number; label?: string } = {}) => {
+      const g = el('g', opts2.ghost ? { opacity: 0.55 } : {});
+      const bottom = TOP + P * BAND + 16;
+      g.append(el('line', { x1: x, y1: TOP, x2: x, y2: bottom, stroke: color, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+      for (let i = first; i < 4; i++) {
+        const y0 = TOP + (i - first) * BAND + 8, n = kn[i];
+        if (opts2.sel === i) g.append(el('rect', { x: x - 20, y: y0 - 6, width: 40, height: BAND - 4, rx: 8, fill: 'none', stroke: '#fff4d0', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
+        if (i < 3) {
+          // Nudos simples, en fila hacia abajo
+          const sp = Math.min(9, (BAND - 14) / Math.max(1, n - 1));
+          for (let j = 0; j < n; j++) g.append(el('circle', { cx: x, cy: y0 + 4 + j * sp, r: 4, fill: color, stroke: '#2a1a0a', 'stroke-width': 1 }));
+        } else if (n === 1) {
+          // El uno: un nudo en ocho
+          g.append(el('ellipse', { cx: x, cy: y0 + 10, rx: 5, ry: 6, fill: 'none', stroke: color, 'stroke-width': 4 }));
+          g.append(el('ellipse', { cx: x, cy: y0 + 21, rx: 5, ry: 6, fill: 'none', stroke: color, 'stroke-width': 4 }));
+        } else if (n > 1) {
+          // Nudo largo: tantas vueltas como el número
+          g.append(el('rect', { x: x - 6, y: y0, width: 12, height: n * 5.6 + 2, rx: 5, fill: color, stroke: '#2a1a0a', 'stroke-width': 1 }));
+          for (let j = 1; j < n; j++) g.append(el('line', { x1: x - 6, y1: y0 + 1 + j * 5.6, x2: x + 6, y2: y0 + 1 + j * 5.6 - 2, stroke: '#2a1a0a', 'stroke-width': 1 }));
+        }
+      }
+      g.append(el('circle', { cx: x, cy: bottom + 3, r: 3, fill: color }));
+      if (opts2.label) g.append(el('text', { x, y: bottom + 22, 'font-size': 13, fill: '#3a2a1a', 'text-anchor': 'middle', 'font-weight': 'bold' }, opts2.label));
+      svg.append(g);
+    };
+    const render = () => {
+      const cuerdas = d.modo === 'sumar' ? d.cuerdas! : [];
+      const W = d.modo === 'sumar' ? 120 + (cuerdas.length + 1) * 70 : 320;
+      const H = TOP + P * BAND + 44;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'qui-svg', style: `width:${Math.min(W * 1.25, 520)}px` });
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: '#efe2c2' }));
+      // Las bandas de cada posición, para guiar el ojo
+      for (let i = first; i < 4; i++) {
+        const y = TOP + (i - first) * BAND;
+        if (i > first) svg.append(el('line', { x1: 6, y1: y + 2, x2: W - 6, y2: y + 2, stroke: '#c8b088', 'stroke-width': 1, 'stroke-dasharray': '3 4' }));
+        svg.append(el('text', { x: 8, y: y + BAND / 2 + 4, 'font-size': 11, fill: '#8a6a3a' }, POSICIONES[i]));
+      }
+      // La cuerda principal, de lado a lado
+      svg.append(el('path', { d: `M 70 ${TOP - 10} Q ${W / 2} ${TOP + 4} ${W - 10} ${TOP - 10}`, stroke: '#8a6a3a', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }));
+      if (d.modo === 'leer') {
+        cuerda(svg, 150, nudos(d.n!), QUIPU_COLORS[(d.n! % 5)], { label: d.que });
+        const num = h('div', { class: 'qui-num' }, ...[...Array(P).keys()].map((j) => h('span', { class: first + j === cur && !done ? 'cur' : '' }, String(k[first + j]))));
+        box.replaceChildren(svg, num);
+      } else if (d.modo === 'anudar') {
+        cuerda(svg, 150, k, QUIPU_COLORS[(d.n! % 5)], { sel: done ? undefined : cur, label: d.que });
+        if (done) cuerda(svg, 230, nudos(d.n!), '#3a7ab8', { ghost: true, label: 'así era' });
+        box.replaceChildren(svg);
+      } else {
+        cuerdas.forEach((n, j) => cuerda(svg, 100 + j * 70, nudos(n), QUIPU_COLORS[j % 5], { label: done ? String(n) : '' }));
+        const xs = 100 + cuerdas.length * 70 + 20;
+        svg.append(el('line', { x1: xs - 30, y1: TOP, x2: xs - 30, y2: TOP + P * BAND, stroke: '#a8946a', 'stroke-width': 1.5, 'stroke-dasharray': '2 4' }));
+        cuerda(svg, xs, k, '#6a3a1a', { sel: done ? undefined : cur, label: done ? `= ${target}` : 'la suma' });
+        box.replaceChildren(svg);
+      }
+      ctl.replaceChildren(
+        h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || cur <= first, onclick: () => { cur--; render(); } }, '◀'),
+          h('span', { class: 'ecu-chip' }, POSICIONES[cur]),
+          h('button', { class: 'btn', disabled: done || cur >= 3, onclick: () => { cur++; render(); } }, '▶')),
+        h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || k[cur] <= 0, onclick: () => { k[cur]--; render(); } }, '−'),
+          h('span', { class: 'ecu-chip' }, d.modo === 'leer' ? `Cifra: ${k[cur]}` : `Nudos: ${k[cur]}`),
+          h('button', { class: 'btn', disabled: done || k[cur] >= 9, onclick: () => { k[cur]++; render(); } }, '+')),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, d.modo === 'leer' ? 'Leer' : 'Anudar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      const v = valor(k), hit = v === target;
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        const t = nudos(target), mal = [0, 1, 2, 3].filter((i) => k[i] !== t[i]).map((i) => POSICIONES[i]);
+        const why = d.modo === 'sumar' ? `La suma da ${v > target ? 'menos' : 'más'}.` : v > target ? 'Te pasaste.' : 'Te falta.';
+        msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Revisa ${mal.length === 1 ? 'las' : 'estas posiciones:'} ${mal.join(', ')}. Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Bien contado, quipucamayoc!' : `Era ${target}.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const key = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(key)) return;
+      e.preventDefault();
+      if (key === 'Enter') { void check(); return; }
+      if (key === 'ArrowLeft') cur = Math.max(first, cur - 1);
+      else if (key === 'ArrowRight') cur = Math.min(3, cur + 1);
+      else if (key === 'ArrowUp') k[cur] = Math.min(9, k[cur] + 1);
+      else k[cur] = Math.max(0, k[cur] - 1);
+      render();
+    });
+    const pedido = d.modo === 'anudar' ? h('div', { class: 'qui-pide' }, `Anuda: ${d.n}${d.que ? ` ${d.que}` : ''}`) : '';
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), pedido, box, ctl, msg);
     render();
   });
 }

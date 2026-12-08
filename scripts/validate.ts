@@ -12,6 +12,7 @@ import { checkAgua } from '../src/game/agua';
 import { checkColor } from '../src/game/color';
 import { checkHerencia } from '../src/game/herencia';
 import { checkPerspectiva } from '../src/game/perspectiva';
+import { checkQuipu } from '../src/game/quipu';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -357,6 +358,10 @@ for (const f of FIELDS) {
     if (r.kind === 'perspectiva') {
       if (!r.perspectiva) err(`${w}: perspectiva necesita perspectiva`);
       else for (const e of checkPerspectiva(r.perspectiva)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'quipu') {
+      if (!r.quipu) err(`${w}: quipu necesita quipu`);
+      else for (const e of checkQuipu(r.quipu)) err(`${w}: ${e}`);
     }
     if (r.kind === 'herencia') {
       if (!r.herencia) err(`${w}: herencia necesita herencia`);

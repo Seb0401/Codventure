@@ -157,6 +157,13 @@ function roof(b: Blocks, W: number, D: number, y: number, c = SILLAR) {
   b.add(W * 0.62, y, D * 0.35, 1, 0.6, 1, '#b8b4ac');
 }
 
+/** Una puerta o una hornacina trapezoidal (más angosta arriba), centrada en cx, pegada a la cara z. */
+function trapecio(b: Blocks, cx: number, y0: number, z: number, wb: number, wt: number, h: number, c: string) {
+  // Cada escalón se angosta un octavo por lado (la grilla de los bloques), así queda parejo
+  const n = Math.max(2, Math.round((wb - wt) / 0.25) + 1), x0 = Math.round(cx * 8) / 8;
+  for (let k = 0; k < n; k++) { const w = wb - k * 0.25; b.add(x0 - w / 2, y0 + (h / n) * k, z, w, h / n + (k < n - 1 ? 0 : 0), 0.06, c, { noLine: true }); }
+}
+
 const BUILDERS: Record<string, Builder> = {
   /**
    * Pabellón principal (el de las lamas y el logo). Al sur (la avenida), la caja de lamas en todos los pisos altos
@@ -1507,6 +1514,134 @@ const BUILDERS: Record<string, Builder> = {
       b.add(x, y, 0.93, w, hh, 0.04, INK[k], { noLine: true });
     b.add(cx - 0.2, 2.95, 0.93, 0.6, 0.3, 0.04, '#c8402a', { noLine: true });
     b.add(0, 3.6, 0.55, W, 0.25, 0.4, '#c8b890');
+    return { blocks: b };
+  },
+
+  // ----- Cusco, 1450: las casas de piedra, el Coricancha, Sacsayhuamán, las colcas, el ushnu y las llamas -----
+
+  /**
+   * Casa inca de una kancha: muros de piedra ajustada en hiladas, puerta trapezoidal (más angosta arriba, para
+   * aguantar los temblores), dos hornacinas trapezoidales y un techo alto de paja (ichu) a cuatro aguas. Mira al sur.
+   */
+  casa_inca: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = 1.8 + ((s.x + s.z) % 2) * 0.25;
+    const b = new Blocks();
+    const ST = s.color ?? '#a09a8c', DK = '#7a7468', ICHU = '#c8a858', ICHU2 = '#b8984a';
+    b.add(0, 0, 0, W, H, D, ST);
+    for (let y = 0.4; y < H; y += 0.38) b.add(-0.02, y, -0.02, W + 0.04, 0.035, D + 0.04, DK, { noLine: true });
+    trapecio(b, W / 2, 0, D + 0.01, 1, 0.5, 1.5, '#2a2018');
+    if (W >= 3) for (const x of [0.625, W - 0.625]) trapecio(b, x, 0.75, D + 0.01, 0.5, 0.25, 0.5, '#3a3228');
+    const steps = 6;
+    for (let k = 0; k < steps; k++) {
+      const ix = (W / 2) * (k / steps) * 0.92, iz = (D / 2) * (k / steps) * 0.92;
+      b.add(-0.22 + ix, H + k * 0.3, -0.22 + iz, W + 0.44 - ix * 2, 0.3, D + 0.44 - iz * 2, k % 2 ? ICHU : ICHU2);
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * El Coricancha, el templo del Sol: muros de piedra finísima, sin mezcla, con una franja de láminas de oro arriba;
+   * puertas trapezoidales y techos de paja. Al oeste, el muro curvo, la obra más perfecta de los canteros incas.
+   * Sobre la entrada, el disco de Inti. Mira al sur.
+   */
+  coricancha: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 5, H = 2.6;
+    const b = new Blocks();
+    const ST = '#6a6a66', DK = '#565652', ICHU = '#c8a858', ICHU2 = '#b8984a';
+    const R = D / 2, x0 = R;
+    // El muro curvo, al oeste
+    for (let k = 0; k <= 24; k++) {
+      const a = Math.PI / 2 + (k / 24) * Math.PI, x = x0 + Math.cos(a) * R, z = R + Math.sin(a) * R;
+      b.add(x - 0.25, 0, z - 0.25, 0.5, H, 0.5, k % 2 ? ST : DK, { noLine: true });
+    }
+    b.add(x0 - R * 0.6, 0, 0.4, R * 0.6 + 0.2, H, D - 0.8, ST, { noLine: true });
+    // El cuerpo del templo
+    b.add(x0, 0, 0, W - x0, H, D, ST);
+    for (let y = 0.35; y < H; y += 0.32) b.add(x0 - 0.02, y, -0.02, W - x0 + 0.04, 0.03, D + 0.04, DK, { noLine: true });
+    // La franja de oro
+    b.add(x0 - 0.04, H - 0.45, -0.04, W - x0 + 0.08, 0.3, D + 0.08, GOLD, { glow: true, noLine: true });
+    for (let k = 0; k <= 24; k++) {
+      const a = Math.PI / 2 + (k / 24) * Math.PI, x = x0 + Math.cos(a) * (R + 0.02), z = R + Math.sin(a) * (R + 0.02);
+      b.add(x - 0.26, H - 0.45, z - 0.26, 0.52, 0.3, 0.52, GOLD, { glow: true, noLine: true });
+    }
+    // Puertas trapezoidales
+    for (let x = x0 + 1; x < W - 0.6; x += 1.6) trapecio(b, x, 0, D + 0.01, 1, 0.5, 1.5, '#2a2018');
+    // Techos de paja
+    const steps = 6, RW = W - x0;
+    for (let k = 0; k < steps; k++) {
+      const ix = (RW / 2) * (k / steps) * 0.9, iz = (D / 2) * (k / steps) * 0.9;
+      b.add(x0 - 0.2 + ix, H + k * 0.34, -0.2 + iz, RW + 0.4 - ix * 2, 0.34, D + 0.4 - iz * 2, k % 2 ? ICHU : ICHU2);
+    }
+    for (let k = 0; k < 4; k++) { const r = R * (1 - k / 4) + 0.2; b.add(x0 - r, H + k * 0.34, R - r, r * 1.1, 0.34, r * 2, k % 2 ? ICHU : ICHU2); }
+    // El disco de Inti, de oro, sobre la puerta del medio
+    const xm = x0 + 1 + 1.6 * Math.floor((W - 0.6 - x0 - 1) / 1.6 / 2);
+    b.add(xm - 0.25, 1.625, D + 0.02, 0.5, 0.5, 0.08, GOLD, { glow: true });
+    b.add(xm - 0.375, 1.75, D + 0.01, 0.75, 0.25, 0.06, '#d8a830', { glow: true, noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * Las murallas de Sacsayhuamán: tres muros en zigzag, uno detrás de otro y cada uno más alto, de piedras enormes
+   * que encajan sin mezcla. En 1450 todavía se están construyendo: arriba quedan piedras sueltas y una rampa de tierra.
+   */
+  sacsayhuaman: (s) => {
+    const W = s.w ?? 15, D = s.d ?? 4;
+    const b = new Blocks();
+    const STONES = ['#8a8478', '#9a9488', '#7e786c', '#948e80'];
+    const rnd = (n: number) => { const t = Math.sin(n * 12.9898 + (s.x + s.z) * 78.233) * 43758.5453; return t - Math.floor(t); };
+    for (let k = 0; k < 3; k++) {
+      const zb = D - 1 - k * ((D - 1) / 3), top = 1.3 + k * 1.1, step = 0.5;
+      for (let x = 0; x < W; x += step) {
+        // El diente del zigzag: sale y entra cada 3 casillas
+        const ph = (x % 3) / 3, p = (ph < 0.5 ? ph : 1 - ph) * 1.2;
+        const z0 = zb - p, depth = 0.9 + p;
+        // Dos o tres piedras por columna, la de abajo más grande
+        let y = 0;
+        const cuts = [top * (0.45 + rnd(x * 7 + k) * 0.25), top];
+        for (const [i, yc] of cuts.entries()) { b.add(x, y, z0, step, yc - y, depth, STONES[Math.floor(rnd(x * 3 + k * 11 + i) * 4)]); y = yc; }
+      }
+    }
+    // Piedras sueltas arriba y la rampa de tierra, de la obra que sigue
+    b.add(W * 0.7, 3.5, 0.2, 1.4, 0.9, 1, '#8a8478');
+    b.add(W * 0.75, 3.5, 1.1, 0.9, 0.6, 0.6, '#9a9488');
+    for (let k = 0; k < 6; k++) b.add(W - 2 + k * 0.05, 0, D - 0.2 - k * 0.6, 1.6, 0.6 * (k + 1), 0.6, '#a8885a');
+    return { blocks: b };
+  },
+
+  /** Colca: un depósito redondo de piedra y barro con techo cónico de paja, donde se guardaban maíz, papa y chuño. */
+  colca: (s) => {
+    const W = s.w ?? 1;
+    const b = new Blocks();
+    const cx = W / 2, cz = W / 2, r = W * 0.42;
+    const oct = (rr: number, y: number, h: number, c: string) => { const t = rr * 0.414, m = rr * 0.707; b.add(cx - rr, y, cz - t, rr * 2, h, t * 2, c); b.add(cx - t, y, cz - rr, t * 2, h, rr * 2, c); b.add(cx - m, y, cz - m, m * 2, h, m * 2, c); };
+    oct(r, 0, 0.875, '#b89a72');
+    b.add(cx - 0.125, 0.5, cz + r - 0.02, 0.25, 0.25, 0.06, '#2a2018');
+    for (let k = 0; k < 3; k++) oct((r + 0.12) * (1 - k / 3.5), 0.875 + k * 0.125, 0.125, k % 2 ? '#c8a858' : '#b8984a');
+    return { blocks: b };
+  },
+
+  /** El ushnu de la plaza de Huacaypata: una plataforma de piedra en tres escalones, con el asiento del Inca arriba. */
+  ushnu: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3;
+    const b = new Blocks();
+    for (let k = 0; k < 3; k++) b.add(k * 0.4, k * 0.4, k * 0.4, W - k * 0.8, 0.4, D - k * 0.8, k % 2 ? '#9a9488' : '#8a8478');
+    b.add(W / 2 - 0.4, 1.2, D / 2 - 0.3, 0.8, 0.35, 0.6, '#7a7468');
+    b.add(W / 2 - 0.4, 1.55, D / 2 - 0.3, 0.8, 0.4, 0.12, '#7a7468');
+    b.add(W / 2 - 0.25, 1.2, D / 2 - 0.2, 0.5, 0.06, 0.4, GOLD, { glow: true, noLine: true });
+    return { blocks: b };
+  },
+
+  /** Una llama, con borlas de colores en las orejas. Va sobre una casilla 'Z'; `color` cambia el pelaje. */
+  llama: (s) => {
+    const b = new Blocks();
+    const C = s.color ?? '#f0e8d8', DK = '#3a2a1a';
+    b.add(0.3, 0.55, 0.15, 0.4, 0.4, 0.7, C);
+    for (const [x, z] of [[0.32, 0.18], [0.58, 0.18], [0.32, 0.72], [0.58, 0.72]]) b.add(x, 0, z, 0.1, 0.55, 0.1, C);
+    b.add(0.4, 0.9, 0.72, 0.2, 0.55, 0.2, C);
+    b.add(0.38, 1.4, 0.7, 0.24, 0.2, 0.36, C);
+    b.add(0.44, 1.45, 1.05, 0.12, 0.1, 0.04, DK, { noLine: true });
+    for (const x of [0.38, 0.56]) { b.add(x, 1.6, 0.72, 0.06, 0.18, 0.06, C, { noLine: true }); b.add(x - 0.01, 1.62, 0.79, 0.08, 0.08, 0.06, ['#c8402a', '#e8c040'][x > 0.5 ? 1 : 0], { noLine: true }); }
+    b.add(0.45, 0.85, 0.08, 0.1, 0.12, 0.08, C, { noLine: true });
     return { blocks: b };
   },
 

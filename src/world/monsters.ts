@@ -35,6 +35,8 @@
 //    colmenar del monasterio) y la Enredadera (la forma del eco de Mendel: una mata gigante de guisantes enredados).
 //  - Arte, Florencia 1503: Boceto vivo (un hombre a sanguina que se despega del papel), Carro blindado (el tanque de
 //    madera que dibujó Leonardo) y la Máquina voladora (la forma del eco de Leonardo: un ornitóptero de alas de murciélago).
+//  - Historia, Cusco 1450: Quipu enredado (un ovillo de cuerdas de colores con nudos sueltos), Piedra de doce ángulos
+//    (un sillar inca que camina) y el Puma de piedra (la forma del eco de Pachacútec: el Cusco con forma de puma).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -1356,9 +1358,104 @@ function ornitoptero(spec: ModelSpec) {
   return { body, spin, height: 1.6 };
 }
 
+// ----- Historia: Cusco, 1450 (Pachacútec) -----
+
+/** Quipu enredado: un ovillo de cuerdas de colores, con la cuerda principal hecha un nudo y las colgantes sueltas
+ *  como tentáculos, cada una con sus nudos; dos ojos asoman entre las vueltas. */
+function enredo(spec: ModelSpec) {
+  const v = new Vox();
+  const main = spec.body || '#8a6a3a';
+  const COLS = ['#c8402a', '#e8c040', '#3a7ab8', '#4a8a4a', '#f0ece0', '#8a4a8a'];
+  // El ovillo: una bola de cuerdas de colores en franjas
+  for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) for (let z = -5; z <= 5; z++) {
+    if (Math.hypot(x, y, z) > 5.2 || Math.hypot(x, y, z) < 3.6) continue;
+    v.set(x, 11 + y, z, COLS[Math.floor((y + 6 + Math.round(x * 0.4)) / 2) % COLS.length]); // vueltas de cuerda, como un ovillo
+  }
+  // La cuerda principal, cruzada encima
+  for (let x = -7; x <= 7; x++) v.set(x, 16 - Math.round(Math.abs(x) / 3), 0, main);
+  v.box(-2, 12, 5, 1, 1, 1, spec.eyes ?? '#c23cff', true); v.box(1, 12, 5, 1, 1, 1, spec.eyes ?? '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Las cuerdas colgantes, con sus nudos, que se mecen alrededor
+  const g = new Vox();
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2, c = COLS[k % COLS.length];
+    for (let y = 0; y < 8; y++) {
+      const r = 5 + y * 0.35;
+      g.set(Math.round(Math.cos(a) * r), -y, Math.round(Math.sin(a) * r), c);
+      if (y % 3 === 1) g.box(Math.round(Math.cos(a) * r) - (y === 7 ? 0 : 0), -y, Math.round(Math.sin(a) * r), 1, 1, 1, '#2a1a0a');
+    }
+  }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 8 * S, 0);
+  return { body, spin, height: 1.0 };
+}
+
+/** Piedra de doce ángulos: un sillar inca de andesita, pulido y con sus doce esquinas, que se puso de pie sobre dos
+ *  piedras chicas; las juntas brillan violeta donde la Entropía lo arrancó del muro. */
+function piedra12(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#6a6a68';
+  // El contorno de doce ángulos (un polígono irregular), extruido
+  const poly: [number, number][] = [[-6, 0], [-7, 3], [-7, 7], [-6, 9], [-4, 12], [-1, 13], [3, 13], [6, 11], [7, 8], [7, 4], [6, 1], [3, 0]];
+  const inside = (x: number, y: number) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  for (let x = -8; x <= 8; x++) for (let y = 0; y <= 13; y++) {
+    if (!inside(x + 0.5, y + 0.5)) continue;
+    for (let z = -3; z <= 3; z++) {
+      const edge = !inside(x + 1.5, y + 0.5) || !inside(x - 0.5, y + 0.5) || !inside(x + 0.5, y + 1.5) || !inside(x + 0.5, y - 0.5);
+      v.set(x, 3 + y, z, edge && Math.abs(z) === 3 ? spec.accent ?? '#8a3aff' : (x + y + z) % 5 === 0 ? shadeBrick(st) : st, edge && Math.abs(z) === 3);
+    }
+  }
+  v.box(-2, 11, 4, 1, 1, 1, spec.eyes ?? '#c23cff', true); v.box(2, 11, 4, 1, 1, 1, spec.eyes ?? '#c23cff', true);
+  for (const x of [-4, 3]) v.box(x, 0, -2, 3, 3, 4, '#5a5a58');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.0 };
+}
+
+/** El Puma de piedra (el eco de Pachacútec transformado): Pachacútec rehízo el Cusco con forma de puma, con
+ *  Sacsayhuamán como cabeza. Aquí el puma se levanta: el cuerpo de piedras encajadas, el lomo en zigzag como las
+ *  murallas, ojos de oro y la cola larga de los dos ríos. */
+function puma(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#8a8478', gold = spec.accent ?? '#e8c040';
+  const block = (x: number, y: number, z: number) => ((Math.floor(x / 3) + Math.floor(y / 2) * 2 + Math.floor(z / 3)) % 3 === 0 ? shadeBrick(st) : st);
+  // El cuerpo, largo y bajo
+  for (let x = -9; x <= 9; x++) for (let y = 0; y <= 5; y++) for (let z = -4; z <= 4; z++) {
+    if ((y / 5.5) ** 2 + (z / 4.5) ** 2 > 1) continue;
+    v.set(x, 7 + y, z, block(x, y, z));
+  }
+  // El lomo en zigzag, como las murallas de Sacsayhuamán
+  for (let x = -8; x <= 8; x++) v.box(x, 13, -1, 1, 1 + (Math.abs(x) % 4 < 2 ? 1 : 0), 3, shadeBrick(st));
+  // Las patas
+  for (const [x, z] of [[-7, -3], [-7, 2], [6, -3], [6, 2]]) v.box(x, 0, z, 2, 8, 2, st);
+  // La cabeza, con orejas, ojos de oro y el hocico
+  v.box(9, 10, -3, 6, 6, 7, st); v.box(14, 10, -2, 2, 3, 5, shadeBrick(st));
+  for (const z of [-3, 3]) v.box(10, 16, z, 2, 2, 1, st);
+  for (const z of [-2, 2]) v.box(15, 13, z, 1, 1, 1, spec.eyes ?? gold, true);
+  v.box(15, 10, -1, 1, 1, 3, '#2a2420');
+  // La cola: los ríos Saphy y Tullumayu, que se juntan en la punta
+  for (let k = 0; k < 10; k++) v.box(-10 - k, 9 + Math.round(Math.sin(k / 2.5) * 3), 0, 1, 1, 1, k % 2 ? '#5aa8d8' : '#3a88c8');
+  // Un disco de oro en el pecho
+  v.box(10, 7, -1, 1, 3, 3, gold, true);
+  const body = v.mesh(S, [0, 0, 0]);
+  body.rotation.y = -Math.PI / 2; // la cabeza hacia adelante (+z)
+  // Piedras que orbitan
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 14), k % 2, Math.round(Math.sin(a) * 14), 2, 2, 2, k % 3 ? st : gold); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 6 * S, 0);
+  return { body, spin, height: 1.6 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

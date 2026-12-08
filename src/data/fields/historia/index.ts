@@ -1,0 +1,24 @@
+// Historia: el tercer campo cultural (modo Historia). Viajes a los momentos en que una sociedad se transformó
+// (Pachacútec en el Cusco, hacia 1450…), una época por archivo; aquí se juntan. Se entra por una luz del Archivo que se
+// abre después del prólogo, junto con las de Ciencia y Arte. Cada época: un mapa, su célebre que enseña, retos, un
+// minijuego propio y el eco del célebre como jefe, que se transforma en su obra hecha monstruo. Al vencerlo, queda libre.
+import type { FieldDef } from '../../types';
+import { PACHACUTEC } from './pachacutec';
+
+const EPOCAS = [PACHACUTEC];
+
+export const HISTORIA: FieldDef = {
+  id: 'historia', name: 'Historia', subtitle: 'Los pueblos y sus obras, donde ocurrieron', color: '#c8302a',
+  ui: { accent: '#c8302a', accent2: '#f0d8b8', font: 'Lora' },
+  energyName: 'Memoria', coinName: 'Monedas',
+  units: EPOCAS.flatMap((s) => s.units),
+  abilities: EPOCAS.flatMap((s) => s.abilities),
+  items: EPOCAS.flatMap((s) => s.items),
+  maps: EPOCAS.flatMap((s) => s.maps),
+  concepts: EPOCAS.flatMap((s) => s.concepts),
+  challenges: EPOCAS.flatMap((s) => s.challenges),
+  celebrities: EPOCAS.flatMap((s) => s.celebrities),
+  landmarks: EPOCAS.flatMap((s) => s.landmarks),
+  quests: EPOCAS.flatMap((s) => s.quests),
+  topics: [{ id: 'pachacutec', name: 'Pachacútec, hacia 1450' }],
+};

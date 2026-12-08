@@ -146,7 +146,7 @@ else if (qs.has('jefe')) {
   engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
   backToTitle();
   void startWorld();
-} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas' || mj === 'trayectoria' || mj === 'ecuacion' || mj === 'pico' || mj === 'circuito' || mj === 'relojes' || mj === 'lunas' || mj === 'agua' || mj === 'color' || mj === 'herencia' || mj === 'perspectiva') {
+} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas' || mj === 'trayectoria' || mj === 'ecuacion' || mj === 'pico' || mj === 'circuito' || mj === 'relojes' || mj === 'lunas' || mj === 'agua' || mj === 'color' || mj === 'herencia' || mj === 'perspectiva' || mj === 'quipu') {
   if (qs.has('campo')) game.s.field = qs.get('campo')!;
   // &demo: aprieta Enter en la portada (para capturas sin manos)
   if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);
