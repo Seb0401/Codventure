@@ -13,6 +13,7 @@ import type { ColorDef } from '../game/color';
 import type { HerenciaDef } from '../game/herencia';
 import type { PerspectivaDef } from '../game/perspectiva';
 import type { QuipuDef } from '../game/quipu';
+import type { FrescoDef } from '../game/fresco';
 import type { SqlDef } from '../game/sql';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
@@ -68,7 +69,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico' | 'pincel' | 'mancha' | 'remolino' | 'vaina' | 'abeja' | 'enredadera' | 'boceto' | 'carro' | 'ornitoptero' | 'enredo' | 'piedra12' | 'puma';
+  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico' | 'pincel' | 'mancha' | 'remolino' | 'vaina' | 'abeja' | 'enredadera' | 'boceto' | 'carro' | 'ornitoptero' | 'enredo' | 'piedra12' | 'puma' | 'putto' | 'prisionero' | 'gigante_marmol';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -244,7 +245,7 @@ export type SpecialStep =
 export type InvocacionVisual = 'agujero_negro' | 'sol' | 'luna' | 'nube_radio' | 'torre_tesla' | 'arbol_vida' | 'ornitoptero' | 'maquina_analitica' | 'bombe' | 'hoguera'
   | 'flauta_magica' | 'novena' | 'teatro_globo' | 'noche_estrellada' | 'solidos' | 'arco_triunfo' | 'andenes' | 'charkha'
   | 'huascar' | 'condor' | 'espada' | 'polilla' | 'red_web' | 'cohete' | 'reloj_juicio' | 'imprenta' | 'rueda_gigante'
-  | 'zigurat' | 'trigal' | 'microscopio' | 'canon_medicina' | 'oro' | 'junco' | 'medallas' | 'balon' | 'sombras' | 'invierno'
+  | 'zigurat' | 'trigal' | 'microscopio' | 'canon_medicina' | 'oro' | 'junco' | 'medallas' | 'balon' | 'sombras' | 'invierno' | 'creacion'
   | 'bombilla' | 'maquina_diferencias' | 'pinguino' | 'smartphone' | 'computadora' | 'letra_c' | 'plus_plus' | 'celular' | 'astrolabio' | 'diagrama_feynman' | 'punto_azul' | 'triangulo' | 'colibri_nazca' | 'infinito' | 'bosque' | 'corona_flores' | 'guitarra' | 'molinos' | 'heraldos' | 'quipu' | 'maquina_escribir' | 'faro' | 'illimani' | 'preguntas' | 'bambu' | 'acueducto' | 'avion' | 'polo' | 'derviche' | 'mandala'
   | 'motor_paulet' | 'turbina' | 'foto51' | 'salto_frecuencia' | 'guisantes' | 'cabezas_clavas' | 'titiras';
 
@@ -481,7 +482,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -565,6 +566,8 @@ export interface ChallengeDef {
   perspectiva?: PerspectivaDef;
   /** 'quipu' (Historia): leer o anudar un número en una cuerda de nudos, o anudar la suma; ver game/quipu.ts. */
   quipu?: QuipuDef;
+  /** 'fresco' (Arte): repartir una franja del fresco en jornadas antes de que se seque el yeso; ver game/fresco.ts. */
+  fresco?: FrescoDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -658,7 +661,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

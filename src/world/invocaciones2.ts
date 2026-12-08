@@ -83,6 +83,34 @@ const nocheEstrellada = (c: string) => inv((core) => {
   return (_k, t) => { swirls.forEach((s, i) => { s.rotation.z = t * (0.6 + i * 0.25) * (i % 2 ? -1 : 1); }); stars.forEach((s, i) => s.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.2)); };
 });
 
+/** Miguel Ángel: la creación de Adán, de la bóveda de la Sixtina. Dos brazos enormes se acercan desde los lados, el
+ *  de la izquierda tendido y el de la derecha envuelto en un manto rojo, hasta que los índices casi se tocan: entre
+ *  ellos salta la chispa. Arriba, un pedazo de bóveda pintada. */
+const creacion = (c: string) => inv((core) => {
+  const skin = solid('#e8c098'), skin2 = solid('#dcae88');
+  const brazo = (lado: 1 | -1, piel: THREE.Material) => {
+    const g = new THREE.Group();
+    const upper = cyl(0.42, 0.36, 2.6, piel, 10); upper.rotation.z = Math.PI / 2; upper.position.x = lado * 2.4; g.add(upper);
+    const fore = cyl(0.34, 0.28, 2.2, piel, 10); fore.rotation.z = Math.PI / 2; fore.position.x = lado * 0.6; g.add(fore);
+    const hand = box(0.7, 0.28, 0.6, piel); hand.position.x = lado * -0.75; g.add(hand);
+    const finger = cyl(0.08, 0.08, 0.75, piel, 8); finger.rotation.z = Math.PI / 2; finger.position.x = lado * -1.45; g.add(finger);
+    return g;
+  };
+  const adan = brazo(-1, skin); adan.rotation.z = -0.15; core.add(adan);
+  const dios = brazo(1, skin2); core.add(dios);
+  const manto = ball(1.5, solid('#c8402a'), 16); manto.scale.set(1.4, 0.8, 1); manto.position.set(4.6, 0.2, 0); dios.add(manto);
+  const spark = ball(0.25, glow('#ffffff', 0.95), 12), halo = ball(0.6, glow(c, 0.45), 12); spark.add(halo); core.add(spark);
+  // El pedazo de bóveda, con su marco de piedra pintada
+  const boveda = box(10, 0.2, 4, solid('#e8dcc0')); boveda.position.y = 6; core.add(boveda);
+  for (const x of [-5, 5]) { const f = box(0.3, 0.25, 4.2, solid('#b8a888')); f.position.set(x, 5.9, 0); core.add(f); }
+  core.add(ringFlat(3.5, 4.2, glow(c, 0.3)));
+  return (k, t) => {
+    const near = Math.min(1, k / 0.5), gap = 0.25 + (1 - near) * 3;
+    adan.position.set(-gap - 1.9, 3.2, 0); dios.position.set(gap + 1.9, 3.4, 0);
+    spark.position.set(0, 3.3, 0); spark.scale.setScalar(near >= 1 ? 1 + Math.sin(t * 10) * 0.35 : 0.01);
+  };
+});
+
 // ===================== Filosofía =====================
 
 /** Platón: los sólidos platónicos (tetraedro, cubo, octaedro, dodecaedro, icosaedro), las formas perfectas, girando. */
@@ -489,7 +517,7 @@ const invierno = (_c: string) => inv((core) => {
 });
 
 export const BUILDERS2 = {
-  flauta_magica: flautaMagica, novena, teatro_globo: teatroGlobo, noche_estrellada: nocheEstrellada, solidos,
+  flauta_magica: flautaMagica, novena, teatro_globo: teatroGlobo, noche_estrellada: nocheEstrellada, creacion, solidos,
   arco_triunfo: arcoTriunfo, andenes, charkha, huascar, condor, espada,
   polilla, red_web: redWeb, cohete, reloj_juicio: relojJuicio, imprenta, rueda_gigante: ruedaGigante, zigurat,
   trigal, microscopio, canon_medicina: canonMedicina, oro, junco, medallas, balon, sombras, invierno,

@@ -193,6 +193,20 @@ export const CELEBS2: CelebSpec[] = [
       hazard: { name: 'Estrellas que caen', every: 3, count: 3, power: 5, color: '#ffd23d' } }],
   },
   {
+    id: 'miguelangel', name: 'Miguel Ángel', title: 'El que sacó al David del mármol', years: '1475-1564', area: 'arte', role: 'defensor', rarity: 'legendario',
+    model: { skin: SK.medio, body: '#4a3a2a', legs: '#2a2420', accent: '#e8e0d0', hair: { style: 'curly', color: '#2a1a10' }, top: 'doublet', accessories: ['beard'], accessoryColor: '#2a1a10', mouth: 'serious', brow: 'thick', eyeShape: 'narrow', gear: { main: { shape: 'hammer', color: '#9a9a9a' }, off: { shape: 'brush', color: '#c8a070' } } },
+    bio: 'Escultor, pintor, arquitecto y poeta florentino. Esculpió la Piedad y el David, pintó la bóveda y el Juicio Final de la Capilla Sixtina, y diseñó la cúpula de San Pedro. Decía que él era escultor, no pintor.',
+    quote: 'Vi el ángel en el mármol y tallé hasta liberarlo.', corrupt: 'Que todo quede preso en la piedra.', freed: 'Dentro de cada bloque hay una figura. Quita lo que sobra.',
+    aura: { def: 2, hp: 6 },
+    abilities: [
+      atk('arte', { id: 'cincelazo', name: 'Cincel', description: 'Quita lo que sobra: un golpe seco que aturde.', shape: 'single', range: 1, power: 8, cooldown: 1, fx: 'slash', color: '#e8e0d0', status: st('aturdido', 0.3) }),
+      buff({ id: 'el_gigante', name: 'El Gigante', description: 'Firme como el David: protegido.' }, 'protegido'),
+    ],
+    special: { name: 'La bóveda', shout: '¡Que se vea desde abajo!', color: '#e8d8b0', every: 10, steps: [{ kind: 'zones', pattern: 'ajedrez', power: 6, color: '#e8d8b0' }, { kind: 'rain', at: 1.2, count: 8, power: 5, target: 'arena', radius: 5 }] },
+    phases: [{ atHp: 0.5, name: 'El Gigante', text: 'Se cubre de mármol de Carrara, como un bloque a medio tallar.', arena: dark('#e8e0d0'),
+      model: { top: 'armor', gear: { chest: '#e8e4dc', shoulders: '#d8d4cc', bracers: '#c8c4bc' }, aura: '#f0ece0' }, guard: { points: 4, breakBy: ['onda', 'estallido'] } }],
+  },
+  {
     id: 'shakespeare', name: 'William Shakespeare', title: 'Ser o no ser', years: '1564-1616', area: 'arte', role: 'apoyo', rarity: 'legendario',
     model: { skin: SK.claro, body: '#2a1e18', legs: '#2a1e18', accent: '#5a3a28', hair: { style: 'bardo', color: '#5a3a20' }, top: 'doublet', accessories: ['collar', 'goatee', 'earrings'], accessoryColor: '#f4f0e8', head: 'egg', mouth: 'smile', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
     bio: 'Dramaturgo y poeta inglés. Escribió Hamlet, Romeo y Julieta, Macbeth y El rey Lear, e inventó cientos de palabras del inglés. Sus obras se siguen representando en todo el mundo.',

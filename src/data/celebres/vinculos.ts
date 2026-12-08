@@ -41,6 +41,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'En la guerra llevé rayos X en camionetas al frente para que los médicos vieran las balas. Las llamaban «pequeñas Curie».',
     'No hay que temer nada en la vida: solo hay que comprenderlo. Ahora es tiempo de comprender más, para temer menos.',
   ],
+  miguelangel: [
+    'Mi nodriza era hija y esposa de canteros. Decía yo que con su leche tomé el gusto por el cincel y el martillo.',
+    'El David salió de un bloque que otros habían dejado arruinado hacía cuarenta años. Nadie lo quería. Yo vi lo que había adentro.',
+    'Firmé una sola obra, la Piedad, porque oí a unos señores decir que la había hecho otro. Después me arrepentí de esa vanidad.',
+    'No quería pintar la bóveda: yo era escultor. Pero el Papa insistió, y aprendí el fresco casi solo, a los treinta y tres años.',
+    'Cuatro años pintando hacia arriba, de pie en el andamio. Escribí un poema burlándome de mi cuello torcido. Reírse ayuda.',
+    'A los setenta y un años me encargaron la cúpula de San Pedro. Todavía estoy aprendiendo, decía. Y era verdad.',
+  ],
   pachacutec: [
     'Me llamaba Cusi Yupanqui. Cuando los chancas atacaron el Cusco, mi padre huyó. Yo me quedé a defenderlo.',
     'Ganamos. Dicen que hasta las piedras se levantaron como guerreros. Las historias crecen, pero la victoria fue real.',

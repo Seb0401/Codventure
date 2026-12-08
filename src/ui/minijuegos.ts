@@ -18,6 +18,7 @@ import { answerOf, LIBRETA, pct } from '../game/relatividad';
 import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
 import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
+import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as quipuAnswer, nudos, POSICIONES, posicionesDe, valor } from '../game/quipu';
 import { cuadro, cuantasDom, domDe4, gametos, GENOS, genoTxt, muestra, padresSirven, RASGOS, type Geno, type RasgoId } from '../game/herencia';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
@@ -27,7 +28,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -43,6 +44,7 @@ const RULES = {
   lunas: 'Mira las noches que anotó Galileo: los puntitos junto a Júpiter van y vienen. Cada luna repite su camino cada vuelta. Pon la luna marcada donde estará la noche siguiente (← → y Enter). Dos intentos por noche (uno en plena pelea).',
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
   perspectiva: 'Dibuja como Leonardo. Las líneas que se alejan se juntan en el punto de fuga, sobre el horizonte: márcalo (toca el lienzo o usa las flechas). Lo lejano se ve más chico: dale a la figura lejana el alto justo (↑ ↓). Y la sombra cae del lado contrario a la luz: elige hacia dónde (← →). Trazar (Enter) comprueba. Dos intentos por boceto (uno en plena pelea).',
+  fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
   quipu: 'Cuenta como un quipucamayoc. Cada cuerda guarda un número: arriba los millares, luego las centenas y las decenas, con nudos simples; abajo las unidades, con un nudo largo de tantas vueltas como el número (el 1 es un nudo en ocho). Donde no hay nudos, hay un cero. Lee la cuerda, anuda el número o anuda la cuerda de arriba con la suma de todas. Elige la posición (← →), cambia los nudos (↑ ↓ o los botones) y Enter comprueba. Dos intentos por cuerda (uno en plena pelea).',
   herencia: 'Cada planta lleva dos letras para un rasgo, una de cada padre. La mayúscula (dominante) se ve aunque venga sola; la minúscula (recesiva), solo si vienen dos. Llena el cuadro (cada casilla junta la letra de su fila con la de su columna), cuenta cuántos hijos muestran el rasgo o elige a los padres. Toca para cambiar (o ← → y ↑ ↓) y luego Cruzar. Dos intentos por cruce (uno en plena pelea).',
   color: 'Mira lo que pide el cuadro. A veces hay que mezclar dos pinturas de la paleta para lograr un color (dos vecinas en la rueda dan la del medio); otras, elegir en la rueda su complementario, el opuesto, que lo hace brillar. Toca los colores (o usa ← → y Espacio) y luego Pintar. Dos intentos por cuadro (uno en plena pelea).',
@@ -65,7 +67,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2120,6 +2122,86 @@ function quipuRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
     const pedido = d.modo === 'anudar' ? h('div', { class: 'qui-pide' }, `Anuda: ${d.n}${d.que ? ` ${d.que}` : ''}`) : '';
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), pedido, box, ctl, msg);
+    render();
+  });
+}
+
+// ----- El fresco (Arte, con Miguel Ángel): repartir el trabajo en jornadas antes de que se seque el yeso -----
+
+async function fresco(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['fresco'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await frescoRound(sh, c, `Franja ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} franjas pintadas a tiempo`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function frescoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.fresco!, n = d.partes.length, min = minimoDe(d);
+    const total = d.partes.reduce((a, [, x]) => a + x, 0);
+    let cortes = new Set<number>(), cur = 0, guess = 1, left = tries, done = false;
+    const strip = h('div', { class: 'fre-strip' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const toggle = (i: number) => { if (done || i < 0 || i >= n - 1) return; cortes.has(i) ? cortes.delete(i) : cortes.add(i); render(); };
+    const render = () => {
+      // Las jornadas que se ven: las del jugador (cortes) o, al final del modo mínimo, las de la solución
+      const shown = d.modo === 'minimo' && done ? new Set(jornadas(d).slice(0, -1).map((g) => g[g.length - 1])) : d.modo === 'cortes' ? cortes : new Set<number>();
+      const dias = d.modo === 'minimo' && !done ? [] : horasPorDia(d, shown);
+      const row = h('div', { class: 'fre-row' });
+      d.partes.forEach(([k, hr], i) => {
+        row.append(h('div', { class: 'fre-parte', style: { flex: String(hr), background: PARTE_COLOR[k] } }, h('b', null, `${hr} h`), h('small', null, k)));
+        if (i < n - 1) {
+          const on = shown.has(i);
+          row.append(h('button', { class: `fre-gap${on ? ' on' : ''}${d.modo === 'cortes' && i === cur && !done ? ' cur' : ''}`, disabled: done || d.modo !== 'cortes', onclick: () => { cur = i; toggle(i); } }, on ? '✂' : ''));
+        }
+      });
+      const bars = h('div', { class: 'fre-dias' }, ...dias.map((x, j) => h('span', { class: `ecu-chip${x > d.seca ? ' bad' : ''}` }, `Jornada ${j + 1}: ${x} h${x > d.seca ? ' (¡se secó!)' : ''}`)));
+      strip.replaceChildren(h('div', { class: 'fre-yeso' }, `El yeso aguanta ${d.seca} horas · total ${total} h`), row, bars);
+      ctl.replaceChildren(
+        d.modo === 'minimo' ? h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || guess <= 1, onclick: () => { guess--; render(); } }, '−'),
+          h('span', { class: 'ecu-chip' }, `${guess} jornada${guess === 1 ? '' : 's'}`),
+          h('button', { class: 'btn', disabled: done || guess >= n, onclick: () => { guess++; render(); } }, '+'))
+          : h('span', { class: 'ecu-chip' }, `${cortes.size + 1} jornada${cortes.size ? 's' : ''}`),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Pintar'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why = '';
+      if (d.modo === 'minimo') {
+        hit = guess === min;
+        why = guess < min ? 'Con tan pocas, alguna jornada se pasa de las horas del yeso.' : 'Se puede con menos: llena cada día todo lo que aguante el yeso.';
+      } else {
+        const dias = horasPorDia(d, cortes), over = dias.findIndex((x) => x > d.seca);
+        hit = over < 0 && dias.length === min;
+        why = over >= 0 ? `La jornada ${over + 1} lleva ${dias[over]} horas: el yeso se seca antes.` : `Usaste ${dias.length} jornadas; se puede con ${min}. Llena cada día todo lo que aguante el yeso.`;
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      if (!hit && d.modo === 'cortes') cortes = new Set(jornadas(d).slice(0, -1).map((g) => g[g.length - 1]));
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Pintado a tiempo!' : `${why} Eran ${min} jornadas.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(k)) return;
+      e.preventDefault();
+      if (k === 'Enter') { void check(); return; }
+      if (d.modo === 'minimo') { if (k === 'ArrowUp' || k === 'ArrowRight') guess = Math.min(n, guess + 1); else if (k === 'ArrowDown' || k === 'ArrowLeft') guess = Math.max(1, guess - 1); }
+      else if (k === 'ArrowLeft') cur = Math.max(0, cur - 1);
+      else if (k === 'ArrowRight') cur = Math.min(n - 2, cur + 1);
+      else { toggle(cur); return; }
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), strip, ctl, msg);
     render();
   });
 }

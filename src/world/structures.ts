@@ -1517,6 +1517,153 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  // ----- Roma, 1508: la Capilla Sixtina, San Pedro en obra, el Castillo de Sant'Angelo y las casas del Borgo -----
+
+  /**
+   * La Capilla Sixtina por fuera: una caja alta y sobria de ladrillo, como una fortaleza, con almenas y un paseo
+   * arriba, ventanas altas de arco y una puertita. Nadie diría que adentro está la bóveda más famosa del mundo. Mira al sur.
+   */
+  sixtina: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 4, H = 5.5;
+    const b = new Blocks();
+    const BR = '#c8906a', BR2 = '#b8805a';
+    b.add(0, 0, 0, W, H, D, BR);
+    for (let y = 1; y < H; y += 1.5) b.add(-0.125, y, -0.125, W + 0.25, 0.06, D + 0.25, BR2, { noLine: true });
+    for (let x = 0.75; x < W - 0.5; x += 1.5) {
+      b.add(x, 3.25, D + 0.01, 0.5, 1.25, 0.06, '#3a3a4a', { noLine: true });
+      b.add(x + 0.125, 4.5, D + 0.01, 0.25, 0.125, 0.06, '#3a3a4a', { noLine: true });
+    }
+    b.add(W / 2 - 0.5, 0, D + 0.01, 1, 1.75, 0.06, '#4a3020');
+    b.add(-0.125, H, -0.125, W + 0.25, 0.25, D + 0.25, BR2);
+    for (let x = -0.125; x < W; x += 0.75) for (const z of [-0.125, D - 0.125]) b.add(x, H + 0.25, z, 0.375, 0.5, 0.25, BR);
+    for (let z = 0.5; z < D - 0.4; z += 0.75) for (const x of [-0.125, W - 0.125]) b.add(x, H + 0.25, z, 0.25, 0.5, 0.375, BR);
+    // El techo bajo, casi plano, de teja
+    b.add(0.25, H, 0.25, W - 0.5, 0.5, D - 0.5, '#a85a3a');
+    return { blocks: b };
+  },
+
+  /**
+   * San Pedro en obra: al fondo, lo que queda de la basílica vieja (la nave de ladrillo con techo a dos aguas); al
+   * frente, los cuatro pilares enormes de travertino de la basílica nueva de Bramante, a medio subir, con una grúa
+   * de madera de rueda. Mira al sur.
+   */
+  san_pedro_obra: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 8;
+    const b = new Blocks();
+    const TRAV = '#e8e0c8', BR = '#b8805a';
+    // La basílica vieja, al fondo
+    b.add(0.5, 0, 0, W - 1, 3.5, D * 0.45, BR);
+    for (let k = 0; k < 4; k++) b.add(0.5 + k * 0.6, 3.5 + k * 0.4, -0.1, W - 1 - k * 1.2, 0.4, D * 0.45 + 0.2, k % 2 ? '#a85a3a' : '#984e32');
+    for (let x = 1; x < W - 1; x += 1.25) b.add(x, 2, D * 0.45 + 0.01, 0.5, 1, 0.06, '#3a3a4a', { noLine: true });
+    // Los cuatro pilares nuevos, cada uno a distinta altura
+    const z0 = D * 0.55;
+    [[1, 4.5], [W - 3, 3.5], [1, 2.5], [W - 3, 5]].forEach(([x, h], i) => {
+      const z = i < 2 ? z0 : D - 2;
+      b.add(x, 0, z, 2, h, 1.75, TRAV);
+      for (let y = 0.75; y < h; y += 1) b.add(x - 0.125, y, z - 0.125, 2.25, 0.125, 2, '#d0c8b0', { noLine: true });
+    });
+    // La grúa de rueda: un mástil, el brazo y la gran rueda donde caminan los obreros
+    b.add(W / 2 - 0.15, 0, D - 1.2, 0.3, 6, 0.3, '#6a4a2a');
+    b.add(W / 2 - 0.15, 5.7, D - 3.2, 0.25, 0.25, 4, '#6a4a2a');
+    b.add(W / 2 - 0.05, 3.5, D - 3.1, 0.1, 2.2, 0.1, '#3a2a1a', { noLine: true });
+    b.add(W / 2 - 0.4, 3.2, D - 3.2, 0.8, 0.4, 0.4, '#ece8e0');
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.add(W / 2 + 0.35, 1.25 + Math.sin(a) * 1, D - 1.05 + Math.cos(a) * 1, 0.2, 0.25, 0.25, '#7a5a3a'); }
+    return { blocks: b };
+  },
+
+  /** Casa romana del Borgo: estuco ocre o rosado, ventanas con marco de piedra, persianas verdes y techo de teja. `h` = pisos. */
+  casa_roma: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, F = s.h ?? 2 + ((s.x + s.z) % 2), H = F * 1.25;
+    const b = new Blocks();
+    const C = s.color ?? ['#e0b070', '#d89a70', '#e8c890', '#d8a888'][(s.x + s.z * 3) % 4];
+    b.add(0, 0, 0, W, H, D, C);
+    b.add(-0.125, 0, -0.125, W + 0.25, 0.5, D + 0.25, '#c8bca0');
+    b.add(W / 2 - 0.375, 0, D + 0.01, 0.75, 1, 0.06, '#5a3a22');
+    for (let f = 1; f < F; f++) for (let x = 0.5; x < W - 0.4; x += 1) {
+      b.add(x - 0.0625, f * 1.25 + 0.25, D, 0.625, 0.75, 0.125, '#e8e0cc', { noLine: true });
+      b.add(x, f * 1.25 + 0.375, D + 0.125, 0.5, 0.5, 0.125, (s.x + f) % 3 ? '#3a6a4a' : '#2a2a32', { noLine: true });
+    }
+    b.add(-0.12, H, -0.12, W + 0.24, 0.12, D + 0.24, '#c8bca0');
+    for (let k = 0; k < 3; k++) b.add(-0.1 + k * 0.3, H + 0.12 + k * 0.2, -0.1 + k * 0.3, W + 0.2 - k * 0.6, 0.2, D + 0.2 - k * 0.6, k % 2 ? '#b85a3a' : '#a84e32');
+    return { blocks: b };
+  },
+
+  /**
+   * El Castillo de Sant'Angelo: la tumba del emperador Adriano, hecha fortaleza de los papas. Una base cuadrada con
+   * bastiones en las esquinas, el gran tambor redondo de piedra y, arriba, la residencia con almenas y un mástil.
+   */
+  castel_santangelo: (s) => {
+    const W = s.w ?? 5;
+    const b = new Blocks();
+    const ST = '#b8a888', DK = '#9a8a6a';
+    const cx = W / 2, cz = W / 2;
+    const oct = (r: number, y: number, h: number, c: string) => { const t = r * 0.414, m = r * 0.707; b.add(cx - r, y, cz - t, r * 2, h, t * 2, c); b.add(cx - t, y, cz - r, t * 2, h, r * 2, c); b.add(cx - m, y, cz - m, m * 2, h, m * 2, c); };
+    b.add(0, 0, 0, W, 1.25, W, DK);
+    for (const [x, z] of [[0, 0], [W - 1, 0], [0, W - 1], [W - 1, W - 1]]) b.add(x - 0.125, 0, z - 0.125, 1.25, 1.75, 1.25, ST);
+    oct(W * 0.42, 1.25, 2.5, ST);
+    for (let y = 1.75; y < 3.75; y += 0.5) oct(W * 0.42 + 0.125, y, 0.125, DK);
+    oct(W * 0.25, 3.75, 1.5, '#c8b898');
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.add(cx + Math.cos(a) * W * 0.25 - 0.125, 5.25, cz + Math.sin(a) * W * 0.25 - 0.125, 0.25, 0.375, 0.25, '#c8b898'); }
+    b.add(cx - 0.06, 5.25, cz - 0.06, 0.12, 1.75, 0.12, '#5a4a3a');
+    b.add(cx + 0.06, 6.5, cz - 0.06, 0.75, 0.5, 0.06, '#e8c040', { noLine: true });
+    b.add(cx - 0.5, 1.25, W + 0.01, 1, 1.5, 0.06, '#3a2a1a');
+    return { blocks: b };
+  },
+
+  /** Bloques de mármol de Carrara apilados en la plaza: los que esperan para la tumba del papa Julio II. */
+  bloques_marmol: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2;
+    const b = new Blocks();
+    const M = ['#f0ece4', '#e4e0d6', '#ece6da'];
+    b.add(0.1, 0, 0.1, W * 0.6, 0.75, D - 0.2, M[0]);
+    b.add(W * 0.6 + 0.1, 0, 0.25, W * 0.35, 1, D * 0.5, M[1]);
+    b.add(0.25, 0.75, 0.25, W * 0.45, 0.6, D * 0.55, M[2]);
+    b.add(W * 0.5, 0, D * 0.6, W * 0.4, 0.5, D * 0.35, M[0]);
+    return { blocks: b };
+  },
+
+  /** El obelisco del Vaticano: una aguja de granito egipcio, al costado de la basílica vieja, con una esfera arriba. */
+  obelisco: () => {
+    const b = new Blocks();
+    b.add(0, 0, 0, 1, 0.5, 1, '#c8bca0');
+    for (let k = 0; k < 8; k++) { const w = 0.5 - k * 0.04; b.add(0.5 - w / 2, 0.5 + k * 0.6, 0.5 - w / 2, w, 0.6, w, '#b88a6a'); }
+    b.add(0.375, 5.3, 0.375, 0.25, 0.25, 0.25, GOLD, { glow: true });
+    return { blocks: b };
+  },
+
+  /**
+   * El andamio de la Sixtina, como lo diseñó Miguel Ángel: no apoya en el piso, sale de agujeros en lo alto de los
+   * muros y forma un puente de madera en escalones. Aquí, contra el muro del fondo: los postes, las plataformas, una
+   * escalera, cubos de yeso y, arriba, un pedazo de bóveda ya pintado y otro todavía en blanco.
+   */
+  andamio_sixtina: (s) => {
+    const W = s.w ?? 19, D = s.d ?? 2;
+    const b = new Blocks();
+    const WOOD = '#8a6a3a';
+    for (let x = 0.25; x < W; x += 2.5) b.add(x, 0, 0.25, 0.25, 4.5, 0.25, WOOD);
+    for (let x = 0.25; x < W; x += 2.5) b.add(x, 0, D - 0.5, 0.25, 4.5, 0.25, WOOD);
+    for (const y of [1.5, 3]) b.add(0, y, 0, W, 0.25, D, y > 2 ? '#9a7a4a' : WOOD);
+    for (let k = 0; k < 6; k++) b.add(W - 1.5, k * 0.5, D - 0.5 - k * 0.2, 1, 0.12, 0.25, WOOD);
+    for (const x of [3, 9, 14]) { b.add(x, 3.25, 0.5, 0.5, 0.5, 0.5, '#ece8e0'); b.add(x + 0.125, 3.75, 0.625, 0.25, 0.06, 0.25, '#f8f4ec', { noLine: true }); }
+    // La bóveda: lo pintado (figuras y marcos) y lo que falta (yeso blanco)
+    b.add(0, 4.5, -0.25, W, 0.25, D + 0.5, '#e8dcc0');
+    const PAL = ['#e8b890', '#8ab8e0', '#c84a3a', '#3a6ab8', '#d8a070', '#e8e4dc'];
+    for (let x = 0; x < W * 0.6; x += 1) b.add(x + 0.1, 4.4, 0.25, 0.8, 0.1, D - 0.5, PAL[Math.floor(x) % PAL.length], { noLine: true });
+    for (let x = 0; x < W * 0.6; x += 3) b.add(x, 4.35, 0, 0.12, 0.15, D, '#b8a888', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La transenna: el cancel de mármol que divide la capilla en dos, bajo y con barandas. Va a lo ancho. */
+  transenna: (s) => {
+    const W = s.w ?? 8;
+    const b = new Blocks();
+    b.add(0, 0, 0.25, W, 0.75, 0.5, '#ece8e0');
+    for (let x = 0.125; x < W; x += 0.5) b.add(x, 0.75, 0.375, 0.125, 0.75, 0.125, '#e0dad0');
+    b.add(0, 1.5, 0.25, W, 0.125, 0.5, '#ece8e0');
+    for (let x = 0; x < W; x += 2) b.add(x, 1.625, 0.375, 0.25, 0.5, 0.25, '#e8c040', { glow: true });
+    return { blocks: b };
+  },
+
   // ----- Cusco, 1450: las casas de piedra, el Coricancha, Sacsayhuamán, las colcas, el ushnu y las llamas -----
 
   /**
@@ -1528,7 +1675,7 @@ const BUILDERS: Record<string, Builder> = {
     const b = new Blocks();
     const ST = s.color ?? '#a09a8c', DK = '#7a7468', ICHU = '#c8a858', ICHU2 = '#b8984a';
     b.add(0, 0, 0, W, H, D, ST);
-    for (let y = 0.4; y < H; y += 0.38) b.add(-0.02, y, -0.02, W + 0.04, 0.035, D + 0.04, DK, { noLine: true });
+    for (let y = 0.4; y < H; y += 0.5) b.add(-0.125, y, -0.125, W + 0.25, 0.125, D + 0.25, DK, { noLine: true });
     trapecio(b, W / 2, 0, D + 0.01, 1, 0.5, 1.5, '#2a2018');
     if (W >= 3) for (const x of [0.625, W - 0.625]) trapecio(b, x, 0.75, D + 0.01, 0.5, 0.25, 0.5, '#3a3228');
     const steps = 6;
@@ -1557,7 +1704,7 @@ const BUILDERS: Record<string, Builder> = {
     b.add(x0 - R * 0.6, 0, 0.4, R * 0.6 + 0.2, H, D - 0.8, ST, { noLine: true });
     // El cuerpo del templo
     b.add(x0, 0, 0, W - x0, H, D, ST);
-    for (let y = 0.35; y < H; y += 0.32) b.add(x0 - 0.02, y, -0.02, W - x0 + 0.04, 0.03, D + 0.04, DK, { noLine: true });
+    for (let y = 0.35; y < H; y += 0.5) b.add(x0, y, -0.125, W - x0 + 0.125, 0.125, D + 0.25, DK, { noLine: true });
     // La franja de oro
     b.add(x0 - 0.04, H - 0.45, -0.04, W - x0 + 0.08, 0.3, D + 0.08, GOLD, { glow: true, noLine: true });
     for (let k = 0; k <= 24; k++) {

@@ -23,6 +23,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'cuaderno_davinci', name: 'Cuaderno de Da Vinci', rarity: 'epico', color: '#c8a070', bonus: { atk: 1, def: 1, hp: 5 }, perks: { xp: 0.1 },
     description: 'Escrito al revés, en espejo, lleno de máquinas y dibujos.',
     lore: 'Leonardo llenó miles de páginas con inventos, anatomía y pájaros, escritas de derecha a izquierda. Muchas máquinas que dibujó no se construyeron hasta siglos después.' }),
+  R({ id: 'cincel_miguelangel', name: 'Cincel de Miguel Ángel', rarity: 'epico', color: '#e8e0d0', bonus: { def: 1, hp: 6 }, perks: { bossDmg: 0.1 },
+    description: 'Un cincel de dientes, gastado de tanto mármol.',
+    lore: 'Miguel Ángel elegía él mismo sus bloques en las canteras de Carrara y los tallaba de frente hacia atrás, como si sacara una figura del agua. El cincel de dientes deja rayitas que todavía se ven en sus obras sin terminar.' }),
   R({ id: 'telescopio_galileo', name: 'Telescopio de Galileo', rarity: 'epico', color: '#8a5a32', perks: { bossDmg: 0.15 },
     description: 'Ves al grande de cerca: haces más daño a los jefes.',
     lore: 'En 1609 Galileo mejoró el catalejo y lo apuntó al cielo. Vio montañas en la Luna, las fases de Venus y cuatro lunas alrededor de Júpiter.' }),
@@ -58,7 +61,7 @@ export const CELEB_RELICS: ItemDef[] = [
 /** La reliquia que suelta el eco de cada célebre la primera vez. */
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
-  davinci: 'cuaderno_davinci', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu',
+  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu',
   gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur',
   bolivar: 'estandarte_bolivar',
 };

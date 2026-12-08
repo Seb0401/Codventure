@@ -68,6 +68,10 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'invocacion', visual: 'noche_estrellada', duration: 6 },
     { kind: 'zones', at: 0.8, pattern: 'espiral', power: 6, delay: 1.4, color: '#ffd23d' },
     { kind: 'rain', at: 2.4, count: 10, power: 5, target: 'arena', radius: 5, spread: 3, color: '#8ac8ff' } ] },
+  miguelangel: { name: 'La creación', shout: 'El genio es paciencia eterna.', color: '#e8d8b0', every: 17, steps: [
+    { kind: 'invocacion', visual: 'creacion', duration: 6 },
+    { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 6, delay: 1.4, color: '#e8d8b0' },
+    { kind: 'ring', at: 2.6, count: 10, power: 5, waves: 2, gap: 0.8 } ] },
   platon: { name: 'Las formas perfectas', shout: 'Lo que ves son sombras. Esto es lo real.', color: '#c8d8ff', every: 17, steps: [
     { kind: 'invocacion', visual: 'solidos', duration: 6 },
     { kind: 'ring', at: 0.8, count: 10, power: 5, waves: 2, gap: 0.8 },

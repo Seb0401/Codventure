@@ -357,7 +357,7 @@ const BUILDERS: Record<InvocacionVisual, (color: string) => Invocacion> = {
 
 /** Tamaño de cada una (la cámara mira desde arriba: lo muy alto se sale de la pantalla). */
 const SIZE: Partial<Record<InvocacionVisual, number>> = { sol: 0.7, torre_tesla: 0.62, arbol_vida: 0.8, maquina_analitica: 0.75, ornitoptero: 0.85, agujero_negro: 0.85, luna: 0.85,
-  novena: 0.7, noche_estrellada: 0.7, andenes: 0.75, condor: 0.75, polilla: 0.75, red_web: 0.75, reloj_juicio: 0.65, microscopio: 0.8, medallas: 0.75, solidos: 0.85, cohete: 0.85,
+  novena: 0.7, noche_estrellada: 0.7, creacion: 0.8, andenes: 0.75, condor: 0.75, polilla: 0.75, red_web: 0.75, reloj_juicio: 0.65, microscopio: 0.8, medallas: 0.75, solidos: 0.85, cohete: 0.85,
   bombilla: 0.75, smartphone: 0.8, celular: 0.8, diagrama_feynman: 0.75, triangulo: 0.75, quipu: 0.85, derviche: 0.75, mandala: 0.8, letra_c: 0.85, faro: 0.85, pinguino: 0.85, maquina_diferencias: 0.85,
   motor_paulet: 0.75, foto51: 0.8, turbina: 0.85, titiras: 0.8 };
 

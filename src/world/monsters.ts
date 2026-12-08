@@ -37,6 +37,8 @@
 //    madera que dibujó Leonardo) y la Máquina voladora (la forma del eco de Leonardo: un ornitóptero de alas de murciélago).
 //  - Historia, Cusco 1450: Quipu enredado (un ovillo de cuerdas de colores con nudos sueltos), Piedra de doce ángulos
 //    (un sillar inca que camina) y el Puma de piedra (la forma del eco de Pachacútec: el Cusco con forma de puma).
+//  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
+//    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
 import * as THREE from 'three';
 import { Vox } from './voxel';
@@ -1453,9 +1455,76 @@ function puma(spec: ModelSpec) {
   return { body, spin, height: 1.6 };
 }
 
+// ----- Arte: Roma, 1508 (Miguel Ángel) -----
+
+/** Putto revoltoso: un angelito regordete de los que se pintan en las bóvedas, con alitas, un paño celeste y un
+ *  pincel que gotea; se escapó del techo y revolotea. */
+function putto(spec: ModelSpec) {
+  const v = new Vox();
+  const sk = spec.skin || '#f0c8a8', cloth = spec.accent ?? '#8ab8e0';
+  for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, y * 1.1, z) <= 3.3) v.set(x, 8 + y, z, sk);
+  for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) for (let z = -3; z <= 3; z++) if (Math.hypot(x, y, z) <= 2.8) v.set(x, 14 + y, z, sk);
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) v.set(x, 17, z, '#e8b860');
+  for (const sx of [-3, 2]) v.box(sx, 16, -2, 2, 1, 4, '#e8b860');
+  v.set(-1, 14, 3, spec.eyes ?? '#c23cff', true); v.set(1, 14, 3, spec.eyes ?? '#c23cff', true);
+  for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (Math.abs(x) + Math.abs(z) <= 5 && Math.abs(x) >= 2) v.set(x, 7, z, cloth);
+  v.box(-3, 6, -1, 7, 1, 3, cloth);
+  for (const sx of [-1, 1]) { v.box(sx > 0 ? 1 : -2, 2, -1, 2, 4, 2, sk); v.box(sx * 4 - (sx > 0 ? 0 : 1), 8, 0, 2, 2, 2, sk); }
+  v.box(4, 9, 0, 1, 5, 1, '#8a5a32'); v.box(4, 14, 0, 1, 1, 1, '#c8402a');
+  for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) for (let y = 0; y < 4 - Math.floor(k / 2); y++) v.set(sx * (3 + k), 10 + y + Math.floor(k / 2), -3, '#f8f4ec');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.0 };
+}
+
+/** Prisionero de mármol: un bloque de mármol de Carrara a medio tallar, del que asoma una figura que empuja para
+ *  salir: el torso, un brazo y la cabeza; el resto todavía es piedra en bruto, con las marcas del cincel. */
+function prisionero(spec: ModelSpec) {
+  const v = new Vox();
+  const m = spec.body || '#ece8e0', raw = '#d8d2c6';
+  v.box(-6, 0, -4, 12, 10, 8, raw);
+  for (let k = 0; k < 18; k++) v.set(-6 + ((k * 5) % 12), 1 + ((k * 3) % 9), 4, '#c4bcae');
+  // La figura sale del frente del bloque
+  v.box(-2, 6, 4, 5, 8, 2, m); v.box(-3, 10, 3, 7, 4, 2, m);
+  v.box(-1, 14, 3, 3, 4, 3, m);
+  v.box(3, 12, 4, 2, 6, 2, m); v.box(3, 17, 4, 2, 2, 2, m);
+  v.box(-5, 8, 5, 3, 2, 2, m);
+  v.set(-1, 16, 6, spec.eyes ?? '#c23cff', true); v.set(1, 16, 6, spec.eyes ?? '#c23cff', true);
+  // Grietas de estática violeta donde la Entropía lo arrancó
+  for (let k = 0; k < 6; k++) v.set(-6 + k * 2, 10, -4 + (k % 3), spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.0 };
+}
+
+/** El Gigante de mármol (el eco de Miguel Ángel transformado): así le decían en Florencia al David, por el tamaño
+ *  del bloque. Una estatua enorme de mármol blanco, con la honda al hombro, el pelo en rulos y un paño de piedra; los
+ *  pies todavía metidos en el bloque sin tallar. */
+function gigante_marmol(spec: ModelSpec) {
+  const v = new Vox();
+  const m = spec.body || '#f0ece4', sh = '#d8d2c6';
+  v.box(-6, 0, -4, 12, 4, 8, sh);
+  for (const sx of [-1, 1]) v.box(sx > 0 ? 1 : -4, 4, -1, 3, 9, 3, m);
+  v.box(-5, 12, -2, 10, 3, 5, '#e0dad0');
+  v.box(-5, 15, -2, 10, 9, 4, m);
+  v.box(-3, 24, -1, 6, 2, 3, m);
+  v.box(-3, 26, -2, 6, 6, 5, m);
+  for (let x = -3; x <= 3; x += 2) for (const z of [-2, 0, 2]) v.box(x, 32, z, 2, 1, 1, sh);
+  v.set(-1, 29, 3, spec.eyes ?? '#c23cff', true); v.set(1, 29, 3, spec.eyes ?? '#c23cff', true);
+  v.box(-8, 15, -1, 3, 9, 3, m); v.box(-8, 12, -1, 3, 3, 3, m);
+  v.box(5, 18, -1, 3, 6, 3, m); v.box(5, 23, -1, 3, 3, 3, m);
+  // La honda, del hombro a la espalda
+  for (let k = 0; k < 9; k++) v.set(4 - k, 24 - k, -3, '#8a6a4a');
+  for (let k = 0; k < 5; k++) v.set(-6, 14 + k * 2, 3, spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 12), k % 2, Math.round(Math.sin(a) * 12), 2, 2, 2, k % 2 ? m : sh); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 6 * S, 0);
+  return { body, spin, height: 2.0 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
