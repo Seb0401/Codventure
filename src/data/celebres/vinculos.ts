@@ -49,6 +49,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cuatro años pintando hacia arriba, de pie en el andamio. Escribí un poema burlándome de mi cuello torcido. Reírse ayuda.',
     'A los setenta y un años me encargaron la cúpula de San Pedro. Todavía estoy aprendiendo, decía. Y era verdad.',
   ],
+  hemiunu: [
+    'Mi padre, Nefermaat, fue visir antes que yo. Mi abuelo, el rey Snefru, hizo varias pirámides: en una tuvieron que cambiar la pendiente a mitad de obra porque se agrietaba, la Acodada; la siguiente, la Roja, salió perfecta. Aprendimos de cada error.',
+    'Los que construyen no son esclavos: son cuadrillas de trabajadores, con nombres como «Amigos de Keops». Comen pan, cerveza y carne, y si se lastiman, los curan.',
+    'El escriba Merer pasa meses en el río trayendo caliza de Tura. Lo anota todo en su diario: cuántos bloques, cuántos días, dónde durmió.',
+    'Para que la base quede cuadrada miramos las estrellas del norte, las que nunca se ponen. Los lados apuntan a los cuatro rumbos casi sin error.',
+    'Un codo son siete palmos, un palmo son cuatro dedos. Si no medimos igual en la cantera y en la obra, la pirámide se tuerce.',
+    'Mi tumba está al oeste de la pirámide, entre las de mi familia. Que me recuerden por las cuentas que cuadraron, no por las piedras.',
+  ],
   pachacutec: [
     'Me llamaba Cusi Yupanqui. Cuando los chancas atacaron el Cusco, mi padre huyó. Yo me quedé a defenderlo.',
     'Ganamos. Dicen que hasta las piedras se levantaron como guerreros. Las historias crecen, pero la victoria fue real.',

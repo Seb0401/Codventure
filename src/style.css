@@ -1031,3 +1031,9 @@ button.her-c { cursor: pointer; }
 .fre-gap.on { background: #b8402a; color: #fff; }
 .fre-dias { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; min-height: 26px; }
 .fre-dias .ecu-chip.bad { background: #b8402a; color: #fff; }
+/* El seked (Hemiunu) */
+.sek-lienzo { margin: 8px auto; width: min(560px, 100%); }
+.sek-svg { width: 100%; height: auto; border-radius: 10px; display: block; }
+.sek-val { min-width: 110px; text-align: center; font-size: 18px; }
+.sek-pad { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 320px; }
+.sek-pad .btn { min-width: 34px; padding: 4px 8px; }

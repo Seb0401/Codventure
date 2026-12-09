@@ -72,6 +72,10 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'invocacion', visual: 'creacion', duration: 6 },
     { kind: 'zones', at: 0.8, pattern: 'ajedrez', power: 6, delay: 1.4, color: '#e8d8b0' },
     { kind: 'ring', at: 2.6, count: 10, power: 5, waves: 2, gap: 0.8 } ] },
+  hemiunu: { name: 'La Gran Pirámide', shout: 'Dos millones de piedras, y ninguna fuera de lugar.', color: '#e8c040', every: 17, steps: [
+    { kind: 'invocacion', visual: 'piramide', duration: 6 },
+    { kind: 'zones', at: 0.8, pattern: 'anillos', power: 6, delay: 1.4, color: '#e8d8a8' },
+    { kind: 'rain', at: 2.6, count: 10, power: 5, target: 'arena', radius: 5, spread: 3, color: '#f2ead6' } ] },
   platon: { name: 'Las formas perfectas', shout: 'Lo que ves son sombras. Esto es lo real.', color: '#c8d8ff', every: 17, steps: [
     { kind: 'invocacion', visual: 'solidos', duration: 6 },
     { kind: 'ring', at: 0.8, count: 10, power: 5, waves: 2, gap: 0.8 },

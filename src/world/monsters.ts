@@ -37,6 +37,9 @@
 //    madera que dibujó Leonardo) y la Máquina voladora (la forma del eco de Leonardo: un ornitóptero de alas de murciélago).
 //  - Historia, Cusco 1450: Quipu enredado (un ovillo de cuerdas de colores con nudos sueltos), Piedra de doce ángulos
 //    (un sillar inca que camina) y el Puma de piedra (la forma del eco de Pachacútec: el Cusco con forma de puma).
+//  - Historia, Giza 2560 a. C.: Bloque desbocado (un bloque de caliza en su trineo, con las cuerdas cortadas),
+//    Torbellino de arena (un remolino del khamsin con un papiro de cuentas) y el Piramidión de oro (la forma del eco de
+//    Hemiunu: la punta de la pirámide, de electro, con un ojo que todo lo mide).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -1522,9 +1525,78 @@ function gigante_marmol(spec: ModelSpec) {
   return { body, spin, height: 2.0 };
 }
 
+// ----- Historia: Giza, hacia 2560 a. C. (Hemiunu) -----
+
+/** Bloque desbocado: un bloque de caliza sobre su trineo de madera, con las cuerdas cortadas que arrastra; se soltó
+ *  de la cuadrilla y baja solo. Tiene ojos donde la Entropía lo rajó. */
+function bloque(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#d8c8a0', wood = '#8a6a3a', rope = '#c8a868';
+  // El trineo: dos patines curvos y travesaños
+  for (const z of [-4, 3]) { v.box(-7, 0, z, 14, 1, 1, wood); v.box(7, 1, z, 1, 1, 1, wood); v.box(-8, 1, z, 1, 1, 1, wood); }
+  for (let x = -6; x <= 6; x += 3) v.box(x, 1, -4, 1, 1, 8, wood);
+  // El bloque, con hiladas de cantera
+  for (let x = -6; x <= 5; x++) for (let y = 2; y <= 10; y++) for (let z = -4; z <= 3; z++) v.set(x, y, z, (x * 3 + y * 5 + z) % 7 === 0 ? shadeBrick(st) : st);
+  // Las cuerdas sueltas, por delante
+  for (let k = 0; k < 6; k++) { v.set(-1 - (k % 2), 4 - Math.min(k, 3), 4 + k, rope); v.set(2 + (k % 2), 4 - Math.min(k, 3), 4 + k, rope); }
+  // La raja violeta con los ojos
+  for (let x = -5; x <= 4; x++) v.set(x, 8 - (Math.abs(x) % 2), 4, spec.accent ?? '#8a3aff', true);
+  v.box(-3, 6, 4, 1, 1, 1, spec.eyes ?? '#c23cff', true); v.box(2, 6, 4, 1, 1, 1, spec.eyes ?? '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.0 };
+}
+
+/** Torbellino de arena: un remolino del khamsin, el viento caliente del desierto, que se llevó un papiro de cuentas
+ *  de la obra y lo hace girar; adentro brillan dos ojos. */
+function torbellino(spec: ModelSpec) {
+  const v = new Vox();
+  const sand = spec.body || '#e0c080', dk = shadeBrick(sand);
+  for (let y = 0; y < 18; y++) {
+    const r = 1.5 + y * 0.32, a0 = y * 0.7;
+    for (let k = 0; k < 14; k++) {
+      const a = a0 + (k / 14) * Math.PI * 2;
+      if (k % 3 === 0) continue;
+      v.set(Math.round(Math.cos(a) * r), y, Math.round(Math.sin(a) * r), k % 2 ? sand : dk);
+    }
+  }
+  v.box(-3, 11, 5, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(2, 11, 5, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  // El papiro de cuentas y unas piedritas, dando vueltas
+  const g = new Vox();
+  g.box(7, 8, -1, 1, 4, 3, '#efe2b8'); g.set(7, 10, 0, '#2a2018'); g.set(7, 9, 1, '#c8402a');
+  for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.6; g.set(Math.round(Math.cos(a) * 6), 3 + k * 3, Math.round(Math.sin(a) * 6), dk); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.2 };
+}
+
+/** El Piramidión de oro (el eco de Hemiunu transformado): la piedra de la punta de la Gran Pirámide, cubierta de
+ *  electro, que se soltó de su trineo y flota; tiene un ojo que todo lo mide, y alrededor giran bloques de caliza y
+ *  granito. */
+function piramidion(spec: ModelSpec) {
+  const v = new Vox();
+  const gold = spec.accent ?? '#e8c040', lime = spec.body || '#ece2c8';
+  const H = 22;
+  for (let y = 0; y < H; y++) {
+    const r = Math.round(((H - y) / H) * 10);
+    for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) {
+      const top = y > H * 0.5, band = y === Math.floor(H * 0.5);
+      v.set(x, 6 + y, z, top ? gold : band ? '#c8a040' : (x + y + z) % 6 === 0 ? '#ddd0b0' : lime, top);
+    }
+  }
+  // El ojo, en la cara de adelante (r = 7 a esa altura)
+  v.box(-3, 12, 7, 7, 3, 1, '#f8f4ec'); v.box(-1, 12, 8, 3, 3, 1, spec.eyes ?? '#c23cff', true);
+  v.box(-4, 15, 7, 9, 1, 1, '#2a2018');
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 15), k % 2 * 2, Math.round(Math.sin(a) * 15), 3, 2, 2, k % 4 === 1 ? '#c86a5a' : lime); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 4 * S, 0);
+  return { body, spin, height: 2.0 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

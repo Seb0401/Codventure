@@ -165,6 +165,28 @@ const andenes = (c: string) => inv((core) => {
   return (k, t) => { tiers.forEach((tr, i) => { tr.scale.y = Math.max(0.01, Math.min(1, (k - i * 0.06) / 0.12)); }); inti.rotation.y = Math.sin(t * 0.8) * 0.5; };
 });
 
+/** Hemiunu: la Gran Pirámide se levanta hilada por hilada, con su revestimiento blanco de Tura, y al final baja el
+ *  piramidión de oro a la punta; detrás, el disco del Sol. */
+const piramide = (c: string) => inv((core) => {
+  const lime = solid('#ece2c8'), lime2 = solid('#ddd0b0');
+  const N = 8, layers: THREE.Mesh[] = [];
+  for (let i = 0; i < N; i++) {
+    const w = 9 * (1 - i / N), l = box(w, 0.7, w, i % 2 ? lime : lime2);
+    l.position.y = 0.35 + i * 0.7; layers.push(l); core.add(l);
+  }
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.1, 4), solid('#e8c040', '#c89a20', 0.7));
+  cap.rotation.y = Math.PI / 4; core.add(cap);
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(1.6, 28), solid('#ffd860', '#e8a020', 0.8));
+  sun.add(ball(2.6, glow(c, 0.25))); sun.position.set(0, 8.5, -3); core.add(sun);
+  core.add(ringFlat(5, 6.5, glow(c, 0.25)));
+  return (k, t) => {
+    layers.forEach((l, i) => { l.scale.y = Math.max(0.01, Math.min(1, (k - i * 0.05) / 0.08)); });
+    const drop = Math.max(0, 1 - Math.max(0, k - 0.45) / 0.2);
+    cap.position.y = N * 0.7 + 0.55 + drop * 4; cap.rotation.y = Math.PI / 4 + t * (drop > 0 ? 2 : 0.3);
+    sun.scale.setScalar(1 + Math.sin(t * 3) * 0.06);
+  };
+});
+
 /** Gandhi: la rueca (charkha) con la que hilaba su ropa, enorme, y los cristales de sal de la Marcha de la Sal. */
 const charkha = (c: string) => inv((core) => {
   const wood = solid('#a87a4a');
@@ -518,7 +540,7 @@ const invierno = (_c: string) => inv((core) => {
 
 export const BUILDERS2 = {
   flauta_magica: flautaMagica, novena, teatro_globo: teatroGlobo, noche_estrellada: nocheEstrellada, creacion, solidos,
-  arco_triunfo: arcoTriunfo, andenes, charkha, huascar, condor, espada,
+  arco_triunfo: arcoTriunfo, andenes, piramide, charkha, huascar, condor, espada,
   polilla, red_web: redWeb, cohete, reloj_juicio: relojJuicio, imprenta, rueda_gigante: ruedaGigante, zigurat,
   trigal, microscopio, canon_medicina: canonMedicina, oro, junco, medallas, balon, sombras, invierno,
 };

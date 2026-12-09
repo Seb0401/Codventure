@@ -19,6 +19,7 @@ import { answerOf as lunaAnswer, MOONS, moonAt, SLOTS } from '../game/lunas';
 import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
 import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
+import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
 import { answerOf as quipuAnswer, nudos, POSICIONES, posicionesDe, valor } from '../game/quipu';
 import { cuadro, cuantasDom, domDe4, gametos, GENOS, genoTxt, muestra, padresSirven, RASGOS, type Geno, type RasgoId } from '../game/herencia';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
@@ -28,7 +29,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -45,6 +46,7 @@ const RULES = {
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
   perspectiva: 'Dibuja como Leonardo. Las líneas que se alejan se juntan en el punto de fuga, sobre el horizonte: márcalo (toca el lienzo o usa las flechas). Lo lejano se ve más chico: dale a la figura lejana el alto justo (↑ ↓). Y la sombra cae del lado contrario a la luz: elige hacia dónde (← →). Trazar (Enter) comprueba. Dos intentos por boceto (uno en plena pelea).',
   fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
+  seked: 'Mide como Hemiunu. Los egipcios no medían ángulos: la pendiente de una pirámide era su seked, cuántos palmos se adelanta la cara por cada codo que sube (un codo real son 7 palmos). Seked = media base × 7 ÷ alto. Halla el seked, el alto o la base: cambia el número con ↑ ↓ (o los botones) o escríbelo, y Enter comprueba. Dos intentos por pirámide (uno en plena pelea).',
   quipu: 'Cuenta como un quipucamayoc. Cada cuerda guarda un número: arriba los millares, luego las centenas y las decenas, con nudos simples; abajo las unidades, con un nudo largo de tantas vueltas como el número (el 1 es un nudo en ocho). Donde no hay nudos, hay un cero. Lee la cuerda, anuda el número o anuda la cuerda de arriba con la suma de todas. Elige la posición (← →), cambia los nudos (↑ ↓ o los botones) y Enter comprueba. Dos intentos por cuerda (uno en plena pelea).',
   herencia: 'Cada planta lleva dos letras para un rasgo, una de cada padre. La mayúscula (dominante) se ve aunque venga sola; la minúscula (recesiva), solo si vienen dos. Llena el cuadro (cada casilla junta la letra de su fila con la de su columna), cuenta cuántos hijos muestran el rasgo o elige a los padres. Toca para cambiar (o ← → y ↑ ↓) y luego Cruzar. Dos intentos por cruce (uno en plena pelea).',
   color: 'Mira lo que pide el cuadro. A veces hay que mezclar dos pinturas de la paleta para lograr un color (dos vecinas en la rueda dan la del medio); otras, elegir en la rueda su complementario, el opuesto, que lo hace brillar. Toca los colores (o usa ← → y Espacio) y luego Pintar. Dos intentos por cuadro (uno en plena pelea).',
@@ -67,7 +69,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2202,6 +2204,110 @@ function frescoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): 
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), strip, ctl, msg);
+    render();
+  });
+}
+
+// ----- El seked (Historia, con Hemiunu): la pendiente de una pirámide en palmos por codo, su alto o su base -----
+
+async function seked(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['seked'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await sekedRound(sh, c, `Pirámide ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} pirámides bien medidas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function sekedRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d = c.seked!, target = sekedAnswer(d), R = sekedRango(d), s = sekedDe(d);
+    const NS = 'http://www.w3.org/2000/svg', INK = '#5a3a1a', RED = '#b8402a', SKY = '#3a7ab8';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    // El jugador empieza en un valor que no es la respuesta (a mitad de camino del rango razonable)
+    let guess = d.modo === 'seked' ? 4 : d.modo === 'alto' ? Math.max(1, Math.round(target / 20) * 10 || 10) : Math.max(2, Math.round(target / 40) * 20 || 20);
+    if (guess === target) guess += R.paso * (d.modo === 'seked' ? 2 : 5);
+    let typed = '', left = tries, done = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const fmt = (x: number) => (d.modo === 'seked' ? `${palmosTxt(x)} palmos` : `${x} codos`);
+    const setGuess = (x: number) => { guess = Math.max(R.min, Math.min(R.max, x)); typed = ''; render(); };
+    const render = () => {
+      const W = 520, H = 280, G = 230; // ancho, alto y la línea del suelo
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: G, fill: '#f4e6c4' }));
+      svg.append(el('rect', { x: 0, y: G, width: W, height: H - G, fill: '#e0c890' }));
+      // La pirámide, a escala (siempre la verdadera: el dibujo no da el número, hay que calcularlo)
+      const k = Math.min(300 / d.base, 190 / d.alto), bw = d.base * k, ah = d.alto * k, x0 = 40, xm = x0 + bw / 2;
+      svg.append(el('polygon', { points: `${x0},${G} ${xm},${G - ah} ${x0 + bw},${G}`, fill: '#ece2c8', stroke: INK, 'stroke-width': 2 }));
+      for (let i = 1; i < 6; i++) { const y = G - (ah * i) / 6, dx = (bw / 2) * (i / 6); svg.append(el('line', { x1: x0 + dx, y1: y, x2: x0 + bw - dx, y2: y, stroke: '#c8b48a', 'stroke-width': 1 })); }
+      // Alto (línea punteada al centro) y base
+      svg.append(el('line', { x1: xm, y1: G, x2: xm, y2: G - ah, stroke: SKY, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+      const lbl = (x: number, y: number, t: string, col = INK, anchor = 'middle') => svg.append(el('text', { x, y, 'font-size': 14, 'font-weight': 'bold', fill: col, 'text-anchor': anchor }, t));
+      const q = (m: SekedDef['modo'], v: string) => (d.modo === m ? (done ? v : '?') : v);
+      lbl(xm + 6, G - ah / 2, `alto: ${q('alto', `${d.alto} codos`)}`, d.modo === 'alto' ? RED : SKY, 'start');
+      lbl(xm, G + 20, `base: ${q('base', `${d.base} codos`)}`, d.modo === 'base' ? RED : INK);
+      lbl(xm, G - ah - 10, d.que ?? 'la pirámide', '#8a6a3a');
+      // El triangulito del seked, a la derecha: sube 1 codo, avanza «seked» palmos
+      const ux = 390, uy = 190, cu = 84, pw = (s / PALMOS) * cu;
+      svg.append(el('polygon', { points: `${ux},${uy} ${ux + pw},${uy} ${ux},${uy - cu}`, fill: '#e8d8b0', stroke: INK, 'stroke-width': 2 }));
+      for (let i = 1; i < PALMOS; i++) svg.append(el('line', { x1: ux - 5, y1: uy - (cu * i) / PALMOS, x2: ux + 5, y2: uy - (cu * i) / PALMOS, stroke: INK, 'stroke-width': 1 }));
+      lbl(ux - 8, uy - cu / 2, '1 codo', INK, 'end');
+      lbl(ux - 8, uy - cu / 2 + 15, '= 7 palmos', '#8a6a3a', 'end');
+      lbl(ux + pw / 2, uy + 18, `seked: ${q('seked', `${palmosTxt(s)} palmos`)}`, d.modo === 'seked' ? RED : INK);
+      box.replaceChildren(svg);
+      const shown = typed || (d.modo === 'seked' ? palmosTxt(guess) : String(guess));
+      const pad = d.modo === 'seked' ? [] : [...'1234567890'].map((n) => h('button', { class: 'btn', disabled: done, onclick: () => key(n) }, n)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+      ctl.replaceChildren(
+        h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || guess <= R.min, onclick: () => setGuess(guess - R.paso) }, '−'),
+          h('span', { class: 'ecu-chip sek-val' }, `${shown} ${R.unidad}`),
+          h('button', { class: 'btn', disabled: done || guess >= R.max, onclick: () => setGuess(guess + R.paso) }, '+')),
+        ...(pad.length ? [h('span', { class: 'sek-pad' }, ...pad)] : []),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Medir'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const key = (k: string) => {
+      if (done || d.modo === 'seked') return;
+      if (k === 'Backspace') typed = typed.slice(0, -1);
+      else if (typed.length < 3) typed = (typed + k).replace(/^0+/, '');
+      if (typed) guess = Math.max(R.min, Math.min(R.max, Number(typed)));
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      typed = '';
+      const hit = guess === target;
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      const why = d.modo === 'seked'
+        ? (guess > target ? 'Más palmos es una cara más tendida: esta sube más empinada.' : 'Menos palmos es una cara más empinada: esta es más tendida.')
+        : d.modo === 'alto'
+          ? (guess > target ? 'Muy alta: con ese alto la cara quedaría más empinada que su seked.' : 'Muy baja: con ese alto la cara quedaría más tendida que su seked.')
+          : (guess > target ? 'Muy ancha: con esa base la cara quedaría más tendida que su seked.' : 'Muy angosta: con esa base la cara quedaría más empinada que su seked.');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Bien medido, escriba!' : `Era ${fmt(target)}.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (/^[0-9]$/.test(k) || k === 'Backspace') { e.preventDefault(); key(k); return; }
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(k)) return;
+      e.preventDefault();
+      if (k === 'Enter') { void check(); return; }
+      if (done) return;
+      setGuess(guess + (k === 'ArrowUp' || k === 'ArrowRight' ? R.paso : -R.paso));
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
     render();
   });
 }

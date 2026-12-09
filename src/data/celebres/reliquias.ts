@@ -26,6 +26,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'cincel_miguelangel', name: 'Cincel de Miguel Ángel', rarity: 'epico', color: '#e8e0d0', bonus: { def: 1, hp: 6 }, perks: { bossDmg: 0.1 },
     description: 'Un cincel de dientes, gastado de tanto mármol.',
     lore: 'Miguel Ángel elegía él mismo sus bloques en las canteras de Carrara y los tallaba de frente hacia atrás, como si sacara una figura del agua. El cincel de dientes deja rayitas que todavía se ven en sus obras sin terminar.' }),
+  R({ id: 'codo_hemiunu', name: 'Codo real de Hemiunu', rarity: 'epico', color: '#3a2a1a', bonus: { def: 1, hp: 6 }, perks: { xp: 0.1 },
+    description: 'Una vara de madera negra de siete palmos, con las marcas de los dedos.',
+    lore: 'El codo real medía unos 52 centímetros y se partía en 7 palmos y 28 dedos. Los capataces tenían varas como esta, copiadas de un codo patrón; con ellas la base de la Gran Pirámide salió casi perfecta: sus lados difieren en menos de 20 centímetros.' }),
   R({ id: 'telescopio_galileo', name: 'Telescopio de Galileo', rarity: 'epico', color: '#8a5a32', perks: { bossDmg: 0.15 },
     description: 'Ves al grande de cerca: haces más daño a los jefes.',
     lore: 'En 1609 Galileo mejoró el catalejo y lo apuntó al cielo. Vio montañas en la Luna, las fases de Venus y cuatro lunas alrededor de Júpiter.' }),
@@ -61,7 +64,7 @@ export const CELEB_RELICS: ItemDef[] = [
 /** La reliquia que suelta el eco de cada célebre la primera vez. */
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
-  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu',
+  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu',
   gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur',
   bolivar: 'estandarte_bolivar',
 };

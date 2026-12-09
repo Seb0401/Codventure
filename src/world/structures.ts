@@ -1792,6 +1792,192 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+
+  // ----- Giza, hacia 2560 a. C.: la Gran Pirámide en obra, las de las reinas, mastabas, templos y el pueblo -----
+
+  /**
+   * La Gran Pirámide de Keops, a medio hacer: hiladas de bloques que se achican hacia arriba (seked de 5 palmos y
+   * medio). Las de abajo ya tienen el revestimiento blanco de caliza de Tura; arriba se ve el núcleo, más oscuro, y la
+   * plataforma de la obra con bloques sueltos y un trineo. En la última fila, la rampa de adobe y escombro que sube
+   * pegada a la cara sur, de este a oeste.
+   */
+  gran_piramide: (s) => {
+    const W = s.w ?? 11, D = s.d ?? 12, P = Math.min(W, D - 1);
+    const b = new Blocks();
+    const CASE = ['#f2ead6', '#ece2ca'], CORE = ['#c8b48a', '#bca878'];
+    const STEP = 0.5, IN = 0.375, N = 9;
+    for (let k = 0; k < N; k++) {
+      const i = k * IN, cased = k < 4;
+      b.add(i, k * STEP, i, P - i * 2, STEP, P - i * 2, (cased ? CASE : CORE)[k % 2], cased ? { noLine: true } : {});
+    }
+    // Arriba, la obra: bloques sueltos, un trineo y la marca del centro
+    const top = N * STEP, t0 = N * IN;
+    b.add(t0 + 0.25, top, t0 + 0.25, 1, 0.5, 0.75, CORE[0]);
+    b.add(P - t0 - 1.375, top, t0 + 0.5, 0.875, 0.5, 1, CORE[1]);
+    b.add(P / 2 - 0.5, top, P - t0 - 1.25, 1, 0.125, 0.25, '#8a6a3a'); b.add(P / 2 - 0.5, top, P - t0 - 0.625, 1, 0.125, 0.25, '#8a6a3a');
+    b.add(P / 2 - 0.375, top + 0.125, P - t0 - 1.25, 0.75, 0.5, 0.875, CASE[0]);
+    b.add(P / 2 - 0.0625, top, P / 2 - 0.0625, 0.125, 0.75, 0.125, '#c8402a');
+    // La rampa: sube de este a oeste, apoyada en la cara sur
+    if (D > P) {
+      for (let x = 0.5; x < P; x += 0.25) {
+        const h = Math.round(((P - x) / P) * 2.5 * 8) / 8;
+        const lean = Math.floor((h / STEP) * IN * 8) / 8;
+        b.add(x, 0, P - lean, 0.25, Math.max(0.125, h), D - P + lean, '#c8a878', { noLine: true });
+      }
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * Las gradas de la Gran Pirámide vistas desde la cima (arena del eco): hiladas que bajan alrededor de la plataforma
+   * de la obra, cada una más ancha y más baja. Va con `y` en el fondo del vacío; `h` es cuánto sube hasta la cima y
+   * la plataforma ocupa el centro, con 3 casillas de margen a cada lado.
+   */
+  gradas_cima: (s) => {
+    const W = s.w ?? 21, H = s.h ?? 5, M = 3;
+    const b = new Blocks();
+    const C = ['#c8b48a', '#bca878', '#f2ead6', '#ece2ca'];
+    for (let k = 1; k <= M; k++) {
+      const top = Math.round((H - k * 1.25) * 8) / 8;
+      b.add(M - k, 0, M - k, W - 2 * (M - k), top, W - 2 * (M - k), C[(k - 1) % 2 + (k === M ? 2 : 0)], { noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /** Pirámide de una reina: chica y terminada, con todo su revestimiento blanco. */
+  piramide_reina: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    for (let k = 0; k < 6; k++) { const i = k * 0.25; b.add(i, k * 0.375, i, W - i * 2, 0.375, W - i * 2, k % 2 ? '#ece2ca' : '#f2ead6', { noLine: true }); }
+    return { blocks: b };
+  },
+
+  /**
+   * Mastaba: la tumba de un noble, un banco grande de piedra con los muros inclinados y el techo plano. En la cara
+   * este, la puerta falsa por donde el alma sale a buscar sus ofrendas. `color`: el enlucido.
+   */
+  mastaba: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    const C = s.color ?? '#e6dac0', DK = '#c8b896';
+    b.add(0, 0, 0, W, 0.5, D, C);
+    b.add(0.125, 0.5, 0.125, W - 0.25, 0.5, D - 0.25, C);
+    b.add(0.25, 1, 0.25, W - 0.5, 0.25, D - 0.5, DK);
+    // La puerta falsa, en la cara este, y la mesa de ofrendas
+    b.add(W - 0.125 + 0.01, 0.125, D / 2 - 0.375, 0.125, 0.875, 0.75, DK, { noLine: true });
+    b.add(W - 0.01, 0.25, D / 2 - 0.125, 0.06, 0.625, 0.25, '#3a2a1a', { noLine: true });
+    b.add(W + 0.125, 0, D / 2 - 0.25, 0.375, 0.25, 0.5, '#c8b896');
+    return { blocks: b };
+  },
+
+  /**
+   * Templo de la pirámide (el funerario, pegado a la cara este, o el del valle, junto al puerto): muros de caliza
+   * blanca, un pórtico de pilares de granito rojo de Asuán y el piso de basalto negro. El pórtico mira al norte o al
+   * sur según `rot` (0: sur, 2: norte), y la calzada llega por ahí.
+   */
+  templo_egipcio: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 5;
+    const b = new Blocks();
+    const C = s.color ?? '#ece2ca', GR = '#b85a4a', BAS = '#2a2a2e';
+    const front = s.rot === 2 ? 0 : D - 1;
+    b.add(0, 0, 0, W, 0.125, D, BAS);
+    // Muros, menos el pórtico
+    for (let z = 0; z < D; z++) {
+      if (z === front) continue;
+      b.add(0, 0.125, z, W, 1.75, 1, C);
+    }
+    b.add(-0.125, 1.875, -0.125, W + 0.25, 0.25, D + 0.25, C);
+    // El pórtico: pilares de granito y la sombra de la entrada
+    for (let x = 0.25; x < W; x += 1) b.add(x, 0.125, front + 0.25, 0.5, 1.75, 0.5, GR);
+    b.add(W / 2 - 0.375, 0.125, front === 0 ? 0.875 : front - 0.01 + 0.125, 0.75, 1.25, 0.125, '#3a2a1a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Casa del pueblo de los constructores: adobe, techo plano de vigas de palmera con estera, puerta y escalera al techo. */
+  casa_obreros: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2, H = 1.375 + ((s.x + s.z) % 2) * 0.25;
+    const b = new Blocks();
+    const C = s.color ?? '#b89068', DK = '#9a7450';
+    b.add(0, 0, 0, W, H, D, C);
+    b.add(-0.125, H, -0.125, W + 0.25, 0.125, D + 0.25, '#c8a870');
+    for (let x = 0.25; x < W; x += 0.5) b.add(x, H - 0.125, D + 0.01, 0.125, 0.125, 0.125, '#7a5a38', { noLine: true });
+    b.add(W / 2 - 0.25, 0, D + 0.01, 0.5, 1, 0.06, '#3a2a1a', { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(W + 0.01, k * (H / 4), 0.25 + k * 0.25, 0.25, H / 4, 0.25, DK);
+    return { blocks: b };
+  },
+
+  /**
+   * Panadería del pueblo: el patio de adobe con los moldes de pan (bedja), campanas de barro que se apilan sobre el
+   * fuego, y las tinajas de la cerveza. Pan y cerveza eran el sueldo de los constructores.
+   */
+  panaderia: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    const C = '#b89068', POT = '#a85a3a', POT2 = '#c87a4a';
+    b.add(0, 0, 0, W, 1.5, 0.5, C);
+    b.add(0, 0, 0, 0.5, 1, D, C);
+    b.add(W - 0.5, 0, 0, 0.5, 1, D, C);
+    b.add(-0.125, 1.5, -0.125, W + 0.25, 0.125, 0.75, '#c8a870');
+    // El fuego y las campanas de pan
+    b.add(0.75, 0, 0.75, 1.25, 0.125, 0.75, '#3a2a1a');
+    b.add(0.875, 0.125, 0.875, 0.25, 0.125, 0.25, '#ff8a30', { glow: true, noLine: true });
+    for (const [x, z, y] of [[0.75, 0.75, 0.125], [1.25, 0.75, 0.125], [1, 1, 0.5]] as [number, number, number][]) {
+      b.add(x, y, z, 0.375, 0.375, 0.375, POT); b.add(x + 0.125, y + 0.375, z + 0.125, 0.125, 0.125, 0.125, POT2);
+    }
+    // Las tinajas de cerveza
+    for (const x of [W - 1.125, W - 0.75]) { b.add(x, 0, D - 0.625, 0.375, 0.625, 0.375, POT2); b.add(x + 0.0625, 0.625, D - 0.5625, 0.25, 0.125, 0.25, POT); }
+    return { blocks: b };
+  },
+
+  /** Barca del Nilo: casco largo de madera con proa y popa altas, mástil, vela y un bloque de Tura de carga. Va sobre el agua. */
+  barca: (s) => {
+    const L = s.d ?? 3;
+    const b = new Blocks();
+    const WD = '#9a6a3a', WD2 = '#7a5028';
+    // La base es la del agua (más baja): el casco asoma por encima
+    const y0 = 0.375;
+    b.add(0.125, y0, 0.25, 0.75, 0.375, L - 0.5, WD);
+    b.add(0.25, y0 + 0.25, 0, 0.5, 0.375, 0.25, WD2); b.add(0.25, y0 + 0.25, L - 0.25, 0.5, 0.5, 0.25, WD2);
+    b.add(0.4375, y0 + 0.375, L / 2 - 0.0625, 0.125, 2, 0.125, WD2);
+    b.add(0.0625, y0 + 1, L / 2 + 0.0625, 0.875, 1.25, 0.06, '#f0e8d0', { noLine: true });
+    b.add(0.3125, y0 + 0.375, 0.5, 0.375, 0.375, 0.625, '#f2ead6');
+    return { blocks: b };
+  },
+
+  /** Trineo de la obra: patines de madera, un bloque de caliza atado y la jarra de agua para mojar la arena (así resbala). */
+  trineo: (s) => {
+    const W = s.w ?? 1, D = s.d ?? 2;
+    const b = new Blocks();
+    const WD = '#8a6a3a', ST = s.color ?? '#d8c8a0';
+    for (const x of [0.125, W - 0.25]) b.add(x, 0, 0, 0.125, 0.125, D, WD);
+    b.add(0.125, 0.125, 0.25, W - 0.25, 0.125, D - 0.5, WD);
+    b.add(0.125, 0.25, 0.375, W - 0.25, 0.625, D - 0.75, ST);
+    b.add(0, 0.5, D / 2 - 0.0625, W, 0.125, 0.125, '#c8a868', { noLine: true });
+    b.add(W / 2 - 0.125, 0, D + 0.125, 0.25, 0.375, 0.25, '#a85a3a');
+    return { blocks: b };
+  },
+
+  /** El piramidión: la piedra de la punta, cubierta de electro (oro y plata), esperando en su trineo. */
+  piramidion: (s) => {
+    const W = s.w ?? 2;
+    const b = new Blocks();
+    for (const x of [0.125, W - 0.375]) b.add(x, 0, 0, 0.25, 0.125, W, '#8a6a3a');
+    for (let k = 0; k < 6; k++) { const i = 0.125 + k * 0.125; b.add(i, 0.125 + k * 0.25, i, W - i * 2, 0.25, W - i * 2, k > 2 ? GOLD : '#e8d8a8', { glow: k > 2, noLine: true }); }
+    return { blocks: b };
+  },
+
+  /** Bloques de caliza recién sacados de la cantera, con las marcas de las cuadrillas en ocre rojo. */
+  bloques_caliza: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2;
+    const b = new Blocks();
+    const M = ['#d8c8a0', '#ccbc92', '#e0d0a8'];
+    b.add(0.125, 0, 0.125, W * 0.5, 0.75, D - 0.25, M[0]);
+    b.add(W * 0.5 + 0.25, 0, 0.25, W * 0.375, 0.625, D * 0.5, M[1]);
+    b.add(0.25, 0.75, 0.375, W * 0.375, 0.5, D * 0.5, M[2]);
+    b.add(0.375, 0.25, D - 0.125 + 0.01, 0.375, 0.25, 0.06, '#c8402a', { noLine: true });
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

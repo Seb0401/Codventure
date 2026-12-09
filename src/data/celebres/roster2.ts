@@ -207,6 +207,20 @@ export const CELEBS2: CelebSpec[] = [
       model: { top: 'armor', gear: { chest: '#e8e4dc', shoulders: '#d8d4cc', bracers: '#c8c4bc' }, aura: '#f0ece0' }, guard: { points: 4, breakBy: ['onda', 'estallido'] } }],
   },
   {
+    id: 'hemiunu', name: 'Hemiunu', title: 'El que midió la Gran Pirámide', years: 'c. 2600-2550 a. C.', area: 'matematicas', role: 'defensor', rarity: 'legendario',
+    model: { skin: SK.moreno, body: '#f4f0e4', legs: SK.moreno, accent: '#3ab0a0', hair: { style: 'bob', color: '#14100c' }, top: 'dhoti', accessories: ['collar'], accessoryColor: '#3ab0a0', boots: '#c8a868', build: 'broad', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'staff', color: '#3a2a1a' }, off: { shape: 'scroll', color: '#efe2b8' } } },
+    bio: 'Visir del rey Keops y, probablemente, su sobrino. Era el «jefe de todas las obras del rey»: a él se atribuye la Gran Pirámide de Giza, la más alta construcción del mundo durante casi cuatro mil años. Su tumba es una mastaba al oeste de la pirámide, y su estatua sentada se conserva en Alemania.',
+    quote: 'Una pirámide es una pendiente que no se equivoca nunca.', corrupt: 'Que ninguna piedra encaje con la de al lado.', freed: 'Mide dos veces y corta una. Así se llega al cielo.',
+    aura: { def: 2, hp: 6 },
+    abilities: [
+      atk('matematicas', { id: 'codo_real', name: 'Codo real', description: 'Un golpe con la vara de medir: siete palmos justos, que aturden.', shape: 'single', range: 1, power: 8, cooldown: 1, fx: 'slash', color: '#3ab0a0', status: st('aturdido', 0.3) }),
+      buff({ id: 'revestimiento', name: 'Revestimiento de Tura', description: 'Te cubre la caliza blanca: protegido.' }, 'protegido'),
+    ],
+    special: { name: 'Las hiladas', shout: '¡Cada piedra en su lugar!', color: '#e8c040', every: 10, steps: [{ kind: 'zones', pattern: 'anillos', power: 6, color: '#e8d8a8' }, { kind: 'rain', at: 1.2, count: 8, power: 5, target: 'arena', radius: 5 }] },
+    phases: [{ atHp: 0.5, name: 'El revestimiento', text: 'Se cubre de caliza blanca pulida, como la pirámide terminada: brilla al sol.', arena: dark('#e8c040'),
+      model: { top: 'armor', gear: { chest: '#f2ead6', shoulders: '#e8c040', bracers: '#ece2ca' }, aura: '#ffe8a0' }, guard: { points: 4, breakBy: ['onda', 'estallido'] } }],
+  },
+  {
     id: 'shakespeare', name: 'William Shakespeare', title: 'Ser o no ser', years: '1564-1616', area: 'arte', role: 'apoyo', rarity: 'legendario',
     model: { skin: SK.claro, body: '#2a1e18', legs: '#2a1e18', accent: '#5a3a28', hair: { style: 'bardo', color: '#5a3a20' }, top: 'doublet', accessories: ['collar', 'goatee', 'earrings'], accessoryColor: '#f4f0e8', head: 'egg', mouth: 'smile', gear: { main: { shape: 'quill', color: '#f4f0e8' } } },
     bio: 'Dramaturgo y poeta inglés. Escribió Hamlet, Romeo y Julieta, Macbeth y El rey Lear, e inventó cientos de palabras del inglés. Sus obras se siguen representando en todo el mundo.',
