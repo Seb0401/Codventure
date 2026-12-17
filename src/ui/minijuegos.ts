@@ -20,6 +20,7 @@ import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
 import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
+import { answerOf as tiposAnswer, cajaDe, formaDe, impreso, pistaDe, type TiposDef } from '../game/tipos';
 import { answerOf as quipuAnswer, nudos, POSICIONES, posicionesDe, valor } from '../game/quipu';
 import { cuadro, cuantasDom, domDe4, gametos, GENOS, genoTxt, muestra, padresSirven, RASGOS, type Geno, type RasgoId } from '../game/herencia';
 import { CAIDAS, CAUDALES, maxCaudal, modoOf, potencia, soluciones, sirve } from '../game/agua';
@@ -29,7 +30,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -46,6 +47,7 @@ const RULES = {
   agua: 'El agua que cae mueve la turbina. Potencia (kW) ≈ 10 × caudal (m³/s) × caída (m). Elige cuánta agua dejas pasar (↑ ↓) o desde qué altura cae (← →) para dar justo lo que pide el pueblo, y deja en el río el agua de las chacras. Enter comprueba. Dos intentos por pueblo (uno en plena pelea).',
   perspectiva: 'Dibuja como Leonardo. Las líneas que se alejan se juntan en el punto de fuga, sobre el horizonte: márcalo (toca el lienzo o usa las flechas). Lo lejano se ve más chico: dale a la figura lejana el alto justo (↑ ↓). Y la sombra cae del lado contrario a la luz: elige hacia dónde (← →). Trazar (Enter) comprueba. Dos intentos por boceto (uno en plena pelea).',
   fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
+  tipos: 'Imprime como Gutenberg. Cada letra es una pieza de metal con su cara al revés, como en un espejo: la forma se compone de derecha a izquierda y, al apretarla contra el papel, sale al derecho. Ojo con la b y la d, la p y la q: en el espejo se cambian. Toca las piezas de la caja (o escribe las letras), ⌫ quita la última y Enter imprime. Dos intentos por línea (uno en plena pelea).',
   seked: 'Mide como Hemiunu. Los egipcios no medían ángulos: la pendiente de una pirámide era su seked, cuántos palmos se adelanta la cara por cada codo que sube (un codo real son 7 palmos). Seked = media base × 7 ÷ alto. Halla el seked, el alto o la base: cambia el número con ↑ ↓ (o los botones) o escríbelo, y Enter comprueba. Dos intentos por pirámide (uno en plena pelea).',
   quipu: 'Cuenta como un quipucamayoc. Cada cuerda guarda un número: arriba los millares, luego las centenas y las decenas, con nudos simples; abajo las unidades, con un nudo largo de tantas vueltas como el número (el 1 es un nudo en ocho). Donde no hay nudos, hay un cero. Lee la cuerda, anuda el número o anuda la cuerda de arriba con la suma de todas. Elige la posición (← →), cambia los nudos (↑ ↓ o los botones) y Enter comprueba. Dos intentos por cuerda (uno en plena pelea).',
   herencia: 'Cada planta lleva dos letras para un rasgo, una de cada padre. La mayúscula (dominante) se ve aunque venga sola; la minúscula (recesiva), solo si vienen dos. Llena el cuadro (cada casilla junta la letra de su fila con la de su columna), cuenta cuántos hijos muestran el rasgo o elige a los padres. Toca para cambiar (o ← → y ↑ ↓) y luego Cruzar. Dos intentos por cruce (uno en plena pelea).',
@@ -69,7 +71,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2308,6 +2310,84 @@ function sekedRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ----- La caja de tipos (Historia, con Gutenberg): componer la forma al revés, como en un espejo, o leerla -----
+
+async function tipos(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['tipos'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await tiposRound(sh, c, `Línea ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} líneas bien impresas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function tiposRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: TiposDef = c.tipos!, target = tiposAnswer(d), n = d.texto.length, caja = cajaDe(d);
+    const componer = d.modo === 'componer';
+    let built = '', left = tries, done = false, sale = '';
+    const area = h('div', { class: 'tip-area' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    // Una pieza de metal: la cara (la letra) va al revés si `espejo`
+    const pieza = (ch: string, espejo: boolean, extra = '') => h('span', { class: `tip-pieza${extra}` }, h('span', { class: espejo ? 'tip-cara esp' : 'tip-cara' }, ch === ' ' ? '' : ch));
+    const papel = (txt: string, extra = '') => h('div', { class: `tip-papel${extra}` }, ...[...txt].map((ch) => h('span', { class: 'tip-letra' }, ch === ' ' ? '\u00a0' : ch)));
+    const add = (ch: string) => { if (done || built.length >= n) return; built += ch; render(); };
+    const back = () => { if (done) return; built = built.slice(0, -1); render(); };
+    const render = () => {
+      // Arriba: lo que se pide (componer) o la forma ya compuesta (leer)
+      const top = componer
+        ? h('div', { class: 'tip-bloque' }, h('small', null, `Tiene que salir en el papel${d.que ? ` (${d.que})` : ''}:`), papel(d.texto))
+        : h('div', { class: 'tip-bloque' }, h('small', null, `La forma que dejó el cajista${d.que ? ` (${d.que})` : ''}:`), h('div', { class: 'tip-forma' }, ...[...formaDe(d.texto)].map((ch) => pieza(ch, true))));
+      // El componedor (o la hoja en blanco), con sus casillas
+      const slots = Array.from({ length: n }, (_, i) => {
+        const ch = built[i];
+        if (ch === undefined) return h('span', { class: `tip-pieza vacia${i === built.length && !done ? ' cur' : ''}` });
+        return componer ? pieza(ch, true) : h('span', { class: 'tip-pieza papel' }, h('span', { class: 'tip-cara' }, ch === ' ' ? '' : ch));
+      });
+      const mid = h('div', { class: 'tip-bloque' }, h('small', null, componer ? 'Tu forma, en el componedor (de izquierda a derecha):' : '¿Qué saldrá en el papel?'), h('div', { class: componer ? 'tip-forma' : 'tip-forma hoja' }, ...slots));
+      // Al imprimir se ve qué salió
+      const bottom = sale ? h('div', { class: 'tip-bloque' }, h('small', null, 'Salió en el papel:'), papel(sale, sale === d.texto ? ' ok' : ' bad')) : '';
+      area.replaceChildren(top, mid, bottom);
+      const cajaEl = h('div', { class: 'tip-caja' }, ...caja.map((ch) => h('button', { class: 'tip-btn', disabled: done, title: ch === ' ' ? 'espacio' : '', onclick: () => add(ch) },
+        ch === ' ' ? h('span', { class: 'tip-cara' }, '␣') : h('span', { class: componer ? 'tip-cara esp' : 'tip-cara' }, ch))));
+      ctl.replaceChildren(cajaEl,
+        h('button', { class: 'btn', disabled: done || !built, onclick: back }, '⌫'),
+        h('button', { class: 'btn primary', disabled: done || built.length < n, onclick: () => void check() }, componer ? 'Imprimir' : 'Leer'),
+        h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const check = async () => {
+      if (done || left <= 0 || built.length < n) return;
+      // Lo que sale en el papel: al imprimir la forma se da vuelta
+      sale = componer ? impreso(built) : built;
+      const hit = built === target;
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      const p = pistaDe(sale, d.texto);
+      const why = p === 'reves'
+        ? (componer ? 'Salió al revés: en la forma, la primera letra va a la derecha. Se compone de derecha a izquierda.' : 'Lo leíste al revés: la forma se lee de derecha a izquierda.')
+        : p === 'espejo' ? 'Casi: alguna letra se cambió por su gemela de espejo. La b y la d, la p y la q: en el metal se ven al revés.'
+          : 'Alguna letra no es la que va.';
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); built = ''; render(); return; }
+      done = true;
+      if (!hit) { built = target; sale = d.texto; }
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Bien impreso, cajista!' : `${why} Era así.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (k === 'Enter') { e.preventDefault(); void check(); return; }
+      if (k === 'Backspace') { e.preventDefault(); back(); return; }
+      const ch = k.toLowerCase();
+      if (ch.length === 1 && caja.includes(ch)) { e.preventDefault(); add(ch); }
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), area, ctl, msg);
     render();
   });
 }

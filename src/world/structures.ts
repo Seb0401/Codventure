@@ -1978,6 +1978,376 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  // ----- Maguncia, hacia 1450: el Dom, las casas de entramado, el taller de Gutenberg, las viñas y el Rin -----
+
+  /**
+   * El Dom de San Martín: la catedral románica de arenisca roja, larga de oeste a este, con la gran torre del oeste,
+   * la del este (más baja), torrecillas de escalera a los lados, ventanas en arco redondo, el friso de arquillos bajo
+   * el techo de pizarra y, al centro del costado, el portal con las puertas de bronce del arzobispo Willigis. Mira al sur.
+   */
+  dom_maguncia: (s) => {
+    const W = s.w ?? 11, D = s.d ?? 7;
+    const b = new Blocks();
+    const RED = '#b0503a', RED_D = '#94402e', RED_L = '#c8705a', SLATE = '#4e5058', SLATE_D = '#44464e', WIN = '#2e2a36';
+    const z0 = 1.25, z1 = D - 1.25, H = 4.5;
+    // Zócalo y nave
+    b.add(1.875, 0, z0 - 0.125, W - 3.75, 0.375, z1 - z0 + 0.25, RED_D);
+    b.add(2, 0.375, z0, W - 4, H - 0.375, z1 - z0, RED);
+    // Naves laterales, más bajas, con su techo de una sola agua
+    for (const [za, zb] of [[z0 - 0.75, z0], [z1, z1 + 0.75]] as const) {
+      b.add(2.125, 0, za, W - 4.25, 2.5, zb - za, RED);
+      for (let k = 0; k < 3; k++) b.add(2.125, 2.5 + k * 0.25, za < z0 ? za + k * 0.25 : za, W - 4.25, 0.25, 0.75 - k * 0.25, k % 2 ? SLATE_D : SLATE);
+    }
+    // Contrafuertes, ventanas en arco y friso de arquillos (en la cara sur de la nave lateral y de la nave)
+    for (let x = 2.5; x < W - 2.25; x += 1) {
+      b.add(x - 0.0625, 0, z1 + 0.75, 0.125, 2.375, 0.125, RED_D);
+      b.add(x + 0.25, 0.75, z1 + 0.75, 0.375, 1.0, 0.0625, WIN, { noLine: true });
+      b.add(x + 0.3125, 1.75, z1 + 0.75, 0.25, 0.125, 0.0625, WIN, { noLine: true });
+      b.add(x + 0.25, 3.25, z1, 0.375, 0.75, 0.0625, WIN, { noLine: true });
+      b.add(x + 0.125, 4.125, z1, 0.625, 0.125, 0.0625, RED_L, { noLine: true });
+    }
+    // Techo de la nave: dos aguas, cumbrera de oeste a este
+    for (let k = 0; k < 6; k++) { const i = k * ((z1 - z0) / 12); b.add(1.875, H + k * 0.375, z0 - 0.125 + i, W - 3.75, 0.375, z1 - z0 + 0.25 - i * 2, k % 2 ? SLATE_D : SLATE); }
+    // El portal del mercado, con las puertas de bronce
+    const pm = W / 2 - 0.75;
+    b.add(pm - 0.125, 0, z1 + 0.75, 1.75, 2.25, 0.25, RED_L);
+    b.add(pm + 0.25, 0, z1 + 1.0, 1.0, 1.5, 0.0625, '#8a6a2a', { noLine: true });
+    b.add(pm + 0.6875, 0, z1 + 1.0625, 0.125, 1.5, 0.0625, '#6a4a1a', { noLine: true });
+    for (let k = 0; k < 3; k++) b.add(pm - 0.125 + k * 0.25, 2.25 + k * 0.25, z1 + 0.75, 1.75 - k * 0.5, 0.25, 0.25, k % 2 ? RED : RED_L);
+    // Torre grande del oeste: cuadrada, con su remate escalonado y la cruz
+    const tower = (x0: number, w: number, h: number, roofK: number) => {
+      const zc = D / 2 - w / 2;
+      b.add(x0, 0, zc, w, h, w, RED);
+      b.add(x0 - 0.125, 0, zc - 0.125, w + 0.25, 0.5, w + 0.25, RED_D);
+      for (let y = 1.5; y < h - 0.5; y += 1.5) {
+        b.add(x0 - 0.0625, y, zc - 0.0625, w + 0.125, 0.125, w + 0.125, RED_L);
+        for (const u of [w / 2 - 0.375, w / 2 + 0.125]) b.add(x0 + u, y + 0.375, zc + w, 0.25, 0.75, 0.0625, WIN, { noLine: true });
+      }
+      for (let k = 0; k < roofK; k++) { const r = (w / 2) * (1 - k / roofK) + 0.0625; b.add(x0 + w / 2 - r, h + k * 0.5, zc + w / 2 - r, r * 2, 0.5, r * 2, k % 2 ? SLATE_D : SLATE); }
+      b.add(x0 + w / 2 - 0.0625, h + roofK * 0.5, zc + w / 2 - 0.0625, 0.125, 0.75, 0.125, GOLD, { glow: true });
+      b.add(x0 + w / 2 - 0.25, h + roofK * 0.5 + 0.375, zc + w / 2 - 0.0625, 0.5, 0.125, 0.125, GOLD, { glow: true });
+    };
+    tower(0, 2.25, 7.5, 5);
+    tower(W - 2, 2, 6, 4);
+    // Torrecillas de escalera, pegadas a los costados de cada torre, con su capuchón de pizarra
+    for (const [xc, w] of [[1.125, 2.25], [W - 1, 2]] as const) for (const z of [D / 2 - w / 2 - 0.625, D / 2 + w / 2 - 0.125]) {
+      b.add(xc - 0.375, 0, z, 0.75, 5.25, 0.75, RED_D);
+      b.add(xc - 0.4375, 2.5, z - 0.0625, 0.875, 0.125, 0.875, RED_L);
+      for (let k = 0; k < 3; k++) { const r = 0.4375 - k * 0.125; b.add(xc - r, 5.25 + k * 0.375, z + 0.375 - r, r * 2, 0.375, r * 2, k % 2 ? SLATE_D : SLATE); }
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * Casa de entramado (Fachwerk) de Maguncia: planta baja de yeso, piso alto que sobresale un poco hacia la calle,
+   * vigas de roble oscuro con cruces de San Andrés, ventanitas y un hastial empinado hacia la calle. `h` = pisos
+   * altos (1 o 2). Mira al sur.
+   */
+  casa_entramado: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, n = s.h ?? 1 + ((s.x * 3 + s.z) % 2);
+    const b = new Blocks();
+    const WALL = s.color ?? ['#ece2cc', '#e8d4b4', '#f0e8d8', '#e6c8a8', '#e0dcc8'][(s.x * 2 + s.z) % 5];
+    const BEAM = '#4a3020', WIN = '#34404e';
+    const ROOF = (s.x + s.z) % 3 === 0 ? ['#5a5a62', '#4e4e56'] : ['#9a4a32', '#88402c'];
+    const H1 = 1.5, H2 = 1.25;
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.25, D + 0.125, '#9a8a78');
+    b.add(0, 0.25, 0, W, H1 - 0.25, D, WALL);
+    // Planta baja: puerta, ventana y postes
+    b.add(0.375, 0, D, 0.625, 1.125, 0.0625, '#5a3a24', { noLine: true });
+    b.add(1.375, 0.5, D, 0.5, 0.5, 0.0625, WIN, { noLine: true });
+    for (const x of [0, W - 0.125]) b.add(x, 0.25, D, 0.125, H1 - 0.25, 0.0625, BEAM, { noLine: true });
+    if (W > 2.5) b.add(W - 0.875, 0.5, D, 0.5, 0.5, 0.0625, WIN, { noLine: true });
+    // Pisos altos, cada uno sobresale 1/8 más
+    let y = H1;
+    for (let f = 0; f < n; f++) {
+      const out = 0.125 * (f + 1), fz = D + out;
+      b.add(0, y, -out, W, H2, D + out * 2, WALL);
+      b.add(-0.0625, y, fz, W + 0.125, 0.125, 0.0625, BEAM, { noLine: true });
+      b.add(-0.0625, y + H2 - 0.125, fz, W + 0.125, 0.125, 0.0625, BEAM, { noLine: true });
+      for (let x = 0; x <= W - 0.1; x += W / 4) {
+        const px = Math.min(x, W - 0.125);
+        b.add(px, y + 0.125, fz, 0.125, H2 - 0.25, 0.0625, BEAM, { noLine: true });
+      }
+      for (let k = 0; k < 4; k++) {
+        const u = (W / 4) * k;
+        if (k % 2 === 0) {
+          // Ventana con su travesaño
+          b.add(u + 0.1875, y + 0.375, fz, W / 4 - 0.375, 0.5, 0.0625, WIN, { noLine: true });
+          b.add(u + 0.1875, y + 0.5625, fz + 0.0625, W / 4 - 0.375, 0.0625, 0.0625, BEAM, { noLine: true });
+        } else {
+          // Cruz de San Andrés, en escalones
+          for (let j = 0; j < 4; j++) {
+            const t = j / 3, yy = y + 0.1875 + t * (H2 - 0.5);
+            b.add(u + 0.125 + t * (W / 4 - 0.375), yy, fz, 0.125, 0.125, 0.0625, BEAM, { noLine: true });
+            b.add(u + W / 4 - 0.25 - t * (W / 4 - 0.375), yy, fz, 0.125, 0.125, 0.0625, BEAM, { noLine: true });
+          }
+        }
+      }
+      y += H2;
+    }
+    // Hastial hacia la calle (cumbrera de norte a sur) y tejado empinado
+    const ov = 0.125 * n, K = 6, kh = 0.375;
+    for (let k = 0; k < K; k++) {
+      const i = (W / 2 / K) * k;
+      b.add(i - 0.125, y + k * kh, -ov - 0.125, W - i * 2 + 0.25, kh, D + ov * 2 + 0.375, ROOF[k % 2]);
+    }
+    b.add(W / 2 - 0.0625, y, D + ov + 0.25, 0.125, kh * (K - 1), 0.0625, BEAM, { noLine: true });
+    b.add(W / 2 + 0.125, y + 0.375, D + ov + 0.25, 0.25, 0.375, 0.0625, WIN, { noLine: true });
+    // Chimenea
+    b.add(W * 0.7, y + 0.5, D * 0.3, 0.375, kh * K, 0.375, '#8a6a5a');
+    return { blocks: b };
+  },
+
+  /**
+   * El Hof zum Humbrecht, el taller de Gutenberg: planta baja de arenisca con un portón en arco hacia el patio, piso
+   * de entramado, techo largo de tejas con una buhardilla para subir el papel y, colgando, el letrero con un pliego
+   * impreso. Mira al sur.
+   */
+  taller_imprenta: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 4;
+    const b = new Blocks();
+    const STONE = '#c89a80', STONE_D = '#a87a62', WALL = '#ece2cc', BEAM = '#4a3020', WIN = '#34404e';
+    const H1 = 1.75, H2 = 1.375;
+    b.add(0, 0, 0, W, H1, D, STONE);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.375, D + 0.125, STONE_D);
+    // El portón (casilla del medio, por donde se entra) y dos ventanas con reja
+    const g0 = Math.floor(W / 2);
+    b.add(g0, 0, D, 1, 1.375, 0.0625, '#2a1e16', { noLine: true });
+    b.add(g0 - 0.125, 0, D, 0.125, 1.5, 0.125, STONE_D); b.add(g0 + 1, 0, D, 0.125, 1.5, 0.125, STONE_D);
+    b.add(g0 - 0.125, 1.375, D, 1.25, 0.25, 0.125, STONE_D);
+    for (const x of [0.625, W - 1.375]) { b.add(x, 0.625, D, 0.75, 0.625, 0.0625, WIN, { noLine: true }); for (let k = 1; k < 4; k++) b.add(x + k * 0.1875, 0.625, D + 0.0625, 0.0625, 0.625, 0.0625, '#2a2a2e', { noLine: true }); }
+    // Piso de entramado, que sobresale
+    b.add(0, H1, -0.125, W, H2, D + 0.25, WALL);
+    const fz = D + 0.125;
+    b.add(-0.0625, H1, fz, W + 0.125, 0.125, 0.0625, BEAM, { noLine: true });
+    b.add(-0.0625, H1 + H2 - 0.125, fz, W + 0.125, 0.125, 0.0625, BEAM, { noLine: true });
+    for (let x = 0; x < W; x += 1) {
+      b.add(x, H1 + 0.125, fz, 0.125, H2 - 0.25, 0.0625, BEAM, { noLine: true });
+      b.add(x + 0.3125, H1 + 0.4375, fz, 0.5, 0.5, 0.0625, WIN, { noLine: true });
+    }
+    b.add(W - 0.125, H1 + 0.125, fz, 0.125, H2 - 0.25, 0.0625, BEAM, { noLine: true });
+    // Techo largo de tejas, cumbrera de oeste a este, con la buhardilla de la polea
+    const y = H1 + H2, K = 6;
+    for (let k = 0; k < K; k++) { const i = (D / 2 / K) * k; b.add(-0.125, y + k * 0.375, i - 0.25, W + 0.25, 0.375, D - i * 2 + 0.5, k % 2 ? '#88402c' : '#9a4a32'); }
+    b.add(W / 2 - 0.5, y, D - 0.375, 1, 1, 0.5, WALL);
+    b.add(W / 2 - 0.25, y + 0.125, D + 0.125, 0.5, 0.625, 0.0625, '#2a1e16', { noLine: true });
+    b.add(W / 2 - 0.625, y + 1, D - 0.5, 1.25, 0.25, 0.75, '#88402c');
+    b.add(W / 2 - 0.0625, y + 0.875, D + 0.125, 0.125, 0.125, 0.5, BEAM);
+    // El letrero colgando, con un pliego impreso en dos columnas
+    const sx = g0 + 1.5;
+    b.add(sx, H1 + 0.25, D + 0.1875, 0.125, 0.125, 0.75, BEAM);
+    b.add(sx - 0.25, H1 - 0.5, D + 0.75, 0.75, 0.75, 0.0625, '#f4ead0');
+    for (let k = 0; k < 5; k++) for (const c of [0, 0.3125]) b.add(sx - 0.1875 + c, H1 - 0.375 + k * 0.125, D + 0.8125, 0.25, 0.0625, 0.0625, k === 4 && c === 0 ? '#b8302a' : '#2a2420', { noLine: true });
+    // Chimenea de la fundición
+    b.add(0.5, y, 0.75, 0.5, 2.5, 0.5, STONE_D);
+    return { blocks: b };
+  },
+
+  /** La fragua del orfebre: hogar de ladrillo con brasas, el fuelle, el yunque, el crisol con el metal de las letras y los moldes. */
+  fragua: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE;
+    v.box(0, 0, 0, 12, 8, 10, '#8a4a3a');
+    for (let x = 1; x < 11; x++) for (let z = 1; z < 9; z++) v.set(x, 8, z, (x + z) % 3 ? '#e8602a' : '#ffc040', true);
+    v.box(2, 8, 2, 8, 10, 6, '#7a4232');
+    v.box(3, 18, 3, 6, 4, 4, '#6a3a2a');
+    // El crisol con el metal fundido
+    v.box(4, 9, 3, 4, 2, 4, '#4a4a52'); v.box(5, 11, 4, 2, 1, 2, '#ffe080', true);
+    // Fuelle
+    v.box(12, 3, 3, 6, 4, 5, '#6a4a2a'); v.box(18, 4, 4, 3, 2, 3, '#4a3020');
+    // Yunque sobre su tronco
+    v.box(W - 7, 0, 3, 4, 6, 4, '#7a5a38'); v.box(W - 8, 6, 3, 6, 2, 4, '#3a3a42'); v.box(W - 9, 7, 4, 2, 1, 2, '#3a3a42');
+    // Moldes y letras recién fundidas en la mesita
+    v.box(13, 0, 9, 8, 5, 3, '#8a6a42');
+    for (let k = 0; k < 6; k++) v.set(14 + k, 5, 10, k % 2 ? '#a8a8b0' : '#8a8a94');
+    return { v, res: FINE };
+  },
+
+  /** Viña de la cuesta: hileras de cepas atadas a estacas, con hojas y racimos morados. Hileras de oeste a este. */
+  vinedo: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 2;
+    const b = new Blocks();
+    for (let z = 0.375; z < D; z += 0.75) {
+      b.add(0.0625, 0, z - 0.1875, W - 0.125, 0.0625, 0.375, '#7a5a3a', { noLine: true });
+      for (let x = 0.25; x < W - 0.1; x += 0.5) {
+        const k = Math.round(x * 8 + z * 5);
+        b.add(x, 0, z - 0.03125, 0.0625, 1.125, 0.0625, '#9a7a52', { noLine: true });
+        b.add(x - 0.125, 0.375 + (k % 2) * 0.0625, z - 0.125, 0.3125, 0.4375, 0.25, k % 3 ? '#4a8a3a' : '#5a9a42');
+        b.add(x - 0.0625, 0.8125, z - 0.0625, 0.25, 0.25, 0.1875, '#3e7a32');
+        if (k % 2) b.add(x + 0.0625, 0.25, z + 0.125, 0.125, 0.1875, 0.0625, '#5a2a5a', { noLine: true });
+      }
+      b.add(0, 1.0, z - 0.015625, W, 0.03125, 0.03125, '#6a5a4a', { noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * El lagar: una prensa de vino de viga, con dos postes enormes, la viga que baja con un tornillo de madera y su
+   * barra para girarlo, y la pila con el mosto morado. Gutenberg sacó de aquí la idea de su prensa.
+   */
+  lagar: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, D = (s.d ?? 2) * FINE, WD = '#8a6238', WD2 = '#6a4a2a';
+    // La pila con el mosto
+    v.box(2, 0, 4, W - 4, 4, D - 8, WD2);
+    for (let x = 3; x < W - 3; x++) for (let z = 5; z < D - 5; z++) v.set(x, 4, z, (x + z) % 4 ? '#5a1a3a' : '#7a2a4a');
+    v.box(4, 4, 6, W - 8, 3, D - 12, '#7a5a3a');
+    // Los dos postes y el travesaño de arriba
+    for (const x of [1, W - 4]) v.box(x, 0, D / 2 - 2, 3, 26, 4, WD);
+    v.box(0, 26, D / 2 - 2, W, 3, 4, WD2);
+    // La viga que aprieta
+    v.box(2, 12, D / 2 - 2, W - 4, 3, 4, WD);
+    // El tornillo de madera, con su rosca, y la barra
+    for (let y = 15; y < 26; y++) v.box(W / 2 - 1, y, D / 2 - 1, 2, 1, 2, y % 2 ? '#a07a48' : '#7a5a32');
+    v.box(W / 2 - 8, 20, D / 2, 16, 1, 1, '#5a3a20');
+    return { v, res: FINE };
+  },
+
+  /** Pozo de la plaza: brocal de piedra redondo, dos postes, un techito y el balde colgando. */
+  pozo: () => {
+    const v = new Vox();
+    for (let x = 0; x < 12; x++) for (let z = 0; z < 12; z++) {
+      const d = Math.hypot(x - 5.5, z - 5.5);
+      if (d > 5.6) continue;
+      if (d > 4) for (let y = 0; y < 6; y++) v.set(x, y, z, y === 5 ? '#c8b8a0' : (x + y + z) % 3 ? '#a89a88' : '#988a78');
+      else v.set(x, 2, z, '#2a4a6a');
+    }
+    for (const x of [0, 11]) v.box(x, 6, 5, 1, 10, 2, '#6a4a2a');
+    for (let k = 0; k < 4; k++) v.box(-1 + k, 16 + k, 2, 14 - k * 2, 1, 8, k % 2 ? '#8a4a32' : '#9a5a3a');
+    v.box(1, 13, 6, 10, 1, 1, '#7a5a38');
+    v.box(5, 8, 5, 2, 5, 1, '#8a7a62'); v.box(4, 6, 4, 4, 3, 3, '#7a5a38');
+    return { v, res: FINE };
+  },
+
+  /** Puesto del mercado: toldo a rayas, mostrador de madera y mercadería (panes, coles, quesos y un barril de vino). */
+  puesto_mercado: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, c = s.color ?? '#b8302a';
+    for (const x of [0, W - 2]) for (const z of [0, 10]) v.box(x, 0, z, 2, 18, 2, WOOD_D);
+    for (let x = -1; x < W + 1; x++) for (let z = -1; z < 13; z++) v.set(x, 18 + Math.floor((z + 1) / 5), z, Math.floor(x / 3) % 2 ? c : '#f4ecd8');
+    v.box(1, 0, 6, W - 2, 7, 5, WOOD);
+    const goods = ['#c8904a', '#6a9a3a', '#e8d070', '#c8904a', '#8ab858'];
+    for (let x = 2; x < W - 6; x += 3) v.box(x, 7, 7, 2, 2, 3, goods[(x / 3) % goods.length | 0]);
+    v.box(W - 6, 0, 1, 4, 6, 4, '#7a5030'); v.box(W - 6, 2, 1, 4, 1, 4, '#4a4a52');
+    return { v, res: FINE };
+  },
+
+  /** Torre de la muralla, junto al Rin: arenisca, almenas, ventanas de tiro y un techo puntiagudo de pizarra. */
+  torre_muralla: (s) => {
+    const W = s.w ?? 2, H = 5;
+    const b = new Blocks();
+    const ST = '#b8806a', ST_D = '#9a6a56';
+    b.add(0.125, 0, 0.125, W - 0.25, H, W - 0.25, ST);
+    b.add(0, 0, 0, W, 0.5, W, ST_D);
+    b.add(-0.0625, H - 0.375, -0.0625, W + 0.125, 0.375, W + 0.125, ST_D);
+    for (const y of [1.5, 3]) for (const [x, z, w, d] of [[W / 2 - 0.0625, W - 0.125, 0.125, 0.0625], [W - 0.125, W / 2 - 0.0625, 0.0625, 0.125]]) b.add(x, y, z, w, 0.625, d, '#2a2420', { noLine: true });
+    for (let x = 0; x < W; x += 0.5) for (const z of [-0.0625, W - 0.1875]) b.add(x, H, z, 0.25, 0.375, 0.25, ST);
+    for (let k = 0; k < 6; k++) { const r = (W / 2) * (1 - k / 6); b.add(W / 2 - r + 0.125, H + 0.375 + k * 0.4375, W / 2 - r + 0.125, Math.max(0.125, r * 2 - 0.25), 0.4375, Math.max(0.125, r * 2 - 0.25), k % 2 ? '#44464e' : '#4e5058'); }
+    return { blocks: b };
+  },
+
+  /** Barco de carga del Rin: casco de madera, barriles de vino, una casita a popa y un mástil con su vela cuadrada. Va sobre el agua. */
+  barco_rin: (s) => {
+    const L = s.d ?? 3;
+    const b = new Blocks();
+    const y0 = 0.375, WD = '#8a5a32', WD2 = '#6a4224';
+    b.add(0.125, y0, 0.25, 0.75, 0.375, L - 0.5, WD);
+    b.add(0.25, y0 + 0.125, 0, 0.5, 0.375, 0.25, WD2); b.add(0.25, y0 + 0.125, L - 0.25, 0.5, 0.375, 0.25, WD2);
+    for (let z = 0.5; z < L / 2; z += 0.375) b.add(0.3125, y0 + 0.375, z, 0.375, 0.3125, 0.3125, '#7a5030');
+    b.add(0.1875, y0 + 0.375, L - 1.0, 0.625, 0.5, 0.625, '#c8a878');
+    b.add(0.125, y0 + 0.875, L - 1.0625, 0.75, 0.125, 0.75, '#88402c');
+    b.add(0.4375, y0 + 0.375, L / 2, 0.125, 2.25, 0.125, WD2);
+    b.add(0.0625, y0 + 1.25, L / 2 + 0.125, 0.875, 1.125, 0.0625, '#ece2cc', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * Molino flotante del Rin: dos cascos anclados en la corriente, con la rueda de paletas entre ellos (la mueve el
+   * río) y, sobre el casco grande, la casita del molino con su techo. Va sobre el agua.
+   */
+  molino_barco: (s) => {
+    const L = s.d ?? 3, W = s.w ?? 2;
+    const b = new Blocks();
+    const y0 = 0.375, WD = '#7a5030', WD2 = '#5a3a20';
+    b.add(0, y0, 0.125, 0.875, 0.5, L - 0.25, WD);
+    b.add(W - 0.5, y0, 0.5, 0.5, 0.375, L - 1, WD);
+    // Casita del molino
+    b.add(0.0625, y0 + 0.5, 0.375, 0.75, 1.125, L - 0.75, '#c8a878');
+    for (let z = 0.5; z < L - 0.4; z += 0.5) b.add(0.8125, y0 + 0.625, z, 0.0625, 0.875, 0.0625, WD2, { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(-0.125 + k * 0.125, y0 + 1.625 + k * 0.25, 0.25, 1.125 - k * 0.25, 0.25, L - 0.5, k % 2 ? '#5a5a62' : '#4e4e56');
+    // La rueda de paletas, entre los cascos (eje de este a oeste)
+    const cy = y0 + 0.375, cz = L / 2, R = 0.75;
+    b.add(0.875, cy - 0.0625, cz - 0.0625, W - 1.375, 0.125, 0.125, WD2);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, py = cy + Math.sin(a) * R, pz = cz + Math.cos(a) * R;
+      if (py < 0.125) continue;
+      b.add(0.9375, py - 0.125, pz - 0.125, W - 1.5, 0.25, 0.25, k % 2 ? WD : '#9a6a3a');
+    }
+    for (const x of [0.9375, W - 0.625]) b.add(x, cy - R + 0.125, cz - 0.0625, 0.0625, R * 2, 0.125, WD2);
+    return { blocks: b };
+  },
+
+  /**
+   * La caja de tipos: un mueble largo contra la pared con las cajas inclinadas, llenas de compartimientos con las
+   * letras de metal (arriba la caja alta, las mayúsculas; abajo la caja baja, las minúsculas). Mira al sur.
+   */
+  caja_tipos: (s) => {
+    const W = s.w ?? 6;
+    const b = new Blocks();
+    const WD = '#7a5030', WD2 = '#5a3a20';
+    b.add(0, 0, 0.125, W, 1.0, 0.5, WD2);
+    for (let x = 0; x < W - 0.5; x += 1.5) {
+      // Dos cajas en escalón (alta y baja) con sus casillas
+      for (const [y, z] of [[1.0, 0.125], [1.25, 0]] as const) {
+        b.add(x + 0.0625, y, z, 1.375, 0.25, 0.5, WD);
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) b.add(x + 0.125 + i * 0.21875, y + 0.25, z + 0.0625 + j * 0.21875, 0.15625, 0.0625, 0.15625, (i + j) % 3 ? '#8a8a94' : '#a8a8b0', { noLine: true });
+      }
+    }
+    // Un componedor con una línea a medias, encima
+    b.add(W / 2 - 0.375, 1.5, 0.25, 0.75, 0.0625, 0.125, '#9a9aa2');
+    return { blocks: b };
+  },
+
+  /**
+   * La prensa de Gutenberg: dos montantes de roble, el puente con el tornillo de madera y su barra, la platina que baja,
+   * el carro con la forma entintada, el tímpano abierto con un pliego y, al lado, las dos balas de tinta.
+   */
+  prensa_imprenta: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, D = (s.d ?? 2) * FINE, WD = '#7a5030', WD2 = '#5a3a20';
+    for (const x of [2, W - 5]) v.box(x, 0, D / 2 - 2, 3, 30, 4, WD);
+    v.box(0, 0, D / 2 - 3, W, 2, 6, WD2);
+    v.box(1, 28, D / 2 - 3, W - 2, 3, 6, WD2);
+    v.box(1, 18, D / 2 - 3, W - 2, 2, 6, WD2);
+    for (let y = 20; y < 28; y++) v.box(W / 2 - 1, y, D / 2 - 1, 2, 1, 2, y % 2 ? '#a07a48' : '#7a5a32');
+    v.box(W / 2 - 1, 22, D / 2 + 1, 2, 1, 9, '#4a3020');
+    v.box(W / 2 - 5, 15, D / 2 - 3, 10, 3, 6, '#8a6a42');
+    // El carro con la forma (líneas de letras) que sale hacia adelante
+    v.box(3, 9, 1, W - 6, 2, D - 2, WD);
+    for (let z = 3; z < D / 2 + 3; z++) for (let x = 5; x < W - 5; x++) v.set(x, 11, z, (x + z) % 2 ? '#2a2a30' : '#5a5a62');
+    // Tímpano abierto con el pliego
+    v.box(5, 11, D - 2, W - 10, 8, 1, '#8a6a42');
+    v.box(6, 12, D - 1, W - 12, 6, 1, '#f4ead0');
+    for (let y = 13; y < 17; y++) v.box(7, y, D, W - 14, 1, 1, y % 2 ? '#2a2420' : '#f4ead0');
+    v.box(0, 9, 1, 2, 9, 2, WD2); v.box(W - 2, 9, 1, 2, 9, 2, WD2);
+    // Balas de tinta (cuero relleno de lana, con su mango)
+    for (const z of [2, 6]) { v.box(W - 1, 4, z, 3, 3, 3, '#5a3a2a'); v.box(W, 7, z + 1, 1, 3, 1, '#7a5030'); }
+    return { v, res: FINE };
+  },
+
+  /** Cuerdas con pliegos recién impresos, secándose (de oeste a este), entre dos postes. */
+  pliegos_secando: (s) => {
+    const W = s.w ?? 6;
+    const b = new Blocks();
+    for (const x of [0.375, W - 0.5]) b.add(x, 0, 0.4375, 0.125, 2.5, 0.125, '#6a4a2a');
+    b.add(0.375, 2.375, 0.46875, W - 0.75, 0.0625, 0.0625, '#c8b890', { noLine: true });
+    for (let x = 0.75; x < W - 0.9; x += 0.625) {
+      b.add(x, 1.75, 0.4375, 0.5, 0.625, 0.0625, '#f4ead0', { noLine: true });
+      for (let k = 0; k < 4; k++) b.add(x + 0.0625, 1.875 + k * 0.125, 0.5, 0.375, 0.03125, 0.03125, k === 3 && (x * 8) % 3 < 1 ? '#b8302a' : '#3a3430', { noLine: true });
+    }
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

@@ -1,12 +1,13 @@
 // Historia: el tercer campo cultural (modo Historia). Viajes a los momentos en que una sociedad se transformó
-// (Pachacútec en el Cusco, hacia 1450; Hemiunu en Giza, hacia 2560 a. C.…), una época por archivo; aquí se juntan. Se entra por una luz del Archivo que se
+// (Pachacútec en el Cusco, hacia 1450; Hemiunu en Giza, hacia 2560 a. C.; Gutenberg en Maguncia, hacia 1450…), una época por archivo; aquí se juntan. Se entra por una luz del Archivo que se
 // abre después del prólogo, junto con las de Ciencia y Arte. Cada época: un mapa, su célebre que enseña, retos, un
 // minijuego propio y el eco del célebre como jefe, que se transforma en su obra hecha monstruo. Al vencerlo, queda libre.
 import type { FieldDef } from '../../types';
 import { PACHACUTEC } from './pachacutec';
 import { HEMIUNU } from './giza';
+import { GUTENBERG } from './gutenberg';
 
-const EPOCAS = [PACHACUTEC, HEMIUNU];
+const EPOCAS = [PACHACUTEC, HEMIUNU, GUTENBERG];
 
 export const HISTORIA: FieldDef = {
   id: 'historia', name: 'Historia', subtitle: 'Los pueblos y sus obras, donde ocurrieron', color: '#c8302a',
@@ -21,5 +22,5 @@ export const HISTORIA: FieldDef = {
   celebrities: EPOCAS.flatMap((s) => s.celebrities),
   landmarks: EPOCAS.flatMap((s) => s.landmarks),
   quests: EPOCAS.flatMap((s) => s.quests),
-  topics: [{ id: 'pachacutec', name: 'Pachacútec, hacia 1450' }, { id: 'hemiunu', name: 'Hemiunu, hacia 2560 a. C.' }],
+  topics: [{ id: 'pachacutec', name: 'Pachacútec, hacia 1450' }, { id: 'hemiunu', name: 'Hemiunu, hacia 2560 a. C.' }, { id: 'gutenberg', name: 'Gutenberg, hacia 1450' }],
 };

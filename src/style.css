@@ -1037,3 +1037,23 @@ button.her-c { cursor: pointer; }
 .sek-val { min-width: 110px; text-align: center; font-size: 18px; }
 .sek-pad { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 320px; }
 .sek-pad .btn { min-width: 34px; padding: 4px 8px; }
+/* La caja de tipos (Gutenberg) */
+.tip-area { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 8px auto; }
+.tip-bloque { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tip-bloque small { opacity: .8; }
+.tip-papel { display: flex; gap: 1px; background: #f4ead0; color: #1a1410; padding: 6px 14px; border-radius: 3px; box-shadow: 0 2px 6px #0006; font: bold 28px Georgia, 'Times New Roman', serif; min-height: 34px; }
+.tip-papel.ok { outline: 3px solid #4aa85a; }
+.tip-papel.bad { outline: 3px solid #b8402a; }
+.tip-letra { min-width: 14px; text-align: center; }
+.tip-forma { display: flex; gap: 3px; padding: 6px 8px; background: #3a2a1a; border-radius: 4px; min-height: 46px; }
+.tip-forma.hoja { background: #e8dcc0; }
+.tip-pieza { width: 30px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: linear-gradient(#a8a8b0, #7a7a84); box-shadow: inset 0 -3px 0 #5a5a64; }
+.tip-pieza.vacia { background: #0000; box-shadow: inset 0 0 0 2px #8a7a60; }
+.tip-pieza.vacia.cur { box-shadow: inset 0 0 0 2px #e8c040; }
+.tip-pieza.papel { background: #f4ead0; box-shadow: none; color: #1a1410; }
+.tip-cara { display: inline-block; font: bold 26px Georgia, 'Times New Roman', serif; color: #1a1a20; line-height: 1; }
+.tip-cara.esp { transform: scaleX(-1); }
+.tip-caja { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 440px; padding: 6px; background: #6a4a2a; border-radius: 6px; }
+.tip-btn { width: 34px; height: 42px; border: 0; border-radius: 3px; cursor: pointer; background: linear-gradient(#b8b8c0, #8a8a94); box-shadow: inset 0 -3px 0 #5a5a64; }
+.tip-btn:disabled { opacity: .5; cursor: default; }
+.tip-btn:hover:not(:disabled) { outline: 2px solid #e8c040; }

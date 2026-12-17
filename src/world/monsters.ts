@@ -40,6 +40,9 @@
 //  - Historia, Giza 2560 a. C.: Bloque desbocado (un bloque de caliza en su trineo, con las cuerdas cortadas),
 //    Torbellino de arena (un remolino del khamsin con un papiro de cuentas) y el Piramidión de oro (la forma del eco de
 //    Hemiunu: la punta de la pirámide, de electro, con un ojo que todo lo mide).
+//  - Historia, Maguncia 1450: Tipo al revés (una letra de metal con la cara al derecho: todo lo que imprime sale en
+//    espejo), Pliego volador (una hoja recién impresa que se escapó de la cuerda) y la Prensa viva (la forma del eco de
+//    Gutenberg: la prensa de madera con ojos en el puente, el tornillo que gira y pliegos alrededor).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -1594,9 +1597,78 @@ function piramidion(spec: ModelSpec) {
   return { body, spin, height: 2.0 };
 }
 
+/** Tipo al revés: una letra de metal (plomo, estaño y antimonio), alta como un dedo, con la muesca del cajista y, arriba,
+ *  la cara de la letra en relieve y entintada. La Entropía le dio vuelta la cara: ahora todo lo que imprime sale en espejo. */
+function tipo(spec: ModelSpec) {
+  const v = new Vox();
+  const metal = spec.body || '#8a8a94', dk = shadeBrick(metal);
+  for (let x = -4; x <= 4; x++) for (let y = 0; y <= 17; y++) for (let z = -3; z <= 3; z++) v.set(x, y, z, (x + y) % 5 === 0 ? dk : metal);
+  // La muesca (cran), en la cara de adelante, y el pie partido
+  for (let x = -4; x <= 4; x++) { v.del(x, 4, 3); v.del(x, 5, 3); }
+  for (let z = -3; z <= 3; z++) v.del(0, 0, z);
+  // Arriba, la letra «R» en relieve, entintada (al derecho: ahí está el problema)
+  const R = ['###.', '#..#', '###.', '#.#.', '#..#'];
+  R.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') v.set(i - 2, 18, 2 - j, '#1a1a20'); }));
+  // Ojos de estática y patitas
+  v.box(-3, 10, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(2, 10, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -3; x <= 3; x++) v.set(x, 8, 4, spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.0 };
+}
+
+/** Pliego volador: una hoja recién impresa, en dos columnas de 42 líneas, que se escapó de la cuerda de secar y aletea
+ *  doblada como un murciélago; alrededor giran letras sueltas. */
+function pliego(spec: ModelSpec) {
+  const v = new Vox();
+  const paper = spec.body || '#f4ead0', ink = '#2a2420', red = '#b8302a';
+  for (const side of [-1, 1]) for (let i = 0; i <= 9; i++) for (let y = 0; y < 13; y++) {
+    const x = side * (1 + i), lift = Math.round(i * 0.5);
+    const line = y % 3 === 1 && y > 1 && y < 12 && i > 1 && i < 9 && (i * 7 + y * 3) % 6 !== 0;
+    v.set(x, 10 + y + lift, -Math.round(i * 0.4), line ? ((i * 3 + y) % 7 === 0 ? red : ink) : paper);
+  }
+  // El lomo doblado y los ojos
+  for (let y = 10; y < 23; y++) v.set(0, y, 0, '#e0d4b4');
+  v.box(-3, 18, 1, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(2, 18, 1, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 10), 6 + (k % 3) * 4, Math.round(Math.sin(a) * 10), 1, 2, 1, k % 2 ? '#8a8a94' : ink); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.3 };
+}
+
+/** La Prensa viva (el eco de Gutenberg transformado): la prensa de roble, enorme, con dos ojos en el puente, la platina
+ *  que muerde como una boca y la forma entintada; arriba gira la barra del tornillo y vuelan pliegos y letras. */
+function prensa(spec: ModelSpec) {
+  const v = new Vox();
+  const wd = spec.body || '#7a5030', wd2 = shadeBrick(wd);
+  for (const x of [-10, 7]) v.box(x, 0, -3, 3, 34, 6, wd);
+  v.box(-12, 0, -5, 24, 3, 10, wd2);
+  v.box(-11, 32, -4, 22, 4, 8, wd2);
+  v.box(-11, 21, -4, 22, 3, 8, wd2);
+  // Los ojos en el puente de arriba
+  v.box(-7, 33, 4, 4, 2, 1, '#f8f4ec'); v.box(3, 33, 4, 4, 2, 1, '#f8f4ec');
+  v.box(-6, 33, 5, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(4, 33, 5, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  // La platina, como una mandíbula, con dientes de letras
+  v.box(-7, 16, -4, 14, 4, 8, '#8a6a42');
+  for (let x = -6; x <= 6; x += 2) v.set(x, 15, 4, '#a8a8b0');
+  // El carro con la forma entintada y la boca abierta
+  v.box(-9, 9, -5, 18, 3, 12, wd);
+  for (let x = -7; x <= 7; x++) for (let z = -3; z <= 5; z++) v.set(x, 12, z, (x + z) % 2 ? '#1a1a20' : '#4a4a52');
+  for (let x = -6; x <= 6; x++) v.set(x, 13, 6, spec.accent ?? '#8a3aff', true);
+  // El tornillo
+  for (let y = 24; y < 32; y++) v.box(-1, y, -1, 2, 1, 2, y % 2 ? '#a07a48' : '#7a5a32');
+  const body = v.mesh(S, [0, 0, 0]);
+  // La barra del tornillo y los pliegos que giran
+  const g = new Vox();
+  g.box(-12, 27, 0, 24, 1, 1, '#4a3020');
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 18), 6 + (k % 3) * 6, Math.round(Math.sin(a) * 18), 3, 4, 1, k % 3 ? '#f4ead0' : '#a8a8b0'); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 2.2 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

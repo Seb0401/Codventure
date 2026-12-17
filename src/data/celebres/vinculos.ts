@@ -57,6 +57,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Un codo son siete palmos, un palmo son cuatro dedos. Si no medimos igual en la cantera y en la obra, la pirámide se tuerce.',
     'Mi tumba está al oeste de la pirámide, entre las de mi familia. Que me recuerden por las cuentas que cuadraron, no por las piedras.',
   ],
+  gutenberg: [
+    'Me llamaban Johannes Gensfleisch zur Laden, pero la casa de mi familia en Maguncia se llamaba Zum Gutenberg, y me quedé con ese nombre.',
+    'En Estrasburgo hice espejitos de metal para los peregrinos de Aquisgrán: decían que atrapaban la luz de las reliquias. De ahí aprendí a fundir muchas piezas iguales.',
+    'Una prensa de vino aprieta las uvas con un tornillo. Yo la usé para apretar el papel contra las letras. Lo nuevo casi nunca sale de la nada: sale de juntar cosas viejas.',
+    'Johann Fust me prestó dinero dos veces y en 1455 me llevó a juicio. Se quedó con buena parte del taller y con las Biblias. Peter Schöffer, mi mejor ayudante, se casó con su hija.',
+    'En China, Bi Sheng hizo letras de barro cuatrocientos años antes, y en Corea las fundieron en metal. Lo más probable es que yo nunca lo supiera. Lo mío fue que se pudiera hacer rápido, barato y en cualquier ciudad.',
+    'Cuando saquearon Maguncia, en 1462, los impresores huyeron y se llevaron el oficio a otras ciudades. Así se esparció la imprenta por Europa.',
+  ],
   pachacutec: [
     'Me llamaba Cusi Yupanqui. Cuando los chancas atacaron el Cusco, mi padre huyó. Yo me quedé a defenderlo.',
     'Ganamos. Dicen que hasta las piedras se levantaron como guerreros. Las historias crecen, pero la victoria fue real.',
