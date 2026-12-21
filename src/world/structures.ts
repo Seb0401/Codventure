@@ -2348,6 +2348,236 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  // ----- Alejandría, 48 a. C.: el Faro, la Biblioteca, el palacio de los Ptolomeos, la vía Canópica y el puerto -----
+
+  /**
+   * El Faro de Alejandría, en la isla de Faros: una de las siete maravillas, de piedra clara. Tres cuerpos: el de abajo
+   * cuadrado y alto, con ventanas y tritones en las esquinas; el del medio, octogonal; el de arriba, redondo, con el
+   * fuego que de noche se veía desde lejos y, en la punta, la estatua de Zeus. Va sobre un zócalo con rampa.
+   */
+  faro_alejandria: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    const ST = '#ece4d0', ST_D = '#d8ccb0', ST_L = '#f6f0e2', WIN = '#3a3a44', BR = '#8a7a5a';
+    const c = W / 2;
+    // Zócalo y cuerpo cuadrado
+    b.add(-0.25, 0, -0.25, W + 0.5, 0.5, W + 0.5, ST_D);
+    const H1 = 5, w1 = W - 0.5;
+    b.add(c - w1 / 2, 0.5, c - w1 / 2, w1, H1, w1, ST);
+    for (let y = 1.25; y < H1 - 0.5; y += 1.5) for (const u of [0.625, w1 - 0.875]) {
+      b.add(c - w1 / 2 + u, y, c + w1 / 2, 0.25, 0.5, 0.0625, WIN, { noLine: true });
+      b.add(c + w1 / 2, y, c - w1 / 2 + u, 0.0625, 0.5, 0.25, WIN, { noLine: true });
+    }
+    b.add(c - w1 / 2 - 0.125, 0.5 + H1, c - w1 / 2 - 0.125, w1 + 0.25, 0.25, w1 + 0.25, ST_L);
+    // Tritones (trompas de bronce) en las cuatro esquinas
+    for (const [x, z] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) b.add(c - w1 / 2 + x * (w1 - 0.25), 0.75 + H1, c - w1 / 2 + z * (w1 - 0.25), 0.25, 0.5, 0.25, BR);
+    // Cuerpo octogonal: una cruz de dos cajas
+    const y2 = 0.75 + H1, H2 = 2.5, w2 = w1 * 0.62, k2 = w2 * 0.3;
+    b.add(c - w2 / 2 + k2, y2, c - w2 / 2, w2 - k2 * 2, H2, w2, ST_L);
+    b.add(c - w2 / 2, y2, c - w2 / 2 + k2, w2, H2, w2 - k2 * 2, ST_L);
+    for (let y = y2 + 0.75; y < y2 + H2 - 0.5; y += 1) b.add(c - 0.125, y, c + w2 / 2, 0.25, 0.5, 0.0625, WIN, { noLine: true });
+    b.add(c - w2 / 2 - 0.0625, y2 + H2, c - w2 / 2 - 0.0625, w2 + 0.125, 0.125, w2 + 0.125, ST_D);
+    // Cuerpo redondo con columnitas y el fuego
+    const y3 = y2 + H2 + 0.125, r3 = w2 * 0.32;
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.add(c + Math.cos(a) * r3 - 0.0625, y3, c + Math.sin(a) * r3 - 0.0625, 0.125, 1.25, 0.125, ST); }
+    b.add(c - 0.25, y3, c - 0.25, 0.5, 0.75, 0.5, '#ffb040', { glow: true, noLine: true });
+    b.add(c - 0.125, y3 + 0.75, c - 0.125, 0.25, 0.375, 0.25, '#ffe080', { glow: true, noLine: true });
+    b.add(c - r3 - 0.125, y3 + 1.25, c - r3 - 0.125, r3 * 2 + 0.25, 0.25, r3 * 2 + 0.25, ST_L);
+    // La estatua de bronce dorado, arriba
+    b.add(c - 0.125, y3 + 1.5, c - 0.125, 0.25, 0.75, 0.25, '#c8a040');
+    b.add(c - 0.0625, y3 + 2.25, c - 0.0625, 0.125, 0.125, 0.125, '#c8a040');
+    b.add(c + 0.125, y3 + 1.75, c - 0.03, 0.0625, 0.75, 0.0625, '#c8a040', { noLine: true });
+    // La rampa de subida, al sur
+    for (let k = 0; k < 4; k++) b.add(c - 0.375, 0, W + 0.25 + k * 0.25, 0.75, 0.5 - k * 0.125, 0.25, ST_D);
+    return { blocks: b };
+  },
+
+  /**
+   * La Biblioteca, en el Museo: un edificio griego de mármol con escalinata, un pórtico de columnas, el frontón y, por
+   * las puertas abiertas, los nichos llenos de rollos de papiro. Mira al sur.
+   */
+  biblioteca: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 5;
+    const b = new Blocks();
+    const M = '#f2ece0', M_D = '#dcd2c0', M_L = '#faf6ee', ROOF = '#b86a4a', ROOF_D = '#a05a3e', PAP = '#e8d8a8';
+    b.add(0, 0, 0, W, 0.25, D, M_D);
+    for (let k = 0; k < 3; k++) b.add(0, 0, D - 0.25 - k * 0.25, W, 0.25 + k * 0.125, 0.25, k % 2 ? M_D : M);
+    const zf = D - 1.5, H = 2.75;
+    // Cella (el cuerpo cerrado) y sus nichos con rollos, que se ven por la puerta
+    b.add(0.5, 0.25, 0.5, W - 1, H, zf - 0.5, M);
+    b.add(W / 2 - 0.75, 0.25, zf, 1.5, 1.75, 0.0625, '#5a4a3a', { noLine: true });
+    for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) b.add(W / 2 - 0.625 + x * 0.4375, 0.4 + y * 0.5, zf + 0.0625, 0.3125, 0.25, 0.0625, (x + y) % 2 ? PAP : '#d8c490', { noLine: true });
+    for (const x of [1, W - 1.75]) { b.add(x, 1.25, zf, 0.75, 0.75, 0.0625, '#5a4a3a', { noLine: true }); b.add(x + 0.125, 1.375, zf + 0.0625, 0.5, 0.25, 0.0625, PAP, { noLine: true }); }
+    // Pórtico de columnas con capiteles
+    for (let x = 0.375; x < W - 0.3; x += (W - 0.75) / Math.round((W - 0.75) / 1.1)) {
+      b.add(x - 0.1875, 0.25, D - 1.125, 0.375, H - 0.25, 0.375, M_L);
+      b.add(x - 0.25, H - 0.125, D - 1.1875, 0.5, 0.125, 0.5, M);
+    }
+    // Arquitrabe con friso azul y techo con frontón (cumbrera de este a oeste)
+    b.add(0.25, 0.25 + H - 0.125, 0.25, W - 0.5, 0.375, D - 1.25, M);
+    b.add(0.25, 0.25 + H, D - 1.25, W - 0.5, 0.25, 0.375, M);
+    b.add(0.25, 0.5 + H, D - 1.0, W - 0.5, 0.125, 0.0625, '#3a6ab8', { noLine: true });
+    const K = 5;
+    // Techo a dos aguas con la cumbrera de adelante hacia atrás: así el frontón queda al frente
+    for (let k = 0; k < K; k++) { const i = k * (W / (K * 2)); b.add(0.125 + i, 0.625 + H + k * 0.25, 0.125, W - 0.25 - i * 2, 0.25, D - 1.375, k % 2 ? ROOF_D : ROOF); }
+    // El frontón triangular de mármol, al frente, con un escudo dorado
+    for (let k = 0; k < K; k++) { const i = k * (W / (K * 2)); b.add(0.25 + i, 0.625 + H + k * 0.25, D - 1.25, W - 0.5 - i * 2, 0.25, 0.25, M_L); }
+    b.add(W / 2 - 0.25, 0.875 + H, D - 1.0, 0.5, 0.25, 0.0625, '#c8a040', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * El palacio de los Ptolomeos, en el cabo Lochias: muros de piedra clara con la cornisa egipcia de gola, un pórtico
+   * de columnas griegas con capiteles de papiro pintados, ventanas altas y, en la azotea, toldos. Mira al sur.
+   */
+  palacio_ptolemaico: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 5;
+    const b = new Blocks();
+    const ST = '#efe6d2', ST_D = '#d8ccb2', BLUE = '#2a5aa8', GOLD2 = '#e8c040', WIN = '#3a3440', RED = '#b8402a';
+    const H = 3.25;
+    b.add(-0.125, 0, -0.125, W + 0.25, 0.375, D + 0.25, ST_D);
+    b.add(0, 0.375, 0, W, H, D - 1.25, ST);
+    // Alas que avanzan a los costados
+    for (const x of [0, W - 1.5]) {
+      b.add(x, 0.375, D - 1.25, 1.5, H, 1.25, ST);
+      b.add(x + 0.5, 1.5, D + 0.01, 0.5, 1, 0.0625, WIN, { noLine: true });
+      b.add(x - 0.0625, 0.375 + H, D - 1.3125, 1.625, 0.25, 1.375, ST_D);
+      b.add(x - 0.125, 0.625 + H, D - 1.375, 1.75, 0.125, 1.5, BLUE);
+    }
+    // El pórtico de columnas de papiro entre las alas
+    for (let x = 2; x <= W - 2.5; x += 1) {
+      b.add(x - 0.1875 + 0.25, 0.375, D - 0.75, 0.375, H - 0.375, 0.375, ST);
+      b.add(x - 0.3125 + 0.25, H - 0.25, D - 0.875, 0.625, 0.25, 0.625, '#5aa070');
+      b.add(x - 0.25 + 0.25, H, D - 0.8125, 0.5, 0.125, 0.5, GOLD2);
+    }
+    b.add(1.5, 0.375 + H - 0.125, D - 1.0, W - 3, 0.375, 0.75, ST);
+    // Puerta grande al fondo del pórtico y ventanas altas
+    b.add(W / 2 - 0.625, 0.375, D - 1.25 + 0.01, 1.25, 2.0, 0.0625, '#6a4a2a', { noLine: true });
+    for (let x = 2.25; x < W - 2.25; x += 1.5) b.add(x, 2.375, D - 1.25 + 0.01, 0.375, 0.625, 0.0625, WIN, { noLine: true });
+    // Cornisa egipcia de gola (sale hacia afuera arriba), con su franja azul y roja
+    b.add(-0.0625, 0.375 + H, -0.0625, W + 0.125, 0.25, D - 1.125, ST_D);
+    b.add(-0.125, 0.625 + H, -0.125, W + 0.25, 0.125, D - 1.0, BLUE);
+    b.add(-0.1875, 0.75 + H, -0.1875, W + 0.375, 0.125, D - 0.875, RED);
+    // Toldos en la azotea
+    for (const x of [2.5, W - 4]) { for (const [dx, dz] of [[0, 0], [1.25, 0], [0, 1.25], [1.25, 1.25]]) b.add(x + dx, 0.875 + H, 1 + dz, 0.125, 1, 0.125, '#8a6a3a'); b.add(x - 0.125, 1.875 + H, 0.875, 1.625, 0.125, 1.625, '#f0e8d8'); }
+    return { blocks: b };
+  },
+
+  /** Casa de Alejandría: encalada, de techo plano con pretil, ventanitas, una puerta de color y, a veces, un toldo en
+   *  la azotea o un segundo piso. `h` = pisos (1 o 2). Mira al sur. */
+  casa_alejandrina: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2, n = s.h ?? 1 + ((s.x * 5 + s.z * 3) % 3 === 0 ? 1 : 0);
+    const b = new Blocks();
+    const WALL = s.color ?? ['#f2ece0', '#ece2cc', '#f4e8d0', '#e8dcc4'][(s.x + s.z * 2) % 4];
+    const DOOR = ['#2a5aa8', '#b8402a', '#3a8a6a', '#8a5a2a'][(s.x * 3 + s.z) % 4], WIN = '#3a3440';
+    const H = 1.5 * n;
+    b.add(0, 0, 0, W, H, D, WALL);
+    b.add(-0.0625, H, -0.0625, W + 0.125, 0.25, D + 0.125, WALL);
+    b.add(0.125, H - 0.0625, 0.125, W - 0.25, 0.125, D - 0.25, '#c8b89a', { noLine: true });
+    b.add(0.375, 0, D, 0.5, 1.0, 0.0625, DOOR, { noLine: true });
+    for (let f = 0; f < n; f++) for (let x = f ? 0.5 : 1.25; x < W - 0.25; x += 0.75) b.add(x, 0.75 + f * 1.5, D, 0.25, 0.375, 0.0625, WIN, { noLine: true });
+    if ((s.x + s.z) % 2) { for (const [x, z] of [[0.25, 0.25], [W - 0.375, 0.25], [0.25, D - 0.375], [W - 0.375, D - 0.375]]) b.add(x, H, z, 0.125, 0.875, 0.125, '#8a6a3a'); b.add(0.125, H + 0.875, 0.125, W - 0.25, 0.0625, D - 0.25, ['#e8c040', '#f0e8d8', '#c84a3a'][(s.x + s.z) % 3]); }
+    return { blocks: b };
+  },
+
+  /** Columnata de la vía Canópica: una fila de columnas de mármol con su arquitrabe, a lo largo (de oeste a este). */
+  columnata: (s) => {
+    const W = s.w ?? 6, H = s.h ?? 2.5;
+    const b = new Blocks();
+    const M = s.color ?? '#f2ece0', M_D = '#dcd2c0';
+    for (let x = 0.5; x < W; x += 1) {
+      b.add(x - 0.25, 0, 0.25, 0.5, 0.125, 0.5, M_D);
+      b.add(x - 0.15625, 0.125, 0.34375, 0.3125, H - 0.25, 0.3125, M);
+      b.add(x - 0.25, H - 0.125, 0.25, 0.5, 0.125, 0.5, M_D);
+    }
+    b.add(0, H, 0.25, W, 0.25, 0.5, M);
+    return { blocks: b };
+  },
+
+  /** El Serapeo: el templo de Serapis en la colina, sobre un podio alto con escalinata, columnas y frontón. Mira al sur. */
+  serapeo: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 5;
+    const b = new Blocks();
+    const M = '#f0e8d8', M_D = '#d8ccb6', ROOF = '#c87a5a';
+    b.add(0, 0, 0, W, 1, D - 1, M_D);
+    for (let k = 0; k < 4; k++) b.add(1, 0, D - 1 + k * 0.25, W - 2, 1 - k * 0.25, 0.25, k % 2 ? M_D : M);
+    b.add(0.5, 1, 0.5, W - 1, 2, D - 2.5, M);
+    for (let x = 0.5; x < W - 0.3; x += (W - 1) / 4) b.add(x - 0.15, 1, D - 1.75, 0.3, 2, 0.3, M);
+    b.add(W / 2 - 0.375, 1, D - 2 + 0.01, 0.75, 1.25, 0.0625, '#5a4a3a', { noLine: true });
+    b.add(0.25, 3, 0.25, W - 0.5, 0.25, D - 1.75, M);
+    for (let k = 0; k < 4; k++) { const i = k * (W / 8); b.add(0.25 + i, 3.25 + k * 0.25, 0.25, W - 0.5 - i * 2, 0.25, D - 1.75, k % 2 ? M : ROOF); }
+    return { blocks: b };
+  },
+
+  /** Trirreme romana del puerto: casco largo con espolón de bronce, tres filas de remos, mástil y vela. Va sobre el agua. */
+  trirreme: (s) => {
+    const L = s.d ?? 4;
+    const b = new Blocks();
+    const WD = '#6a4a2a', WD2 = '#8a5a32', y0 = 0.375;
+    b.add(0.125, y0, 0.25, 0.75, 0.5, L - 0.5, WD);
+    b.add(0.25, y0, L - 0.25, 0.5, 0.25, 0.375, '#b8884a');
+    b.add(0.25, y0 + 0.375, 0, 0.5, 0.5, 0.25, WD2);
+    for (let z = 0.5; z < L - 0.5; z += 0.25) for (const [x, k] of [[-0.25, 0], [1, 0]] as const) b.add(x, y0 + 0.125 + k, z, 0.25, 0.0625, 0.0625, '#a8885a', { noLine: true });
+    b.add(0.4375, y0 + 0.5, L / 2 - 0.0625, 0.125, 2.25, 0.125, WD);
+    b.add(0, y0 + 1.25, L / 2 + 0.0625, 1, 1.25, 0.06, s.color ?? '#c84a3a', { noLine: true });
+    b.add(0.125, y0 + 0.5, 0.375, 0.75, 0.125, L - 0.75, WD2);
+    return { blocks: b };
+  },
+
+  /** Papiral: una mata de papiros a la orilla del lago Mareotis, con sus tallos altos y los penachos verdes. */
+  papiral: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 1) * FINE, D = (s.d ?? 1) * FINE;
+    for (let k = 0; k < (W * D) / 10; k++) {
+      const x = (k * 7 + s.x * 3) % W, z = (k * 5 + s.z * 7 + Math.floor(k / 3)) % D, H = 14 + ((k * 13) % 10);
+      for (let y = 0; y < H; y++) v.set(x, y, z, y % 4 === 0 ? '#5a8a3a' : '#6a9a42');
+      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (Math.abs(i) + Math.abs(j) <= 2) v.set(x + i, H + (Math.abs(i) + Math.abs(j) === 2 ? -1 : 0), z + j, (i + j) % 2 ? '#7ab04a' : '#8ac058');
+    }
+    return { v, res: FINE };
+  },
+
+  /** Esfinge de granito, de las que los Ptolomeos ponían en los templos y a la entrada del palacio. Mira al sur. */
+  esfinge_estatua: (s) => {
+    const v = new Vox();
+    const c = s.color ?? '#8a7a7a', dk = shadeC(c, -0.08), D = (s.d ?? 2) * FINE;
+    v.box(1, 0, 1, 10, 3, D - 2, dk);
+    v.box(2, 3, 2, 8, 6, D - 9, c);
+    for (const x of [2, 7]) v.box(x, 3, D - 7, 3, 2, 6, c);
+    v.box(3, 9, D - 9, 6, 7, 5, c);
+    v.box(2, 9, D - 10, 8, 6, 2, '#2a5aa8');
+    v.box(4, 11, D - 4, 4, 3, 1, shadeC(c, 0.06));
+    v.box(5, 16, D - 6, 2, 2, 1, '#e8c040');
+    return { v, res: FINE };
+  },
+
+  /** El trono de los Ptolomeos sobre su estrado: tres gradas, el asiento dorado con patas de león y el respaldo alto con
+   *  el disco del sol, y dos abanicos de plumas a los lados. */
+  trono: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    for (let k = 0; k < 3; k++) b.add(k * 0.25, k * 0.25, k * 0.125, W - k * 0.5, 0.25, D - k * 0.25, k % 2 ? '#d8ccb2' : '#efe6d2');
+    const cx = W / 2;
+    b.add(cx - 0.5, 0.75, 0.375, 1, 0.5, 0.75, GOLD);
+    b.add(cx - 0.5, 0.75, 0.25, 1, 1.75, 0.125, GOLD);
+    b.add(cx - 0.375, 1.25, 0.375, 0.75, 0.125, 0.625, '#2a5aa8');
+    b.add(cx - 0.25, 2.5, 0.25, 0.5, 0.5, 0.125, '#e85a2a', { glow: true });
+    for (const x of [cx - 1.125, cx + 0.875]) { b.add(x + 0.0625, 0.75, 0.5, 0.125, 1.75, 0.125, '#6a4a2a'); b.add(x - 0.125, 2.5, 0.5, 0.5, 0.5, 0.0625, x < cx ? '#3a8a6a' : '#2a5aa8', { noLine: true }); }
+    return { blocks: b };
+  },
+
+  /** Brasero de bronce sobre trípode, con el fuego encendido. */
+  brasero: () => {
+    const v = new Vox();
+    for (const [x, z] of [[3, 3], [8, 3], [5, 8]]) for (let y = 0; y < 10; y++) v.set(x + (y < 5 ? 0 : x > 5 ? -1 : 1), y, z + (z > 5 && y > 5 ? -1 : 0), '#8a6a3a');
+    v.box(2, 10, 2, 8, 2, 8, '#a8804a');
+    for (let y = 0; y < 7; y++) for (let x = 2; x < 10; x++) for (let z = 2; z < 10; z++) {
+      const r = 4 - y * 0.55, d = Math.hypot(x - 5.5, z - 5.5);
+      if (d > r || (y > 1 && (x * 3 + z * 5 + y) % 4 === 0)) continue;
+      v.set(x, 12 + y, z, y < 2 ? '#e84a2a' : y < 4 ? '#ff8a30' : '#ffd23d', true);
+    }
+    return { v, res: FINE };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

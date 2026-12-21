@@ -43,6 +43,9 @@
 //  - Historia, Maguncia 1450: Tipo al revés (una letra de metal con la cara al derecho: todo lo que imprime sale en
 //    espejo), Pliego volador (una hoja recién impresa que se escapó de la cuerda) y la Prensa viva (la forma del eco de
 //    Gutenberg: la prensa de madera con ojos en el puente, el tornillo que gira y pliegos alrededor).
+//  - Historia, Alejandría 48 a. C.: Rollo en llamas (un papiro de la Biblioteca con la punta prendida), Cocodrilo del
+//    canal (subió del Nilo al lago Mareotis) y el Ureo (la forma del eco de Cleopatra: la cobra real de la corona, con
+//    el disco del sol encima).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -1666,9 +1669,94 @@ function prensa(spec: ModelSpec) {
   return { body, spin, height: 2.2 };
 }
 
+/** Rollo en llamas: un rollo de papiro de la Biblioteca, parado sobre sus varillas, con un pedazo desenrollado que cuelga
+ *  como una lengua y la punta prendida fuego (el incendio del puerto, en 48 a. C.); alrededor giran chispas. */
+function rollo(spec: ModelSpec) {
+  const v = new Vox();
+  const pap = spec.body || '#e8d8a8', dk = shadeBrick(pap), wood = '#7a5028', ink = '#2a2018';
+  for (let y = 2; y <= 16; y++) for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
+    const r = Math.hypot(x, z);
+    if (r > 4.3) continue;
+    v.set(x, y, z, r > 3.3 ? ((y + Math.round(Math.atan2(z, x) * 3)) % 4 === 0 ? dk : pap) : dk);
+  }
+  // Las varillas de madera (arriba y abajo) y la hoja desenrollada, con columnas de escritura griega
+  v.box(-1, 0, -1, 3, 2, 3, wood); v.box(-1, 17, -1, 3, 1, 3, wood);
+  for (let y = 1; y <= 12; y++) for (let x = 0; x <= 7; x++) {
+    const line = y % 2 === 0 && x > 0 && x < 7 && (x * 5 + y) % 4 !== 0;
+    v.set(4 + x, y, 4, line ? ink : pap);
+  }
+  // Las llamas arriba
+  for (let y = 0; y < 8; y++) {
+    const r = 3.6 - y * 0.5;
+    for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
+      if (x * x + z * z > r * r || (y > 2 && (x * 3 + z * 5 + y) % 4 === 0)) continue;
+      v.set(x, 17 + y, z, y < 2 ? '#e84a2a' : y < 5 ? '#ff8a30' : '#ffd23d', true);
+    }
+  }
+  v.set(1, 25, 0, '#ffe680', true); v.set(-1, 24, 1, '#ffe680', true);
+  // Ojos de estática
+  v.box(-3, 11, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(1, 11, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -3; x <= 2; x++) v.set(x, 8, 4, spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; g.set(Math.round(Math.cos(a) * 8), 10 + (k % 4) * 3, Math.round(Math.sin(a) * 8), k % 2 ? '#ffb040' : '#ff6a2a', true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.2 };
+}
+
+/** Cocodrilo del canal: un cocodrilo del Nilo que subió por el canal hasta el lago Mareotis, con su lomo de escamas en
+ *  relieve, el hocico largo con dientes y la cola que barre el suelo. Pesado y acorazado. */
+function cocodrilo(spec: ModelSpec) {
+  const v = new Vox();
+  const sk = spec.body || '#5a7a3a', dk = shadeBrick(sk), belly = '#c8c08a';
+  // Cuerpo (a lo largo de z: la cabeza hacia +z)
+  for (let z = -8; z <= 6; z++) {
+    const w = z < -4 ? 3 : 4;
+    for (let x = -w; x <= w; x++) for (let y = 2; y <= 5; y++) v.set(x, y, z, y === 2 ? belly : (x + z) % 3 === 0 ? dk : sk);
+    if (z % 2 === 0) for (const x of [-2, 0, 2]) v.set(x, 6, z, dk);
+  }
+  // Cola, que se angosta
+  for (let k = 0; k < 9; k++) { const z = -9 - k, w = Math.max(0, 2 - Math.floor(k / 3)); for (let x = -w; x <= w; x++) v.box(x + (k > 5 ? 1 : 0), 2, z, 1, 3 - Math.floor(k / 4), 1, k % 2 ? dk : sk); v.set(k > 5 ? 1 : 0, 5 - Math.floor(k / 4), z, dk); }
+  // Cabeza y hocico con dientes
+  for (let z = 7; z <= 15; z++) { const w = z < 10 ? 3 : 2; for (let x = -w; x <= w; x++) { v.set(x, 3, z, sk); v.set(x, 2, z, belly); if (z < 11) v.set(x, 4, z, sk); } if (z > 8 && z % 2) { v.set(-w, 1, z, '#f4f0e0'); v.set(w, 1, z, '#f4f0e0'); } }
+  v.box(-3, 5, 8, 2, 2, 2, spec.eyes ?? '#c23cff', true); v.box(2, 5, 8, 2, 2, 2, spec.eyes ?? '#c23cff', true);
+  // Patas y estática violeta en el lomo
+  for (const [x, z] of [[-5, 4], [4, 4], [-5, -6], [4, -6]] as [number, number][]) v.box(x, 0, z, 2, 2, 2, dk);
+  for (let z = -6; z <= 4; z += 2) v.set(0, 7, z, spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.6 };
+}
+
+/** El Ureo (el eco de Cleopatra transformado): la cobra real de la corona de los faraones, enorme, levantada sobre sus
+ *  anillos con la capucha abierta y rayada, y el disco del sol de oro encima de la cabeza; alrededor giran rollos
+ *  encendidos de la Biblioteca. */
+function ureo(spec: ModelSpec) {
+  const v = new Vox();
+  const sk = spec.body || '#2a6a5a', dk = shadeBrick(sk), gold = spec.accent ?? '#e8c040', belly = '#e8d090';
+  // Los anillos en el suelo
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 28; k++) { const a = (k / 28) * Math.PI * 2, rr = 11 - r * 3; v.box(Math.round(Math.cos(a) * rr), r * 3, Math.round(Math.sin(a) * rr), 3, 3, 3, (k + r) % 4 === 0 ? gold : k % 2 ? dk : sk); }
+  // El cuello que sube, inclinado hacia adelante
+  for (let y = 9; y <= 26; y++) v.box(-2, y, Math.round((y - 9) * 0.25) - 2, 4, 1, 4, y % 3 === 0 ? gold : sk);
+  for (let y = 10; y <= 25; y++) v.box(-1, y, Math.round((y - 9) * 0.25) + 2, 2, 1, 1, belly);
+  // La capucha abierta, con franjas de oro y azul como en la corona
+  for (let y = 22; y <= 36; y++) { const w = Math.round(7 - Math.abs(y - 29) * 0.55); for (let x = -w; x <= w; x++) v.set(x, y, 3, (y + Math.abs(x)) % 4 === 0 ? gold : Math.abs(x) > w - 2 ? '#2a4a9a' : sk); }
+  for (let y = 24; y <= 34; y++) v.set(0, y, 4, belly);
+  // La cabeza, los ojos y la lengua
+  v.box(-3, 36, 1, 6, 3, 6, sk); v.box(-2, 35, 6, 4, 2, 2, dk);
+  v.box(-3, 37, 7, 2, 1, 1, spec.eyes ?? '#c23cff', true); v.box(1, 37, 7, 2, 1, 1, spec.eyes ?? '#c23cff', true);
+  v.box(0, 34, 8, 1, 1, 2, '#c8302a');
+  // El disco del sol, de oro, sobre la cabeza
+  for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (x * x + y * y <= 17) v.set(x, 44 + y, 2, gold, x * x + y * y < 9);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; const x = Math.round(Math.cos(a) * 19), z = Math.round(Math.sin(a) * 19), y = 12 + (k % 3) * 6; g.box(x, y, z, 2, 5, 2, '#e8d8a8'); g.box(x, y + 5, z, 2, 2, 2, '#ff8a30', true); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 2.4 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

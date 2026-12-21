@@ -16,6 +16,7 @@ import { checkQuipu } from '../src/game/quipu';
 import { checkFresco } from '../src/game/fresco';
 import { checkSeked } from '../src/game/seked';
 import { checkTipos } from '../src/game/tipos';
+import { checkCalendario } from '../src/game/calendario';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -365,6 +366,10 @@ for (const f of FIELDS) {
     if (r.kind === 'seked') {
       if (!r.seked) err(`${w}: seked necesita seked`);
       else for (const e of checkSeked(r.seked)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'calendario') {
+      if (!r.calendario) err(`${w}: calendario necesita calendario`);
+      else for (const e of checkCalendario(r.calendario)) err(`${w}: ${e}`);
     }
     if (r.kind === 'tipos') {
       if (!r.tipos) err(`${w}: tipos necesita tipos`);

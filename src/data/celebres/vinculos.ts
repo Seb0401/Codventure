@@ -65,6 +65,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'En China, Bi Sheng hizo letras de barro cuatrocientos años antes, y en Corea las fundieron en metal. Lo más probable es que yo nunca lo supiera. Lo mío fue que se pudiera hacer rápido, barato y en cualquier ciudad.',
     'Cuando saquearon Maguncia, en 1462, los impresores huyeron y se llevaron el oficio a otras ciudades. Así se esparció la imprenta por Europa.',
   ],
+  cleopatra: [
+    'Mi familia manda en Egipto desde hace casi trescientos años, y yo fui la primera que aprendió la lengua de los egipcios. ¿Cómo vas a gobernar a un pueblo si no lo entiendes?',
+    'Entré al palacio de César dentro de un saco de ropa de cama, al hombro de Apolodoro. Lo de la alfombra lo inventaron después, porque queda más bonito.',
+    'Los romanos dicen que embrujé a César y a Antonio. Es más fácil decir eso que admitir que una mujer negoció mejor que ellos.',
+    'Sosígenes, el de las cuentas del Museo, viajó a Roma. Allí le enseñó a César a sumar un día cada cuatro años. Ese calendario lo usas tú todavía.',
+    'Mi hijo con César se llamó Ptolomeo César. Los alejandrinos le decían Cesarión, el pequeño César.',
+    'Dicen que al final me mordió un áspid. Nadie lo vio, y yo no te lo voy a contar. Lo que importa es que no me llevaron encadenada por las calles de Roma.',
+  ],
   pachacutec: [
     'Me llamaba Cusi Yupanqui. Cuando los chancas atacaron el Cusco, mi padre huyó. Yo me quedé a defenderlo.',
     'Ganamos. Dicen que hasta las piedras se levantaron como guerreros. Las historias crecen, pero la victoria fue real.',
