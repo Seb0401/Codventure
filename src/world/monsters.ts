@@ -49,6 +49,8 @@
 //  - Historia, Tenochtitlan hacia 1450: Costra de salitre (cristales de sal del lago que caminan), Ahuízotl (el animal
 //    del agua con una mano en la cola) y la Serpiente del lago (la forma del eco de Nezahualcóyotl: una cabeza de piedra
 //    del Templo Mayor con el cuerpo de agua salada).
+//  - Ciencia, París 1885: Germen (un racimo de microbios redondos con pelitos), Vino picado (una botella que se volvió
+//    vinagre) y el Bacilo gigante (la forma del eco de Pasteur: un microbio en bastón con sus flagelos).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -1829,9 +1831,92 @@ function coatl(spec: ModelSpec) {
   return { body, spin, height: 2.4 };
 }
 
+/** Germen: un racimo de tres microbios redondos (como los que Pasteur veía en el microscopio, pero del tamaño de un
+ *  perro), de piel verde y gelatinosa, cubiertos de pelitos que se mueven. El de arriba tiene los ojos. */
+function germen(spec: ModelSpec) {
+  const v = new Vox();
+  const g = spec.body || '#8ac83a', dk = shadeBrick(g), lt = '#c8f08a', hair = spec.accent ?? '#5a8a2a';
+  const ball = (cx: number, cy: number, cz: number, r: number) => {
+    for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) for (let z = -r; z <= r; z++) {
+      const q = x * x + y * y + z * z;
+      if (q > r * r + r) continue;
+      v.set(cx + x, cy + y, cz + z, q > (r - 1) * (r - 1) && (x + y * 2 + z) % 4 === 0 ? dk : y > r / 2 && x < 0 ? lt : g);
+    }
+    // Los pelitos (cilios), cortos y en todas direcciones
+    for (let k = 0; k < 14; k++) { const a = k * 2.4, b = Math.acos(1 - 2 * ((k + 0.5) / 14)); const dx = Math.sin(b) * Math.cos(a), dy = Math.cos(b), dz = Math.sin(b) * Math.sin(a);
+      for (const t of [r + 1, r + 2]) v.set(cx + Math.round(dx * t), cy + Math.round(dy * t), cz + Math.round(dz * t), hair); }
+  };
+  ball(-3, 4, -1, 4); ball(4, 4, 0, 4); ball(0, 10, 1, 5);
+  // Ojos de estática y una boca chiquita
+  v.box(-3, 11, 6, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(1, 11, 6, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -1; x <= 1; x++) v.set(x, 8, 6, '#3a1a4a');
+  v.set(-2, 7, 4, '#8a3aff', true); v.set(5, 3, 4, '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.85 };
+}
+
+/** Vino picado: una botella de vino verde oscuro con el corcho saltado. El vino se le volvió vinagre (los microbios
+ *  equivocados entraron al barril) y le chorrea morado por el cuello. Camina con patitas de corcho. */
+function vino_picado(spec: ModelSpec) {
+  const v = new Vox();
+  const glass = spec.body || '#2a5a3a', dk = shadeBrick(glass), wine = spec.accent ?? '#7a1a3a', label = '#f0e4c8';
+  // El cuerpo redondo de la botella y el cuello
+  for (let y = 2; y <= 16; y++) for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
+    if (x * x + z * z > 18) continue;
+    v.set(x, y, z, (x + z) % 5 === 0 ? dk : glass);
+  }
+  for (let y = 17; y <= 24; y++) v.box(-1, y, -1, 3, 1, 3, y === 24 ? dk : glass);
+  // La etiqueta con un racimo
+  v.box(-3, 7, 4, 7, 5, 1, label); for (const [x, y] of [[0, 10], [-1, 9], [1, 9], [0, 8]]) v.set(x, y, 5, wine);
+  // El corcho saltado, en el aire, y el vinagre que chorrea
+  v.box(-1, 27, 0, 2, 3, 2, '#c89a5a');
+  for (const [x, y, z] of [[1, 24, 1], [2, 22, 2], [3, 20, 3], [3, 18, 4], [-2, 23, 1], [-3, 21, 2]]) v.set(x, y, z, wine, true);
+  // Ojos de estática sobre la etiqueta y una boca agria
+  v.box(-3, 14, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(2, 14, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  v.box(-2, 12, 5, 5, 1, 1, '#1a0a14');
+  // Patitas de corcho
+  for (const x of [-3, 2]) v.box(x, 0, -1, 2, 2, 2, '#b8884a');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.35 };
+}
+
+/** El Bacilo gigante (el eco de Pasteur transformado): un microbio en forma de bastón, como el del carbunco que
+ *  estudió Pasteur, crecido hasta llenar el laboratorio. Es de gelatina verde transparente, con su hebra violeta
+ *  enroscada adentro; alrededor giran sus flagelos, que lo empujan, y microbios chicos que se le van separando. */
+function bacilo(spec: ModelSpec) {
+  const v = new Vox();
+  const g = spec.body || '#7ac84a', dk = shadeBrick(g), lt = '#c8f0a0', dna = spec.accent ?? '#9a3ab8';
+  // El bastón: un cilindro largo con las puntas redondas, de lado (de x = −16 a 16)
+  const R = 7;
+  for (let x = -17; x <= 17; x++) for (let y = -R; y <= R; y++) for (let z = -R; z <= R; z++) {
+    const ex = Math.max(0, Math.abs(x) - 10), q = ex * ex + y * y + z * z;
+    if (q > R * R) continue;
+    const shell = q > (R - 1.5) * (R - 1.5);
+    if (!shell && Math.abs(z) < R - 2) continue;
+    v.set(x, y + 12, z, shell ? ((x + y + z) % 5 === 0 ? dk : y > 3 ? lt : g) : g);
+  }
+  // La hebra de adentro, enroscada (se ve por la gelatina)
+  for (let x = -13; x <= 13; x++) { const a = x / 2.2; v.box(x, 12 + Math.round(Math.sin(a) * 3), Math.round(Math.cos(a) * 3) + 5, 1, 1, 1, dna, true); }
+  // La cara, al frente
+  v.box(-6, 15, R, 3, 3, 1, spec.eyes ?? '#c23cff', true); v.box(3, 15, R, 3, 3, 1, spec.eyes ?? '#c23cff', true);
+  v.box(-4, 9, R, 8, 1, 1, '#2a1a3a'); for (const x of [-4, -1, 2]) v.set(x, 8, R, '#f4f0e0');
+  // Patas cortas de gelatina para apoyarse
+  for (const x of [-10, -3, 4, 11]) v.box(x, 0, -2, 3, 6, 3, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Los flagelos: hilos ondulados que giran alrededor, con microbios chicos que se separan
+  const f = new Vox();
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    for (let t = 0; t < 12; t++) { const r = 19 + t * 0.6, w = Math.sin(t / 1.6) * 2; f.set(Math.round(Math.cos(a) * r - Math.sin(a) * w), 6 + (k % 3) * 6 + Math.round(t / 4), Math.round(Math.sin(a) * r + Math.cos(a) * w), k % 2 ? lt : g); }
+    f.box(Math.round(Math.cos(a + 0.5) * 24), 20 + (k % 2) * 5, Math.round(Math.sin(a + 0.5) * 24), 2, 2, 2, k % 2 ? g : '#8a3aff', k % 2 === 0);
+  }
+  const spin = f.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.9 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

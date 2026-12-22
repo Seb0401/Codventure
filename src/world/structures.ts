@@ -2841,6 +2841,200 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  // ----- París, 1885: la montaña de Santa Genoveva (Pasteur), con el Panteón, la Escuela Normal y su laboratorio -----
+
+  /**
+   * El Panteón de París: templo neoclásico de piedra clara sobre gradas. Al frente, el pórtico de columnas corintias
+   * con su frontón; atrás, el tambor redondo rodeado de columnas, la cúpula de piedra y la linterna. Mira al sur.
+   */
+  panteon: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 8;
+    const b = new Blocks();
+    const ST = '#e8e0cc', ST_D = '#d4cab0', ST_L = '#f2ecdc', DOME = '#d8d2c2';
+    // Gradas y cuerpo (en cruz: la nave y los brazos)
+    for (let k = 0; k < 3; k++) b.add(k * 0.125, k * 0.25, k * 0.125, W - k * 0.25, 0.25, D - k * 0.25, k % 2 ? ST : ST_D);
+    b.add(1, 0.75, 0.25, W - 2, 3.5, D - 2.25, ST);
+    b.add(0.375, 0.75, 1.75, W - 0.75, 3.5, D - 4.75, ST);
+    b.add(0.875, 4.25, 0.125, W - 1.75, 0.375, D - 2, ST_L);
+    // Ventanas ciegas (el Panteón casi no tiene ventanas) y guirnaldas en la cornisa
+    for (let x = 1.5; x < W - 1.5; x += 1.25) b.add(x, 4.375, D - 2.27, 0.5, 0.125, 0.0625, '#c8bea4', { noLine: true });
+    // El pórtico: seis columnas al frente y dos atrás, el arquitrabe y el frontón triangular
+    const P = D - 2;
+    for (let k = 0; k < 6; k++) { const x = 2.5 + k * ((W - 5.5) / 5); for (const z of [D - 0.625, P + 0.5]) { b.add(x, 0.75, z, 0.375, 3.25, 0.375, ST_L); b.add(x - 0.0625, 3.875, z - 0.0625, 0.5, 0.25, 0.5, ST_D); } }
+    b.add(2.25, 4.125, P, W - 4.5, 0.5, 2, ST_L);
+    for (let k = 0; k < 6; k++) { const i = k * 0.45; b.add(2.25 + i, 4.625 + k * 0.25, P + 0.125, W - 4.5 - i * 2, 0.25, 1.875, k % 2 ? ST : ST_L); }
+    b.add(W / 2 - 1.25, 4.75, D - 0.13, 2.5, 0.5, 0.0625, '#b8ae94', { noLine: true });
+    b.add(W / 2 - 0.5, 0.75, P - 0.01, 1, 2, 0.0625, '#3a2e24', { noLine: true });
+    // El tambor con su anillo de columnas, la cúpula y la linterna (círculos hechos de franjas)
+    const cx = W / 2, cz = (D - 2) / 2 + 0.25;
+    const disc = (y: number, r: number, h: number, c: string) => { for (let z = -r; z < r; z += 0.25) { const half = Math.sqrt(Math.max(0, r * r - (z + 0.125) * (z + 0.125))); if (half > 0.1) b.add(cx - half, y, cz + z, half * 2, h, 0.25, c, { noLine: true }); } };
+    disc(4.625, 2.6, 0.375, ST_D);
+    disc(5, 2.1, 1.75, ST);
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; b.add(cx + Math.cos(a) * 2.35 - 0.125, 5, cz + Math.sin(a) * 2.35 - 0.125, 0.25, 1.75, 0.25, ST_L); }
+    disc(6.75, 2.5, 0.25, ST_L);
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * (Math.PI / 2); disc(7 + Math.sin(a) * 2, Math.cos(a) * 2.1 + 0.15, 0.25, k % 2 ? DOME : '#e2dccc'); }
+    disc(9.25, 0.45, 0.875, ST_L);
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.add(cx + Math.cos(a) * 0.45 - 0.0625, 9.375, cz + Math.sin(a) * 0.45 - 0.0625, 0.125, 0.5, 0.125, '#bab29e', { noLine: true }); }
+    disc(10.125, 0.3, 0.25, DOME);
+    b.add(cx - 0.0625, 10.375, cz - 0.0625, 0.125, 0.75, 0.125, '#c8a040');
+    b.add(cx - 0.25, 10.75, cz - 0.0625, 0.5, 0.125, 0.125, '#c8a040');
+    return { blocks: b };
+  },
+
+  /**
+   * La Escuela Normal Superior (rue d'Ulm): tres pisos de piedra crema con ventanas altas en fila, el cuerpo del medio
+   * más alto, con su frontón y un reloj, la puerta en arco y techo de pizarra. Mira al sur (con `rot: 2`, al norte).
+   */
+  escuela_normale: (s) => {
+    const W = s.w ?? 14, D = s.d ?? 4, H = 3.25;
+    const b = new Blocks();
+    const ST = '#ece2c8', ST_D = '#d8ccae', SLATE = '#5a6474';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.75, D + 0.125, ST_D);
+    for (const y of [1.125, 2.125]) b.add(-0.0625, y, -0.0625, W + 0.125, 0.125, D + 0.125, ST_D);
+    // Ventanas altas en los dos lados largos, con su marco
+    for (const [z, out] of [[D, 0.01], [0, -0.07]] as const) for (let x = 0.5; x < W - 0.5; x += 1) {
+      if (z === D && Math.abs(x + 0.25 - W / 2) < 1) continue;
+      for (const y of [0.25, 1.375, 2.375]) { b.add(x, y, z + out, 0.5, 0.625, 0.0625, '#2a3440', { noLine: true }); b.add(x - 0.0625, y - 0.0625, z + out - 0.01, 0.625, 0.0625, 0.0625, '#f4ecd8', { noLine: true }); }
+    }
+    for (const x of [-0.07, W + 0.01]) for (let z = 0.75; z < D - 0.5; z += 1) for (const y of [1.375, 2.375]) b.add(x, y, z, 0.0625, 0.625, 0.5, '#2a3440', { noLine: true });
+    // El cuerpo del medio: más alto, con la puerta en arco, el reloj y el frontón
+    const m0 = W / 2 - 1.5;
+    b.add(m0, 0, D - 0.25, 3, H + 0.75, 0.5, ST);
+    b.add(m0 + 0.875, 0, D + 0.26, 1.25, 1.25, 0.0625, '#4a3424', { noLine: true });
+    b.add(m0 + 1, 1.25, D + 0.26, 1, 0.25, 0.0625, '#4a3424', { noLine: true });
+    b.add(m0 + 1.25, 2.5, D + 0.26, 0.5, 0.5, 0.0625, '#f4f0e0', { noLine: true });
+    b.add(m0 + 1.4375, 2.625, D + 0.32, 0.125, 0.25, 0.0625, '#1a1a1a', { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(m0 + k * 0.375, H + 0.75 + k * 0.25, D - 0.25, 3 - k * 0.75, 0.25, 0.5, k % 2 ? ST_D : ST);
+    b.add(m0 + 0.25, 3.25, D + 0.26, 2.5, 0.25, 0.0625, '#3a3a40', { noLine: true });
+    // Techo de pizarra con buhardillas y chimeneas
+    for (let k = 0; k < 3; k++) { const i = 0.125 + k * 0.3; b.add(i, H + k * 0.3, i, W - i * 2, 0.3, D - i * 2, k % 2 ? SLATE : '#646e80'); }
+    b.add(-0.1, H - 0.05, -0.1, W + 0.2, 0.125, D + 0.2, '#f0e8d4');
+    for (let x = 0.75; x < W - 0.8; x += 1.5) if (Math.abs(x - W / 2) > 1.6) { b.add(x, H + 0.1, D - 0.6, 0.5, 0.5, 0.4, ST); b.add(x + 0.125, H + 0.2, D - 0.21, 0.25, 0.3, 0.0625, '#2a3440', { noLine: true }); }
+    for (const x of [1, W - 1.4]) b.add(x, H + 0.6, D / 2 - 0.2, 0.4, 0.75, 0.4, '#c8b8a0');
+    return { blocks: b };
+  },
+
+  /**
+   * El pabellón del laboratorio de Pasteur, en el patio de la Escuela Normal: una casa baja de ladrillo y piedra con
+   * ventanales grandes (la luz para el microscopio), una claraboya en el techo y una chimenea para las estufas. Mira al sur.
+   */
+  pabellon_lab: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 3, H = 2;
+    const b = new Blocks();
+    const BR = '#b8684a', ST = '#e8dcc0';
+    b.add(0, 0, 0, W, H, D, BR);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.375, D + 0.125, ST);
+    b.add(-0.0625, H - 0.25, -0.0625, W + 0.125, 0.25, D + 0.125, ST);
+    for (const x of [-0.0625, W - 0.25]) b.add(x, 0, -0.0625, 0.3125, H, D + 0.125, ST);
+    for (let x = 0.5; x < W - 0.6; x += 1.25) { b.add(x, 0.5, D + 0.01, 0.875, 1.125, 0.0625, '#6d9cb2', { noLine: true }); b.add(x + 0.375, 0.5, D + 0.03, 0.125, 1.125, 0.0625, '#f4ecd8', { noLine: true }); }
+    b.add(W / 2 - 0.375, 0, D + 0.04, 0.75, 1.375, 0.0625, '#4a3424', { noLine: true });
+    for (let x = 0.5; x < W - 0.6; x += 1.25) b.add(x, 0.75, -0.07, 0.75, 0.875, 0.0625, '#6d9cb2', { noLine: true });
+    // Techo a dos aguas de zinc con la claraboya y la chimenea
+    for (let k = 0; k < 4; k++) b.add(-0.125, H + k * 0.25, -0.125 + k * (D / 8), W + 0.25, 0.25, D + 0.25 - k * (D / 4), k % 2 ? '#7a828a' : '#8a929a');
+    b.add(1, H + 0.5, D / 2 - 0.5, W - 2, 0.375, 1, '#a9d2de', { glass: true });
+    b.add(W - 1, H + 0.5, 0.25, 0.375, 1.25, 0.375, BR);
+    return { blocks: b };
+  },
+
+  /** Jaulas del patio: casetas de madera con rejilla de alambre, una encima de otra, para los conejos y los perros
+   *  del laboratorio, con su paja. Miran al sur. */
+  jaulas: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, D = (s.d ?? 1) * FINE;
+    for (const y of [0, 9]) {
+      v.box(0, y, 1, W, 1, D - 2, WOOD_D);
+      v.box(0, y + 1, 1, 1, 7, D - 2, WOOD); v.box(W - 1, y + 1, 1, 1, 7, D - 2, WOOD); v.box(0, y + 1, 1, W, 7, 1, WOOD);
+      for (let x = 1; x < W - 1; x++) if (x % (W / 2) === 0) v.box(x, y + 1, 2, 1, 7, D - 3, WOOD);
+      for (let x = 1; x < W - 1; x++) for (let yy = y + 1; yy < y + 8; yy++) if (x % 2 === 0 || yy % 2 === 0) v.set(x, yy, D - 2, '#9a9aa2');
+      for (let x = 1; x < W - 1; x += 2) v.set(x, y + 1, 4 + (x % 3), '#e8c860');
+    }
+    v.box(-1, 17, 0, W + 2, 1, D, WOOD_D);
+    // Un conejo blanco asomado en la de abajo
+    v.box(3, 1, 4, 3, 2, 3, '#f4f0ec'); v.box(4, 3, 6, 2, 2, 1, '#f4f0ec'); v.set(4, 5, 6, '#f4f0ec'); v.set(5, 5, 6, '#f4f0ec'); v.set(4, 4, 7, '#c83a4a');
+    return { v, res: FINE };
+  },
+
+  /** Fuente Wallace: el bebedero de hierro fundido verde de París (hay desde 1872), con cuatro cariátides que sostienen
+   *  una cupulita, y un chorrito de agua al medio. */
+  fuente_wallace: () => {
+    const v = new Vox();
+    const G = '#2a5a3a', GL = '#3a7a4a';
+    v.box(3, 0, 3, 6, 2, 6, G); v.box(4, 2, 4, 4, 4, 4, GL);
+    for (const [x, z] of [[4, 4], [7, 4], [4, 7], [7, 7]]) { v.box(x, 6, z, 1, 9, 1, GL); v.set(x, 15, z, G); }
+    v.box(3, 16, 3, 6, 1, 6, G); v.box(4, 17, 4, 4, 2, 4, GL); v.box(5, 19, 5, 2, 2, 2, G); v.set(5, 21, 5, GL);
+    for (let y = 7; y < 15; y++) v.set(5 + (y % 2), y, 5 + ((y + 1) % 2), '#8ac8e8', true);
+    return { v, res: FINE };
+  },
+
+  /** Columna Morris: la columna verde de los carteles de París (teatros, conciertos), con su cupulita y su moño. */
+  columna_morris: () => {
+    const v = new Vox();
+    const G = '#2a5a3a', posters = ['#e8c040', '#c83a3a', '#f0e8d8', '#3a6ac8', '#e88a3a'];
+    v.box(2, 0, 2, 8, 2, 8, G);
+    for (let y = 2; y < 20; y++) for (let x = 3; x <= 8; x++) for (let z = 3; z <= 8; z++) {
+      const edge = x === 3 || x === 8 || z === 3 || z === 8; if (!edge) continue;
+      if ((x === 3 || x === 8) && (z === 3 || z === 8)) continue;
+      v.set(x, y, z, y < 4 || y > 17 ? G : posters[(Math.floor(y / 5) + x + z) % posters.length]);
+    }
+    for (let x = 2; x <= 9; x++) for (let z = 2; z <= 9; z++) if ((x - 5.5) ** 2 + (z - 5.5) ** 2 < 18) v.set(x, 20, z, G);
+    v.box(4, 21, 4, 4, 2, 4, '#3a7a4a'); v.box(5, 23, 5, 2, 2, 2, G); v.set(5, 25, 5, '#c8a040');
+    return { v, res: FINE };
+  },
+
+  /** Estanque de piedra (el del jardín del Luxemburgo, octogonal, o el del patio de la Escuela Normal): borde de piedra,
+   *  el agua y un surtidor al medio. En el del Luxemburgo navegan barquitos de vela de los niños. */
+  estanque: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 4;
+    const b = new Blocks();
+    const ST = '#d8d0bc', cut = Math.min(W, D) * 0.3;
+    for (let z = 0; z < D; z += 0.25) {
+      const e = Math.max(0, cut - Math.min(z, D - 0.25 - z));
+      b.add(e, 0, z, W - e * 2, 0.375, 0.25, ST, { noLine: true });
+      b.add(e + 0.25, 0.05, z, Math.max(0.125, W - e * 2 - 0.5), 0.375, 0.25, z > 0.125 && z < D - 0.375 ? '#4a9ad0' : ST, { noLine: true });
+    }
+    b.add(W / 2 - 0.25, 0.375, D / 2 - 0.25, 0.5, 0.5, 0.5, ST);
+    b.add(W / 2 - 0.0625, 0.875, D / 2 - 0.0625, 0.125, 0.75, 0.125, '#c8e8ff', { glow: true, noLine: true });
+    if (W >= 5) for (const [x, z, c] of [[1.25, D / 2 - 0.5, '#f4f0e8'], [W - 1.75, D / 2 + 0.25, '#e8c040']] as const) {
+      b.add(x, 0.45, z, 0.5, 0.125, 0.25, '#8a5a32'); b.add(x + 0.1875, 0.5, z + 0.0625, 0.125, 0.5, 0.125, '#6a4a2a'); b.add(x + 0.3125, 0.55, z + 0.0625, 0.0625, 0.375, 0.25, c, { noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /** Mesa del laboratorio de Pasteur: madera oscura, los matraces de cuello de cisne (curvo, como el cuello del ave),
+   *  tubos de ensayo en su gradilla, una lámpara de alcohol encendida y el microscopio de bronce. */
+  mesa_pasteur: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE;
+    v.box(0, 8, 1, W, 1, 10, '#6a4a2a');
+    for (const [x, z] of [[0, 1], [W - 1, 1], [0, 10], [W - 1, 10]]) v.box(x, 0, z, 1, 8, 1, '#4a3420');
+    v.box(1, 2, 2, W - 2, 1, 8, '#5a3e24');
+    // Matraces de cuello de cisne (el cuello sube y se dobla hacia abajo)
+    for (let k = 0; k < Math.max(1, Math.floor(W / 12)); k++) {
+      const x0 = 2 + k * 12;
+      v.box(x0, 9, 3, 3, 3, 3, '#c8e8ff'); v.box(x0, 10, 3, 3, 1, 3, '#e8d890');
+      for (const [dx, dy, dz] of [[1, 12, 4], [1, 13, 4], [1, 14, 4], [2, 15, 4], [3, 15, 4], [4, 14, 4], [4, 13, 4]]) v.set(x0 + dx, dy, dz, '#c8e8ff');
+    }
+    // Gradilla con tubos, lámpara y microscopio
+    v.box(W - 10, 9, 7, 4, 1, 2, '#8a5a32');
+    for (let x = W - 10; x < W - 6; x++) { v.set(x, 10, 8, '#c8e8ff'); v.set(x, 11, 8, x % 2 ? '#e8d890' : '#9ac85a'); }
+    v.box(W - 5, 9, 7, 2, 2, 2, '#c8e8ff'); v.set(W - 4, 11, 8, '#ffb040', true);
+    v.box(W - 5, 9, 2, 3, 1, 3, '#2a2a2a'); v.box(W - 4, 10, 3, 1, 5, 1, '#b8883a'); v.box(W - 5, 15, 3, 2, 1, 1, '#b8883a'); v.set(W - 5, 14, 4, '#b8883a');
+    return { v, res: FINE };
+  },
+
+  /** Carrito de la leche: dos ruedas grandes y los tarros de lata de la lechera, con su tapa. */
+  carro_leche: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE;
+    v.box(2, 5, 2, W - 4, 1, 8, WOOD);
+    for (const x of [2, W - 3]) v.box(x, 6, 2, 1, 2, 8, WOOD_D);
+    for (const z of [0, 10]) { for (let a = 0; a < 16; a++) { const t = (a / 16) * Math.PI * 2; v.set(W / 2 + Math.round(Math.cos(t) * 4), 4 + Math.round(Math.sin(t) * 4), z, WOOD_D); } v.set(W / 2, 4, z, METAL); }
+    v.box(W - 2, 5, 4, 4, 1, 1, WOOD_D); v.box(W - 2, 5, 7, 4, 1, 1, WOOD_D);
+    for (let x = 3; x < W - 5; x += 4) { v.box(x, 6, 3, 3, 6, 3, '#b8c0c8'); v.box(x, 12, 3, 3, 1, 3, '#8a929a'); v.set(x + 1, 13, 4, '#8a929a'); v.box(x, 6, 6, 3, 5, 3, '#c8d0d8'); v.box(x, 11, 6, 3, 1, 3, '#8a929a'); }
+    return { v, res: FINE };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

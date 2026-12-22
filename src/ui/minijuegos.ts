@@ -20,6 +20,7 @@ import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
 import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
+import { answerOf as culAnswer, cadena as culCadena, type CultivoDef } from '../game/cultivo';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
 import { answerOf as tiposAnswer, cajaDe, formaDe, impreso, pistaDe, type TiposDef } from '../game/tipos';
@@ -32,7 +33,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -51,6 +52,7 @@ const RULES = {
   fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
   tipos: 'Imprime como Gutenberg. Cada letra es una pieza de metal con su cara al revés, como en un espejo: la forma se compone de derecha a izquierda y, al apretarla contra el papel, sale al derecho. Ojo con la b y la d, la p y la q: en el espejo se cambian. Toca las piezas de la caja (o escribe las letras), ⌫ quita la última y Enter imprime. Dos intentos por línea (uno en plena pelea).',
   tributo: 'Cuenta como un tlacuilo. Los mexicas contaban de veinte en veinte, y en las listas de tributo pintaban cada número con cuatro signos: el punto vale 1, la bandera 20, la pluma 400 (20 banderas) y la bolsa 8000 (20 plumas). Lee una cuenta pintada, o píntala tú con la menor cantidad de signos: ◀ ▶ eligen el signo, ↑ ↓ (o − +) suman y quitan, y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
+  cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
   seked: 'Mide como Hemiunu. Los egipcios no medían ángulos: la pendiente de una pirámide era su seked, cuántos palmos se adelanta la cara por cada codo que sube (un codo real son 7 palmos). Seked = media base × 7 ÷ alto. Halla el seked, el alto o la base: cambia el número con ↑ ↓ (o los botones) o escríbelo, y Enter comprueba. Dos intentos por pirámide (uno en plena pelea).',
   quipu: 'Cuenta como un quipucamayoc. Cada cuerda guarda un número: arriba los millares, luego las centenas y las decenas, con nudos simples; abajo las unidades, con un nudo largo de tantas vueltas como el número (el 1 es un nudo en ocho). Donde no hay nudos, hay un cero. Lee la cuerda, anuda el número o anuda la cuerda de arriba con la suma de todas. Elige la posición (← →), cambia los nudos (↑ ↓ o los botones) y Enter comprueba. Dos intentos por cuerda (uno en plena pelea).',
@@ -75,7 +77,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2669,6 +2671,134 @@ function tributoRound(sh: Shell, c: ChallengeDef, label: string, tries: number):
       else if (kk === 'ArrowRight') cur = Math.min(3, cur + 1);
       else { bump(kk === 'ArrowUp' ? 1 : -1); return; }
       render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El cultivo (Ciencia, con Pasteur): microbios que se duplican ----------
+async function cultivo(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['cultivo'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await cultivoRound(sh, c, `Placa ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cultivos bien contados`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function cultivoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: CultivoDef = c.cultivo!, target = culAnswer(d), que = d.que ?? 'microbios';
+    const NS = 'http://www.w3.org/2000/svg', INK = '#1e2a30', BLUE = '#2a6ab8', RED = '#b8302a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const fmt = (n: number) => n.toLocaleString('es');
+    const minutos = d.modo === 'cuando';
+    let guess = minutos ? d.cada : 0, typed = '', left = tries, done = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const render = () => {
+      const W = 520, H = 300;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#eef2ee' }));
+      // La placa de vidrio con el caldo de agar
+      const cx = 140, cy = 150;
+      svg.append(el('circle', { cx, cy, r: 120, fill: '#dfe8ec', stroke: '#8aa0aa', 'stroke-width': 3 }));
+      svg.append(el('circle', { cx, cy, r: 108, fill: '#e8d890', stroke: '#c8b870', 'stroke-width': 1.5 }));
+      // Las colonias: en espiral, siempre en el mismo lugar (las nuevas aparecen al lado de las viejas)
+      const shown = done ? (d.modo === 'antes' ? target : d.modo === 'cuantos' ? target : d.n!) : d.inicio;
+      const dots = Math.min(shown, 256);
+      for (let i = 0; i < dots; i++) {
+        const r = 6.2 * Math.sqrt(i), a = i * 2.39996;
+        svg.append(el('ellipse', { cx: cx + Math.cos(a) * r, cy: cy + Math.sin(a) * r, rx: 3.4, ry: 2.2, transform: `rotate(${(i * 47) % 180} ${cx + Math.cos(a) * r} ${cy + Math.sin(a) * r})`, fill: i % 3 ? '#8aa83a' : '#6a8a2a', stroke: '#4a6a1a', 'stroke-width': 0.6 }));
+      }
+      if (shown > 256) svg.append(el('circle', { cx, cy, r: 104, fill: '#7a9a2a', opacity: 0.35 }));
+      svg.append(el('ellipse', { cx: cx - 50, cy: cy - 70, rx: 30, ry: 10, fill: '#ffffff', opacity: 0.45, transform: `rotate(-30 ${cx - 50} ${cy - 70})` }));
+      svg.append(el('text', { x: cx, y: 290, 'font-size': 12, fill: '#4a5a60', 'text-anchor': 'middle' }, shown > 256 ? `${fmt(shown)} ${que}: ya no se pueden contar a ojo` : `${fmt(shown)} ${que}`));
+      // A la derecha, la ficha del cultivo
+      const t = (y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x: 280, y, 'font-size': 13, fill: INK, ...o }, s));
+      t(32, d.modo === 'antes' ? `Ahora hay: ${fmt(d.inicio)} ${que}` : `Al empezar: ${fmt(d.inicio)} ${que}`, { 'font-weight': 'bold' });
+      t(52, `Se duplican cada ${d.cada} minutos`);
+      const ask = d.modo === 'cuantos' ? `¿Cuántos habrá a los ${d.t} minutos?` : d.modo === 'cuando' ? `¿A los cuántos minutos llegan a ${fmt(d.n!)}?` : `¿Cuántos había hace ${d.t} minutos?`;
+      t(80, ask, { fill: BLUE, 'font-weight': 'bold' });
+      const shownGuess = typed || String(guess);
+      svg.append(el('text', { x: 395, y: 122, 'font-size': 30, 'font-weight': 'bold', fill: done ? (guess === target ? BLUE : RED) : RED, 'text-anchor': 'middle' }, minutos ? `${shownGuess} min` : fmt(Number(shownGuess))));
+      if (done) {
+        // La cuenta, paso a paso
+        const ch = culCadena(d), rows = ch.length <= 8 ? ch : [...ch.slice(0, 3), null, ...ch.slice(-3)];
+        rows.forEach((p, i) => t(150 + i * 17, p ? `${p[0]} min: ${fmt(p[1])}` : '⋮', { 'font-size': 12, fill: p && p === ch[ch.length - 1] ? BLUE : '#4a5a60', 'font-weight': p === ch[ch.length - 1] ? 'bold' : 'normal' }));
+      } else {
+        // El reloj del laboratorio
+        svg.append(el('circle', { cx: 330, cy: 200, r: 34, fill: '#fffaf0', stroke: INK, 'stroke-width': 2 }));
+        for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; svg.append(el('line', { x1: 330 + Math.cos(a) * 28, y1: 200 + Math.sin(a) * 28, x2: 330 + Math.cos(a) * 32, y2: 200 + Math.sin(a) * 32, stroke: INK, 'stroke-width': 1.5 })); }
+        const m = minutos ? guess : d.t!, am = (m / 60) * Math.PI * 2 - Math.PI / 2;
+        svg.append(el('line', { x1: 330, y1: 200, x2: 330 + Math.cos(am) * 26, y2: 200 + Math.sin(am) * 26, stroke: RED, 'stroke-width': 2.5 }));
+        svg.append(el('circle', { cx: 330, cy: 200, r: 3, fill: INK }));
+        t(196, d.modo === 'antes' ? `hace ${d.t} min` : minutos ? `${guess} min` : `${d.t} min`, { x: 378, 'font-size': 14, 'font-weight': 'bold' });
+        t(214, `(un paso = ${d.cada} min)`, { x: 378, 'font-size': 11, fill: '#4a5a60' });
+      }
+      box.replaceChildren(svg);
+      if (minutos) {
+        ctl.replaceChildren(
+          h('span', { class: 'her-step' },
+            h('button', { class: 'btn', disabled: done || guess <= d.cada, onclick: () => setGuess(guess - d.cada) }, '−'),
+            h('span', { class: 'ecu-chip sek-val' }, `${guess} minutos`),
+            h('button', { class: 'btn', disabled: done || guess >= d.cada * 24, onclick: () => setGuess(guess + d.cada) }, '+')),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Aquí'),
+          h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        const pad = [...'1234567890'].map((n) => h('button', { class: 'btn', disabled: done, onclick: () => key(n) }, n)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(
+          h('span', { class: 'ecu-chip sek-val' }, `${fmt(Number(typed || guess))} ${que}`),
+          h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Contar'),
+          h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const setGuess = (x: number) => { guess = Math.max(d.cada, Math.min(d.cada * 24, x)); render(); };
+    const key = (kk: string) => {
+      if (done) return;
+      if (kk === 'Backspace') typed = typed.slice(0, -1);
+      else if (typed.length < 8) typed = (typed + kk).replace(/^0+/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      typed = '';
+      const hit = guess === target;
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        const why = d.modo === 'cuantos'
+          ? `En ${d.t} minutos, ¿cuántas veces caben ${d.cada}? Ésas son las veces que se duplican: multiplica por 2 cada vez.`
+          : d.modo === 'cuando'
+            ? `Duplica desde ${fmt(d.inicio)} hasta llegar a ${fmt(d.n!)} y cuenta los pasos: cada paso son ${d.cada} minutos.`
+            : `Ve hacia atrás: ${d.cada} minutos antes había la mitad, y antes, la mitad de la mitad.`;
+        msg.replaceChildren(h('b', null, guess > target ? 'Te pasaste.' : 'Te falta.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Bien contado!' : minutos ? `Era a los ${target} minutos.` : `Eran ${fmt(target)} ${que}.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (!minutos && (/^[0-9]$/.test(kk) || kk === 'Backspace')) { e.preventDefault(); key(kk); return; }
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { void check(); return; }
+      if (done || !minutos) return;
+      setGuess(guess + (kk === 'ArrowUp' || kk === 'ArrowRight' ? d.cada : -d.cada));
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);

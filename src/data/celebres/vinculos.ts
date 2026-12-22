@@ -65,6 +65,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'En China, Bi Sheng hizo letras de barro cuatrocientos años antes, y en Corea las fundieron en metal. Lo más probable es que yo nunca lo supiera. Lo mío fue que se pudiera hacer rápido, barato y en cualquier ciudad.',
     'Cuando saquearon Maguncia, en 1462, los impresores huyeron y se llevaron el oficio a otras ciudades. Así se esparció la imprenta por Europa.',
   ],
+  pasteur: [
+    'Mi padre era curtidor en Dole y había sido soldado de Napoleón. De chico yo quería ser pintor: hice retratos al pastel de toda mi familia.',
+    'En el examen de química me pusieron «mediocre». Años después, mirando unos cristales, descubrí que hay moléculas como tus manos: iguales, pero en espejo.',
+    'Los gusanos de seda del sur de Francia se morían, y con ellos los pueblos que vivían de la seda. Pasé cinco años entre gusanos hasta encontrar a los microbios culpables.',
+    'Un cirujano escocés, Joseph Lister, me escribió para darme las gracias: después de leerme, empezó a limpiar sus instrumentos y las heridas, y se le morían muchos menos pacientes.',
+    'Perdí a tres de mis hijas por enfermedades que nadie sabía curar. Quizás por eso nunca pude dejar de buscar.',
+    'Joseph Meister vivió y, de grande, trabajó en mi Instituto cuidando la puerta. La ciencia no tiene patria: es de todos. Por eso hay que compartirla.',
+  ],
   nezahualcoyotl: [
     'Tenía dieciséis años cuando mataron a mi padre. Lo vi todo escondido entre las ramas de un árbol. Después pasé años huyendo de pueblo en pueblo.',
     'Me llamo Coyote que ayuna. El coyote sabe esperar, y yo tuve que aprender a esperar mucho antes de volver a Texcoco.',
