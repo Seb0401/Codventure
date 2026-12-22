@@ -3035,6 +3035,199 @@ const BUILDERS: Record<string, Builder> = {
     return { v, res: FINE };
   },
 
+  /**
+   * La catedral de San Esteban (Stephansdom), en el centro de Viena: la nave gótica de piedra gris con su techo
+   * altísimo de tejas de colores en zigzag (amarillo, verde y negro), los dos torreones bajos del frente (las torres
+   * paganas) y, al costado sur, la torre alta y afilada, el «Steffl», con su aguja. La fachada mira al oeste (x = 0).
+   */
+  stephansdom: (s) => {
+    const W = s.w ?? 12, D = s.d ?? 6, H = 3.5;
+    const b = new Blocks();
+    const ST = '#b8b2a4', ST_D = '#9a948a', ST_L = '#cec8ba';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.5, D + 0.125, ST_D);
+    // Contrafuertes y ventanales en punta a los lados
+    for (let x = 1.5; x < W - 0.8; x += 1.5) for (const [z, o] of [[D, 0.01], [0, -0.07]] as const) {
+      b.add(x - 0.25, 0, z + (o > 0 ? 0 : -0.3), 0.3, H + 0.25, 0.3, ST_D);
+      b.add(x + 0.3, 0.75, z + o, 0.5, 2, 0.0625, '#3a4a6a', { noLine: true });
+      b.add(x + 0.425, 2.75, z + o, 0.25, 0.25, 0.0625, '#3a4a6a', { noLine: true });
+    }
+    // El techo empinado de tejas en zigzag de colores
+    const TIL = ['#e8c040', '#2a6a4a', '#1e1e22', '#f0ece0'];
+    for (let k = 0; k < 12; k++) {
+      const i = k * (D / 24);
+      for (let x = 0; x < W; x += 0.5) b.add(x, H + k * 0.25, i, 0.5, 0.25, D - i * 2, TIL[(Math.floor(x * 2) + k) % 3 === 0 ? 0 : (k + Math.floor(x * 2)) % 2 ? 1 : 2], { noLine: true });
+    }
+    // La fachada oeste: el portal gigante y las dos torres paganas
+    for (const z of [0.25, D - 1.75]) { b.add(-0.5, 0, z, 1.5, H + 2, 1.5, ST_L); for (let k = 0; k < 3; k++) b.add(-0.375 + k * 0.125, H + 2 + k * 0.5, z + 0.125 + k * 0.125, 1.25 - k * 0.25, 0.5, 1.25 - k * 0.25, k % 2 ? ST : ST_D); }
+    b.add(-0.5, 0, D / 2 - 1, 0.6, H + 1, 2, ST_L);
+    b.add(-0.57, 0, D / 2 - 0.5, 0.0625, 1.75, 1, '#4a3424', { noLine: true });
+    b.add(-0.57, 1.75, D / 2 - 0.25, 0.0625, 0.5, 0.5, '#4a3424', { noLine: true });
+    b.add(-0.57, 2.5, D / 2 - 0.4, 0.0625, 0.8, 0.8, '#6a7aa8', { noLine: true });
+    // El Steffl: la torre sur, cuadrada abajo y cada vez más fina, con su aguja
+    const tx = W * 0.55, tz = D - 0.5;
+    for (let k = 0; k < 8; k++) { const w = 2.5 - k * 0.22, y = k * 1.25; b.add(tx - w / 2, y, tz - w / 2 + 0.5, w, 1.25, w, k % 2 ? ST : ST_L); b.add(tx - w / 2 + 0.3, y + 0.25, tz + w / 2 + 0.51, w - 0.6, 0.75, 0.0625, '#3a4a6a', { noLine: true }); }
+    for (let k = 0; k < 10; k++) { const w = 0.75 - k * 0.07, y = 10 + k * 0.4; b.add(tx - w / 2, y, tz + 0.5 - w / 2, w, 0.4, w, ST_D); }
+    b.add(tx - 0.0625, 14, tz + 0.4375, 0.125, 0.8, 0.125, '#c8a040');
+    return { blocks: b };
+  },
+
+  /**
+   * El Theater an der Wien (abierto en 1801), junto al río Wien: un edificio largo y sencillo de color crema, con
+   * ventanas en fila, el techo de tejas y, en el frente, la puerta de Papageno: un portal con la estatua del pajarero
+   * de La flauta mágica de Mozart (Schikaneder, el dueño, lo hizo famoso) y tres niños encima. Mira al sur (con
+   * `rot: 2`, al norte).
+   */
+  teatro_wien: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 4, H = 3;
+    const b = new Blocks();
+    const ST = '#efe2c0', ST_D = '#d8c8a0', ROOF = '#8a4a3a';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.5, D + 0.125, ST_D);
+    b.add(-0.0625, H - 0.25, -0.0625, W + 0.125, 0.25, D + 0.125, '#f8f0dc');
+    for (let x = 0.5; x < W - 0.5; x += 1) if (Math.abs(x + 0.25 - W / 2) > 1.4) for (const y of [0.75, 1.875]) b.add(x, y, D + 0.01, 0.5, 0.75, 0.0625, '#3a3a4a', { noLine: true });
+    for (let x = 0.5; x < W - 0.5; x += 1) b.add(x, 1.875, -0.07, 0.5, 0.75, 0.0625, '#3a3a4a', { noLine: true });
+    // La puerta de Papageno: dos pilastras, el arco y la estatua con sus pájaros
+    const m = W / 2;
+    b.add(m - 1.25, 0, D, 2.5, 2.75, 0.375, ST_D);
+    b.add(m - 0.625, 0, D + 0.38, 1.25, 1.75, 0.0625, '#3a2418', { noLine: true });
+    b.add(m - 0.375, 1.75, D + 0.38, 0.75, 0.25, 0.0625, '#3a2418', { noLine: true });
+    b.add(m - 0.25, 2.75, D + 0.05, 0.5, 0.25, 0.25, ST_D);
+    b.add(m - 0.15, 3, D + 0.1, 0.3, 0.55, 0.2, '#5a8a3a');
+    b.add(m - 0.125, 3.55, D + 0.12, 0.25, 0.22, 0.18, '#e8b890');
+    for (const x of [-0.6, 0.45]) b.add(m + x, 2.85, D + 0.15, 0.15, 0.3, 0.15, '#d8c8a0');
+    for (const [x, c] of [[-0.35, '#e8c040'], [0.3, '#c8302a']] as const) b.add(m + x, 3.4, D + 0.25, 0.12, 0.1, 0.12, c, { noLine: true });
+    // El techo a cuatro aguas
+    for (let k = 0; k < 4; k++) { const i = k * 0.35; b.add(i - 0.125, H + k * 0.3, i - 0.125, W - i * 2 + 0.25, 0.3, D - i * 2 + 0.25, k % 2 ? ROOF : '#9a5a48'); }
+    b.add(m - 2, H + 0.2, D - 0.3, 4, 0.5, 0.25, ST);
+    b.add(m - 1.5, H + 0.25, D - 0.04, 3, 0.3, 0.0625, '#c8a040', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * Casa vienesa del siglo XVIII: tres o cuatro pisos de colores suaves (`color`: crema, amarillo de Schönbrunn, rosa,
+   * verde agua), con molduras blancas, marcos de ventana con frontoncitos y techo de tejas rojas con buhardillas y una
+   * capa de nieve. Mira al sur.
+   */
+  casa_viena: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 3, H = s.h ?? 3;
+    const b = new Blocks();
+    const C = s.color ?? '#f0dca0', C_D = shadeC(C, -0.07), WHITE = '#f8f4ea';
+    b.add(0, 0, 0, W, H, D, C);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.75, D + 0.125, C_D);
+    for (let y = 1; y < H; y += 1) b.add(-0.0625, y - 0.0625, -0.0625, W + 0.125, 0.0625, D + 0.125, WHITE, { noLine: true });
+    for (let x = 0.375; x < W - 0.4; x += 1) {
+      for (let y = 1.2; y < H - 0.3; y += 1) {
+        b.add(x, y, D + 0.01, 0.5, 0.6, 0.0625, '#3a4458', { noLine: true });
+        b.add(x - 0.0625, y + 0.6, D + 0.02, 0.625, 0.0625, 0.08, WHITE, { noLine: true });
+        b.add(x + 0.125, y + 0.66, D + 0.02, 0.375, 0.0625, 0.08, WHITE, { noLine: true });
+      }
+      b.add(x, 1.2, -0.07, 0.5, 0.6, 0.0625, '#3a4458', { noLine: true });
+    }
+    b.add(W / 2 - 0.375, 0, D + 0.02, 0.75, 1, 0.0625, '#4a3020', { noLine: true });
+    // Techo de tejas con nieve encima y una buhardilla
+    for (let k = 0; k < 4; k++) { const i = k * (D / 8); b.add(-0.125, H + k * 0.25, -0.125 + i, W + 0.25, 0.25, D + 0.25 - i * 2, k === 3 ? '#f4f8fc' : k % 2 ? '#a8483a' : '#b85a44'); }
+    b.add(-0.125, H + 0.5, -0.125, W + 0.25, 0.08, 0.3, '#f4f8fc', { noLine: true });
+    if (W >= 3) { b.add(W / 2 - 0.4, H + 0.25, D - 0.7, 0.8, 0.6, 0.5, C); b.add(W / 2 - 0.25, H + 0.35, D - 0.21, 0.5, 0.35, 0.0625, '#3a4458', { noLine: true }); b.add(W / 2 - 0.5, H + 0.85, D - 0.75, 1, 0.12, 0.6, '#f4f8fc'); }
+    b.add(0.5, H + 0.5, D / 2 - 0.2, 0.4, 0.8, 0.4, '#c8b8a0');
+    return { blocks: b };
+  },
+
+  /** El bastión: la muralla de Viena (la que aguantó a los turcos en 1683), gruesa y baja, de piedra y ladrillo, con
+   *  un camino arriba con su pretil y algunos árboles plantados encima (los vieneses paseaban por la muralla). */
+  bastion: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 2, H = 1.75;
+    const b = new Blocks();
+    const ST = '#a8a090', ST_D = '#8a8274';
+    for (let k = 0; k < 3; k++) b.add(k * 0.08, k * (H / 3), 0, W - k * 0.16, H / 3, D, k % 2 ? ST : ST_D);
+    for (let x = 0; x < W; x += 0.5) b.add(x, H, D - 0.25, 0.375, 0.375, 0.25, ST);
+    b.add(0, H - 0.01, 0.25, W, 0.05, D - 0.5, '#f0f4f8', { noLine: true });
+    // Árboles pelados de invierno, con nieve en las ramas
+    for (let x = 1.5; x < W - 1; x += 4) {
+      b.add(x, H, 0.75, 0.25, 1.5, 0.25, '#4a3a32');
+      for (const [dx, dy, dz, l] of [[-0.375, 1, 0.0625, 0.5], [0.25, 1.25, 0, 0.5], [-0.25, 1.5, 0.25, 0.375], [0.125, 1.625, -0.25, 0.375]] as const) {
+        b.add(x + Math.min(0, dx), H + dy, 0.75 + dz, Math.abs(dx) + 0.125, 0.125, 0.125, '#4a3a32', { noLine: true });
+        b.add(x + dx, H + dy + 0.125, 0.75 + dz, 0.125, l, 0.125, '#4a3a32', { noLine: true });
+        b.add(x + dx, H + dy + 0.125 + l, 0.75 + dz, 0.125, 0.0625, 0.125, '#f4f8fc', { noLine: true });
+      }
+    }
+    return { blocks: b };
+  },
+
+  /** La columna de la peste (en el Graben): un monumento barroco de nubes de mármol blanco que suben en espiral, con
+   *  angelitos, y la Trinidad de oro arriba. Se levantó en 1693, tras una epidemia de peste. */
+  columna_peste: () => {
+    const v = new Vox();
+    const M = '#f0ece4', MD = '#d8d2c6', G = '#d8b040';
+    v.box(1, 0, 1, 10, 3, 10, MD); v.box(2, 3, 2, 8, 4, 8, M);
+    for (let y = 7; y < 34; y++) { const a = y * 0.55, r = 3 - y * 0.05; for (let k = 0; k < 3; k++) { const t = a + k * 2.1; v.box(6 + Math.round(Math.cos(t) * r) - 1, y, 6 + Math.round(Math.sin(t) * r) - 1, 2, 1, 2, (y + k) % 5 ? M : MD); } v.box(5, y, 5, 2, 1, 2, M); }
+    for (const [x, y, z] of [[3, 14, 8], [9, 20, 4], [4, 26, 3]]) { v.box(x, y, z, 1, 2, 1, '#f4d8c0'); v.set(x - 1, y + 1, z, G); v.set(x + 1, y + 1, z, G); }
+    v.box(5, 34, 5, 2, 3, 2, G); v.box(4, 36, 5, 4, 1, 1, G); v.set(6, 37, 5, G, true);
+    return { v, res: FINE };
+  },
+
+  /** Puesto de castañas asadas: el carrito de hierro de los castañeros de Viena en invierno, con el brasero encendido,
+   *  la chimenea que echa humo, el cucurucho de papel y el techito con nieve. */
+  puesto_castanas: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 1) * FINE;
+    v.box(1, 0, 2, W - 2, 6, 8, '#3a3a40'); v.box(1, 6, 2, W - 2, 1, 8, '#2a2a30');
+    for (let x = 2; x < W - 2; x++) for (let z = 3; z < 9; z++) v.set(x, 7, z, (x + z) % 3 ? '#6a3a1e' : '#ff7a2a', (x + z) % 3 === 0);
+    v.box(W - 3, 7, 3, 2, 10, 2, '#2a2a30');
+    for (let y = 17; y < 22; y++) v.set(W - 3 + (y % 2), y, 3 + ((y + 1) % 2), '#d8d8e0', true);
+    v.box(0, 12, 1, W, 1, 10, '#8a3a2a'); v.box(0, 13, 1, W, 1, 10, '#f4f8fc');
+    for (const [x, z] of [[1, 2], [1, 9]]) v.box(x, 7, z, 1, 5, 1, '#5a4a3a');
+    v.box(2, 7, 9, 2, 3, 1, '#f0e4c8'); v.set(2, 10, 9, '#6a3a1e');
+    for (const z of [0, 11]) for (let a = 0; a < 12; a++) { const t = (a / 12) * Math.PI * 2; v.set(W / 2 + Math.round(Math.cos(t) * 2), 2 + Math.round(Math.sin(t) * 2), z, '#2a2a30'); }
+    return { v, res: FINE };
+  },
+
+  /** El escenario del teatro: tablas de madera con las candilejas al borde (velas detrás de una pantallita), el
+   *  telón rojo recogido a los lados y el fondo pintado. Mira al sur. */
+  escenario: (s) => {
+    const W = s.w ?? 19, D = s.d ?? 2;
+    const b = new Blocks();
+    b.add(0, 0, 0, W, 0.75, D, '#8a5a32');
+    for (let x = 0; x < W; x += 0.5) b.add(x, 0.74, 0, 0.5, 0.02, D, x % 1 ? '#9a6a3a' : '#7a4a2a', { noLine: true });
+    for (let x = 0.5; x < W - 0.4; x += 1) { b.add(x, 0.75, D - 0.2, 0.25, 0.15, 0.15, '#2a2a2a'); b.add(x + 0.08, 0.9, D - 0.15, 0.08, 0.12, 0.08, '#ffd880', { glow: true, noLine: true }); }
+    // El telón rojo recogido y el arco de arriba
+    for (const x of [0, W - 1.5]) { b.add(x, 0.75, D - 0.6, 1.5, 4.5, 0.4, '#a81e2a'); for (let y = 1; y < 5; y += 0.5) b.add(x + 0.25, 0.75 + y, D - 0.62, 0.125, 0.4, 0.0625, '#881a22', { noLine: true }); }
+    b.add(0, 5.25, D - 0.6, W, 0.75, 0.4, '#a81e2a');
+    b.add(0, 5.1, D - 0.65, W, 0.15, 0.1, '#c8a040');
+    // El fondo pintado: un paisaje de invierno con el campo (la Sexta, la Pastoral, también se estrenó ese día)
+    b.add(1.5, 0.75, 0, W - 3, 4.5, 0.25, '#9ab8d8');
+    b.add(1.5, 0.75, 0.26, W - 3, 1.5, 0.0625, '#7a9a5a', { noLine: true });
+    for (let x = 3; x < W - 3; x += 3) b.add(x, 2.25, 0.27, 1.5, 0.8, 0.0625, '#5a7a4a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Piano de cola vienés de 1808 (un fortepiano): caja de nogal en forma de ala, patas torneadas, la tapa abierta y el
+   *  teclado con las teclas largas negras y las cortas blancas, al revés que hoy. Sobre el atril, una partitura. */
+  piano_cola: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, D = (s.d ?? 2) * FINE, WOOD_N = '#5a3420';
+    for (let z = 0; z < D - 4; z++) { const hw = z < 6 ? W : Math.round(W - (z - 6) * 0.5); v.box(0, 8, z, Math.max(4, hw), 3, 1, WOOD_N); }
+    v.box(0, 7, D - 4, W, 2, 3, '#3a2214');
+    for (let x = 0; x < W; x++) v.set(x, 9, D - 3, x % 3 === 1 ? '#f4f0e8' : '#1a1418');
+    for (let k = 0; k < 10; k++) v.box(1, 11 + Math.round(k * 0.6), k + 1, Math.max(3, W - 2 - k), 1, 1, '#4a2a18');
+    v.box(W / 2 - 3, 11, D - 6, 6, 4, 1, '#f4ecd8'); for (let y = 12; y < 15; y++) v.box(W / 2 - 2, y, D - 5, 4, 1, 1, '#6a5a48');
+    for (const [x, z] of [[1, D - 5], [W - 2, D - 5], [2, 2]]) v.box(x, 0, z, 1, 7, 1, '#3a2214');
+    return { v, res: FINE };
+  },
+
+  /** Atriles de la orquesta: un par de sillas de madera con su atril de hierro y la partitura abierta, y un
+   *  instrumento apoyado (un violín o un violonchelo). */
+  atriles: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 1) * FINE;
+    for (const x0 of [1, W - 5].filter((x, i, a) => a.indexOf(x) === i)) {
+      v.box(x0, 4, 6, 4, 1, 4, WOOD); for (const [x, z] of [[x0, 6], [x0 + 3, 6], [x0, 9], [x0 + 3, 9]]) v.box(x, 0, z, 1, 4, 1, WOOD_D); v.box(x0, 5, 9, 4, 4, 1, WOOD);
+      v.box(x0 + 1, 0, 2, 1, 9, 1, '#2a2a30'); v.box(x0 - 1, 9, 2, 5, 3, 1, '#f4ecd8'); for (let y = 10; y < 12; y++) v.box(x0, y, 1, 3, 1, 1, '#6a5a48');
+    }
+    v.box(W - 3, 1, 4, 2, 7, 1, '#8a4a1a'); v.box(W - 3, 8, 4, 1, 3, 1, '#3a2214');
+    return { v, res: FINE };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

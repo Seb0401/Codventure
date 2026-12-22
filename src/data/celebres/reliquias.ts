@@ -65,6 +65,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'matraz_pasteur', name: 'Matraz de cuello de cisne', rarity: 'epico', color: '#9fe8ff', perks: { lifesteal: 0.06 },
     description: 'Lo que haces te limpia: recuperas parte del daño.',
     lore: 'Con un matraz de cuello curvo, Pasteur mostró en 1859 que el caldo no se pudre solo: los microbios vienen del aire. Algunos de sus matraces siguen estériles hoy.' }),
+  R({ id: 'trompetilla_beethoven', name: 'Trompetilla de Beethoven', rarity: 'epico', color: '#c8a040', perks: { crit: 0.08 },
+    description: 'Oyes lo que otros no: tus golpes encuentran el punto justo.',
+    lore: 'Johann Mälzel, el del metrónomo, le hizo a Beethoven unas trompetillas de bronce, embudos que se acercaban a la oreja para juntar el sonido. Hacia el final ya no le servían: Beethoven hablaba con sus visitas por escrito.' }),
   R({ id: 'estandarte_bolivar', name: 'Estandarte de Bolívar', rarity: 'legendario', color: '#ffd23d', perks: { allyPower: 0.15 },
     description: 'Une a los tuyos: tu célebre pelea con más fuerza.',
     lore: 'Bolívar unió a ejércitos de varios países para la independencia de Venezuela, Colombia, Ecuador, Perú y Bolivia, que lleva su nombre.' }),
@@ -74,6 +77,6 @@ export const CELEB_RELICS: ItemDef[] = [
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
   davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl',
-  gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur',
+  gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven',
   bolivar: 'estandarte_bolivar',
 };

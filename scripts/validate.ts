@@ -19,6 +19,7 @@ import { checkTipos } from '../src/game/tipos';
 import { checkCalendario } from '../src/game/calendario';
 import { checkTributo } from '../src/game/tributo';
 import { checkCultivo } from '../src/game/cultivo';
+import { checkCompas } from '../src/game/compas';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -376,6 +377,10 @@ for (const f of FIELDS) {
     if (r.kind === 'cultivo') {
       if (!r.cultivo) err(`${w}: cultivo necesita cultivo`);
       else for (const e of checkCultivo(r.cultivo)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'compas') {
+      if (!r.compas) err(`${w}: compas necesita compas`);
+      else for (const e of checkCompas(r.compas)) err(`${w}: ${e}`);
     }
     if (r.kind === 'tributo') {
       if (!r.tributo) err(`${w}: tributo necesita tributo`);

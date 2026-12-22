@@ -73,6 +73,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Perdí a tres de mis hijas por enfermedades que nadie sabía curar. Quizás por eso nunca pude dejar de buscar.',
     'Joseph Meister vivió y, de grande, trabajó en mi Instituto cuidando la puerta. La ciencia no tiene patria: es de todos. Por eso hay que compartirla.',
   ],
+  beethoven: [
+    'Mi padre quería que yo fuera otro Mozart: me despertaba de noche para que practicara el piano. A los once años ya tocaba en la orquesta de la corte de Bonn.',
+    'A los dieciséis viajé a Viena para conocer a Mozart. Tuve que volver enseguida: mi madre se estaba muriendo. Nunca más lo vi.',
+    'Estudié con Haydn. Él me decía que tenía talento, pero que escribía cosas raras. Yo le decía que lo raro, con los años, se vuelve normal.',
+    'Llevo un cuaderno en el bolsillo y anoto todo lo que se me ocurre caminando. Taché tantas veces el comienzo de la Quinta que casi rompo la hoja.',
+    'En 1809 tres nobles de Viena me dieron una renta para toda la vida, con una sola condición: que no me fuera de la ciudad. Fue la primera vez que un músico vivía de su música sin servir a nadie.',
+    'Cuando estrenamos la Novena ya no oía nada. Seguí marcando el tiempo después de que la orquesta terminara, hasta que una cantante me dio vuelta para que viera los aplausos.',
+  ],
   nezahualcoyotl: [
     'Tenía dieciséis años cuando mataron a mi padre. Lo vi todo escondido entre las ramas de un árbol. Después pasé años huyendo de pueblo en pueblo.',
     'Me llamo Coyote que ayuna. El coyote sabe esperar, y yo tuve que aprender a esperar mucho antes de volver a Texcoco.',

@@ -91,6 +91,13 @@ class Audio {
     }
   }
 
+  /** Una melodía corta (el minijuego del compás): [frecuencia (0 = silencio), duración en segundos] por nota. */
+  melodia(seq: [number, number][]) {
+    if (this.muted || this.hushed) return;
+    let t = 0.05;
+    for (const [f, d] of seq) { if (f > 0) this.tone(f, Math.max(0.08, d * 0.85), { type: 'triangle', vol: 0.22, delay: t }); t += d; }
+  }
+
   /** Música de fondo: un secuenciador simple con bajo y arpegio según el tema. */
   music(theme: MusicTheme | null) {
     if (theme === this.musicTheme) return;

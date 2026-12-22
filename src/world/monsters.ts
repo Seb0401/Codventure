@@ -51,6 +51,9 @@
 //    del Templo Mayor con el cuerpo de agua salada).
 //  - Ciencia, París 1885: Germen (un racimo de microbios redondos con pelitos), Vino picado (una botella que se volvió
 //    vinagre) y el Bacilo gigante (la forma del eco de Pasteur: un microbio en bastón con sus flagelos).
+//  - Arte, Viena 1808: Nota suelta (una corchea que se escapó del pentagrama y desafina), Metrónomo desbocado (la
+//    pirámide de madera con su péndulo, que marca un tiempo imposible) y el Pianoforte (la forma del eco de Beethoven:
+//    un piano de cola vienés con la tapa que muerde y notas que giran).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -1916,7 +1919,98 @@ function bacilo(spec: ModelSpec) {
 
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo };
+/** Nota suelta: una corchea negra que se escapó del pentagrama, con su plica y su banderita, que salta sobre la
+ *  cabeza como sobre un pie. La Entropía le puso cara: desafina a propósito. */
+function nota_suelta(spec: ModelSpec) {
+  const v = new Vox();
+  const ink = spec.body || '#1e1a22', lt = '#3a3440', flag = spec.accent ?? '#c8302a';
+  // La cabeza ovalada e inclinada
+  for (let x = -6; x <= 6; x++) for (let y = -4; y <= 4; y++) for (let z = -4; z <= 4; z++) {
+    const xr = x * 0.94 + y * 0.34, yr = -x * 0.34 + y * 0.94;
+    if ((xr / 6) ** 2 + (yr / 4) ** 2 + (z / 4) ** 2 > 1) continue;
+    v.set(x, y + 5, z, y > 2 && x < 0 ? lt : ink);
+  }
+  // La plica y la banderita ondulada
+  v.box(5, 7, -1, 2, 20, 2, ink);
+  for (let t = 0; t < 10; t++) v.box(7 + Math.round(Math.sin(t / 3) * 2 + t * 0.35), 26 - t, -1, 2, 1, 2, flag);
+  // Ojos de estática y una boca que desafina (torcida)
+  v.box(-4, 6, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(0, 7, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (const [x, y] of [[-3, 3], [-2, 3], [-1, 4], [0, 4]]) v.set(x, y, 4, '#f4f0e8');
+  v.set(-6, 10, 1, '#8a3aff', true); v.set(9, 20, 0, '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Dos notitas que la siguen dando vueltas
+  const f = new Vox();
+  for (const [a, y] of [[0, 14], [Math.PI, 20]] as const) {
+    const x = Math.round(Math.cos(a) * 12), z = Math.round(Math.sin(a) * 12);
+    f.box(x - 1, y, z - 1, 3, 2, 2, ink); f.box(x + 1, y + 2, z, 1, 5, 1, ink);
+  }
+  const spin = f.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.3 };
+}
+
+/** Metrónomo desbocado: la pirámide de madera con su péndulo y la pesita, como el que se patentó en Viena en 1815.
+ *  Marca un tiempo que nadie puede seguir. Es pesado y duro, con la tapa de bronce. */
+function metronomo(spec: ModelSpec) {
+  const v = new Vox();
+  const w = spec.body || '#7a4a2a', dk = shadeBrick(w), brass = spec.accent ?? '#c8a040';
+  // La pirámide truncada: r(y) es la mitad del ancho; el frente está en z = r(y)
+  const r = (y: number) => Math.round(8 - y * 0.22);
+  for (let y = 0; y <= 24; y++) v.box(-r(y), y, -r(y) + 1, r(y) * 2 + 1, 1, r(y) * 2, y % 6 === 0 ? dk : w);
+  v.box(-2, 25, -1, 5, 2, 4, brass);
+  // La ranura del frente (hundida), la escala y el péndulo, que sale de abajo, inclinado a mitad de un tic
+  for (let y = 7; y <= 21; y++) { for (let x = -2; x <= 2; x++) v.set(x, y, r(y), '#2a1a10'); if (y % 2) v.set(3, y, r(y), '#f0e4c0'); }
+  for (let t = 0; t < 16; t++) { const y = 7 + t; v.set(Math.round(t * 0.28) - 1, y, r(y) + 1, brass); }
+  v.box(1, 16, r(16) + 1, 3, 3, 1, brass);
+  // La cara en la base: ojos de estática y una boca de dientes, como las marcas de la escala
+  v.box(-6, 3, r(3) + 1, 3, 2, 1, spec.eyes ?? '#c23cff', true); v.box(3, 3, r(3) + 1, 3, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -3; x <= 3; x++) v.set(x, 1, r(1) + 1, x % 2 ? '#f4f0e8' : '#1a0a10');
+  // La llave de cuerda al costado y patitas
+  v.box(-r(8) - 2, 8, 2, 2, 2, 2, brass); v.box(-r(8) - 3, 7, 2, 1, 4, 2, brass);
+  for (const x of [-6, 5]) v.box(x, -2, -2, 2, 2, 4, dk);
+  v.set(6, 22, 3, '#8a3aff', true); v.set(-5, 14, 5, '#8a3aff', true);
+  const body = v.mesh(S, [0, 2, 0]);
+  return { body, height: 1.4 };
+}
+
+/** El Pianoforte (el eco de Beethoven transformado): un piano de cola vienés, como los de 1808, con las teclas al
+ *  revés que los de hoy (las largas negras y las cortas blancas). La tapa abierta muerde como una boca, con ojos
+ *  arriba; las cuerdas brillan adentro y alrededor giran notas y hojas de partitura. */
+function pianoforte(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#4a2a1a', dk = shadeBrick(wood), gold = spec.accent ?? '#c8a040';
+  // La caja en forma de ala (ancha en el teclado, z = 10, y angosta atrás, z = −22)
+  const half = (z: number) => (z > 2 ? 13 : Math.round(13 - (2 - z) * 0.32 - Math.max(0, -10 - z) * 0.3));
+  for (let z = -22; z <= 10; z++) {
+    const hw = half(z);
+    for (let x = -13; x <= hw; x++) {
+      const edge = x === -13 || x === hw || z === -22 || z === 10;
+      for (let y = 8; y <= 14; y++) if (edge || y === 8) v.set(x, y, z, y === 14 ? gold : (x + z) % 7 === 0 ? dk : wood);
+      if (!edge) for (let k = 0; k < 4; k++) if ((x + 13) % 3 === 0) v.set(x, 12, z, '#e8d8a8', true);
+    }
+  }
+  // La tapa abierta como una mandíbula, con los ojos
+  for (let z = -22; z <= 2; z++) { const hw = half(z), y = 15 + Math.round((2 - z) * 0.75); v.box(-13, y, z, hw + 14, 1, 1, z % 4 ? wood : dk); }
+  v.box(-9, 26, -13, 4, 4, 1, spec.eyes ?? '#c23cff', true); v.box(3, 26, -13, 4, 4, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -10; x <= 8; x += 3) v.box(x, 16, 2, 1, 2, 1, '#f4f0e8');
+  // El teclado: largas negras y cortas blancas (al revés que hoy)
+  v.box(-13, 9, 11, 27, 2, 4, dk);
+  for (let x = -12; x <= 12; x++) { v.set(x, 11, 12, '#1a1418'); v.set(x, 11, 13, '#1a1418'); if (x % 7 !== 2 && x % 7 !== -5 && x % 2) v.box(x, 12, 11, 1, 1, 2, '#f4f0e8'); }
+  // Las patas torneadas
+  for (const [x, z] of [[-12, 12], [12, 12], [-4, -20]]) v.box(x, 0, z, 2, 8, 2, dk);
+  v.set(-14, 20, -6, '#8a3aff', true); v.set(13, 18, -2, '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  // Notas y hojas de partitura que giran alrededor
+  const f = new Vox();
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2, x = Math.round(Math.cos(a) * 24), z = Math.round(Math.sin(a) * 24), y = 18 + (k % 3) * 5;
+    if (k % 2) { f.box(x - 2, y, z, 5, 6, 1, '#f8f0dc'); for (const l of [1, 3, 5]) f.box(x - 2, y + l, z + 1, 5, 1, 1, '#8a7a68'); f.set(x, y + 2, z + 1, '#1e1a22'); f.set(x + 1, y + 4, z + 1, '#1e1a22'); }
+    else { f.box(x - 1, y, z - 1, 3, 2, 2, '#1e1a22'); f.box(x + 1, y + 2, z, 1, 5, 1, '#1e1a22'); f.set(x + 2, y + 6, z, k % 4 ? gold : '#8a3aff', k % 4 === 0); }
+  }
+  const spin = f.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.8 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

@@ -21,6 +21,7 @@ import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
 import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
 import { answerOf as culAnswer, cadena as culCadena, type CultivoDef } from '../game/cultivo';
+import { alturaDe, barrasDe, cuantos as comCuantos, cuenta as comCuenta, esSilencio, figuraQueFalta, largo as comLargo, NOMBRE as FIG_NOMBRE, NOTAS as FIG_NOTAS, sumas as comSumas, tiempos as comTiempos, total as comTotal, VALOR as FIG_VALOR, type CompasDef, type Figura } from '../game/compas';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
 import { answerOf as tiposAnswer, cajaDe, formaDe, impreso, pistaDe, type TiposDef } from '../game/tipos';
@@ -33,7 +34,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -52,6 +53,7 @@ const RULES = {
   fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
   tipos: 'Imprime como Gutenberg. Cada letra es una pieza de metal con su cara al revés, como en un espejo: la forma se compone de derecha a izquierda y, al apretarla contra el papel, sale al derecho. Ojo con la b y la d, la p y la q: en el espejo se cambian. Toca las piezas de la caja (o escribe las letras), ⌫ quita la última y Enter imprime. Dos intentos por línea (uno en plena pelea).',
   tributo: 'Cuenta como un tlacuilo. Los mexicas contaban de veinte en veinte, y en las listas de tributo pintaban cada número con cuatro signos: el punto vale 1, la bandera 20, la pluma 400 (20 banderas) y la bolsa 8000 (20 plumas). Lee una cuenta pintada, o píntala tú con la menor cantidad de signos: ◀ ▶ eligen el signo, ↑ ↓ (o − +) suman y quitan, y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
+  compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
   cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
   seked: 'Mide como Hemiunu. Los egipcios no medían ángulos: la pendiente de una pirámide era su seked, cuántos palmos se adelanta la cara por cada codo que sube (un codo real son 7 palmos). Seked = media base × 7 ÷ alto. Halla el seked, el alto o la base: cambia el número con ↑ ↓ (o los botones) o escríbelo, y Enter comprueba. Dos intentos por pirámide (uno en plena pelea).',
@@ -77,7 +79,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2799,6 +2801,164 @@ function cultivoRound(sh: Shell, c: ChallengeDef, label: string, tries: number):
       if (kk === 'Enter') { void check(); return; }
       if (done || !minutos) return;
       setGuess(guess + (kk === 'ArrowUp' || kk === 'ArrowRight' ? d.cada : -d.cada));
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El compás (Arte, con Beethoven): figuras que llenan compases ----------
+async function compas(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['compas'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await compasRound(sh, c, `Pentagrama ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} pentagramas en su compás`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Las notas del pentagrama de clave de sol, de la primera línea (mi) a la quinta (fa). */
+const PENTA_HZ = [329.6, 349.2, 392, 440, 493.9, 523.3, 587.3, 659.3, 698.5];
+
+function compasRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: CompasDef = c.compas!, n = d.notas.length, L = comLargo(d), T = comTotal(d);
+    const sol = barrasDe(d) ?? [], solSet = new Set(sol), falta = figuraQueFalta(d), nComp = comCuantos(d);
+    const NS = 'http://www.w3.org/2000/svg', INK = '#2a2420', BLUE = '#2a5ab8', RED = '#b8302a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    let barras = new Set<number>(), cur = 0, pick = 0, guess = 1, left = tries, done = false;
+    // En 'falta', las barras de los compases llenos ya están puestas
+    if (d.modo === 'falta') barras = new Set(sol);
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const yOf = (a: number) => 108 - a * 6;
+    /** Dibuja una figura con la cabeza en (x, y); `col` para el color. */
+    const figura = (g: SVGElement, f: Figura, x: number, a: number, col: string) => {
+      if (esSilencio(f)) {
+        if (f === 'sb') g.append(el('rect', { x: x - 7, y: 78, width: 14, height: 6, fill: col }));
+        else if (f === 'sn') g.append(el('path', { d: `M${x - 3} 68 l6 7 l-5 6 l6 7 q-7 -2 -4 6`, fill: 'none', stroke: col, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }));
+        else { g.append(el('circle', { cx: x - 2, cy: 80, r: 2.6, fill: col })); g.append(el('path', { d: `M${x - 2} 82 q4 1 6 -3 l-6 15`, fill: 'none', stroke: col, 'stroke-width': 1.8 })); }
+        return;
+      }
+      const y = yOf(a), hollow = FIG_VALOR[f] >= 4, up = a < 4;
+      g.append(el('ellipse', { cx: x, cy: y, rx: 6.2, ry: 4.4, transform: `rotate(-20 ${x} ${y})`, fill: hollow ? '#fffdf6' : col, stroke: col, 'stroke-width': 1.8 }));
+      if (f !== 'r') {
+        const sx = up ? x + 5.6 : x - 5.6, ey = up ? y - 34 : y + 34;
+        g.append(el('line', { x1: sx, y1: y, x2: sx, y2: ey, stroke: col, 'stroke-width': 1.6 }));
+        if (f === 'c') g.append(el('path', { d: up ? `M${sx} ${ey} q10 8 6 20` : `M${sx} ${ey} q10 -8 6 -20`, fill: 'none', stroke: col, 'stroke-width': 2 }));
+      }
+      if (f.endsWith('.')) g.append(el('circle', { cx: x + 11, cy: a % 2 ? y : y - 3, r: 2, fill: col }));
+    };
+    const render = () => {
+      const W = 580, H = 190, x0 = 66, x1 = W - 22;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbf6e8' }));
+      for (let k = 0; k < 5; k++) svg.append(el('line', { x1: 14, y1: 60 + k * 12, x2: x1, y2: 60 + k * 12, stroke: '#8a7a68', 'stroke-width': 1.2 }));
+      svg.append(el('line', { x1: 14, y1: 60, x2: 14, y2: 108, stroke: INK, 'stroke-width': 1.5 }));
+      // El compás al principio: los tiempos arriba y el 4 (la negra) abajo
+      for (const [t, y] of [[String(d.compas), 81], ['4', 105]] as const) svg.append(el('text', { x: 36, y, 'font-size': 26, 'font-weight': 'bold', 'font-family': 'serif', fill: INK, 'text-anchor': 'middle' }, t));
+      // Lugar de cada figura: más ancho cuanto más dura
+      const slots = d.notas.map((f) => 20 + FIG_VALOR[f] * 7);
+      const extra = d.modo === 'falta' ? 20 + FIG_VALOR[falta ?? 'n'] * 7 : 0;
+      const k = (x1 - x0 - 10) / (slots.reduce((a, b) => a + b, 0) + extra);
+      const xs: number[] = [];
+      let x = x0;
+      slots.forEach((w) => { xs.push(x + Math.min(14, w * k * 0.35)); x += w * k; });
+      const g = el('g', {});
+      const cnt = comCuenta(d);
+      d.notas.forEach((f, i) => {
+        figura(g, f, xs[i], alturaDe(d, i), INK);
+        if (done || d.modo === 'falta') svg.append(el('text', { x: xs[i], y: 160, 'font-size': 12, fill: cnt[i] === 'y' ? '#8a7a68' : BLUE, 'text-anchor': 'middle', 'font-weight': cnt[i] === 'y' ? 'normal' : 'bold' }, cnt[i]));
+      });
+      svg.append(g);
+      // Las barras: las del jugador (o, al final, las de la solución)
+      const shown = done ? solSet : barras;
+      for (let i = 0; i < n - 1; i++) {
+        const bx = (xs[i] + xs[i + 1]) / 2 + 4;
+        if (shown.has(i)) svg.append(el('line', { x1: bx, y1: 60, x2: bx, y2: 108, stroke: done && !barras.has(i) && d.modo === 'barras' ? RED : INK, 'stroke-width': 2 }));
+        if (d.modo === 'barras' && !done) {
+          if (i === cur) svg.append(el('rect', { x: bx - 6, y: 52, width: 12, height: 64, fill: BLUE, opacity: 0.14, rx: 3 }));
+          const hit = el('rect', { x: bx - 9, y: 44, width: 18, height: 80, fill: 'transparent', style: 'cursor:pointer' });
+          hit.addEventListener('click', () => { cur = i; toggle(i); });
+          svg.append(hit);
+        }
+      }
+      // El final: la doble barra; en 'falta', el hueco con la figura elegida
+      if (d.modo === 'falta') {
+        const fx = x + 8 + Math.min(14, extra * k * 0.35), fig = done ? falta! : FIG_NOTAS[pick];
+        svg.append(el('rect', { x: fx - 14, y: 48, width: 34, height: 74, fill: 'none', stroke: done ? BLUE : RED, 'stroke-dasharray': done ? '' : '4 3', rx: 4 }));
+        figura(svg, fig, fx, alturaDe(d, n), done ? BLUE : RED);
+      }
+      svg.append(el('line', { x1: x1 - 6, y1: 60, x2: x1 - 6, y2: 108, stroke: INK, 'stroke-width': 1.5 }), el('line', { x1: x1 - 1, y1: 60, x2: x1 - 1, y2: 108, stroke: INK, 'stroke-width': 4 }));
+      svg.append(el('text', { x: 14, y: 26, 'font-size': 13, fill: INK, 'font-weight': 'bold' },
+        d.modo === 'barras' ? `Compás de ${d.compas}/4: ${d.compas} tiempos por compás. ¿Dónde va cada barra?` : d.modo === 'falta' ? `Compás de ${d.compas}/4. Al último compás le falta una figura.` : `Compás de ${d.compas}/4. ¿Cuántos compases ocupa?`));
+      if (done) svg.append(el('text', { x: 14, y: 182, 'font-size': 11, fill: '#6a5a48' }, `Todo junto: ${comTiempos(T + (d.modo === 'falta' ? FIG_VALOR[falta!] : 0))} tiempos, en compases de ${d.compas}.`));
+      box.replaceChildren(svg);
+      const play = h('button', { class: 'btn', onclick: () => escuchar() }, '♪ Escuchar');
+      if (d.modo === 'falta') {
+        ctl.replaceChildren(h('span', { class: 'sek-pad' }, ...FIG_NOTAS.map((f, j) => h('button', { class: `btn${j === pick ? ' primary' : ''}`, disabled: done, onclick: () => { pick = j; render(); } }, FIG_NOMBRE[f]))),
+          play, h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Poner'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else if (d.modo === 'cuantos') {
+        ctl.replaceChildren(h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || guess <= 1, onclick: () => { guess--; render(); } }, '−'),
+          h('span', { class: 'ecu-chip sek-val' }, `${guess} compás${guess === 1 ? '' : 'es'}`.replace('compáses', 'compases')),
+          h('button', { class: 'btn', disabled: done || guess >= 8, onclick: () => { guess++; render(); } }, '+')),
+          play, h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Contar'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        ctl.replaceChildren(h('span', { class: 'ecu-chip' }, `${barras.size + 1} compás${barras.size ? 'es' : ''}`.replace('compáses', 'compases')),
+          play, h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const escuchar = () => {
+      const seq: [number, number][] = d.notas.map((f, i) => [esSilencio(f) ? 0 : PENTA_HZ[alturaDe(d, i)], FIG_VALOR[f] * 0.25]);
+      if (d.modo === 'falta') seq.push([PENTA_HZ[alturaDe(d, n)], FIG_VALOR[done ? falta! : FIG_NOTAS[pick]] * 0.25]);
+      audio.melodia(seq);
+    };
+    const toggle = (i: number) => { if (done || i < 0 || i >= n - 1) return; barras.has(i) ? barras.delete(i) : barras.add(i); render(); };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (d.modo === 'barras') {
+        const s = comSumas(d, barras), bad = s.findIndex((x) => x !== L);
+        hit = bad < 0;
+        why = bad < 0 ? '' : `El compás ${bad + 1} tiene ${comTiempos(s[bad])} tiempo${s[bad] === 2 ? '' : 's'}, y en ${d.compas}/4 caben ${d.compas}.`;
+      } else if (d.modo === 'falta') {
+        hit = FIG_NOTAS[pick] === falta;
+        const ya = T % L;
+        why = `El último compás ya tiene ${comTiempos(ya)} tiempo${ya === 2 ? '' : 's'}; en ${d.compas}/4 caben ${d.compas}. Con la ${FIG_NOMBRE[FIG_NOTAS[pick]]} ${FIG_VALOR[FIG_NOTAS[pick]] + ya > L ? 'se pasa' : 'no se llena'}.`;
+      } else {
+        hit = guess === nComp;
+        why = `Suma lo que dura cada figura y reparte de a ${d.compas} tiempos. ${guess > nComp ? 'Son menos.' : 'Son más.'}`;
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = d.modo === 'barras' ? `Las barras van donde se llenan ${d.compas} tiempos.` : d.modo === 'falta' ? `Faltaba una ${FIG_NOMBRE[falta!]}.` : `Eran ${nComp} compases.`;
+      msg.replaceChildren(h('b', null, hit ? '¡En su compás!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { void check(); return; }
+      if (done) return;
+      const fwd = kk === 'ArrowRight' || kk === 'ArrowUp';
+      if (d.modo === 'barras') {
+        if (kk === ' ') { toggle(cur); return; }
+        if (kk === 'ArrowLeft' || kk === 'ArrowRight') cur = Math.max(0, Math.min(n - 2, cur + (fwd ? 1 : -1)));
+      } else if (d.modo === 'falta') { if (kk !== ' ') pick = (pick + (fwd ? 1 : FIG_NOTAS.length - 1)) % FIG_NOTAS.length; }
+      else if (kk !== ' ') guess = Math.max(1, Math.min(8, guess + (fwd ? 1 : -1)));
+      render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
