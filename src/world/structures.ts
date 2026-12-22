@@ -2578,6 +2578,269 @@ const BUILDERS: Record<string, Builder> = {
     return { v, res: FINE };
   },
 
+  // ----- Tenochtitlan, hacia 1450: el Templo Mayor, el recinto sagrado, el palacio, las chinampas y el albarradón -----
+
+  /**
+   * El Templo Mayor (Huei Teocalli): una pirámide de cuatro cuerpos en talud, de estuco claro, con dos escalinatas
+   * paralelas al frente y, arriba, dos templos: a la izquierda el de Tláloc, el dios de la lluvia, pintado de azul y
+   * blanco; a la derecha el de Huitzilopochtli, el del sol y la guerra, de rojo y blanco. Mira al sur.
+   */
+  templo_mayor: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 6;
+    const b = new Blocks();
+    const ST = '#e8e0d0', ST_D = '#d4c8b0', ST_L = '#f4eee2', BLUE = '#2a7ac8', RED = '#c8302a';
+    const c = W / 2, TH = 0.75, N = 4;
+    const front = (k: number) => D - 0.25 - k * 0.7;
+    for (let k = 0; k < N; k++) {
+      const i = k * 0.45;
+      b.add(i, k * TH, i, W - i * 2, TH, front(k) - i, k % 2 ? ST : ST_D);
+      b.add(i - 0.0625, k * TH + TH - 0.125, i - 0.0625, W - i * 2 + 0.125, 0.125, front(k) - i + 0.125, ST_L, { noLine: true });
+    }
+    // Las dos escalinatas, con sus alfardas (barandas) azul, al medio, y roja
+    const top = N * TH, zTop = front(N - 1), steps = 12, sd = (D - zTop) / steps;
+    for (let k = 0; k < steps; k++) {
+      const y = (k / steps) * top, z = D - (k + 1) * sd;
+      for (const x0 of [c - 1.375, c + 0.125]) b.add(x0, y, z, 1.25, top / steps, sd + 0.02, k % 2 ? ST_L : ST);
+    }
+    for (const [x, col] of [[c - 1.625, BLUE], [c - 0.125, ST_D], [c + 1.375, RED]] as const) {
+      for (let k = 0; k < steps; k++) b.add(x, (k / steps) * top, D - (k + 1) * sd, 0.25, top / steps + 0.125, sd + 0.02, col);
+    }
+    // Los dos templos de arriba
+    const zb = N * 0.45 - 0.2, dz = zTop - zb - 0.25;
+    const shrine = (x0: number, col: string, roof: string) => {
+      b.add(x0, top, zb, 2, 1.4, dz, ST_L);
+      b.add(x0 + 0.625, top, zb + dz, 0.75, 1.0, 0.0625, '#2a2018', { noLine: true });
+      b.add(x0 - 0.0625, top + 1.4, zb - 0.0625, 2.125, 0.25, dz + 0.125, col);
+      for (let k = 0; k < 4; k++) b.add(x0 + 0.1 + k * 0.125, top + 1.65 + k * 0.3, zb + 0.1 + k * 0.1, 1.8 - k * 0.25, 0.3, dz - 0.2 - k * 0.2, k % 2 ? ST_L : roof);
+    };
+    shrine(c - 2.25, BLUE, '#5aa8e8');
+    shrine(c + 0.25, RED, '#e85a3a');
+    // Franjas pintadas en los frentes: ondas de agua en el de Tláloc, y en el de Huitzilopochtli el rojo del sol
+    for (let x = 0; x < 2; x += 0.25) b.add(c - 2.25 + x, top + 0.9, zb + dz, 0.125, 0.25, 0.0625, x % 0.5 ? '#f4f4f4' : BLUE, { noLine: true });
+    for (let x = 0; x < 2; x += 0.5) b.add(c + 0.25 + x, top + 0.9, zb + dz, 0.25, 0.25, 0.0625, RED, { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Coatepantli, el muro de serpientes que cierra el recinto sagrado: bajo, de estuco, con almenas de caracol y el cuerpo
+   *  de una serpiente pintado a lo largo. Va a lo largo del lado más largo. */
+  coatepantli: (s) => {
+    const W = s.w ?? 1, D = s.d ?? 1, alongX = W >= D, L = alongX ? W : D;
+    const b = new Blocks();
+    const put = (u: number, y: number, t: number, du: number, h: number, dt: number, col: string, o: { noLine?: boolean } = {}) =>
+      alongX ? b.add(u, y, t, du, h, dt, col, o) : b.add(t, y, u, dt, h, du, col, o);
+    put(0, 0, 0.25, L, 1.1, 0.5, '#e4dccb');
+    put(0, 0.45, 0.2, L, 0.25, 0.6, '#3a8a5a', { noLine: true });
+    for (let u = 0.25; u < L; u += 0.5) put(u, 0.5, 0.18, 0.125, 0.125, 0.64, '#e8c040', { noLine: true });
+    for (let u = 0.125; u < L - 0.2; u += 0.5) { put(u, 1.1, 0.3, 0.25, 0.25, 0.4, '#efe8da'); put(u + 0.0625, 1.35, 0.35, 0.125, 0.125, 0.3, '#c8302a'); }
+    return { blocks: b };
+  },
+
+  /** Juego de pelota (tlachtli): la cancha en forma de I, con dos muros en talud a los lados y, a la mitad de cada muro,
+   *  un aro de piedra por donde había que pasar la pelota de hule con la cadera. */
+  juego_pelota: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 3;
+    const b = new Blocks();
+    const ST = '#d8ccb4', ST_D = '#c0b296', FL = '#e8dcc0';
+    b.add(0, 0, 0, W, 0.125, D, FL);
+    b.add(0.5, 0.125, D / 2 - 0.0625, W - 1, 0.02, 0.125, '#c8302a', { noLine: true });
+    for (const side of [0, 1]) {
+      const z0 = side ? D - 0.875 : 0;
+      for (let k = 0; k < 3; k++) b.add(0.75, 0.125 + k * 0.375, side ? z0 + k * 0.2 : z0, W - 1.5, 0.375, 0.875 - k * 0.2, k % 2 ? ST : ST_D);
+      // El aro, en el centro del muro, mirando a la cancha
+      const zr = side ? z0 - 0.0625 : z0 + 0.875;
+      b.add(W / 2 - 0.3125, 0.75, zr, 0.625, 0.125, 0.0625, '#8a8070');
+      b.add(W / 2 - 0.3125, 1.25, zr, 0.625, 0.125, 0.0625, '#8a8070');
+      b.add(W / 2 - 0.3125, 0.875, zr, 0.125, 0.375, 0.0625, '#8a8070');
+      b.add(W / 2 + 0.1875, 0.875, zr, 0.125, 0.375, 0.0625, '#8a8070');
+    }
+    // Las cabeceras (los extremos de la I), más anchas
+    for (const x of [0, W - 0.75]) b.add(x, 0, 0, 0.75, 0.375, D, ST_D);
+    b.add(W / 2 - 0.125, 0.15, D / 2 - 0.125, 0.25, 0.25, 0.25, '#2a2018');
+    return { blocks: b };
+  },
+
+  /** Cabeza de serpiente de piedra, de las que están al pie de las escalinatas del Templo Mayor, con las fauces abiertas. */
+  cabeza_serpiente: (s) => {
+    const v = new Vox();
+    const c = s.color ?? '#a8a494', dk = shadeC(c, -0.1);
+    v.box(1, 0, 1, 10, 2, 10, dk);
+    v.box(2, 2, 1, 8, 7, 8, c);
+    v.box(2, 2, 9, 8, 2, 3, c);
+    v.box(2, 6, 8, 8, 3, 4, c);
+    v.box(3, 4, 9, 6, 2, 3, '#5a2a2a');
+    for (const x of [3, 8]) v.box(x, 4, 11, 1, 2, 1, '#f4f0e0');
+    for (const x of [2, 8]) v.box(x, 8, 9, 2, 2, 1, '#e8c040');
+    for (let x = 3; x < 10; x += 2) v.set(x, 9, 6, '#3a8a5a');
+    return { v, res: FINE };
+  },
+
+  /** Brasero de barro, grande, con el fuego encendido (los había frente a los templos). */
+  brasero_mexica: () => {
+    const v = new Vox();
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 12; x++) for (let z = 0; z < 12; z++) {
+      const r = Math.hypot(x - 5.5, z - 5.5), R = 3.5 + y * 0.25;
+      if (r > R || (y > 0 && r < R - 1.2)) continue;
+      v.set(x, y, z, y === 6 ? '#e8c040' : y % 3 === 0 ? '#9a5a32' : '#b8703a');
+    }
+    for (const [x, z] of [[1, 5], [10, 5], [5, 1], [5, 10]]) v.box(x, 4, z, 1, 2, 1, '#9a5a32');
+    for (let y = 0; y < 7; y++) for (let x = 1; x < 11; x++) for (let z = 1; z < 11; z++) {
+      const r = 4 - y * 0.55, d = Math.hypot(x - 5.5, z - 5.5);
+      if (d > r || (y > 1 && (x * 3 + z * 5 + y) % 4 === 0)) continue;
+      v.set(x, 8 + y, z, y < 2 ? '#e84a2a' : y < 4 ? '#ff8a30' : '#ffd23d', true);
+    }
+    return { v, res: FINE };
+  },
+
+  /** Un templo chico sobre su basamento de dos cuerpos, con el santuario pintado del color `color`. Mira al sur. */
+  teocalli_chico: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2;
+    const b = new Blocks();
+    const col = s.color ?? '#c8a040';
+    b.add(0, 0, 0, W, 0.5, D - 0.25, '#ddd2bc');
+    b.add(0.25, 0.5, 0.25, W - 0.5, 0.5, D - 0.875, '#e8e0d0');
+    for (let k = 0; k < 4; k++) b.add(W / 2 - 0.375, k * 0.25, D - 0.25 - (k + 1) * 0.15, 0.75, 0.25, 0.15, '#f0eadc');
+    b.add(0.5, 1, 0.375, W - 1, 0.875, D - 1.25, '#f4eee2');
+    b.add(W / 2 - 0.25, 1, D - 0.875, 0.5, 0.625, 0.0625, '#2a2018', { noLine: true });
+    b.add(0.4375, 1.875, 0.3125, W - 0.875, 0.25, D - 1.125, col);
+    b.add(0.625, 2.125, 0.5, W - 1.25, 0.375, D - 1.5, shadeC(col, 0.1));
+    return { blocks: b };
+  },
+
+  /** El palacio del tlatoani: un basamento bajo, la fachada larga de estuco con una franja roja, un pórtico de pilares
+   *  al frente, la escalinata al centro y almenas en la azotea. Mira al sur. */
+  palacio_mexica: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 4;
+    const b = new Blocks();
+    const ST = '#efe8da', ST_D = '#dcd2be', RED = '#b8302a';
+    b.add(0, 0, 0, W, 0.5, D, ST_D);
+    for (let k = 0; k < 2; k++) b.add(W / 2 - 1, k * 0.25, D - (k + 1) * 0.25, 2, 0.25, 0.25, ST);
+    b.add(0.25, 0.5, 0.25, W - 0.5, 2.1, D - 1.5, ST);
+    b.add(0.2, 1.9, 0.2, W - 0.4, 0.25, D - 1.4, RED, { noLine: true });
+    // Pórtico: pilares y viga
+    for (let x = 0.375; x < W - 0.2; x += (W - 0.75) / 6) b.add(x - 0.125, 0.5, D - 1.0, 0.25, 1.75, 0.25, ST);
+    b.add(0.25, 2.25, D - 1.25, W - 0.5, 0.375, 1.0, ST_D);
+    b.add(0.25, 2.25, D - 0.3, W - 0.5, 0.15, 0.0625, RED, { noLine: true });
+    b.add(W / 2 - 0.5, 0.5, D - 1.27, 1, 1.4, 0.0625, '#3a2a1a', { noLine: true });
+    for (const x of [1, W - 2]) b.add(x, 1.0, D - 1.27, 0.75, 0.5, 0.0625, '#3a2a1a', { noLine: true });
+    // Azotea con almenas
+    b.add(0.25, 2.6, 0.25, W - 0.5, 0.125, D - 0.5, ST_D);
+    for (let x = 0.25; x < W - 0.3; x += 0.5) { b.add(x, 2.725, 0.25, 0.25, 0.25, 0.125, ST); b.add(x, 2.725, D - 0.375, 0.25, 0.25, 0.125, ST); }
+    return { blocks: b };
+  },
+
+  /** Ahuejote: el sauce alto y delgado que se planta en las orillas de las chinampas; sus raíces las sostienen. */
+  ahuejote: (s) => {
+    const v = new Vox();
+    const H = 40 + ((s.x * 5 + s.z * 3) % 8);
+    for (let y = 0; y < 14; y++) v.box(5, y, 5, 2, 1, 2, '#7a6a4a');
+    for (let y = 10; y < H; y++) {
+      const r = 2.6 * Math.sin(((y - 10) / (H - 10)) * Math.PI) + 0.6;
+      for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (x * x + z * z <= r * r && (x * 3 + z * 7 + y) % 5) v.set(6 + x, y, 6 + z, (x + y) % 3 ? '#5a8a3a' : '#6a9a42');
+    }
+    return { v, res: FINE };
+  },
+
+  /** Casa mexica de adobe encalado, de techo plano (azotea), con una puerta baja y un friso; algunas tienen un piso de
+   *  más o una maceta en la azotea. Mira al sur. */
+  casa_mexica: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2, H = 1.5 + ((s.x * 3 + s.z) % 3 === 0 ? 0.5 : 0);
+    const b = new Blocks();
+    const col = (s.x + s.z) % 3 === 0 ? '#e8d4b0' : (s.x + s.z) % 3 === 1 ? '#f2ece0' : '#e0c8a0';
+    b.add(0, 0, 0, W, 0.2, D, '#c8b090');
+    b.add(0.125, 0.2, 0.125, W - 0.25, H, D - 0.25, col);
+    b.add(W / 2 - 0.25, 0.2, D - 0.13, 0.5, 0.9, 0.0625, '#3a2a1a', { noLine: true });
+    b.add(0.0625, 0.2 + H, 0.0625, W - 0.125, 0.15, D - 0.125, shadeC(col, -0.08));
+    b.add(0.0625, 0.2 + H - 0.3, D - 0.12, W - 0.125, 0.1, 0.0625, (s.x + s.z) % 2 ? '#b8302a' : '#2a8aa8', { noLine: true });
+    if ((s.x + s.z * 2) % 3 === 0) { b.add(0.4, 0.35 + H, 0.4, 0.4, 0.3, 0.4, '#b8703a'); b.add(0.45, 0.65 + H, 0.45, 0.3, 0.25, 0.3, '#5a9a3a'); }
+    return { blocks: b };
+  },
+
+  /** Puesto del tianguis: un petate en el suelo con montoncitos de mazorcas, chiles, cacao, frijol y mantas, y un toldo de
+   *  manta de algodón del color `color` sobre cuatro palos. */
+  puesto_tianguis: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, c = s.color ?? '#e8e0d0';
+    for (let x = 1; x < W - 1; x++) for (let z = 1; z < 11; z++) v.set(x, 0, z, (x + z) % 2 ? '#c8a868' : '#b8985a');
+    const goods = ['#e8c040', '#c8302a', '#6a3a1a', '#2a2a2a', '#3a8a4a', '#e8862a'];
+    for (let i = 0; i * 5 + 3 < W - 3; i++) {
+      const x = 2 + i * 5, col = goods[(i + s.x) % goods.length];
+      for (let y = 1; y < 4; y++) v.box(x + (y - 1), y, 3 + (y - 1), 4 - (y - 1) * 2, 1, 4 - (y - 1) * 2, y === 3 ? shadeC(col, 0.15) : col);
+    }
+    for (const x of [1, W - 2]) for (const z of [1, 10]) v.box(x, 0, z, 1, 16, 1, WOOD_D);
+    for (let x = 0; x < W; x++) for (let z = 0; z < 12; z++) v.set(x, 16, z, (x + z) % 7 === 0 ? shadeC(c, -0.1) : c);
+    return { v, res: FINE };
+  },
+
+  /** Chinampa: una parcela hecha a mano sobre el lago con capas de lodo y plantas, sujeta con estacas y con ahuejotes en
+   *  las esquinas; arriba, milpa (maíz alto con su mazorca, frijol y calabaza) y una fila de cempasúchil. */
+  chinampa: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 3) * FINE, D = (s.d ?? 2) * FINE;
+    for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) for (let y = 0; y < 3; y++) {
+      const edge = x === 0 || z === 0 || x === W - 1 || z === D - 1;
+      v.set(x, y, z, edge ? (y === 2 && (x + z) % 3 === 0 ? '#8a6a3a' : '#5a4228') : y === 2 ? ((x + z) % 4 ? '#4a3a24' : '#5a4a2a') : '#3a2e1e');
+    }
+    // Estacas del borde
+    for (let x = 0; x < W; x += 3) { v.box(x, 0, 0, 1, 5, 1, '#7a5a32'); v.box(x, 0, D - 1, 1, 5, 1, '#7a5a32'); }
+    // Surcos de maíz con mazorcas, y entre ellos frijol y calabaza
+    for (let z = 4; z < D - 4; z += 4) for (let x = 4; x < W - 4; x += 3) {
+      if (z === D - 5 - ((D - 9) % 4) && (x / 3) % 2) { for (let k = 0; k < 2; k++) v.set(x + k, 3, z, '#e8862a', true); continue; }
+      const h = 12 + ((x * 5 + z * 3) % 5);
+      for (let y = 3; y < 3 + h; y++) v.set(x, y, z, y % 4 === 0 ? '#7ab04a' : '#5a9a3a');
+      v.set(x + 1, 3 + h - 3, z, '#5a9a3a'); v.set(x - 1, 3 + h - 5, z, '#5a9a3a');
+      if ((x + z) % 2) v.box(x + 1, 3 + Math.floor(h / 2), z, 1, 2, 1, '#e8c040');
+      v.set(x + 1, 3, z + 1, '#3a7a2a'); if ((x + z) % 3 === 0) v.box(x, 3, z + 2, 2, 1, 1, '#e8a030');
+    }
+    // Ahuejotes en las esquinas
+    for (const [x, z] of [[1, 1], [W - 3, D - 3]]) {
+      for (let y = 3; y < 20; y++) v.box(x, y, z, 2, 1, 2, '#7a6a4a');
+      for (let y = 14; y < 44; y++) { const r = 2.2 * Math.sin(((y - 14) / 30) * Math.PI) + 0.6; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= r * r && (i + j + y) % 4) v.set(x + i, y, z + j, (i + y) % 3 ? '#5a8a3a' : '#6a9a42'); }
+    }
+    return { v, res: FINE };
+  },
+
+  /** Canoa: un tronco ahuecado, bajo, con su carga (mazorcas, flores o mantas). Va a lo largo del lado más largo. */
+  canoa: (s) => {
+    const W = s.w ?? 1, D = s.d ?? 3, alongX = W > D, L = alongX ? W : D;
+    const b = new Blocks();
+    const WD = '#8a5a32', WD2 = '#6a4224', y0 = 0.375;
+    const put = (u: number, y: number, t: number, du: number, h: number, dt: number, col: string) => (alongX ? b.add(u, y, t, du, h, dt, col) : b.add(t, y, u, dt, h, du, col));
+    put(0.25, y0, 0.2, L - 0.5, 0.3, 0.6, WD);
+    put(0.0625, y0 + 0.125, 0.3, 0.25, 0.2, 0.4, WD2); put(L - 0.3125, y0 + 0.125, 0.3, 0.25, 0.2, 0.4, WD2);
+    put(0.375, y0 + 0.3, 0.25, L - 0.75, 0.05, 0.5, '#5a3a1e');
+    const cargo = s.color ?? '#3a8a4a';
+    for (let u = 0.75; u < L - 0.9; u += 0.5) put(u, y0 + 0.3, 0.3, 0.375, 0.2, 0.4, (u * 4) % 2 ? cargo : '#e8c040');
+    put(L - 0.75, y0 + 0.3, 0.45, 0.0625, 1.6, 0.0625, '#7a5a32');
+    return { blocks: b };
+  },
+
+  /** El albarradón: el dique que mandó hacer Nezahualcóyotl en el lago, con dos filas de estacas y, entre ellas, piedras y
+   *  tierra apisonada. Separa el agua salada (afuera) de la dulce (adentro). Va a lo largo del lado más largo. */
+  albarradon: (s) => {
+    const W = s.w ?? 1, D = s.d ?? 6, alongX = W > D, L = alongX ? W : D;
+    const b = new Blocks();
+    const put = (u: number, y: number, t: number, du: number, h: number, dt: number, col: string, o: { noLine?: boolean } = {}) =>
+      alongX ? b.add(u, y, t, du, h, dt, col, o) : b.add(t, y, u, dt, h, du, col, o);
+    put(0, -0.2, 0.2, L, 1.0, 0.6, '#8a7a62');
+    for (let u = 0; u < L; u += 0.5) put(u + 0.1, 0.8, 0.25, 0.3, 0.15, 0.5, (u * 2) % 2 ? '#9a8a6a' : '#7a6a52', { noLine: true });
+    for (let u = 0.0625; u < L; u += 0.25) for (const t of [0.125, 0.8125]) put(u, -0.2, t, 0.125, 1.4 + ((u * 8) % 3) * 0.06, 0.0625, '#6a4a2a');
+    put(0, 1.1, 0.125, L, 0.0625, 0.0625, '#a8885a', { noLine: true });
+    put(0, 1.1, 0.8125, L, 0.0625, 0.0625, '#a8885a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La compuerta del albarradón: dos pilares de piedra con un travesaño y tablones que se suben y se bajan para dejar
+   *  pasar o atajar el agua. */
+  compuerta: (s) => {
+    const W = s.w ?? 2;
+    const b = new Blocks();
+    for (const x of [0, W - 0.5]) { b.add(x, 0, 0.125, 0.5, 2.4, 0.75, '#a89a80'); b.add(x - 0.0625, 2.4, 0.0625, 0.625, 0.2, 0.875, '#c8bca0'); }
+    b.add(0.25, 2.2, 0.375, W - 0.5, 0.25, 0.25, '#6a4a2a');
+    for (let y = 0; y < 1.6; y += 0.3) b.add(0.5, y, 0.4375, W - 1, 0.25, 0.125, y % 0.6 ? '#8a6a3a' : '#7a5a32');
+    b.add(W / 2 - 0.0625, 1.6, 0.4375, 0.125, 0.6, 0.125, '#5a3a1e');
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

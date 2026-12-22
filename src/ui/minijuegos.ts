@@ -20,6 +20,7 @@ import { complemento, mezcla, PARDO, WHEEL } from '../game/color';
 import { alturaLejos, ALTO, ANCHO, DIRS, sombraDe } from '../game/perspectiva';
 import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
+import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
 import { answerOf as tiposAnswer, cajaDe, formaDe, impreso, pistaDe, type TiposDef } from '../game/tipos';
 import { answerOf as quipuAnswer, nudos, POSICIONES, posicionesDe, valor } from '../game/quipu';
@@ -31,7 +32,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -49,6 +50,7 @@ const RULES = {
   perspectiva: 'Dibuja como Leonardo. Las líneas que se alejan se juntan en el punto de fuga, sobre el horizonte: márcalo (toca el lienzo o usa las flechas). Lo lejano se ve más chico: dale a la figura lejana el alto justo (↑ ↓). Y la sombra cae del lado contrario a la luz: elige hacia dónde (← →). Trazar (Enter) comprueba. Dos intentos por boceto (uno en plena pelea).',
   fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
   tipos: 'Imprime como Gutenberg. Cada letra es una pieza de metal con su cara al revés, como en un espejo: la forma se compone de derecha a izquierda y, al apretarla contra el papel, sale al derecho. Ojo con la b y la d, la p y la q: en el espejo se cambian. Toca las piezas de la caja (o escribe las letras), ⌫ quita la última y Enter imprime. Dos intentos por línea (uno en plena pelea).',
+  tributo: 'Cuenta como un tlacuilo. Los mexicas contaban de veinte en veinte, y en las listas de tributo pintaban cada número con cuatro signos: el punto vale 1, la bandera 20, la pluma 400 (20 banderas) y la bolsa 8000 (20 plumas). Lee una cuenta pintada, o píntala tú con la menor cantidad de signos: ◀ ▶ eligen el signo, ↑ ↓ (o − +) suman y quitan, y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
   seked: 'Mide como Hemiunu. Los egipcios no medían ángulos: la pendiente de una pirámide era su seked, cuántos palmos se adelanta la cara por cada codo que sube (un codo real son 7 palmos). Seked = media base × 7 ÷ alto. Halla el seked, el alto o la base: cambia el número con ↑ ↓ (o los botones) o escríbelo, y Enter comprueba. Dos intentos por pirámide (uno en plena pelea).',
   quipu: 'Cuenta como un quipucamayoc. Cada cuerda guarda un número: arriba los millares, luego las centenas y las decenas, con nudos simples; abajo las unidades, con un nudo largo de tantas vueltas como el número (el 1 es un nudo en ocho). Donde no hay nudos, hay un cero. Lee la cuerda, anuda el número o anuda la cuerda de arriba con la suma de todas. Elige la posición (← →), cambia los nudos (↑ ↓ o los botones) y Enter comprueba. Dos intentos por cuerda (uno en plena pelea).',
@@ -73,7 +75,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2501,6 +2503,172 @@ function calendarioRound(sh: Shell, c: ChallengeDef, label: string, tries: numbe
       e.preventDefault();
       if (k === 'Enter') { void check(); return; }
       if (!done) setGuess(guess + (k === 'ArrowUp' ? 1 : -1));
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ----- El tributo (Historia, con Nezahualcóyotl): contar de veinte en veinte con los signos de las listas de tributo -----
+
+async function tributo(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['tributo'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await tributoRound(sh, c, `Cuenta ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cuentas bien pintadas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function tributoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: TributoDef = c.tributo!, target = triAnswer(d);
+    const NS = 'http://www.w3.org/2000/svg', INK = '#2a1a10', RED = '#b8302a', BLUE = '#2a6ab8';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    /** Un signo, centrado en (x, y), de unos 14 px. */
+    const glifo = (g: SVGElement, i: number, x: number, y: number) => {
+      if (i === 3) g.append(el('circle', { cx: x, cy: y, r: 4.5, fill: BLUE, stroke: INK, 'stroke-width': 1 }));
+      else if (i === 2) {
+        g.append(el('line', { x1: x - 5, y1: y + 8, x2: x - 5, y2: y - 8, stroke: INK, 'stroke-width': 1.6 }));
+        g.append(el('rect', { x: x - 5, y: y - 8, width: 11, height: 8, fill: RED, stroke: INK, 'stroke-width': 1 }));
+        g.append(el('rect', { x: x - 5, y: y - 8, width: 5.5, height: 4, fill: '#f4ead0', 'stroke-width': 0 }));
+      } else if (i === 1) {
+        g.append(el('line', { x1: x, y1: y + 8, x2: x, y2: y - 8, stroke: INK, 'stroke-width': 1.2 }));
+        g.append(el('path', { d: `M${x},${y - 9} Q${x + 7},${y - 2} ${x},${y + 6} Q${x - 7},${y - 2} ${x},${y - 9} Z`, fill: '#3a9a5a', stroke: INK, 'stroke-width': 1 }));
+        for (const dy of [-4, 0, 3]) g.append(el('line', { x1: x, y1: y + dy, x2: x + 4, y2: y + dy - 3, stroke: '#1a5a3a', 'stroke-width': 0.8 }));
+      } else {
+        g.append(el('path', { d: `M${x - 6},${y - 2} Q${x - 7},${y + 9} ${x},${y + 9} Q${x + 7},${y + 9} ${x + 6},${y - 2} Z`, fill: '#c89a5a', stroke: INK, 'stroke-width': 1 }));
+        g.append(el('path', { d: `M${x - 4},${y - 2} L${x - 3},${y - 7} L${x + 3},${y - 7} L${x + 4},${y - 2}`, fill: '#d8b070', stroke: INK, 'stroke-width': 1 }));
+        g.append(el('line', { x1: x - 4, y1: y - 3, x2: x + 4, y2: y - 3, stroke: RED, 'stroke-width': 1.5 }));
+        for (const [dx, dy] of [[-2, 3], [2, 5], [0, 1]]) g.append(el('circle', { cx: x + dx, cy: y + dy, r: 0.9, fill: INK }));
+      }
+    };
+    /** Pinta una cuenta (signos de cada clase en filas, hasta 10 por renglón) desde (x, y); devuelve el alto usado. */
+    const cuenta = (svg: SVGElement, x: number, y: number, k: number[], o: { sel?: number; ghost?: boolean; labels?: boolean } = {}) => {
+      const g = el('g', o.ghost ? { opacity: 0.55 } : {});
+      let yy = y;
+      for (let i = 0; i < 4; i++) {
+        const n = k[i], lines = Math.max(1, Math.ceil(n / 10)), hh = lines * 20 + 4;
+        if (n === 0 && o.sel === undefined) continue;
+        if (o.sel === i) g.append(el('rect', { x: x - 6, y: yy - 2, width: 214, height: hh, rx: 6, fill: '#fff4d0', stroke: '#c8a050', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+        if (o.labels) g.append(el('text', { x: x + 210, y: yy + 14, 'font-size': 10, fill: '#8a6a3a', 'text-anchor': 'end' }, n ? `${n} × ${GLIFOS[i].v}` : `× ${GLIFOS[i].v}`));
+        for (let j = 0; j < n; j++) glifo(g, i, x + 8 + (j % 10) * 16, yy + 10 + Math.floor(j / 10) * 20);
+        yy += hh;
+      }
+      svg.append(g);
+      return yy - y;
+    };
+    let k = [0, 0, 0, 0], cur = 3, guess = 0, typed = '', left = tries, done = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const que = d.que ?? 'cargas';
+    const render = () => {
+      const W = 520, H = 300;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      // El papel de amate, con su borde rojo como en los códices
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#e8d4a8' }));
+      svg.append(el('rect', { x: 5, y: 5, width: W - 10, height: H - 10, fill: 'none', stroke: RED, 'stroke-width': 2 }));
+      const head = (x: number, t: string, col = '#8a5a2a') => svg.append(el('text', { x, y: 26, 'font-size': 13, 'font-weight': 'bold', fill: col }, t));
+      // Los signos, de referencia, abajo
+      GLIFOS.forEach((gd, i) => { const x = 34 + i * 122; glifo(svg, i, x, H - 26); svg.append(el('text', { x: x + 13, y: H - 28, 'font-size': 12, 'font-weight': 'bold', fill: INK }, `${gd.name} = ${gd.v}`)); svg.append(el('text', { x: x + 13, y: H - 15, 'font-size': 10, fill: '#8a5a2a', 'font-style': 'italic' }, gd.nahuatl)); });
+      if (d.modo === 'leer') {
+        head(24, `Lo que entrega el pueblo: ${que}`);
+        cuenta(svg, 28, 40, glifos(d.n!), { labels: done });
+        svg.append(el('text', { x: 360, y: 120, 'font-size': 13, fill: INK, 'text-anchor': 'middle' }, 'Son'));
+        svg.append(el('text', { x: 360, y: 156, 'font-size': 32, 'font-weight': 'bold', fill: done ? BLUE : RED, 'text-anchor': 'middle' }, typed || String(guess)));
+        svg.append(el('text', { x: 360, y: 178, 'font-size': 13, fill: INK, 'text-anchor': 'middle' }, que));
+      } else {
+        const right = d.modo === 'pagar' ? 24 : 270;
+        if (d.modo === 'pagar') {
+          svg.append(el('text', { x: 400, y: 70, 'font-size': 13, fill: INK, 'text-anchor': 'middle' }, 'Hay que pintar'));
+          svg.append(el('text', { x: 400, y: 106, 'font-size': 32, 'font-weight': 'bold', fill: BLUE, 'text-anchor': 'middle' }, String(d.n)));
+          svg.append(el('text', { x: 400, y: 128, 'font-size': 13, fill: INK, 'text-anchor': 'middle' }, que));
+          svg.append(el('text', { x: 400, y: 170, 'font-size': 12, fill: '#6a4a2a', 'text-anchor': 'middle' }, `Llevas: ${triValor(k)}`));
+        } else {
+          head(24, `Cada pueblo entrega:`);
+          cuenta(svg, 28, 40, glifos(d.cada!), { labels: true });
+          svg.append(el('text', { x: 130, y: 210, 'font-size': 20, 'font-weight': 'bold', fill: BLUE, 'text-anchor': 'middle' }, `× ${d.pueblos} pueblos`));
+          svg.append(el('line', { x1: 258, y1: 36, x2: 258, y2: 240, stroke: '#a88a5a', 'stroke-width': 1, 'stroke-dasharray': '3 4' }));
+          svg.append(el('text', { x: 495, y: 26, 'font-size': 11, fill: '#6a4a2a', 'text-anchor': 'end' }, `Llevas: ${triValor(k)}`));
+        }
+        head(right, d.modo === 'pagar' ? `Tu cuenta de ${que}:` : 'El total:', RED);
+        cuenta(svg, right + 4, 40, k, { sel: done ? undefined : cur, labels: true });
+        if (done && triValor(k) !== target) { head(right + 150, 'Así era:', BLUE); cuenta(svg, right + 4, 160, glifos(target), { ghost: true }); }
+      }
+      box.replaceChildren(svg);
+      if (d.modo === 'leer') {
+        const pad = [...'1234567890'].map((n) => h('button', { class: 'btn', disabled: done, onclick: () => key(n) }, n)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(
+          h('span', { class: 'her-step' },
+            h('button', { class: 'btn', disabled: done || guess <= 0, onclick: () => setGuess(guess - 1) }, '−'),
+            h('span', { class: 'ecu-chip sek-val' }, `${typed || guess} ${que}`),
+            h('button', { class: 'btn', disabled: done, onclick: () => setGuess(guess + 1) }, '+')),
+          h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Leer'),
+          h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        ctl.replaceChildren(
+          h('span', { class: 'her-step' },
+            h('button', { class: 'btn', disabled: done || cur <= 0, onclick: () => { cur--; render(); } }, '◀'),
+            h('span', { class: 'ecu-chip' }, `${GLIFOS[cur].name} (${GLIFOS[cur].v})`),
+            h('button', { class: 'btn', disabled: done || cur >= 3, onclick: () => { cur++; render(); } }, '▶')),
+          h('span', { class: 'her-step' },
+            h('button', { class: 'btn', disabled: done || k[cur] <= 0, onclick: () => bump(-1) }, '−'),
+            h('span', { class: 'ecu-chip' }, `Signos: ${k[cur]}`),
+            h('button', { class: 'btn', disabled: done || k[cur] >= 19, onclick: () => bump(1) }, '+')),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Pintar'),
+          h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const bump = (dv: number) => { if (done) return; k[cur] = Math.max(0, Math.min(19, k[cur] + dv)); render(); };
+    const setGuess = (x: number) => { guess = Math.max(0, Math.min(99999, x)); typed = ''; render(); };
+    const key = (kk: string) => {
+      if (done) return;
+      if (kk === 'Backspace') typed = typed.slice(0, -1);
+      else if (typed.length < 5) typed = (typed + kk).replace(/^0+/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      typed = '';
+      const v = d.modo === 'leer' ? guess : triValor(k), hit = v === target;
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        const why = d.modo === 'leer'
+          ? 'Cada signo vale lo suyo: suma bolsas × 8000, plumas × 400, banderas × 20 y los puntos.'
+          : d.modo === 'pagar'
+            ? 'Empieza por el signo más grande: ¿cuántas veces cabe? Lo que sobra pásalo al siguiente.'
+            : 'Junta los signos de todos los pueblos y cambia: cada 20 puntos, una bandera; cada 20 banderas, una pluma.';
+        msg.replaceChildren(h('b', null, v > target ? 'Te pasaste.' : 'Te falta.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        render();
+        return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, hit ? '¡Bien pintado, tlacuilo!' : `Eran ${target} ${que}.`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (d.modo === 'leer' && (/^[0-9]$/.test(kk) || kk === 'Backspace')) { e.preventDefault(); key(kk); return; }
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { void check(); return; }
+      if (done) return;
+      if (d.modo === 'leer') { if (kk === 'ArrowUp' || kk === 'ArrowDown') setGuess(guess + (kk === 'ArrowUp' ? 1 : -1)); return; }
+      if (kk === 'ArrowLeft') cur = Math.max(0, cur - 1);
+      else if (kk === 'ArrowRight') cur = Math.min(3, cur + 1);
+      else { bump(kk === 'ArrowUp' ? 1 : -1); return; }
+      render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);

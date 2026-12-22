@@ -35,6 +35,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'moneda_cleopatra', name: 'Moneda de Cleopatra', rarity: 'epico', color: '#b8884a', bonus: { def: 1, hp: 6 }, perks: { coins: 0.1 },
     description: 'Una moneda de bronce con su cara de perfil, la nariz larga y el pelo recogido.',
     lore: 'Cleopatra hizo acuñar monedas con su retrato, y algunas junto a Marco Antonio. No se parecen a las actrices de las películas: muestran una mujer de nariz larga y mentón firme. Plutarco escribió que su encanto no estaba tanto en su belleza como en su voz y su conversación.' }),
+  R({ id: 'huehuetl_nezahualcoyotl', name: 'Huéhuetl de Nezahualcóyotl', rarity: 'epico', color: '#8a5a32', bonus: { def: 1, hp: 6 }, perks: { coins: 0.1 },
+    description: 'Un tambor de madera tallada, parado sobre tres patas, con el parche de piel de jaguar.',
+    lore: 'Los poemas en náhuatl no se leían en silencio: se cantaban, al son del huéhuetl (el tambor vertical) y del teponaztli (un tronco hueco con dos lengüetas). Se dice que Nezahualcóyotl juntó en Texcoco a poetas, músicos y sabios en un consejo, y que la poesía era tan importante como las leyes.' }),
   R({ id: 'telescopio_galileo', name: 'Telescopio de Galileo', rarity: 'epico', color: '#8a5a32', perks: { bossDmg: 0.15 },
     description: 'Ves al grande de cerca: haces más daño a los jefes.',
     lore: 'En 1609 Galileo mejoró el catalejo y lo apuntó al cielo. Vio montañas en la Luna, las fases de Venus y cuatro lunas alrededor de Júpiter.' }),
@@ -70,7 +73,7 @@ export const CELEB_RELICS: ItemDef[] = [
 /** La reliquia que suelta el eco de cada célebre la primera vez. */
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
-  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra',
+  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl',
   gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur',
   bolivar: 'estandarte_bolivar',
 };

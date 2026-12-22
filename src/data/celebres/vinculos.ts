@@ -65,6 +65,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'En China, Bi Sheng hizo letras de barro cuatrocientos años antes, y en Corea las fundieron en metal. Lo más probable es que yo nunca lo supiera. Lo mío fue que se pudiera hacer rápido, barato y en cualquier ciudad.',
     'Cuando saquearon Maguncia, en 1462, los impresores huyeron y se llevaron el oficio a otras ciudades. Así se esparció la imprenta por Europa.',
   ],
+  nezahualcoyotl: [
+    'Tenía dieciséis años cuando mataron a mi padre. Lo vi todo escondido entre las ramas de un árbol. Después pasé años huyendo de pueblo en pueblo.',
+    'Me llamo Coyote que ayuna. El coyote sabe esperar, y yo tuve que aprender a esperar mucho antes de volver a Texcoco.',
+    'Para vencer a Azcapotzalco me alié con Tenochtitlan y con Tlacopan. Solo, ninguno de los tres podía; juntos, sí.',
+    'En Texcoco junté a pintores, poetas y sabios. Una ciudad no es solo murallas y templos: también es lo que sabe y lo que canta.',
+    'Los españoles llegaron cincuenta años después de mi muerte. Mis poemas sobrevivieron porque alguien los copió en náhuatl, con letras nuevas.',
+    'Mi cara estuvo en los billetes de cien pesos. Nunca imaginé que me iban a llevar en el bolsillo.',
+  ],
   cleopatra: [
     'Mi familia manda en Egipto desde hace casi trescientos años, y yo fui la primera que aprendió la lengua de los egipcios. ¿Cómo vas a gobernar a un pueblo si no lo entiendes?',
     'Entré al palacio de César dentro de un saco de ropa de cama, al hombro de Apolodoro. Lo de la alfombra lo inventaron después, porque queda más bonito.',

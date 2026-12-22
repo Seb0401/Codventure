@@ -46,6 +46,9 @@
 //  - Historia, Alejandría 48 a. C.: Rollo en llamas (un papiro de la Biblioteca con la punta prendida), Cocodrilo del
 //    canal (subió del Nilo al lago Mareotis) y el Ureo (la forma del eco de Cleopatra: la cobra real de la corona, con
 //    el disco del sol encima).
+//  - Historia, Tenochtitlan hacia 1450: Costra de salitre (cristales de sal del lago que caminan), Ahuízotl (el animal
+//    del agua con una mano en la cola) y la Serpiente del lago (la forma del eco de Nezahualcóyotl: una cabeza de piedra
+//    del Templo Mayor con el cuerpo de agua salada).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -1754,9 +1757,81 @@ function ureo(spec: ModelSpec) {
   return { body, spin, height: 2.4 };
 }
 
+/** Costra de salitre: un montón de cristales de sal del lago de Texcoco, de agua salada, que se juntaron y caminan; gotea
+ *  salmuera y escupe granos de sal que queman las chinampas. Alrededor giran cristales. */
+function salitre(spec: ModelSpec) {
+  const v = new Vox();
+  const w = spec.body || '#e8eef0', dk = shadeBrick(w), brine = '#8ac8d8';
+  // Cristales cúbicos amontonados, más grandes abajo
+  const cubes: [number, number, number, number][] = [[-4, 0, -3, 6], [1, 0, -2, 5], [-3, 0, 2, 5], [2, 0, 2, 4], [-2, 5, -1, 5], [2, 4, 0, 4], [-1, 9, 0, 4], [0, 12, 1, 3]];
+  for (const [x, y, z, n] of cubes) { v.box(x, y, z, n, n, n, (x + y + z) % 3 === 0 ? dk : w); v.box(x, y + n - 1, z, n, 1, n, '#fafcff'); }
+  // Charquito de salmuera y gotas que caen
+  for (let x = -6; x <= 6; x++) for (let z = -5; z <= 7; z++) if (x * x + (z - 1) * (z - 1) < 34 && (x + z) % 3) v.set(x, 0, z, brine);
+  v.set(-4, 3, 4, brine, true); v.set(4, 6, 3, brine, true);
+  // Ojos de estática y boca
+  v.box(-2, 10, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(1, 10, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = -2; x <= 2; x++) v.set(x, 8, 4, spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 9), 6 + (k % 3) * 3, Math.round(Math.sin(a) * 9), 2, 2, 2, k % 2 ? '#ffffff' : '#cfe8f0'); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 1.1 };
+}
+
+/** Ahuízotl: el animal del agua de las historias mexicas, como un perrito o una nutria de pelo negro y mojado, con orejas
+ *  puntiagudas, manos de mono y otra mano en la punta de la cola, con la que jala a la gente al fondo del lago. */
+function ahuizotl(spec: ModelSpec) {
+  const v = new Vox();
+  const fur = spec.body || '#2a2a34', dk = shadeBrick(fur), hand = '#5a4a44', wet = '#4a5a7a';
+  // Cuerpo (la cabeza hacia +z), lomo brillante de mojado
+  for (let z = -5; z <= 5; z++) for (let x = -3; x <= 3; x++) for (let y = 3; y <= 7; y++) {
+    if (Math.abs(x) === 3 && (y === 3 || y === 7)) continue;
+    v.set(x, y, z, y === 7 && (x + z) % 3 === 0 ? wet : (x + y + z) % 4 === 0 ? dk : fur);
+  }
+  // Cabeza con hocico y orejas puntiagudas
+  v.box(-3, 5, 6, 6, 5, 5, fur); v.box(-2, 5, 11, 4, 3, 2, dk); v.set(0, 7, 13, '#111118');
+  for (const x of [-3, 2]) { v.box(x, 10, 7, 1, 2, 2, fur); v.set(x, 12, 7, dk); }
+  v.box(-2, 8, 10, 1, 1, 1, spec.eyes ?? '#c23cff', true); v.box(1, 8, 10, 1, 1, 1, spec.eyes ?? '#c23cff', true);
+  for (const x of [-1, 1]) v.set(x, 4, 13, '#f4f0e0');
+  // Patas con manos de mono
+  for (const [x, z] of [[-3, 4], [2, 4], [-3, -4], [2, -4]] as [number, number][]) { v.box(x, 0, z, 2, 3, 2, dk); v.box(x, 0, z + 1, 2, 1, 2, hand); }
+  // La cola larga que sube y la mano en la punta
+  for (let k = 0; k < 12; k++) v.box(0, 5 + Math.round(k * 0.6), -6 - Math.round(k * 0.55), 1, 1, 1, k % 3 ? fur : dk);
+  v.box(-1, 12, -13, 3, 2, 1, hand); for (const x of [-1, 0, 1]) v.set(x, 14, -13, hand); v.set(2, 13, -13, hand);
+  for (let z = -4; z <= 4; z += 2) v.set(0, 8, z, spec.accent ?? '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.8 };
+}
+
+/** La serpiente del lago (el eco de Nezahualcóyotl transformado): una de las cabezas de piedra que rodean el Templo Mayor,
+ *  despierta, con un cuerpo de agua salada que sale del lago enroscándose y una cresta de plumas de quetzal; alrededor
+ *  giran gotas de salitre. */
+function coatl(spec: ModelSpec) {
+  const v = new Vox();
+  const water = spec.body || '#2a8ab8', dk = shadeBrick(water), foam = '#cfe8f0', jade = spec.accent ?? '#2ac8a0', stone = '#9a9a8a', st2 = '#7a7a6a';
+  // Los anillos de agua que salen del suelo
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 26; k++) { const a = (k / 26) * Math.PI * 2 + r, rr = 10 - r * 2.5; v.box(Math.round(Math.cos(a) * rr), r * 3, Math.round(Math.sin(a) * rr), 3, 3, 3, (k + r) % 5 === 0 ? foam : k % 2 ? dk : water); }
+  // El cuerpo que sube haciendo una S
+  for (let y = 9; y <= 28; y++) { const x = Math.round(Math.sin(y / 4) * 3); v.box(x - 2, y, -2, 4, 1, 4, y % 4 === 0 ? foam : water); if (y % 3 === 0) v.box(x - 3, y, -3, 1, 1, 1, jade); }
+  // La cabeza de piedra, con las fauces abiertas y los colmillos
+  const hx = Math.round(Math.sin(28 / 4) * 3);
+  v.box(hx - 4, 28, -3, 8, 6, 9, stone); v.box(hx - 4, 26, 1, 8, 2, 6, st2);
+  for (const x of [hx - 3, hx + 2]) { v.box(x, 25, 5, 1, 2, 1, '#f4f0e0'); }
+  v.box(hx - 3, 28, 6, 6, 1, 1, '#c8302a');
+  v.box(hx - 4, 32, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true); v.box(hx + 2, 32, 4, 2, 2, 1, spec.eyes ?? '#c23cff', true);
+  for (let x = hx - 4; x < hx + 4; x += 2) v.set(x, 30, 6, st2);
+  // La cresta de plumas de quetzal
+  for (let k = 0; k < 7; k++) { const x = hx - 3 + k; for (let y = 0; y < 5 + (k % 3); y++) v.set(x, 34 + y, -2 - Math.floor(y / 2), y > 3 ? '#e8c040' : jade); }
+  const body = v.mesh(S, [0, 0, 0]);
+  const g = new Vox();
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.box(Math.round(Math.cos(a) * 17), 8 + (k % 4) * 5, Math.round(Math.sin(a) * 17), 2, 2, 2, k % 2 ? foam : '#8ac8e8', k % 2 === 0); }
+  const spin = g.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 2.4 };
+}
+
 const shadeBrick = (c: string) => `#${new THREE.Color(c).offsetHSL(0, 0, -0.08).getHexString()}`;
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo };
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
