@@ -22,6 +22,7 @@ import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
 import { answerOf as culAnswer, cadena as culCadena, type CultivoDef } from '../game/cultivo';
 import { alturaDe, barrasDe, cuantos as comCuantos, cuenta as comCuenta, esSilencio, figuraQueFalta, largo as comLargo, NOMBRE as FIG_NOMBRE, NOTAS as FIG_NOTAS, sumas as comSumas, tiempos as comTiempos, total as comTotal, VALOR as FIG_VALOR, type CompasDef, type Figura } from '../game/compas';
+import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
 import { answerOf as tiposAnswer, cajaDe, formaDe, impreso, pistaDe, type TiposDef } from '../game/tipos';
@@ -34,7 +35,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -53,6 +54,7 @@ const RULES = {
   fresco: 'Pinta como Miguel Ángel: sobre yeso fresco. Cada mañana se pone solo el yeso que alcanzas a pintar antes de que se seque: una jornada. Reparte la franja en jornadas sin pasarte de las horas que aguanta el yeso, usando las menos jornadas posibles (toca entre dos partes para cortar, o ← → y Espacio). A veces solo hay que decir cuántas jornadas hacen falta (↑ ↓). Enter comprueba. Dos intentos por franja (uno en plena pelea).',
   tipos: 'Imprime como Gutenberg. Cada letra es una pieza de metal con su cara al revés, como en un espejo: la forma se compone de derecha a izquierda y, al apretarla contra el papel, sale al derecho. Ojo con la b y la d, la p y la q: en el espejo se cambian. Toca las piezas de la caja (o escribe las letras), ⌫ quita la última y Enter imprime. Dos intentos por línea (uno en plena pelea).',
   tributo: 'Cuenta como un tlacuilo. Los mexicas contaban de veinte en veinte, y en las listas de tributo pintaban cada número con cuatro signos: el punto vale 1, la bandera 20, la pluma 400 (20 banderas) y la bolsa 8000 (20 plumas). Lee una cuenta pintada, o píntala tú con la menor cantidad de signos: ◀ ▶ eligen el signo, ↑ ↓ (o − +) suman y quitan, y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
+  reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
   cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
@@ -79,7 +81,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -2958,6 +2960,110 @@ function compasRound(sh: Shell, c: ChallengeDef, label: string, tries: number): 
         if (kk === 'ArrowLeft' || kk === 'ArrowRight') cur = Math.max(0, Math.min(n - 2, cur + (fwd ? 1 : -1)));
       } else if (d.modo === 'falta') { if (kk !== ' ') pick = (pick + (fwd ? 1 : FIG_NOTAS.length - 1)) % FIG_NOTAS.length; }
       else if (kk !== ' ') guess = Math.max(1, Math.min(8, guess + (fwd ? 1 : -1)));
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El reparto (Arte, con Shakespeare): pocos actores para muchos papeles ----------
+async function reparto(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['reparto'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await repartoRound(sh, c, `Obra ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} repartos sin choques`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Colores de los actores en el reparto. */
+const ACTOR_COLOR = ['#c8302a', '#2a6ab8', '#3a8a3a', '#c8862a', '#8a3ab8'];
+
+function repartoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: RepartoDef = c.reparto!, ps = repPapeles(d), k = repMinimo(d), sol = repartoCon(d, k)!;
+    const otro = d.doble ? repCompatibles(d, d.doble)[0] : '';
+    // 'repartir': cada papel empieza en su propio actor si se puede; si no, en el primero
+    let actor = ps.map((_, i) => Math.min(i, k - 1)), cur = 0, pick = -1, guess = 1, left = tries, done = false, bad: { escena: number; a: string; b: string } | null = null;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const cell = (style: Record<string, string>, ...kids: (Node | string)[]) => h('td', { style: { padding: '3px 2px', textAlign: 'center', borderBottom: '1px solid #d8c8a8', ...style } }, ...kids);
+    const render = () => {
+      const shown = done && d.modo === 'repartir' ? sol : actor;
+      const head = h('tr', null, cell({}, ''),
+        ...ps.map((p, i) => {
+          const fixed = d.modo === 'doblar' && p === d.doble, sel = d.modo === 'doblar' && (done ? p === otro : i === pick);
+          const col = d.modo === 'repartir' ? ACTOR_COLOR[shown[i]] : fixed ? '#6a5a48' : sel ? '#2a6ab8' : '#fffaf0';
+          const look = { background: col, color: d.modo === 'repartir' || fixed || sel ? '#fff' : '#2a2420', padding: '3px 5px', fontSize: '11px', lineHeight: '1.15', whiteSpace: 'normal', maxWidth: '84px', outline: !done && i === cur && d.modo !== 'minimo' ? '2px solid #2a2420' : 'none' };
+          if (d.modo === 'minimo') return cell({ verticalAlign: 'bottom', fontWeight: 'bold', fontSize: '12px' }, p);
+          const b = h('button', {
+            class: 'btn', disabled: done || fixed,
+            style: { ...look, opacity: '1' },
+            onclick: () => { cur = i; tap(i); },
+          }, p, d.modo === 'repartir' ? h('small', { style: { display: 'block', opacity: '0.85' } }, `actor ${shown[i] + 1}`) : '');
+          return cell({ verticalAlign: 'bottom' }, b);
+        }));
+      const rows = d.escenas.map((e, j) => h('tr', { style: { background: bad?.escena === j ? '#f8d0c8' : j % 2 ? '#f4ecd8' : '#fbf6e8' } },
+        cell({ textAlign: 'left', color: '#6a5a48', whiteSpace: 'nowrap', fontSize: '12px' }, `Escena ${j + 1}`),
+        ...ps.map((p, i) => cell({}, e.includes(p) ? h('span', { style: { display: 'inline-block', width: '14px', height: '14px', borderRadius: '7px', background: d.modo === 'repartir' ? ACTOR_COLOR[shown[i]] : '#2a2420' } }) : ''))));
+      box.replaceChildren(h('div', { style: { background: '#fbf6e8', borderRadius: '10px', padding: '10px', overflowX: 'auto', color: '#2a2420' } },
+        h('div', { style: { fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' } },
+          `${d.obra}. ` + (d.modo === 'doblar' ? `El actor de ${d.doble} busca un segundo papel. ¿Cuál puede hacer?` : d.modo === 'minimo' ? `${ps.length} papeles. ¿Cuántos actores hacen falta como mínimo?` : `Reparte los papeles entre ${k} actores (toca un papel para cambiarle el actor).`)),
+        h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '13px' } }, head, ...rows),
+        h('div', { style: { fontSize: '11px', color: '#6a5a48', marginTop: '6px' } }, 'Un punto: el personaje está en esa escena. Dos papeles que están juntos en una escena no los puede hacer el mismo actor.')));
+      if (d.modo === 'minimo') {
+        ctl.replaceChildren(h('span', { class: 'her-step' },
+          h('button', { class: 'btn', disabled: done || guess <= 1, onclick: () => { guess--; render(); } }, '−'),
+          h('span', { class: 'ecu-chip sek-val' }, `${guess} actor${guess === 1 ? '' : 'es'}`),
+          h('button', { class: 'btn', disabled: done || guess >= ps.length, onclick: () => { guess++; render(); } }, '+')),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Contratar'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else ctl.replaceChildren(h('button', { class: 'btn primary', disabled: done || (d.modo === 'doblar' && pick < 0), onclick: () => void check() }, d.modo === 'doblar' ? 'Doblar' : 'Al escenario'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const tap = (i: number) => {
+      if (done) return;
+      if (d.modo === 'repartir') actor[i] = (actor[i] + 1) % k;
+      else if (d.modo === 'doblar' && ps[i] !== d.doble) pick = i;
+      bad = null;
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why = '';
+      if (d.modo === 'doblar') {
+        if (pick < 0) return;
+        const p = ps[pick], e = d.escenas.findIndex((s) => s.includes(p) && s.includes(d.doble!));
+        hit = p === otro;
+        if (!hit) { bad = { escena: e, a: p, b: d.doble! }; why = `${p} y ${d.doble} están juntos en la escena ${e + 1}: el actor no puede estar dos veces.`; }
+      } else if (d.modo === 'minimo') {
+        hit = guess === k;
+        why = guess < k ? `Con ${guess} no alcanza: en alguna escena, dos papeles del mismo actor se encuentran.` : `Se puede con menos: busca papeles que nunca coinciden y dáselos al mismo actor.`;
+      } else {
+        bad = primerChoque(d, actor);
+        hit = !bad;
+        if (bad) why = `En la escena ${bad.escena + 1}, el actor ${actor[ps.indexOf(bad.a)] + 1} tendría que hacer de ${bad.a} y de ${bad.b} a la vez.`;
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = d.modo === 'doblar' ? `Podía doblar a ${otro}.` : d.modo === 'minimo' ? `Hacían falta ${k} actores.` : 'Así queda un reparto sin choques.';
+      msg.replaceChildren(h('b', null, hit ? '¡Al escenario!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { void check(); return; }
+      if (done) return;
+      const fwd = kk === 'ArrowRight' || kk === 'ArrowUp';
+      if (d.modo === 'minimo') { if (kk !== ' ') guess = Math.max(1, Math.min(ps.length, guess + (fwd ? 1 : -1))); render(); return; }
+      if (kk === ' ' || kk === 'ArrowUp' || kk === 'ArrowDown') { tap(cur); return; }
+      cur = Math.max(0, Math.min(ps.length - 1, cur + (fwd ? 1 : -1)));
       render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

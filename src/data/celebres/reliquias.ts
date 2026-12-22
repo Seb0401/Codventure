@@ -68,6 +68,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'trompetilla_beethoven', name: 'Trompetilla de Beethoven', rarity: 'epico', color: '#c8a040', perks: { crit: 0.08 },
     description: 'Oyes lo que otros no: tus golpes encuentran el punto justo.',
     lore: 'Johann Mälzel, el del metrónomo, le hizo a Beethoven unas trompetillas de bronce, embudos que se acercaban a la oreja para juntar el sonido. Hacia el final ya no le servían: Beethoven hablaba con sus visitas por escrito.' }),
+  R({ id: 'pluma_shakespeare', name: 'Pluma de Shakespeare', rarity: 'epico', color: '#b07aff', perks: { energy: 0.08 },
+    description: 'Las palabras te sobran: recuperas más energía.',
+    lore: 'Shakespeare escribía con pluma de ganso y tinta de agallas de roble, casi sin tachar, según contaban sus compañeros. En unos veinte años escribió unas 37 obras: casi dos por año.' }),
   R({ id: 'estandarte_bolivar', name: 'Estandarte de Bolívar', rarity: 'legendario', color: '#ffd23d', perks: { allyPower: 0.15 },
     description: 'Une a los tuyos: tu célebre pelea con más fuerza.',
     lore: 'Bolívar unió a ejércitos de varios países para la independencia de Venezuela, Colombia, Ecuador, Perú y Bolivia, que lleva su nombre.' }),
@@ -77,6 +80,6 @@ export const CELEB_RELICS: ItemDef[] = [
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
   davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl',
-  gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven',
+  gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven', shakespeare: 'pluma_shakespeare',
   bolivar: 'estandarte_bolivar',
 };

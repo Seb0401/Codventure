@@ -73,6 +73,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Perdí a tres de mis hijas por enfermedades que nadie sabía curar. Quizás por eso nunca pude dejar de buscar.',
     'Joseph Meister vivió y, de grande, trabajó en mi Instituto cuidando la puerta. La ciencia no tiene patria: es de todos. Por eso hay que compartirla.',
   ],
+  shakespeare: [
+    'Mi padre hacía guantes en Stratford y llegó a ser alcalde. Después perdió casi todo, y yo aprendí pronto que la suerte sube y baja, como en mis obras.',
+    'En la escuela del pueblo nos hacían recitar en latín, de memoria, horas y horas. Ahí aprendí que las palabras tienen ritmo.',
+    'Llegué a Londres sin nombre. Un escritor famoso me llamó «cuervo arrogante, adornado con nuestras plumas». Le contesté escribiendo mejor.',
+    'Cuando la peste cerraba los teatros, escribía poemas. Nunca dejé de escribir: si no había escenario, había papel.',
+    'Mi hijo Hamnet murió a los once años. Pocos años después escribí una obra sobre un hijo que no puede olvidar a su padre, y la llamé Hamlet.',
+    'Muchas de mis historias no las inventé: las tomé de libros viejos y las volví a contar. Lo nuevo no siempre es la historia: es cómo la cuentas.',
+  ],
   beethoven: [
     'Mi padre quería que yo fuera otro Mozart: me despertaba de noche para que practicara el piano. A los once años ya tocaba en la orquesta de la corte de Bonn.',
     'A los dieciséis viajé a Viena para conocer a Mozart. Tuve que volver enseguida: mi madre se estaba muriendo. Nunca más lo vi.',

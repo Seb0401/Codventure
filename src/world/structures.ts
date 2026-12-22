@@ -3228,6 +3228,117 @@ const BUILDERS: Record<string, Builder> = {
     return { v, res: FINE };
   },
 
+  /**
+   * El teatro del Globo (1599), en Bankside: un anillo de veinte lados de madera con paredes encaladas y vigas
+   * oscuras, tres pisos de galerías, techo de paja y el patio al aire libre en el medio, donde el público de a un
+   * penique miraba de pie. Adentro, el escenario con su techito pintado de cielo sobre dos columnas, y encima, la
+   * casita con la bandera que avisaba que había función. Con `color` y menos tamaño sirve para el Rose, el vecino.
+   * La puerta mira al norte (z = 0), hacia el río.
+   */
+  globo_teatro: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 7, H = W >= 7 ? 3 : 2.25;
+    const b = new Blocks();
+    const WALL = s.color ?? '#f2ead8', BEAM = '#3a2a1e', THATCH = '#c8a060';
+    const cx = W / 2, cz = D / 2, R = Math.min(W, D) / 2 - 0.05, r0 = R - 1.1;
+    // El anillo, hecho de franjas: paredes con vigas, y adentro las galerías abiertas
+    for (let z = 0; z < D; z += 0.25) for (let x = 0; x < W; x += 0.25) {
+      const d = Math.hypot(x + 0.125 - cx, z + 0.125 - cz);
+      if (d > R || d < r0) continue;
+      const a = Math.atan2(z + 0.125 - cz, x + 0.125 - cx), f = ((a + Math.PI) / (Math.PI * 2)) * 20;
+      const post = Math.abs(f - Math.floor(f) - 0.5) > 0.4;
+      if (d > R - 0.3) b.add(x, 0, z, 0.25, H, 0.25, post ? BEAM : WALL, { noLine: true });
+      else b.add(x, 0, z, 0.25, 0.125, 0.25, '#8a6a4a', { noLine: true });
+      for (let y = 1; y < H; y += H / 3) if (d <= R - 0.3) b.add(x, y - 0.06, z, 0.25, 0.12, 0.25, '#6a4a30', { noLine: true });
+      b.add(x, H, z, 0.25, 0.25, 0.25, (Math.floor(x * 4) + Math.floor(z * 4)) % 5 ? THATCH : '#a8844a', { noLine: true });
+      if (d > R - 0.75) b.add(x, H + 0.25, z, 0.25, 0.25, 0.25, THATCH, { noLine: true });
+    }
+    // Las vigas horizontales de la pared, por fuera
+    for (let k = 0; k < 40; k++) {
+      const a = (k / 40) * Math.PI * 2, x = cx + Math.cos(a) * (R - 0.05) - 0.125, z = cz + Math.sin(a) * (R - 0.05) - 0.125;
+      for (const y of [H / 3, (2 * H) / 3]) b.add(x, y, z, 0.25, 0.08, 0.25, BEAM, { noLine: true });
+    }
+    // La puerta al norte
+    b.add(cx - 0.4, 0, cz - R - 0.03, 0.8, 1.1, 0.1, '#4a3020', { noLine: true });
+    // El escenario al sur, adentro, con el techito («el cielo») y las dos columnas
+    b.add(cx - 1.4, 0, cz + r0 - 1.5, 2.8, 0.6, 1.5, '#9a6a3a');
+    for (const x of [cx - 1.1, cx + 0.9]) b.add(x, 0.6, cz + r0 - 1.3, 0.2, H - 0.4, 0.2, '#c8a060');
+    b.add(cx - 1.5, H + 0.1, cz + r0 - 1.6, 3, 0.25, 1.7, '#3a4a8a');
+    // La torrecita con la bandera
+    b.add(cx - 0.5, H + 0.25, cz + R - 1.1, 1, 0.9, 0.8, WALL);
+    b.add(cx - 0.6, H + 1.15, cz + R - 1.2, 1.2, 0.25, 1, THATCH);
+    b.add(cx - 0.05, H + 1.4, cz + R - 0.8, 0.1, 1.3, 0.1, BEAM);
+    b.add(cx + 0.05, H + 2.1, cz + R - 0.8, 0.7, 0.45, 0.06, s.color ? '#e8c040' : '#c8302a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * La vieja catedral de San Pablo, en lo alto de la City: una nave gótica larguísima de piedra gris, con
+   * contrafuertes y ventanales, y en el crucero una torre cuadrada… sin aguja: un rayo la quemó en 1561 y nunca la
+   * rehicieron. (La que se ve hoy, con cúpula, es la de después del gran incendio de 1666.) La fachada mira al oeste.
+   */
+  san_pablo_viejo: (s) => {
+    const W = s.w ?? 12, D = s.d ?? 4, H = 3;
+    const b = new Blocks();
+    const ST = '#b8b0a0', ST_D = '#9a9284', ROOF = '#5a6470';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.5, D + 0.125, ST_D);
+    for (let x = 0.75; x < W - 0.5; x += 1.25) for (const [z, o] of [[D, 0.01], [0, -0.07]] as const) {
+      b.add(x - 0.2, 0, z + (o > 0 ? 0 : -0.25), 0.25, H + 0.2, 0.25, ST_D);
+      b.add(x + 0.2, 0.75, z + o, 0.5, 1.75, 0.0625, '#3a4a6a', { noLine: true });
+    }
+    for (let k = 0; k < 6; k++) { const i = k * (D / 12); b.add(0, H + k * 0.3, i, W, 0.3, D - i * 2, k % 2 ? ROOF : '#646e7a'); }
+    // El crucero: los brazos y la torre cuadrada sin aguja, con sus pináculos
+    const tx = W * 0.6;
+    b.add(tx - 1, 0, -1, 2, H, D + 2, ST);
+    b.add(tx - 1.25, 0, -1.25, 2.5, H + 3.5, 2.5 > D ? D : 2.5, ST);
+    b.add(tx - 1.25, 0, D / 2 - 1.25, 2.5, H + 4, 2.5, ST);
+    for (let y = H + 0.5; y < H + 3.5; y += 1) b.add(tx - 0.25, y, D / 2 + 1.26, 0.5, 0.75, 0.0625, '#3a4a6a', { noLine: true });
+    b.add(tx - 1.375, H + 4, D / 2 - 1.375, 2.75, 0.25, 2.75, ST_D);
+    for (const [x, z] of [[-1.375, -1.375], [1.125, -1.375], [-1.375, 1.125], [1.125, 1.125]]) { b.add(tx + x, H + 4.25, D / 2 + z, 0.25, 0.75, 0.25, ST_D); b.add(tx + x + 0.0625, H + 5, D / 2 + z + 0.0625, 0.125, 0.3, 0.125, ST_D); }
+    b.add(tx - 0.5, H + 4.25, D / 2 - 0.5, 1, 0.15, 1, '#2a2a2a');
+    // La fachada oeste con el portal y el rosetón
+    b.add(-0.3, 0, D / 2 - 1.25, 0.4, H + 1.25, 2.5, ST);
+    b.add(-0.37, 0, D / 2 - 0.4, 0.0625, 1.5, 0.8, '#4a3424', { noLine: true });
+    b.add(-0.37, 2, D / 2 - 0.5, 0.0625, 1, 1, '#6a5aa8', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Bote del Támesis (un «wherry»): el taxi de Londres en 1599. Un bote largo y fino, con el barquero y sus dos remos y
+   *  un asiento acolchado para el pasajero. Así cruzaba el río el público que iba a los teatros de Bankside. */
+  wherry: (s) => {
+    const L = s.d ?? 2;
+    const b = new Blocks();
+    const y0 = 0.375, WD = '#7a4a2a';
+    b.add(0.2, y0, 0.25, 0.6, 0.3, L - 0.5, WD);
+    b.add(0.3, y0 + 0.15, 0, 0.4, 0.3, 0.25, '#6a3e22'); b.add(0.3, y0 + 0.15, L - 0.25, 0.4, 0.4, 0.25, '#6a3e22');
+    b.add(0.3, y0 + 0.3, L - 0.9, 0.4, 0.15, 0.4, '#a83a3a');
+    b.add(0.35, y0 + 0.3, 0.6, 0.3, 0.45, 0.25, '#3a4a6a'); b.add(0.375, y0 + 0.75, 0.62, 0.25, 0.22, 0.22, '#e8b890');
+    for (const x of [-0.35, 0.8]) b.add(x, y0 + 0.4, 0.7, 0.55, 0.06, 0.06, '#c8a070', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** El escenario del Globo por dentro (arena): las tablas que salen hacia el patio, las dos columnas pintadas como
+   *  mármol que sostienen «el cielo» (un techo azul con estrellas y signos del zodíaco), la trampilla en el piso y, al
+   *  fondo, la pared con las dos puertas de los actores y la galería de los músicos arriba. Mira al sur. */
+  escena_globo: (s) => {
+    const W = s.w ?? 11, D = s.d ?? 6;
+    const b = new Blocks();
+    b.add(0, 0, 0, W, 0.9, D, '#8a5a32');
+    for (let x = 0; x < W; x += 0.5) b.add(x, 0.89, 0, 0.5, 0.02, D, x % 1 ? '#9a6a3a' : '#7a4a2a', { noLine: true });
+    b.add(W / 2 - 0.5, 0.9, D / 2, 1, 0.03, 1, '#4a2e1a', { noLine: true });
+    // La pared del fondo con las puertas y la galería de los músicos
+    b.add(0, 0.9, 0, W, 4.5, 0.5, '#e8dcc0');
+    for (const x of [W * 0.25, W * 0.75]) { b.add(x - 0.5, 0.9, 0.51, 1, 1.75, 0.0625, '#5a3a24', { noLine: true }); b.add(x - 0.6, 2.65, 0.51, 1.2, 0.15, 0.08, '#c8a040', { noLine: true }); }
+    b.add(W / 2 - 1.5, 0.9, 0.51, 3, 1.9, 0.0625, '#a83a3a', { noLine: true });
+    b.add(0.5, 3.1, 0.5, W - 1, 0.2, 0.5, '#6a4a30');
+    for (let x = 0.75; x < W - 0.5; x += 0.5) b.add(x, 3.3, 0.9, 0.08, 0.6, 0.08, '#6a4a30', { noLine: true });
+    // Las columnas y «el cielo»
+    for (const x of [1.5, W - 2]) { b.add(x, 0.9, D - 1.5, 0.5, 4.2, 0.5, '#d8c8b8'); b.add(x - 0.1, 4.9, D - 1.6, 0.7, 0.2, 0.7, '#c8a040'); }
+    b.add(0, 5.1, 0, W, 0.3, D - 0.5, '#2a3a7a');
+    for (let k = 0; k < 14; k++) b.add(0.5 + ((k * 3.7) % (W - 1)), 5.08, 0.5 + ((k * 2.3) % (D - 1.5)), 0.15, 0.03, 0.15, '#f0d060', { glow: true, noLine: true });
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

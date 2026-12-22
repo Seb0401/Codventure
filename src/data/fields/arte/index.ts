@@ -7,8 +7,9 @@ import { VANGOGH } from './vangogh';
 import { LEONARDO } from './leonardo';
 import { MIGUELANGEL } from './miguelangel';
 import { BEETHOVEN } from './beethoven';
+import { SHAKESPEARE } from './shakespeare';
 
-const EPOCAS = [VANGOGH, LEONARDO, MIGUELANGEL, BEETHOVEN];
+const EPOCAS = [VANGOGH, LEONARDO, MIGUELANGEL, BEETHOVEN, SHAKESPEARE];
 
 export const ARTE: FieldDef = {
   id: 'arte', name: 'Arte', subtitle: 'Los colores y las formas, donde nacieron', color: '#e8a030',
@@ -23,5 +24,5 @@ export const ARTE: FieldDef = {
   celebrities: EPOCAS.flatMap((s) => s.celebrities),
   landmarks: EPOCAS.flatMap((s) => s.landmarks),
   quests: EPOCAS.flatMap((s) => s.quests),
-  topics: [{ id: 'vangogh', name: 'Van Gogh, 1888' }, { id: 'leonardo', name: 'Leonardo, 1503' }, { id: 'miguelangel', name: 'Miguel Ángel, 1508' }, { id: 'beethoven', name: 'Beethoven, 1808' }],
+  topics: [{ id: 'vangogh', name: 'Van Gogh, 1888' }, { id: 'leonardo', name: 'Leonardo, 1503' }, { id: 'miguelangel', name: 'Miguel Ángel, 1508' }, { id: 'beethoven', name: 'Beethoven, 1808' }, { id: 'shakespeare', name: 'Shakespeare, 1599' }],
 };

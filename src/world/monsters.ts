@@ -54,6 +54,9 @@
 //  - Arte, Viena 1808: Nota suelta (una corchea que se escapó del pentagrama y desafina), Metrónomo desbocado (la
 //    pirámide de madera con su péndulo, que marca un tiempo imposible) y el Pianoforte (la forma del eco de Beethoven:
 //    un piano de cola vienés con la tapa que muerde y notas que giran).
+//  - Arte, Londres 1599: Calavera de Yorick (la del bufón de Hamlet, con su gorro de cascabeles), Árbol de utilería (el
+//    bosque de Birnam de Macbeth, de tablas pintadas, sobre ruedas) y la O de madera (la forma del eco de Shakespeare:
+//    el teatro del Globo vivo, con la bandera arriba y las máscaras de la comedia y la tragedia).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2010,7 +2013,103 @@ function pianoforte(spec: ModelSpec) {
   return { body, spin, height: 1.8 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte };
+/** Calavera de Yorick: la calavera del bufón que Hamlet levanta en el cementerio («¡Ay, pobre Yorick!»), con su gorro
+ *  de bufón de dos puntas y cascabeles. La Entropía la hizo reír sola y saltar. Es de utilería: yeso pintado. */
+function yorick(spec: ModelSpec) {
+  const v = new Vox();
+  const bone = spec.body || '#ece4cc', dk = shadeBrick(bone), cap1 = spec.accent ?? '#c8302a', cap2 = '#2a6a3a', bell = '#e8c040';
+  // El cráneo redondo y la mandíbula
+  for (let x = -6; x <= 6; x++) for (let y = 0; y <= 11; y++) for (let z = -6; z <= 6; z++) {
+    if (x * x + (y - 6) * (y - 6) * 1.1 + z * z > 40) continue;
+    v.set(x, y + 4, z, (x + y + z) % 6 === 0 ? dk : bone);
+  }
+  v.box(-4, 1, 0, 9, 3, 5, bone);
+  for (let x = -3; x <= 3; x++) v.set(x, 3, 5, x % 2 ? '#3a3028' : bone);
+  // Las cuencas (con la estática adentro) y la nariz
+  v.box(-4, 9, 5, 3, 3, 2, '#1a1014'); v.box(2, 9, 5, 3, 3, 2, '#1a1014');
+  v.set(-3, 10, 6, spec.eyes ?? '#c23cff', true); v.set(3, 10, 6, spec.eyes ?? '#c23cff', true);
+  v.box(-1, 6, 6, 2, 2, 1, '#3a3028');
+  // El gorro de bufón: dos puntas que cuelgan, de dos colores, con cascabeles
+  for (let x = -6; x <= 6; x++) for (let z = -6; z <= 5; z++) if (x * x + z * z < 40) v.set(x, 15, z, x < 0 ? cap1 : cap2);
+  for (let t = 0; t < 9; t++) { v.box(-6 - t, 16 + Math.round(Math.sin(t / 3) * 3) - Math.max(0, t - 5), -1, 2, 2, 3, cap1); v.box(5 + t, 16 + Math.round(Math.sin(t / 3) * 3) - Math.max(0, t - 5), -1, 2, 2, 3, cap2); }
+  v.box(-16, 11, 0, 2, 2, 2, bell); v.box(15, 11, 0, 2, 2, 2, bell);
+  v.set(-5, 13, 3, '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.1 };
+}
+
+/** Árbol de utilería: el bosque de Birnam que camina hacia el castillo de Macbeth. Es un árbol de tablas pintadas,
+ *  recortado y plano, apuntalado por detrás, sobre una tarima con ruedas. Duro como un mueble. */
+function utileria(spec: ModelSpec) {
+  const v = new Vox();
+  const leaf = spec.body || '#3a7a3a', lt = '#5aa04a', wood = spec.accent ?? '#8a5a32', dk = '#6a4424';
+  // La tarima con ruedas
+  v.box(-8, 2, -4, 17, 2, 8, wood);
+  for (const x of [-7, 6]) for (const z of [-5, 4]) v.box(x, 0, z, 2, 3, 1, '#2a2a2a');
+  // El tronco y la copa, planos (dos voxels de grueso), pintados con pinceladas
+  v.box(-2, 4, 0, 4, 12, 2, '#7a4a2a');
+  for (let x = -10; x <= 10; x++) for (let y = 14; y <= 30; y++) {
+    const q = (x / 10) ** 2 + ((y - 22) / 8.5) ** 2;
+    if (q > 1 || (q > 0.8 && (x + y) % 3 === 0)) continue;
+    v.box(x, y, 0, 1, 1, 2, (x * 3 + y) % 7 === 0 ? lt : (x + y * 2) % 11 === 0 ? '#2a5a2a' : leaf);
+  }
+  // Los puntales de atrás (se ve que es de teatro) y los bordes de la tabla sin pintar
+  for (let t = 0; t < 14; t++) { v.set(-5, 4 + t, -1 - Math.round(t * 0.3), dk); v.set(5, 4 + t, -1 - Math.round(t * 0.3), dk); }
+  for (let y = 14; y <= 30; y += 2) v.set(0, y, -1, dk);
+  // Ojos de estática en el tronco y la boca, un nudo de la madera
+  v.box(-2, 12, 2, 1, 2, 1, spec.eyes ?? '#c23cff', true); v.box(1, 12, 2, 1, 2, 1, spec.eyes ?? '#c23cff', true);
+  v.box(-1, 8, 2, 2, 2, 1, '#2a1a10');
+  v.set(7, 27, 2, '#8a3aff', true); v.set(-8, 20, 2, '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.6 };
+}
+
+/** La O de madera (el eco de Shakespeare transformado): el teatro del Globo vivo, «esta O de madera», como dice el
+ *  prólogo de Enrique V. Un anillo de veinte lados con paredes blancas y vigas oscuras, tres pisos de galerías, el
+ *  techo de paja, el escenario con su techito (el «cielo») adentro y la bandera arriba. Dos ventanas le hacen de ojos y
+ *  la puerta, de boca. Alrededor giran las máscaras de la comedia y la tragedia. */
+function o_madera(spec: ModelSpec) {
+  const v = new Vox();
+  const wall = spec.body || '#f0e8d4', beam = '#3a2a1e', thatch = spec.accent ?? '#c8a060';
+  const R = 15, r0 = 10;
+  // El anillo: paredes, vigas y techo de paja (polígono de 20 lados aproximado)
+  for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) {
+    const d = Math.hypot(x, z);
+    if (d > R || d < r0) continue;
+    const a = Math.atan2(z, x), side = Math.floor(((a + Math.PI) / (Math.PI * 2)) * 20);
+    const outer = d > R - 1.2;
+    for (let y = 0; y <= 20; y++) {
+      if (!outer && y > 0 && y < 19 && d < R - 1.2 && d > r0 + 0.8) continue;
+      const post = Math.abs(((a + Math.PI) / (Math.PI * 2)) * 20 - side - 0.5) > 0.42;
+      const col = y >= 19 ? thatch : y % 6 === 0 || post ? beam : (x + y) % 9 === 0 ? '#e0d6c0' : wall;
+      v.set(x, y, z, col);
+    }
+    for (let y = 21; y <= 23; y++) if (d > r0 + (y - 20) && d < R + 1 - (y - 20)) v.set(x, y, z, (x + z) % 4 ? thatch : '#a8844a');
+  }
+  // El escenario adentro, con su techito sobre dos columnas, y la torre con la bandera
+  v.box(-6, 0, -9, 13, 4, 6, '#8a5a32');
+  for (const x of [-5, 4]) v.box(x, 4, -5, 1, 10, 1, '#c8a060');
+  v.box(-7, 14, -10, 15, 2, 7, '#3a4a8a');
+  v.box(-2, 20, -13, 5, 6, 4, wall); v.box(-2, 26, -13, 5, 1, 4, thatch);
+  // Ojos (dos ventanas con estática) y la boca (la puerta) en el frente, z = +R
+  v.box(-6, 10, R - 1, 4, 4, 2, spec.eyes ?? '#c23cff', true); v.box(3, 10, R - 1, 4, 4, 2, spec.eyes ?? '#c23cff', true);
+  v.box(-3, 1, R - 1, 7, 5, 2, '#1a0a10'); for (const x of [-2, 0, 2]) v.set(x, 5, R + 1, '#f4f0e8');
+  v.set(-12, 16, 8, '#8a3aff', true); v.set(13, 8, -4, '#8a3aff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  // La bandera (cuando ondeaba, había función) y las máscaras que giran
+  const f = new Vox();
+  f.box(0, 26, -12, 1, 10, 1, beam); for (let y = 31; y <= 35; y++) for (let x = 1; x <= 6; x++) f.set(x, y + (x > 3 ? -1 : 0), -12, '#c8302a');
+  for (const [a, c, sad] of [[0.6, '#f4f0e8', false], [3.7, '#e8c040', true]] as const) {
+    const x = Math.round(Math.cos(a) * 21), z = Math.round(Math.sin(a) * 21);
+    f.box(x - 3, 14, z, 7, 8, 1, c);
+    f.box(x - 2, 18, z + 1, 2, 2, 1, '#1a1014'); f.box(x + 1, 18, z + 1, 2, 2, 1, '#1a1014');
+    for (let k = -2; k <= 2; k++) f.set(x + k, 15 + (sad ? (Math.abs(k) === 2 ? -1 : 0) : (Math.abs(k) === 2 ? 1 : 0)) + 1, z + 1, '#1a1014');
+  }
+  const spin = f.mesh(S, [0, 0, 0]);
+  return { body, spin, height: 2 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
