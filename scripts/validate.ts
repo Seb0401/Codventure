@@ -21,6 +21,7 @@ import { checkTributo } from '../src/game/tributo';
 import { checkCultivo } from '../src/game/cultivo';
 import { checkCompas } from '../src/game/compas';
 import { checkReparto } from '../src/game/reparto';
+import { checkVerso } from '../src/game/verso';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -378,6 +379,10 @@ for (const f of FIELDS) {
     if (r.kind === 'cultivo') {
       if (!r.cultivo) err(`${w}: cultivo necesita cultivo`);
       else for (const e of checkCultivo(r.cultivo)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'verso') {
+      if (!r.verso) err(`${w}: verso necesita verso`);
+      else for (const e of checkVerso(r.verso)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);

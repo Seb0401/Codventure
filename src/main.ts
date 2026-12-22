@@ -146,12 +146,12 @@ else if (qs.has('jefe')) {
   engine.rig.distGoal = engine.rig.dist = 12; engine.rig.yawGoal = engine.rig.yaw = Math.PI / 4; engine.rig.pitch = 1.0;
   backToTitle();
   void startWorld();
-} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas' || mj === 'trayectoria' || mj === 'ecuacion' || mj === 'pico' || mj === 'circuito' || mj === 'relojes' || mj === 'lunas' || mj === 'agua' || mj === 'color' || mj === 'herencia' || mj === 'perspectiva' || mj === 'quipu' || mj === 'fresco' || mj === 'seked' || mj === 'tipos' || mj === 'calendario' || mj === 'tributo' || mj === 'cultivo' || mj === 'compas' || mj === 'reparto') {
+} else if (mj === 'duelo' || mj === 'reparar' || mj === 'pesca' || mj === 'terminal' || mj === 'vista' || mj === 'clase' || mj === 'estructura' || mj === 'automata' || mj === 'planificador' || mj === 'er' || mj === 'sql' || mj === 'capas' || mj === 'trayectoria' || mj === 'ecuacion' || mj === 'pico' || mj === 'circuito' || mj === 'relojes' || mj === 'lunas' || mj === 'agua' || mj === 'color' || mj === 'herencia' || mj === 'perspectiva' || mj === 'quipu' || mj === 'fresco' || mj === 'seked' || mj === 'tipos' || mj === 'calendario' || mj === 'tributo' || mj === 'cultivo' || mj === 'compas' || mj === 'reparto' || mj === 'verso') {
   if (qs.has('campo')) game.s.field = qs.get('campo')!;
-  // &demo: aprieta Enter en la portada (para capturas sin manos)
+  // &demo: aprieta Enter en la portada (para capturas sin manos); &nivel=3 deja salir retos de hasta ese nivel
   if (qs.has('demo')) setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })), 600);
   backToTitle();
   void (async () => {
-    for (;;) await playMinigame({ tipo: mj, rival: qs.get('rival') ?? undefined, skill: Number(qs.get('skill') ?? 0.5) }, { short: qs.has('corto') });
+    for (;;) await playMinigame({ tipo: mj, rival: qs.get('rival') ?? undefined, skill: Number(qs.get('skill') ?? 0.5), ...(qs.has('nivel') ? { level: Number(qs.get('nivel')) as 1 | 2 | 3 } : {}) }, { short: qs.has('corto') });
   })();
 } else void toTitle();

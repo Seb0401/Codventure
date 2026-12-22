@@ -22,6 +22,7 @@ import { horasPorDia, jornadas, minimoDe, PARTE_COLOR } from '../game/fresco';
 import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedDe, type SekedDef } from '../game/seked';
 import { answerOf as culAnswer, cadena as culCadena, type CultivoDef } from '../game/cultivo';
 import { alturaDe, barrasDe, cuantos as comCuantos, cuenta as comCuenta, esSilencio, figuraQueFalta, largo as comLargo, NOMBRE as FIG_NOMBRE, NOTAS as FIG_NOTAS, sumas as comSumas, tiempos as comTiempos, total as comTotal, VALOR as FIG_VALOR, type CompasDef, type Figura } from '../game/compas';
+import { esquema as versoEsquema, limpio as limpioVerso, medir as versoMedir, rimanCon as versoRimanCon, silabas as versoSilabas, type VersoDef } from '../game/verso';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -35,7 +36,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -55,6 +56,7 @@ const RULES = {
   tipos: 'Imprime como Gutenberg. Cada letra es una pieza de metal con su cara al revés, como en un espejo: la forma se compone de derecha a izquierda y, al apretarla contra el papel, sale al derecho. Ojo con la b y la d, la p y la q: en el espejo se cambian. Toca las piezas de la caja (o escribe las letras), ⌫ quita la última y Enter imprime. Dos intentos por línea (uno en plena pelea).',
   tributo: 'Cuenta como un tlacuilo. Los mexicas contaban de veinte en veinte, y en las listas de tributo pintaban cada número con cuatro signos: el punto vale 1, la bandera 20, la pluma 400 (20 banderas) y la bolsa 8000 (20 plumas). Lee una cuenta pintada, o píntala tú con la menor cantidad de signos: ◀ ▶ eligen el signo, ↑ ↓ (o − +) suman y quitan, y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
+  verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
   cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
@@ -81,7 +83,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -3064,6 +3066,120 @@ function repartoRound(sh: Shell, c: ChallengeDef, label: string, tries: number):
       if (d.modo === 'minimo') { if (kk !== ' ') guess = Math.max(1, Math.min(ps.length, guess + (fwd ? 1 : -1))); render(); return; }
       if (kk === ' ' || kk === 'ArrowUp' || kk === 'ArrowDown') { tap(cur); return; }
       cur = Math.max(0, Math.min(ps.length - 1, cur + (fwd ? 1 : -1)));
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El verso (Arte, con Cervantes): medir versos, buscar la rima y el esquema de una estrofa ----------
+async function verso(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['verso'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await versoRound(sh, c, `Verso ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} versos bien medidos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const LETRAS_RIMA = ['-', 'A', 'B', 'C', 'D'];
+const LETRA_COLOR: Record<string, string> = { '-': '#8a7a68', A: '#c8302a', B: '#2a6ab8', C: '#3a8a3a', D: '#c8862a' };
+
+function versoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: VersoDef = c.verso!, m = versoMedir(d.versos[0]), sol = d.modo === 'esquema' ? versoEsquema(d) : [], bien = d.modo === 'rima' ? versoRimanCon(d)[0] : -1;
+    let guess = 8, pick = -1, cur = 0, left = tries, done = false;
+    const marcadas = new Set<string>(), letras = d.versos.map(() => '-');
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const chip = (txt: string, style: Record<string, string> = {}, onclick?: () => void) => h(onclick ? 'button' : 'span', { class: onclick ? 'btn' : '', onclick, style: { display: 'inline-block', padding: '3px 6px', margin: '2px 1px', borderRadius: '6px', fontSize: '15px', background: '#fffaf0', color: '#2a2420', border: '1px solid #d8c8a8', ...style } }, txt);
+    const ultimaPal = (v: string) => { const ws = v.trim().split(/\s+/); return { antes: limpioVerso(ws.slice(0, -1).join(' ')), fin: limpioVerso(ws[ws.length - 1]) }; };
+    const render = () => {
+      const kids: Node[] = [];
+      if (d.modo === 'medir') {
+        // Las sílabas como fichas: tocar una la marca (ayuda para contar). Al terminar se ven las sinalefas.
+        const line = h('div', { style: { lineHeight: '2.2' } });
+        m.palabras.forEach((w, i) => {
+          const ss = versoSilabas(w);
+          ss.forEach((s, j) => {
+            const key = `${i}.${j}`, on = marcadas.has(key);
+            const joinL = done && j === 0 && i > 0 && m.sinalefas[i - 1], joinR = done && j === ss.length - 1 && m.sinalefas[i];
+            line.append(chip(s, { background: on ? '#f0d890' : '#fffaf0', borderColor: joinL || joinR ? '#c8302a' : '#d8c8a8', marginRight: joinR ? '0' : j === ss.length - 1 ? '10px' : '1px' },
+              done ? undefined : () => { if (on) marcadas.delete(key); else marcadas.add(key); render(); }));
+            if (joinR) line.append(h('span', { style: { color: '#c8302a', fontWeight: 'bold', margin: '0 1px' } }, '‿'));
+          });
+        });
+        kids.push(h('div', { style: { fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' } }, `«${limpioVerso(d.versos[0])}». ¿Cuántas sílabas tiene el verso?`), line,
+          h('div', { style: { fontSize: '12px', color: '#6a5a48', marginTop: '4px' } }, `Marcadas: ${marcadas.size}. Toca las sílabas para contarlas. Ojo con las sinalefas y con la última palabra.`));
+        if (done) kids.push(h('div', { style: { fontSize: '13px', marginTop: '6px' } },
+          `${m.fonologicas} sílabas` + (m.nSinalefas ? ` − ${m.nSinalefas} sinalefa${m.nSinalefas === 1 ? '' : 's'}` : '') + (m.ajuste > 0 ? ' + 1 (termina en aguda)' : m.ajuste < 0 ? ' − 1 (termina en esdrújula)' : ' (termina en llana)') + ` = ${m.cuenta}.`));
+      } else if (d.modo === 'rima') {
+        const { antes, fin } = ultimaPal(d.versos[0]);
+        kids.push(h('div', { style: { fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' } }, `¿Qué palabra tiene rima ${d.tipo} con «${fin.replace(/[^\p{L}]/gu, '')}»?`),
+          h('div', { style: { fontSize: '17px', fontStyle: 'italic', marginBottom: '8px' } }, `${antes} `, h('b', { style: { color: '#c8302a' } }, fin)),
+          h('div', null, ...(d.opciones ?? []).map((o, i) => chip(limpioVerso(o), {
+            background: done ? (i === bien ? '#3a8a3a' : i === pick ? '#c8302a' : '#fffaf0') : i === pick ? '#2a6ab8' : '#fffaf0',
+            color: (done && (i === bien || i === pick)) || i === pick ? '#fff' : '#2a2420', outline: !done && i === cur ? '2px solid #2a2420' : 'none', margin: '3px',
+          }, done ? undefined : () => { pick = i; cur = i; render(); }))));
+      } else {
+        kids.push(h('div', { style: { fontSize: '13px', fontWeight: 'bold', marginBottom: '6px' } }, `Ponle a cada verso su letra: la misma a los que riman entre sí (rima ${d.tipo ?? 'consonante'}), y «-» al que no rima con ninguno.`));
+        d.versos.forEach((v, i) => {
+          const { antes, fin } = ultimaPal(v), L = done ? sol[i] : letras[i];
+          kids.push(h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', margin: '2px 0' } },
+            h('button', { class: 'btn', disabled: done, onclick: () => { cur = i; letras[i] = LETRAS_RIMA[(LETRAS_RIMA.indexOf(letras[i]) + 1) % LETRAS_RIMA.length]; render(); },
+              style: { minWidth: '34px', background: LETRA_COLOR[L], color: '#fff', opacity: '1', outline: !done && i === cur ? '2px solid #2a2420' : 'none' } }, L),
+            h('span', { style: { fontSize: '15px', fontStyle: 'italic', color: done && letras[i] !== sol[i] ? '#c8302a' : '#2a2420' } }, `${antes} `, h('b', { style: { color: '#8a3a1a' } }, fin))));
+        });
+      }
+      if (d.autor) kids.push(h('div', { style: { fontSize: '11px', color: '#6a5a48', marginTop: '6px', textAlign: 'right' } }, d.autor));
+      box.replaceChildren(h('div', { style: { background: '#fbf6e8', borderRadius: '10px', padding: '10px 12px', color: '#2a2420' } }, ...kids));
+      const intentos = h('span', { class: 'ecu-chip' }, `Intentos: ${left}`);
+      if (d.modo === 'medir') ctl.replaceChildren(h('span', { class: 'her-step' },
+        h('button', { class: 'btn', disabled: done || guess <= 4, onclick: () => { guess--; render(); } }, '−'),
+        h('span', { class: 'ecu-chip sek-val' }, `${guess} sílabas`),
+        h('button', { class: 'btn', disabled: done || guess >= 16, onclick: () => { guess++; render(); } }, '+')),
+        h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Medir'), intentos);
+      else ctl.replaceChildren(h('button', { class: 'btn primary', disabled: done || (d.modo === 'rima' && pick < 0), onclick: () => void check() }, d.modo === 'rima' ? 'Rimar' : 'Comprobar'), intentos);
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why = '';
+      if (d.modo === 'medir') {
+        hit = guess === m.cuenta;
+        why = guess > m.cuenta ? 'Son menos: ¿juntaste las vocales entre palabras (sinalefa)?' : `Son más: cuenta otra vez${m.ajuste > 0 ? ', y mira cómo termina el verso' : ''}.`;
+      } else if (d.modo === 'rima') {
+        if (pick < 0) return;
+        hit = pick === bien;
+        why = d.tipo === 'asonante' ? 'En la asonante solo cuentan las vocales desde la sílaba fuerte.' : 'En la consonante tiene que sonar igual todo, desde la vocal fuerte hasta el final.';
+      } else {
+        // Vale cualquier nombre de letras, mientras agrupe igual: lo que importa es qué versos riman juntos
+        const norm = (xs: string[]) => { const mp = new Map<string, string>(); return xs.map((x) => (x === '-' ? '-' : mp.get(x) ?? (mp.set(x, String.fromCharCode(65 + mp.size)), mp.get(x)!))).join(''); };
+        hit = norm(letras) === sol.join('');
+        why = 'Mira la última palabra de cada verso, desde la vocal fuerte.';
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'No es eso.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = d.modo === 'medir' ? `Tiene ${m.cuenta} sílabas.` : d.modo === 'rima' ? `Rima con «${limpioVerso(d.opciones![bien])}».` : `El esquema es ${sol.join('')}.`;
+      msg.replaceChildren(h('b', null, hit ? '¡Bien medido!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { void check(); return; }
+      if (done) return;
+      const fwd = kk === 'ArrowRight' || kk === 'ArrowDown';
+      if (d.modo === 'medir') { if (kk !== ' ') guess = Math.max(4, Math.min(16, guess + (kk === 'ArrowRight' || kk === 'ArrowUp' ? 1 : -1))); }
+      else if (d.modo === 'rima') { cur = Math.max(0, Math.min((d.opciones?.length ?? 1) - 1, cur + (kk === ' ' ? 0 : fwd ? 1 : -1))); if (kk === ' ') pick = cur; }
+      else if (kk === ' ' || kk === 'ArrowLeft' || kk === 'ArrowRight') letras[cur] = LETRAS_RIMA[(LETRAS_RIMA.indexOf(letras[cur]) + (kk === 'ArrowLeft' ? LETRAS_RIMA.length - 1 : 1)) % LETRAS_RIMA.length];
+      else cur = Math.max(0, Math.min(d.versos.length - 1, cur + (fwd ? 1 : -1)));
       render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

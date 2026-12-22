@@ -3339,6 +3339,160 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /**
+   * Casa de Madrid, 1605: muros de cal o de color de tierra con verdugadas de ladrillo, zócalo de piedra berroqueña,
+   * esquinas de ladrillo, balcones de hierro en el piso alto, la puerta de madera y el tejado de teja árabe a cuatro
+   * aguas con su chimenea. El frente mira al sur (z = d). Como `imprenta_cuesta`, cuelga el pliego de la imprenta.
+   */
+  casa_madrid: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = s.h ?? 2;
+    const b = new Blocks();
+    const C = s.color ?? ['#f0e6d0', '#e8c890', '#e4d4b4', '#f4ece0', '#d8a878'][(s.x * 3 + s.z) % 5], C_D = shadeC(C, -0.08);
+    const BRICK = '#b0603a', STONE = '#a8a49a', IRON = '#2a2a2e';
+    b.add(0, 0, 0, W, H * 1.25, D, C);
+    b.add(-0.0625, 0, -0.0625, W + 0.125, 0.5, D + 0.125, STONE);
+    for (const x of [0, W - 0.25]) for (const z of [0, D - 0.25]) b.add(x - 0.03, 0.5, z - 0.03, 0.31, H * 1.25 - 0.5, 0.31, BRICK, { noLine: true });
+    for (let y = 1.25; y < H * 1.25; y += 1.25) b.add(-0.04, y - 0.1, -0.04, W + 0.08, 0.125, D + 0.08, BRICK, { noLine: true });
+    // Ventanas con rejas abajo y balcones arriba, al frente; ventanucos atrás
+    for (let x = 0.625; x < W - 0.5; x += 1) {
+      if (Math.abs(x + 0.375 - W / 2) > 0.45) { b.add(x, 0.75, D + 0.01, 0.5, 0.6, 0.0625, '#3a3028', { noLine: true }); for (let k = 0; k < 3; k++) b.add(x + 0.07 + k * 0.16, 0.75, D + 0.05, 0.04, 0.6, 0.04, IRON, { noLine: true }); }
+      for (let y = 1.5; y < H * 1.25 - 0.3; y += 1.25) {
+        b.add(x, y, D + 0.01, 0.5, 0.8, 0.0625, '#3a4458', { noLine: true });
+        b.add(x - 0.125, y - 0.04, D, 0.75, 0.04, 0.3, '#4a4a50', { noLine: true });
+        b.add(x - 0.125, y + 0.3, D + 0.28, 0.75, 0.04, 0.04, IRON, { noLine: true });
+        for (let k = 0; k < 5; k++) b.add(x - 0.1 + k * 0.17, y, D + 0.28, 0.03, 0.3, 0.03, IRON, { noLine: true });
+      }
+      b.add(x + 0.125, 1.6, -0.07, 0.25, 0.4, 0.0625, '#3a3028', { noLine: true });
+    }
+    // La puerta en arco de medio punto
+    b.add(W / 2 - 0.375, 0, D + 0.02, 0.75, 1.05, 0.0625, '#5a3a22', { noLine: true });
+    b.add(W / 2 - 0.25, 1.05, D + 0.02, 0.5, 0.12, 0.0625, '#5a3a22', { noLine: true });
+    b.add(W / 2 - 0.45, 0, D + 0.01, 0.9, 1.25, 0.04, STONE, { noLine: true });
+    // Tejado de teja árabe a cuatro aguas
+    const top = H * 1.25;
+    for (let k = 0; k < 4; k++) { const i = k * Math.min(W, D) / 9; b.add(-0.15 + i, top + k * 0.22, -0.15 + i, W + 0.3 - i * 2, 0.22, D + 0.3 - i * 2, k % 2 ? '#a8483a' : '#b85a44'); }
+    b.add(W - 0.9, top + 0.3, 0.5, 0.375, 0.9, 0.375, C_D); b.add(W - 0.95, top + 1.2, 0.45, 0.475, 0.08, 0.475, BRICK);
+    if (s.kind === 'imprenta_cuesta') {
+      // La imprenta: un pliego impreso colgado de una barra sobre la puerta, y pliegos secando en el balcón
+      b.add(W / 2 - 0.05, 1.3, D + 0.05, 0.1, 0.06, 0.55, IRON, { noLine: true });
+      b.add(W / 2 - 0.3, 0.85, D + 0.55, 0.6, 0.45, 0.04, '#f4ecd8');
+      for (let k = 0; k < 4; k++) b.add(W / 2 - 0.22, 1.2 - k * 0.09, D + 0.58, 0.44, 0.03, 0.01, '#2a2420', { noLine: true });
+      for (let x = 0.3; x < W - 0.3; x += 0.45) b.add(x, 2.15, D + 0.3, 0.32, 0.4, 0.02, '#f8f4e8', { noLine: true });
+    }
+    return { blocks: b };
+  },
+
+  /** La imprenta de Juan de la Cuesta, en la calle de Atocha: una casa de Madrid con el pliego colgado. */
+  imprenta_cuesta: (s) => BUILDERS.casa_madrid(s),
+
+  /**
+   * El corral de comedias del Príncipe (abierto en 1583): un patio entre casas, con el tablado al fondo (z = 0) y su
+   * cortina, las galerías de dos pisos a los costados con los aposentos enrejados, la cazuela (la galería de las
+   * mujeres) sobre la entrada (z = d) y un toldo de lona sobre el patio para el sol de la tarde.
+   */
+  corral_comedias: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 6, H = 2.5;
+    const b = new Blocks();
+    const WALL = '#ecdcc0', WOOD = '#6a4a2a', WOOD_L = '#8a6a44', TILE = '#b05a42';
+    // Las galerías de los costados: muro afuera, pies derechos y barandas hacia el patio
+    for (const x0 of [0, W - 1.25]) {
+      b.add(x0 + (x0 ? 0.95 : 0), 0, 0, 0.3, H, D, WALL);
+      for (let z = 0.25; z < D - 0.2; z += 1) { b.add(x0 + (x0 ? 0 : 1.05), 0, z, 0.2, H, 0.2, WOOD); }
+      b.add(x0, 1.15, 0, 1.25, 0.12, D, WOOD_L);
+      b.add(x0 + (x0 ? 0 : 1.1), 1.27, 0, 0.08, 0.35, D, WOOD, { noLine: true });
+      for (let z = 0.5; z < D; z += 1) b.add(x0 + (x0 ? -0.01 : 1.2), 1.4, z, 0.06, 0.6, 0.5, '#4a3a2a', { noLine: true });
+      for (let k = 0; k < 3; k++) b.add(x0 - 0.1 + (x0 ? 0.25 * k / 3 : 0), H + k * 0.2, -0.1, 1.45 - k * 0.25, 0.2, D + 0.2, k % 2 ? '#a8483a' : TILE);
+    }
+    // El tablado al fondo, con la cortina del vestuario y el balcón de arriba
+    b.add(1.25, 0, 0, W - 2.5, 0.75, 1.6, WOOD_L);
+    for (let x = 1.25; x < W - 1.25; x += 0.5) b.add(x, 0.75, 1.55, 0.5, 0.02, 0.05, WOOD, { noLine: true });
+    b.add(1.25, 0, 0, W - 2.5, H + 0.6, 0.3, WALL);
+    b.add(1.6, 0.75, 0.31, W - 3.2, 1.3, 0.05, '#8a2a2a');
+    for (let x = 1.7; x < W - 1.7; x += 0.4) b.add(x, 0.75, 0.37, 0.05, 1.3, 0.02, '#6a1a1a', { noLine: true });
+    b.add(1.25, 2.05, 0.3, W - 2.5, 0.1, 0.5, WOOD); b.add(1.25, 2.15, 0.75, W - 2.5, 0.3, 0.05, WOOD, { noLine: true });
+    b.add(1.1, H + 0.6, -0.1, W - 2.2, 0.25, 0.6, TILE);
+    // La entrada y la cazuela encima
+    b.add(1.25, 0, D - 0.3, W - 2.5, H + 0.4, 0.3, WALL);
+    b.add(W / 2 - 0.5, 0, D + 0.01, 1, 1.2, 0.06, '#4a3020', { noLine: true });
+    b.add(1.25, 1.4, D - 0.9, W - 2.5, 0.1, 0.6, WOOD_L);
+    for (let x = 1.6; x < W - 1.6; x += 0.5) b.add(x, 1.5, D - 0.95, 0.06, 0.4, 0.06, WOOD, { noLine: true });
+    b.add(1.1, H + 0.4, D - 0.5, W - 2.2, 0.25, 0.6, TILE);
+    // El toldo de lona, a franjas
+    for (let x = 1.4; x < W - 1.4; x += 0.6) b.add(x, H + 0.1, 1.8, 0.5, 0.04, D - 2.8, (Math.round(x * 5) % 2) ? '#f0e4c8' : '#d8b880', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * El Alcázar de Madrid, el palacio de los reyes: un castillo viejo vuelto palacio, de piedra y ladrillo, con muchas
+   * ventanas, la portada en el centro y las torres de las esquinas con sus chapiteles de pizarra, puntiagudos, con
+   * una bola y una veleta (el estilo de Felipe II, el mismo de El Escorial). El frente mira al sur.
+   */
+  alcazar_madrid: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 5, H = 3.5;
+    const b = new Blocks();
+    const ST = '#d8ccb0', ST_D = '#bfb294', BR = '#b8704a', SLATE = '#3a4050';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.06, 0, -0.06, W + 0.12, 0.6, D + 0.12, ST_D);
+    for (let y = 1.2; y < H; y += 1.1) b.add(-0.04, y, -0.04, W + 0.08, 0.1, D + 0.08, BR, { noLine: true });
+    for (let x = 1.6; x < W - 1.6; x += 0.8) for (let y = 0.9; y < H - 0.4; y += 1.1) b.add(x, y, D + 0.01, 0.4, 0.6, 0.06, '#3a4458', { noLine: true });
+    b.add(W / 2 - 0.6, 0, D + 0.01, 1.2, 1.8, 0.12, ST_D); b.add(W / 2 - 0.4, 0, D + 0.08, 0.8, 1.4, 0.06, '#4a3020', { noLine: true });
+    b.add(W / 2 - 0.7, 1.8, D + 0.01, 1.4, 0.5, 0.15, ST_D); b.add(W / 2 - 0.2, 1.95, D + 0.17, 0.4, 0.3, 0.04, '#c8a040');
+    // Tejado de pizarra
+    for (let k = 0; k < 3; k++) b.add(0.1 + k * 0.4, H + k * 0.3, 0.1 + k * 0.4, W - 0.2 - k * 0.8, 0.3, D - 0.2 - k * 0.8, SLATE);
+    // Las torres de las esquinas con sus chapiteles
+    for (const x of [0, W - 1.5]) for (const z of [0, D - 1.5]) {
+      b.add(x - 0.1, 0, z - 0.1, 1.7, H + 1.4, 1.7, ST);
+      for (let y = 1.2; y < H + 1.4; y += 1.1) b.add(x - 0.14, y, z - 0.14, 1.78, 0.1, 1.78, BR, { noLine: true });
+      b.add(x + 0.6, H + 0.5, z + 1.61, 0.4, 0.5, 0.04, '#3a4458', { noLine: true });
+      for (let k = 0; k < 6; k++) { const r = 0.85 - k * 0.14; b.add(x + 0.75 - r, H + 1.4 + k * 0.35, z + 0.75 - r, r * 2, 0.35, r * 2, SLATE); }
+      b.add(x + 0.7, H + 3.5, z + 0.7, 0.1, 0.7, 0.1, '#2a2a2e', { noLine: true });
+      b.add(x + 0.62, H + 3.75, z + 0.62, 0.26, 0.26, 0.26, '#c8a040');
+    }
+    return { blocks: b };
+  },
+
+  /** Fuente de piedra de una plaza de Madrid: el pilón redondo, el agua, la columna con sus caños y los cántaros de los
+   *  aguadores esperando turno. */
+  fuente_piedra: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 1) * FINE, c = W / 2;
+    const ST = '#c8c0ac', ST_D = '#a8a08c';
+    for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) {
+      const r = Math.hypot(x + 0.5 - c, z + 0.5 - c);
+      if (r > c - 0.5) continue;
+      if (r > c - 2) v.box(x, 0, z, 1, 4, 1, (x + z) % 4 ? ST : ST_D);
+      else { v.set(x, 0, z, ST_D); v.set(x, 1, z, '#6a9ab8', false); v.set(x, 2, z, '#7aaac8', false); }
+    }
+    v.box(c - 1, 0, c - 1, 2, 12, 2, ST); v.box(c - 2, 12, c - 2, 4, 2, 4, ST_D); v.box(c - 1, 14, c - 1, 2, 3, 2, ST);
+    for (const [dx, dz] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) { v.set(c - 1 + (dx > 0 ? 2 : dx < 0 ? -1 : 0) + (dx ? 0 : 0), 10, c - 1 + (dz > 0 ? 2 : dz < 0 ? -1 : 0), '#8a7a5a'); for (let y = 3; y < 10; y++) v.set(c - 1 + (dx > 0 ? 3 : dx < 0 ? -2 : 0), y, c - 1 + (dz > 0 ? 3 : dz < 0 ? -2 : 0), '#a8d0e8', true); }
+    for (const [x, z] of [[1, c], [W - 2, c - 2]]) { v.box(x, 0, z, 2, 3, 2, '#b8704a'); v.set(x, 3, z, '#8a4a2a'); }
+    return { v, res: FINE };
+  },
+
+  /** Molino de viento de La Mancha (como los de Campo de Criptana): torre redonda de cal, capirote de madera y cuatro
+   *  aspas con su lona en celosía, quietas. Los que don Quijote tomó por gigantes. Las aspas miran al sur. */
+  molino_viento: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, c = W / 2, R = c - 3, CAL = '#f4f0e6', WOOD = '#6a4a2a';
+    for (let y = 0; y < 30; y++) for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) {
+      const r = Math.hypot(x + 0.5 - c, z + 0.5 - c);
+      if (r <= R - y * 0.05 && r > R - y * 0.05 - 1.5) v.set(x, y, z, y < 2 ? '#a8a090' : (x + y + z) % 11 ? CAL : '#e0dacc');
+    }
+    for (let y = 30; y < 40; y++) for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) if (Math.hypot(x + 0.5 - c, z + 0.5 - c) <= R + 0.5 - (y - 30) * (R / 9)) v.set(x, y, z, (x + y) % 4 ? WOOD : '#5a3a20');
+    v.box(c - 1, 0, W - 4, 3, 6, 1, '#4a3020'); v.box(c - 1, 16, W - 4, 2, 3, 1, '#2a2a30');
+    v.box(c - 1, 26, W - 3, 2, 2, 3, WOOD);
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2 + 0.35;
+      for (let t = 2; t <= 22; t++) {
+        const x = Math.round(c + Math.cos(a) * t), y = Math.round(27 + Math.sin(a) * t);
+        if (y < 1) continue;
+        v.set(x, y, W - 1, WOOD);
+        if (t > 6) for (let w = 1; w <= 4; w++) { const py = Math.round(y + Math.cos(a) * w), px = Math.round(x - Math.sin(a) * w); if (py > 0) v.set(px, py, W - 1, (t + w) % 3 ? '#e8dcc0' : WOOD); }
+      }
+    }
+    return { v, res: FINE };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

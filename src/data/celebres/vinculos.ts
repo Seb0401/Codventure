@@ -73,6 +73,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Perdí a tres de mis hijas por enfermedades que nadie sabía curar. Quizás por eso nunca pude dejar de buscar.',
     'Joseph Meister vivió y, de grande, trabajó en mi Instituto cuidando la puerta. La ciencia no tiene patria: es de todos. Por eso hay que compartirla.',
   ],
+  cervantes: [
+    'Mi padre era cirujano, de los que curan con las manos y cobran poco. Íbamos de ciudad en ciudad buscando trabajo, y yo leía hasta los papeles rotos que encontraba en la calle.',
+    'En Lepanto tenía fiebre y me dijeron que me quedara abajo. No quise. Perdí la mano izquierda «para mayor gloria de la derecha», como digo yo: con esa escribo.',
+    'En Argel intenté escaparme cuatro veces. Cada vez dije que el plan era solo mío, para que no castigaran a los demás. No sé por qué no me mataron.',
+    'Escribí comedias para los corrales, pero llegó Lope y se quedó con todo el público. Tuve que buscar otro camino, y el camino fue una novela.',
+    'Cobrando impuestos por los pueblos de Andalucía conocí ventas, arrieros, pastores y pícaros. Todos están en mi libro.',
+    'A mis años me dicen viejo para empezar. Pero un libro no pregunta la edad de quien lo escribe.',
+  ],
   shakespeare: [
     'Mi padre hacía guantes en Stratford y llegó a ser alcalde. Después perdió casi todo, y yo aprendí pronto que la suerte sube y baja, como en mis obras.',
     'En la escuela del pueblo nos hacían recitar en latín, de memoria, horas y horas. Ahí aprendí que las palabras tienen ritmo.',

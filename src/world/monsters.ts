@@ -57,6 +57,8 @@
 //  - Arte, Londres 1599: Calavera de Yorick (la del bufón de Hamlet, con su gorro de cascabeles), Árbol de utilería (el
 //    bosque de Birnam de Macbeth, de tablas pintadas, sobre ruedas) y la O de madera (la forma del eco de Shakespeare:
 //    el teatro del Globo vivo, con la bandera arriba y las máscaras de la comedia y la tragedia).
+//  - Arte, Madrid 1605: Libro de caballerías (un tomo que vuela con sus tapas), Yelmo de Mambrino (la bacía de barbero
+//    con piernas de armadura vacía) y el Gigante de los molinos (la forma del eco de Cervantes: sus aspas giran).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2109,7 +2111,104 @@ function o_madera(spec: ModelSpec) {
   return { body, spin, height: 2 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera };
+/** Libro de caballerías: un tomo gordo de los que le secaron el seso a don Quijote, que vuela aleteando con sus tapas
+ *  de cuero, con las hojas llenas de gigantes y encantadores, y una pluma roja de yelmo saliéndole del lomo. */
+function libro_caballerias(spec: ModelSpec) {
+  const v = new Vox();
+  const cuero = spec.body || '#7a3a22', dk = shadeBrick(cuero), page = '#f0e4c4', edge = '#d8c8a0', ink = '#5a4a3a', gold = spec.accent ?? '#e8c040';
+  // Abierto en V, como alas: cada mitad es una tapa de cuero con un bloque de hojas encima, inclinada hacia arriba
+  for (const sx of [-1, 1]) for (let t = 0; t <= 11; t++) {
+    const x = sx * (1 + t), y = 8 + Math.round(t * 0.55);
+    for (let z = -8; z <= 8; z++) {
+      v.set(x, y - 1, z, cuero);
+      const borde = Math.abs(z) === 8 || t === 11;
+      v.set(x, y, z, borde ? cuero : edge);
+      if (!borde) v.set(x, y + 1, z, t > 1 && t < 10 && Math.abs(z) < 7 && z % 2 === 0 && (t + (z > 0 ? 1 : 0)) % 4 !== 0 ? ink : page);
+    }
+    if (t === 11) { v.box(x - (sx < 0 ? 0 : 0), y, -8, 1, 2, 2, gold); v.box(x, y, 7, 1, 2, 2, gold); }
+  }
+  // Un caballero con lanza dibujado en una hoja, y un gigante en la otra
+  v.box(5, 12, -3, 2, 1, 1, '#8a8a92'); v.box(4, 12, -2, 4, 1, 1, '#6a4a2a'); v.box(8, 13, -1, 1, 1, 4, '#8a8a92');
+  v.box(-8, 13, -4, 2, 1, 3, '#3a6a3a'); v.box(-8, 13, 0, 1, 1, 2, '#3a6a3a');
+  // El lomo, abajo, con los nervios dorados, y la cara en el canto: dos ojos de estática
+  v.box(-1, 5, -8, 2, 3, 17, dk);
+  for (let z = -6; z <= 6; z += 4) v.box(-1, 6, z, 2, 1, 1, gold);
+  v.box(-1, 6, 8, 2, 3, 1, dk);
+  v.set(-1, 7, 9, spec.eyes ?? '#c23cff', true); v.set(0, 7, 9, spec.eyes ?? '#c23cff', true);
+  // El penacho rojo de un yelmo de caballero, de marcapáginas
+  for (let t = 0; t < 8; t++) v.box(0, 9 + t, -2 - Math.round(t * 0.5), 1, 1, 2, t % 2 ? '#c8302a' : '#e04838');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1 };
+}
+
+/** Yelmo de Mambrino: la bacía de latón de un barbero que don Quijote juró que era el yelmo encantado de un rey moro.
+ *  La Entropía le dio piernas de armadura vacía: anda solo, con la escotadura de la barba por visera y un lanzón. */
+function yelmo(spec: ModelSpec) {
+  const v = new Vox();
+  const brass = spec.body || '#d8a840', dk = shadeBrick(brass), steel = spec.accent ?? '#9aa0a8';
+  // Las piernas de armadura (sin nadie adentro) y la falda de placas
+  for (const x of [-4, 2]) { v.box(x, 0, -2, 3, 2, 4, steel); v.box(x, 2, -1, 3, 7, 3, steel); v.box(x, 5, 0, 3, 1, 3, '#7a8088'); }
+  for (let k = 0; k < 3; k++) v.box(-6 + k, 9 + k, -4 + k, 13 - k * 2, 1, 8 - k * 2, k % 2 ? steel : '#7a8088');
+  // La bacía boca abajo: el ala ancha y la copa redonda
+  for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) { const r = x * x + z * z; if (r <= 100) v.set(x, 12, z, (x + z) % 5 === 0 ? dk : brass); }
+  for (let x = -7; x <= 7; x++) for (let y = 0; y <= 7; y++) for (let z = -7; z <= 7; z++) {
+    if (x * x + z * z + (y * 1.6) ** 2 > 52) continue;
+    v.set(x, 13 + y, z, (x * 2 + y + z) % 7 === 0 ? dk : brass);
+  }
+  // La escotadura para la barba (el medio círculo del ala), hecha visera, con los ojos de estática
+  for (let x = -3; x <= 3; x++) for (let z = 8; z <= 10; z++) if (x * x + (z - 11) * (z - 11) <= 10) v.set(x, 12, z, '#1a1014');
+  v.box(-4, 15, 6, 9, 2, 2, '#1a1014');
+  v.set(-2, 15, 8, spec.eyes ?? '#c23cff', true); v.set(2, 15, 8, spec.eyes ?? '#c23cff', true);
+  // El lanzón
+  v.box(9, 2, 2, 1, 20, 1, '#6a4a2a'); v.box(8, 22, 1, 3, 3, 3, steel); v.set(9, 25, 2, steel);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** El gigante de los molinos: el eco de Cervantes hecho uno de los molinos de viento de La Mancha que don Quijote
+ *  tomó por gigantes. La torre de cal blanca con su capirote de madera, una cara en la puerta y las ventanas, y las
+ *  cuatro aspas de lona que giran como brazos. */
+function gigante_molino(spec: ModelSpec) {
+  const v = new Vox();
+  const cal = spec.body || '#f4f0e6', dk = shadeBrick(cal), wood = spec.accent ?? '#6a4a2a', eyes = spec.eyes ?? '#c23cff';
+  // La torre redonda, un poco más angosta arriba, con el zócalo de piedra
+  for (let y = 0; y <= 30; y++) {
+    const r = 9 - y * 0.08;
+    for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) {
+      const q = x * x + z * z;
+      if (q > r * r || q < (r - 2) * (r - 2)) continue;
+      v.set(x, y, z, y < 3 ? '#a8a090' : (x + y * 2 + z) % 13 === 0 ? dk : cal);
+    }
+  }
+  // El capirote cónico de madera, con el palo de girar el molino hacia el viento
+  for (let y = 31; y <= 40; y++) { const r = Math.max(0, 9.5 - (y - 31) * 1.05); for (let x = -10; x <= 10; x++) for (let z = -10; z <= 10; z++) if (x * x + z * z <= r * r) v.set(x, y, z, (y + x) % 4 === 0 ? '#5a3a20' : wood); }
+  for (let t = 0; t < 12; t++) v.set(0, 32 - Math.round(t * 0.9), -10 - t, wood);
+  // La cara: la puerta es la boca y dos ventanitas los ojos, con la estática de la Entropía
+  v.box(-3, 3, 8, 6, 7, 2, '#2a1a14'); for (const x of [-2, 0, 2]) v.set(x, 9, 9, '#f4f0e6');
+  v.box(-6, 18, 7, 3, 4, 2, '#1a1014'); v.box(3, 18, 7, 3, 4, 2, '#1a1014');
+  v.set(-5, 19, 9, eyes, true); v.set(4, 19, 9, eyes, true);
+  v.box(-7, 23, 7, 5, 1, 2, '#3a2a20'); v.box(2, 23, 7, 5, 1, 2, '#3a2a20');
+  const body = v.mesh(S, [0, 0, 0]);
+  // Las aspas, en el frente: cuatro brazos de madera con su lona en celosía (giran)
+  const f = new Vox();
+  f.box(-1, -1, 10, 3, 3, 4, wood);
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + Math.PI / 4;
+    for (let t = 2; t <= 20; t++) {
+      const x = Math.round(Math.cos(a) * t), y = Math.round(Math.sin(a) * t);
+      f.set(x, y, 13, wood);
+      if (t > 6) for (let w = 1; w <= 4; w++) {
+        const px = Math.round(x - Math.sin(a) * w), py = Math.round(y + Math.cos(a) * w);
+        f.set(px, py, 13, (t + w) % 3 === 0 ? wood : '#e8dcc0');
+      }
+    }
+  }
+  const spin = f.mesh(S, [0, 0, 0]);
+  spin.position.set(0, 33 * S, 0);
+  return { body, spin, height: 2.2 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
