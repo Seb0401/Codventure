@@ -98,6 +98,12 @@ class Audio {
     for (const [f, d] of seq) { if (f > 0) this.tone(f, Math.max(0.08, d * 0.85), { type: 'triangle', vol: 0.22, delay: t }); t += d; }
   }
 
+  /** Un acorde (el minijuego del acorde): las notas a la vez o, con `arpegio`, una tras otra. */
+  acorde(freqs: number[], arpegio = false) {
+    if (this.muted || this.hushed) return;
+    freqs.forEach((f, i) => this.tone(f, arpegio ? 0.55 : 1.2, { type: 'triangle', vol: 0.15, delay: 0.05 + (arpegio ? i * 0.32 : 0) }));
+  }
+
   /** Música de fondo: un secuenciador simple con bajo y arpegio según el tema. */
   music(theme: MusicTheme | null) {
     if (theme === this.musicTheme) return;

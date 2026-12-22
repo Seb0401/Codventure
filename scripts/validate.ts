@@ -22,6 +22,7 @@ import { checkCultivo } from '../src/game/cultivo';
 import { checkCompas } from '../src/game/compas';
 import { checkReparto } from '../src/game/reparto';
 import { checkVerso } from '../src/game/verso';
+import { checkAcorde } from '../src/game/acorde';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -383,6 +384,10 @@ for (const f of FIELDS) {
     if (r.kind === 'verso') {
       if (!r.verso) err(`${w}: verso necesita verso`);
       else for (const e of checkVerso(r.verso)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'acorde') {
+      if (!r.acorde) err(`${w}: acorde necesita acorde`);
+      else for (const e of checkAcorde(r.acorde)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);

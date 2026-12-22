@@ -22,6 +22,7 @@ import type { CultivoDef } from '../game/cultivo';
 import type { CompasDef } from '../game/compas';
 import type { RepartoDef } from '../game/reparto';
 import type { VersoDef } from '../game/verso';
+import type { AcordeDef } from '../game/acorde';
 import type { SqlDef } from '../game/sql';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
@@ -77,7 +78,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico' | 'pincel' | 'mancha' | 'remolino' | 'vaina' | 'abeja' | 'enredadera' | 'boceto' | 'carro' | 'ornitoptero' | 'enredo' | 'piedra12' | 'puma' | 'putto' | 'prisionero' | 'gigante_marmol' | 'bloque' | 'torbellino' | 'piramidion' | 'tipo' | 'pliego' | 'prensa' | 'rollo' | 'cocodrilo' | 'ureo' | 'salitre' | 'ahuizotl' | 'coatl' | 'germen' | 'vino_picado' | 'bacilo' | 'nota_suelta' | 'metronomo' | 'pianoforte' | 'yorick' | 'utileria' | 'o_madera' | 'libro_caballerias' | 'yelmo' | 'gigante_molino';
+  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico' | 'pincel' | 'mancha' | 'remolino' | 'vaina' | 'abeja' | 'enredadera' | 'boceto' | 'carro' | 'ornitoptero' | 'enredo' | 'piedra12' | 'puma' | 'putto' | 'prisionero' | 'gigante_marmol' | 'bloque' | 'torbellino' | 'piramidion' | 'tipo' | 'pliego' | 'prensa' | 'rollo' | 'cocodrilo' | 'ureo' | 'salitre' | 'ahuizotl' | 'coatl' | 'germen' | 'vino_picado' | 'bacilo' | 'nota_suelta' | 'metronomo' | 'pianoforte' | 'yorick' | 'utileria' | 'o_madera' | 'libro_caballerias' | 'yelmo' | 'gigante_molino' | 'mascara_baile' | 'peluca' | 'comendador';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -490,7 +491,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso' | 'acorde';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -592,6 +593,8 @@ export interface ChallengeDef {
   reparto?: RepartoDef;
   /** 'verso' (Arte): medir un verso, elegir la palabra que rima o el esquema de una estrofa; ver game/verso.ts. */
   verso?: VersoDef;
+  /** 'acorde' (Arte): nombrar un intervalo, armar una tríada en el teclado o reconocer su tipo; ver game/acorde.ts. */
+  acorde?: AcordeDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -685,7 +688,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso' | 'acorde';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

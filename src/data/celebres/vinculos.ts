@@ -81,6 +81,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cobrando impuestos por los pueblos de Andalucía conocí ventas, arrieros, pastores y pícaros. Todos están en mi libro.',
     'A mis años me dicen viejo para empezar. Pero un libro no pregunta la edad de quien lo escribe.',
   ],
+  mozart: [
+    'A los seis años tocaba para la emperatriz en Viena. Me resbalé en el piso del palacio y una archiduquesa me ayudó a levantarme. Le dije que cuando fuera grande me casaría con ella.',
+    'Mi padre me llevó por media Europa en carruaje: Múnich, París, Londres, Roma. Los caminos eran tan malos que se nos rompían las ruedas. Así aprendí a componer en cualquier parte, hasta saltando.',
+    'En Roma escuché una vez una obra que el Papa no dejaba copiar. Volví a la posada y la escribí de memoria. No era magia: era escuchar con atención.',
+    'Me fui de Salzburgo porque el arzobispo me trataba como a un sirviente. En Viena soy libre, aunque a veces no tengo con qué pagar el alquiler.',
+    'Mi padre murió en mayo de este año. No pude ir a despedirlo. Hay cosas que solo puedo decir con música.',
+    'No busco notas nuevas: busco las que se quieren. Cuando dos notas se juntan bien, uno lo sabe enseguida, como cuando se encuentra a un amigo.',
+  ],
   shakespeare: [
     'Mi padre hacía guantes en Stratford y llegó a ser alcalde. Después perdió casi todo, y yo aprendí pronto que la suerte sube y baja, como en mis obras.',
     'En la escuela del pueblo nos hacían recitar en latín, de memoria, horas y horas. Ahí aprendí que las palabras tienen ritmo.',

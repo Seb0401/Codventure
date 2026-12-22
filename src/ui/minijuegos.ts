@@ -23,6 +23,7 @@ import { answerOf as sekedAnswer, PALMOS, palmosTxt, rango as sekedRango, sekedD
 import { answerOf as culAnswer, cadena as culCadena, type CultivoDef } from '../game/cultivo';
 import { alturaDe, barrasDe, cuantos as comCuantos, cuenta as comCuenta, esSilencio, figuraQueFalta, largo as comLargo, NOMBRE as FIG_NOMBRE, NOTAS as FIG_NOTAS, sumas as comSumas, tiempos as comTiempos, total as comTotal, VALOR as FIG_VALOR, type CompasDef, type Figura } from '../game/compas';
 import { esquema as versoEsquema, limpio as limpioVerso, medir as versoMedir, rimanCon as versoRimanCon, silabas as versoSilabas, type VersoDef } from '../game/verso';
+import { bonita as notaBonita, esTriada, hz as teclaHz, intervalo as acIntervalo, negra as teclaNegra, nombreTriada, opcionesIntervalo, PASOS, posiciones as acPosiciones, teclasTriada, tipoDe, TIPOS, triada, type AcordeDef } from '../game/acorde';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -36,7 +37,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -57,6 +58,7 @@ const RULES = {
   tributo: 'Cuenta como un tlacuilo. Los mexicas contaban de veinte en veinte, y en las listas de tributo pintaban cada número con cuatro signos: el punto vale 1, la bandera 20, la pluma 400 (20 banderas) y la bolsa 8000 (20 plumas). Lee una cuenta pintada, o píntala tú con la menor cantidad de signos: ◀ ▶ eligen el signo, ↑ ↓ (o − +) suman y quitan, y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
+  acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
   compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
   cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
@@ -83,7 +85,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -3180,6 +3182,158 @@ function versoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
       else if (d.modo === 'rima') { cur = Math.max(0, Math.min((d.opciones?.length ?? 1) - 1, cur + (kk === ' ' ? 0 : fwd ? 1 : -1))); if (kk === ' ') pick = cur; }
       else if (kk === ' ' || kk === 'ArrowLeft' || kk === 'ArrowRight') letras[cur] = LETRAS_RIMA[(LETRAS_RIMA.indexOf(letras[cur]) + (kk === 'ArrowLeft' ? LETRAS_RIMA.length - 1 : 1)) % LETRAS_RIMA.length];
       else cur = Math.max(0, Math.min(d.versos.length - 1, cur + (fwd ? 1 : -1)));
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El acorde (Arte, con Mozart): intervalos y tríadas en el teclado ----------
+async function acorde(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['acorde'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await acordeRound(sh, c, `Acorde ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} acordes afinados`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Las teclas blancas del teclado del acorde (dos octavas y el Do de arriba), por su lugar en semitonos. */
+const BLANCAS = Array.from({ length: 25 }, (_, i) => i).filter((p) => !teclaNegra(p));
+const NOMBRE_TECLA = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+
+function acordeRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: AcordeDef = c.acorde!, ns = d.notas ?? [];
+    const pos = d.modo === 'construir' ? [] : acPosiciones(ns);
+    const raizPos = d.modo === 'construir' ? acPosiciones([d.raiz!])[0] : -1;
+    const iv = d.modo === 'intervalo' ? acIntervalo(ns[0], ns[1]) : null;
+    const opciones = d.modo === 'intervalo' ? opcionesIntervalo(iv!.semis) : d.modo === 'reconocer' ? [...TIPOS] : [];
+    const bien = d.modo === 'intervalo' ? opciones.indexOf(iv!.nombre) : d.modo === 'reconocer' ? opciones.indexOf(tipoDe(ns)!) : -1;
+    const sol = d.modo === 'construir' ? teclasTriada(d.raiz!, d.tipo!) : [];
+    const NS = 'http://www.w3.org/2000/svg', INK = '#2a2420', BLUE = '#2a5ab8', GOLD = '#d8a030', GREEN = '#3a8a3a', RED = '#b8302a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    // 'construir': las teclas que toca el jugador (la raíz ya está puesta). En los otros, marcas para contar.
+    const toc = new Set<number>(d.modo === 'construir' ? [raizPos] : []), marcas = new Set<number>();
+    let cur = d.modo === 'construir' ? raizPos : 0, pick = -1, left = tries, done = false, acerto = false, conTeclas = false;
+    const escrita = d.modo === 'construir' ? triada(d.raiz!, d.tipo!)! : [];
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const KW = 34, KH = 128, X0 = 10, Y0 = 34;
+    const xBlanca = (p: number) => X0 + BLANCAS.indexOf(p) * KW;
+    const xNegra = (p: number) => X0 + BLANCAS.indexOf(p - 1) * KW + KW - 11;
+    const tocar = (p: number) => {
+      audio.acorde([teclaHz(p)]);
+      if (done) return;
+      if (d.modo === 'construir') { if (p === raizPos) return; toc.has(p) ? toc.delete(p) : toc.size < 3 && toc.add(p); }
+      else if (!pos.includes(p)) { marcas.has(p) ? marcas.delete(p) : marcas.add(p); }
+      render();
+    };
+    const colorDe = (p: number): string | null => {
+      if (d.modo === 'construir') {
+        if (done) return toc.has(p) ? (sol.some((s) => s % 12 === p % 12) ? GREEN : RED) : !acerto && sol.includes(p) ? GREEN : null;
+        return p === raizPos ? BLUE : toc.has(p) ? GOLD : null;
+      }
+      return pos.includes(p) ? BLUE : marcas.has(p) ? GOLD : null;
+    };
+    const render = () => {
+      const W = X0 * 2 + BLANCAS.length * KW, H = Y0 + KH + 46;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbf6e8' }));
+      svg.append(el('rect', { x: X0 - 4, y: Y0 - 8, width: W - X0 * 2 + 8, height: 10, fill: '#5a3420', rx: 2 }));
+      const tecla = (p: number, black: boolean) => {
+        const x = black ? xNegra(p) : xBlanca(p), w = black ? 22 : KW, hh = black ? 80 : KH, col = colorDe(p);
+        const r = el('rect', { x, y: Y0, width: w - (black ? 0 : 1), height: hh, rx: 3, fill: col ?? (black ? '#1e1a18' : '#fffdf6'), stroke: INK, 'stroke-width': 1.2, style: 'cursor:pointer' });
+        r.addEventListener('click', () => { cur = p; tocar(p); });
+        svg.append(r);
+        if (p === cur && !done && (conTeclas || d.modo === 'construir')) svg.append(el('rect', { x: x + 3, y: Y0 + hh - 10, width: w - 7, height: 5, rx: 2, fill: black ? '#f4f0e8' : BLUE, opacity: 0.6, 'pointer-events': 'none' }));
+        // El nombre de las notas que se ven: las dadas, las tocadas y, al final, las de la solución
+        if (col && (col !== GOLD || d.modo === 'construir')) {
+          const k = sol.findIndex((s) => s % 12 === p % 12);
+          const name = pos.includes(p) ? notaBonita(ns[pos.indexOf(p)]) : k >= 0 ? notaBonita(escrita[k]) : NOMBRE_TECLA[p % 12];
+          svg.append(el('text', { x: x + w / 2, y: Y0 + KH + 18, 'font-size': 13, 'font-weight': 'bold', fill: col === GOLD ? '#8a5a10' : col, 'text-anchor': 'middle', 'pointer-events': 'none' }, name));
+        }
+      };
+      for (const p of BLANCAS) tecla(p, false);
+      for (let p = 0; p < 24; p++) if (teclaNegra(p)) tecla(p, true);
+      // Al terminar, los semitonos contados sobre las teclas
+      const tramo = (a: number, b: number, color: string) => {
+        for (let p = a + 1; p <= b; p++) {
+          const black = teclaNegra(p), x = (black ? xNegra(p) + 11 : xBlanca(p) + KW / 2);
+          svg.append(el('text', { x, y: Y0 - 12, 'font-size': 11, fill: color, 'text-anchor': 'middle', 'font-weight': 'bold' }, String(p - a)));
+        }
+      };
+      if (done && d.modo === 'intervalo') tramo(pos[0], pos[1], BLUE);
+      if (done && d.modo === 'reconocer') { tramo(pos[0], pos[1], BLUE); tramo(pos[1], pos[2], GREEN); }
+      if (done && d.modo === 'construir') { tramo(sol[0], sol[1], BLUE); tramo(sol[1], sol[2], GREEN); }
+      const head = d.modo === 'intervalo' ? `De ${notaBonita(ns[0])} a ${notaBonita(ns[1])}: ¿qué intervalo es?`
+        : d.modo === 'reconocer' ? `${ns.map(notaBonita).join(', ')}: ¿qué acorde es?`
+          : `Toca el acorde de ${nombreTriada(d.raiz!, d.tipo!)}: la raíz ya está.`;
+      svg.append(el('text', { x: X0, y: 18, 'font-size': 13, fill: INK, 'font-weight': 'bold' }, head));
+      if (marcas.size && !done) svg.append(el('text', { x: W - X0, y: 18, 'font-size': 12, fill: '#8a5a10', 'text-anchor': 'end' }, `Marcaste ${marcas.size} tecla${marcas.size === 1 ? '' : 's'}`));
+      box.replaceChildren(svg);
+      const play = h('button', { class: 'btn', onclick: () => escuchar() }, '♪ Escuchar');
+      if (d.modo === 'construir') {
+        ctl.replaceChildren(h('span', { class: 'ecu-chip' }, `Teclas: ${toc.size} de 3`),
+          h('button', { class: 'btn', disabled: done, onclick: () => { toc.clear(); toc.add(raizPos); render(); } }, 'Borrar'),
+          play, h('button', { class: 'btn primary', disabled: done || toc.size !== 3, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        ctl.replaceChildren(h('span', { class: 'sek-pad' }, ...opciones.map((o, j) => h('button', { class: `btn${j === pick ? ' primary' : ''}`, disabled: done, onclick: () => { pick = j; render(); } }, o))),
+          play, h('button', { class: 'btn primary', disabled: done || pick < 0, onclick: () => void check() }, 'Elegir'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const escuchar = () => {
+      const ps = d.modo === 'construir' ? (done ? sol : [...toc].sort((a, b) => a - b)) : pos;
+      const fs = ps.map(teclaHz);
+      audio.acorde(fs, true);
+      setTimeout(() => audio.acorde(fs), ps.length * 320 + 250);
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (d.modo === 'construir') {
+        hit = esTriada([...toc], d.raiz!, d.tipo!);
+        const [a, b] = PASOS[d.tipo!];
+        why = `Sube desde la raíz: ${a} semitonos hasta la tercera y ${b} más hasta la quinta. Cuenta todas las teclas, blancas y negras.`;
+      } else if (d.modo === 'intervalo') {
+        hit = pick === bien;
+        why = `Cuenta las teclas desde la siguiente a ${notaBonita(ns[0])} hasta ${notaBonita(ns[1])}, blancas y negras: cada una es un semitono.`;
+      } else {
+        hit = pick === bien;
+        why = `Cuenta los semitonos de la primera nota a la segunda, y de la segunda a la tercera. Mayor: 4 y 3. Menor: 3 y 4.`;
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'Suena raro.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      escuchar();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = d.modo === 'construir' ? `Eran ${triada(d.raiz!, d.tipo!)!.map(notaBonita).join(', ')}.`
+        : d.modo === 'intervalo' ? `Mide ${iv!.semis} semitonos: ${iv!.nombre}.` : `Es un acorde ${tipoDe(ns)}.`;
+      msg.replaceChildren(h('b', null, hit ? '¡Afinado!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { if (d.modo === 'construir' ? toc.size === 3 : pick >= 0) void check(); return; }
+      if (done) return;
+      const fwd = kk === 'ArrowRight' || kk === 'ArrowDown';
+      if (kk === ' ' && d.modo === 'construir') { tocar(cur); return; }
+      if (kk === 'ArrowLeft' || kk === 'ArrowRight') { conTeclas = true; cur = Math.max(0, Math.min(24, cur + (fwd ? 1 : -1))); }
+      else if (d.modo === 'construir') return;
+      else if (kk === ' ') { if (pick < 0) pick = 0; }
+      else pick = pick < 0 ? (fwd ? 0 : opciones.length - 1) : (pick + (fwd ? 1 : opciones.length - 1)) % opciones.length;
       render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

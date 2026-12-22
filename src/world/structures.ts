@@ -3493,6 +3493,320 @@ const BUILDERS: Record<string, Builder> = {
     return { v, res: FINE };
   },
 
+  /**
+   * Casa de Praga del siglo XVIII: fachada barroca de un color suave (`color`), molduras blancas y, al frente, el
+   * hastial curvo con volutas que tapa el techo de tejas rojas (el techo corre de adelante hacia atrás). Mira al sur.
+   */
+  casa_praga: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = (s.h ?? 2) * 1.25;
+    const b = new Blocks();
+    const C = s.color ?? ['#f0d8a0', '#e8c4b0', '#d8e0c0', '#f4ecd8', '#c8d8e0', '#e8d0a8'][(s.x * 5 + s.z * 3) % 6], C_D = shadeC(C, -0.08), WHITE = '#f8f4ea';
+    b.add(0, 0, 0, W, H, D, C);
+    b.add(-0.06, 0, -0.06, W + 0.12, 0.6, D + 0.12, '#b8b0a0');
+    b.add(-0.06, H - 0.15, -0.06, W + 0.12, 0.15, D + 0.12, WHITE, { noLine: true });
+    for (let y = 1.25; y < H - 0.3; y += 1.25) b.add(-0.04, y - 0.06, D - 0.02, W + 0.08, 0.06, 0.08, WHITE, { noLine: true });
+    for (let x = 0.4; x < W - 0.45; x += 0.85) {
+      for (let y = 0.85; y < H - 0.4; y += 1.25) {
+        if (y < 1 && Math.abs(x + 0.25 - W / 2) < 0.6) continue;
+        b.add(x, y, D + 0.01, 0.5, 0.65, 0.06, '#3a4458', { noLine: true });
+        b.add(x - 0.06, y - 0.06, D + 0.02, 0.62, 0.06, 0.08, WHITE, { noLine: true });
+        b.add(x - 0.06, y + 0.65, D + 0.02, 0.62, 0.1, 0.08, WHITE, { noLine: true });
+      }
+      b.add(x + 0.1, 1.5, -0.07, 0.3, 0.45, 0.06, '#3a4458', { noLine: true });
+    }
+    b.add(W / 2 - 0.35, 0, D + 0.02, 0.7, 1.05, 0.06, '#5a3a22', { noLine: true });
+    b.add(W / 2 - 0.45, 1.05, D + 0.01, 0.9, 0.12, 0.08, WHITE, { noLine: true });
+    // El techo a dos aguas, de adelante hacia atrás
+    const n = 5, step = W / (2 * n + 1);
+    for (let k = 0; k < n; k++) b.add(-0.1 + k * step, H + k * 0.28, -0.1, W + 0.2 - k * step * 2, 0.28, D - 0.1, k % 2 ? '#a8483a' : '#b85a44');
+    // El hastial barroco al frente: escalones con volutas y un remate
+    for (let k = 0; k < n; k++) {
+      const x0 = k * step + step * 0.5, w = W - x0 * 2;
+      if (w < 0.3) break;
+      b.add(x0, H + k * 0.28, D - 0.3, w, 0.28, 0.3, C);
+      b.add(x0 - 0.14, H + k * 0.28, D - 0.22, 0.18, 0.18, 0.24, WHITE, { noLine: true });
+      b.add(x0 + w - 0.04, H + k * 0.28, D - 0.22, 0.18, 0.18, 0.24, WHITE, { noLine: true });
+    }
+    b.add(W / 2 - 0.15, H + 0.4, D + 0.0, 0.3, 0.42, 0.04, '#3a4458', { noLine: true });
+    b.add(W / 2 - 0.2, H + n * 0.28, D - 0.25, 0.4, 0.2, 0.2, WHITE);
+    b.add(W / 2 - 0.07, H + n * 0.28 + 0.2, D - 0.18, 0.14, 0.14, 0.14, C_D);
+    if (s.kind === 'posada_leones') {
+      // La posada de los Tres Leones de Oro: el letrero con los tres leones colgado sobre la puerta
+      b.add(W / 2 - 0.05, 1.45, D + 0.05, 0.1, 0.06, 0.6, '#2a2a2e', { noLine: true });
+      b.add(W / 2 - 0.4, 1.0, D + 0.6, 0.8, 0.45, 0.05, '#4a2a1a');
+      for (let k = 0; k < 3; k++) { b.add(W / 2 - 0.32 + k * 0.24, 1.1, D + 0.66, 0.16, 0.2, 0.02, '#e8c040', { noLine: true }); b.add(W / 2 - 0.3 + k * 0.24, 1.3, D + 0.66, 0.1, 0.08, 0.02, '#e8c040', { noLine: true }); }
+    }
+    return { blocks: b };
+  },
+
+  /** La posada de los Tres Leones de Oro, en el Mercado del Carbón: donde se alojó Mozart en octubre de 1787. */
+  posada_leones: (s) => BUILDERS.casa_praga(s),
+
+  /**
+   * El Teatro Nostitz (abierto en 1783, hoy Teatro de los Estados), en el Mercado de la Fruta: un edificio
+   * neoclásico verde claro y blanco, con pilastras, dos filas de ventanas, el pórtico de columnas al frente con su
+   * frontón y la inscripción dorada «Patriae et Musis» (a la patria y a las musas). Aquí se estrenó Don Giovanni el
+   * 29 de octubre de 1787. Mira al sur.
+   */
+  teatro_nostitz: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 5, H = 3.2;
+    const b = new Blocks();
+    const C = '#c8d8b8', C_D = '#b0c4a0', WHITE = '#f8f4ea', ROOF = '#7a6a5e';
+    b.add(0, 0, 0, W, H, D - 0.9, C);
+    b.add(-0.06, 0, -0.06, W + 0.12, 0.9, D - 0.78, C_D);
+    for (let y = 0.25; y < 0.9; y += 0.3) b.add(-0.08, y, D - 0.9, W + 0.16, 0.04, 0.06, '#98ac88', { noLine: true });
+    b.add(-0.06, H - 0.3, -0.06, W + 0.12, 0.3, D - 0.78, WHITE);
+    for (let x = 0.2; x < W; x += 1) b.add(x, 0.9, D - 0.92, 0.2, H - 1.2, 0.08, WHITE, { noLine: true });
+    for (let x = 0.55; x < W - 0.5; x += 1) for (const y of [1.15, 2.1]) {
+      b.add(x, y, D - 0.89, 0.45, 0.65, 0.06, '#3a4458', { noLine: true });
+      b.add(x - 0.04, y + 0.65, D - 0.88, 0.53, 0.08, 0.08, WHITE, { noLine: true });
+      b.add(x, 1.15, -0.07, 0.45, 0.65, 0.06, '#3a4458', { noLine: true });
+    }
+    // El pórtico: cuatro columnas, el entablamento con la inscripción y el frontón
+    const m = W / 2, pw = 3.6;
+    b.add(m - pw / 2 - 0.1, 0, D - 0.95, pw + 0.2, 0.3, 0.95, '#d8d4c8');
+    for (let k = 0; k < 4; k++) { const x = m - pw / 2 + k * (pw - 0.3) / 3; b.add(x, 0.3, D - 0.4, 0.3, H - 0.6, 0.3, WHITE); b.add(x - 0.05, H - 0.42, D - 0.45, 0.4, 0.12, 0.4, WHITE); }
+    b.add(m - pw / 2 - 0.1, H - 0.3, D - 0.95, pw + 0.2, 0.4, 0.95, WHITE);
+    b.add(m - 1.2, H - 0.2, D + 0.0, 2.4, 0.16, 0.03, '#d8a030', { noLine: true });
+    for (let k = 0; k < 5; k++) b.add(m - pw / 2 - 0.1 + k * 0.38, H + 0.1 + k * 0.18, D - 0.95, pw + 0.2 - k * 0.76, 0.18, 0.95, k % 2 ? C : WHITE);
+    b.add(m - 0.22, 0.3, D - 0.88, 0.44, 1.3, 0.04, '#4a3020', { noLine: true });
+    for (const dx of [-1.15, 0.85]) b.add(m + dx, 0.3, D - 0.88, 0.3, 1.1, 0.04, '#4a3020', { noLine: true });
+    // El techo a cuatro aguas, bajo
+    for (let k = 0; k < 4; k++) { const i = k * 0.45; b.add(i - 0.1, H + k * 0.25, i - 0.1, W - i * 2 + 0.2, 0.25, D - 0.9 - i * 2 + 0.2, k % 2 ? ROOF : '#8a7a6a'); }
+    return { blocks: b };
+  },
+
+  /**
+   * La iglesia de Nuestra Señora de Týn, en la Plaza de la Ciudad Vieja: gótica, con el techo empinado y las dos torres
+   * al frente, cada una con su aguja negra rodeada de agujitas y una bola de oro, y entre las torres el hastial con la
+   * Virgen dorada. Mira al sur.
+   */
+  tyn_iglesia: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 3, H = 3.2;
+    const b = new Blocks();
+    const ST = '#c8c0b0', ST_D = '#a8a090', SLATE = '#2a2a32';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.06, 0, -0.06, W + 0.12, 0.5, D + 0.12, ST_D);
+    for (let x = 0.4; x < W - 0.3; x += 1) { b.add(x, 0.6, -0.07, 0.35, 2, 0.06, '#3a4a6a', { noLine: true }); b.add(x - 0.15, 0, -0.2, 0.2, H, 0.2, ST_D); }
+    for (let k = 0; k < 8; k++) { const i = k * (D / 16); b.add(-0.08, H + k * 0.3, i - 0.08, W + 0.16, 0.3, D - i * 2 + 0.16, k % 2 ? SLATE : '#34343c'); }
+    // Las dos torres al frente, con sus agujas
+    for (const tx of [0.2, W - 1.7]) {
+      b.add(tx, 0, D - 1.5, 1.5, H + 2.6, 1.5, ST);
+      for (let y = 1; y < H + 2.4; y += 1.1) b.add(tx + 0.5, y, D + 0.01, 0.5, 0.7, 0.06, '#3a4a6a', { noLine: true });
+      b.add(tx - 0.06, H + 2.5, D - 1.56, 1.62, 0.15, 1.62, ST_D);
+      const top = H + 2.65;
+      for (let k = 0; k < 12; k++) { const w = 1.3 - k * 0.105; b.add(tx + 0.75 - w / 2, top + k * 0.32, D - 0.75 - w / 2, w, 0.32, w, SLATE); }
+      for (const [dx, dz] of [[0, 0], [1.2, 0], [0, 1.2], [1.2, 1.2], [0.6, -0.05], [0.6, 1.25], [-0.05, 0.6], [1.25, 0.6]]) for (let k = 0; k < 4; k++) { const w = 0.3 - k * 0.07; b.add(tx + dx + 0.15 - w / 2, top + k * 0.3, D - 1.5 + dz + 0.15 - w / 2, w, 0.3, w, SLATE); }
+      b.add(tx + 0.62, top + 3.85, D - 0.88, 0.26, 0.26, 0.26, '#e8c040');
+      b.add(tx + 0.72, top + 4.1, D - 0.78, 0.06, 0.4, 0.06, '#e8c040', { noLine: true });
+    }
+    // El hastial entre las torres y la Virgen de oro
+    for (let k = 0; k < 5; k++) b.add(1.7 + k * 0.3, H + k * 0.4, D - 0.4, W - 3.4 - k * 0.6, 0.4, 0.4, ST);
+    b.add(W / 2 - 0.2, H + 0.8, D + 0.01, 0.4, 0.8, 0.05, '#e8c040');
+    b.add(W / 2 - 0.3, H + 1.6, D + 0.01, 0.6, 0.12, 0.05, '#e8c040', { noLine: true });
+    return { blocks: b };
+  },
+
+  /**
+   * El Ayuntamiento de la Ciudad Vieja con su torre y, en la cara sur, el reloj astronómico (el Orloj, de 1410): la
+   * esfera azul con el cielo, el anillo dorado de las horas y el Sol que da la vuelta, y debajo el calendario. La
+   * torre tiene una galería y una aguja oscura con cuatro torrecitas.
+   */
+  ayuntamiento_orloj: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3, H = 2.6;
+    const b = new Blocks();
+    const ST = '#d8ccb4', ST_D = '#b8ac94', SLATE = '#2e2e36';
+    b.add(0, 0, 0, W, H, D, ST);
+    b.add(-0.06, 0, -0.06, W + 0.12, 0.5, D + 0.12, ST_D);
+    for (let x = 0.3; x < W - 1.6; x += 0.7) b.add(x, 1.2, D + 0.01, 0.4, 0.8, 0.06, '#3a4458', { noLine: true });
+    for (let k = 0; k < 3; k++) b.add(-0.08 + k * 0.3, H + k * 0.25, -0.08 + k * 0.3, W - 1.4 - k * 0.6, 0.25, D + 0.16 - k * 0.6, '#b85a44');
+    // La torre
+    const tx = W - 1.6, tz = D - 1.6;
+    b.add(tx, 0, tz, 1.6, 6, 1.6, ST);
+    for (let y = 4.2; y < 5.6; y += 0.7) b.add(tx + 0.55, y, D + 0.01, 0.5, 0.45, 0.06, '#3a4458', { noLine: true });
+    b.add(tx - 0.15, 6, tz - 0.15, 1.9, 0.12, 1.9, ST_D);
+    for (let x = 0; x < 1.9; x += 0.3) for (const z of [0, 1.8]) b.add(tx - 0.15 + x, 6.12, tz - 0.15 + z, 0.12, 0.35, 0.1, ST_D, { noLine: true });
+    for (let k = 0; k < 8; k++) { const w = 1.5 - k * 0.17; b.add(tx + 0.8 - w / 2, 6.2 + k * 0.32, tz + 0.8 - w / 2, w, 0.32, w, SLATE); }
+    for (const [dx, dz] of [[0, 0], [1.25, 0], [0, 1.25], [1.25, 1.25]]) for (let k = 0; k < 4; k++) { const w = 0.35 - k * 0.08; b.add(tx + dx + 0.17 - w / 2, 6.2 + k * 0.3, tz + dz + 0.17 - w / 2, w, 0.3, w, SLATE); }
+    b.add(tx + 0.7, 8.8, tz + 0.7, 0.2, 0.2, 0.2, '#e8c040');
+    // El Orloj: el marco, la esfera azul con el anillo dorado y el Sol, y el calendario de abajo
+    const cx = tx + 0.8, cy = 2.65, R = 0.62, fz = D + 0.02;
+    b.add(cx - 0.75, 1.0, fz - 0.01, 1.5, 2.45, 0.04, '#5a4a3a', { noLine: true });
+    for (let y = -R; y <= R; y += 0.08) { const w = Math.sqrt(Math.max(0, R * R - y * y)); b.add(cx - w, cy + y, fz + 0.03, w * 2, 0.08, 0.03, Math.abs(Math.hypot(w, y) - R) < 0.1 || Math.hypot(0, y) > R - 0.12 ? '#d8a030' : y > 0 ? '#3a6ab8' : '#2a3a6a', { noLine: true, glow: true }); }
+    b.add(cx - 0.05, cy - 0.04, fz + 0.07, 0.42, 0.08, 0.02, '#e8c040', { noLine: true, glow: true });
+    b.add(cx + 0.3, cy - 0.1, fz + 0.08, 0.18, 0.18, 0.02, '#ffd860', { noLine: true, glow: true });
+    for (let y = -0.32; y <= 0.32; y += 0.08) { const w = Math.sqrt(Math.max(0, 0.1 - y * y)); b.add(cx - w, 1.42 + y, fz + 0.03, w * 2, 0.08, 0.03, Math.abs(y) > 0.24 ? '#d8a030' : '#e8dcc0', { noLine: true }); }
+    for (const dx of [-0.65, 0.5]) { b.add(cx + dx, 2.0, fz + 0.03, 0.15, 0.35, 0.06, '#8a7a6a'); b.add(cx + dx + 0.02, 2.35, fz + 0.03, 0.11, 0.11, 0.06, '#e8b890'); }
+    return { blocks: b };
+  },
+
+  /**
+   * El Castillo de Praga sobre la colina: el palacio largo y claro que mandó rehacer la emperatriz María Teresa, con
+   * filas de ventanas y la puerta en el centro, y detrás la catedral de San Vito sin terminar (en 1787 solo está el
+   * coro gótico, con sus contrafuertes, y la torre grande con su casco barroco de cobre verde). Mira al sur.
+   */
+  castillo_praga: (s) => {
+    const W = s.w ?? 12, D = s.d ?? 4, H = 2.6;
+    const b = new Blocks();
+    const C = '#ece4d0', C_D = '#d4ccb8', WHITE = '#f8f4ea', ROOF = '#5a6a6a', ST = '#a8a498', ST_D = '#8a867c', COPPER = '#5a9a80';
+    b.add(0, 0, D - 2, W, H, 2, C);
+    b.add(-0.06, 0, D - 2.06, W + 0.12, 0.6, 2.12, C_D);
+    b.add(-0.06, H - 0.15, D - 2.06, W + 0.12, 0.15, 2.12, WHITE, { noLine: true });
+    for (let x = 0.4; x < W - 0.3; x += 0.7) for (const y of [0.85, 1.7]) if (!(y < 1 && Math.abs(x + 0.2 - W / 2) < 0.8)) b.add(x, y, D + 0.01, 0.38, 0.55, 0.06, '#3a4458', { noLine: true });
+    b.add(W / 2 - 0.6, 0, D + 0.01, 1.2, 1.5, 0.12, WHITE); b.add(W / 2 - 0.4, 0, D + 0.09, 0.8, 1.2, 0.06, '#4a3020', { noLine: true });
+    b.add(W / 2 - 0.8, 1.5, D + 0.01, 1.6, 0.3, 0.14, WHITE); b.add(W / 2 - 0.2, 1.8, D - 0.1, 0.4, 0.4, 0.2, '#d8a030');
+    for (let k = 0; k < 3; k++) b.add(-0.1 + k * 0.25, H + k * 0.25, D - 2.1 + k * 0.25, W + 0.2 - k * 0.5, 0.25, 2.2 - k * 0.5, ROOF);
+    // La catedral de San Vito, detrás: el coro gótico con contrafuertes y ventanales
+    const cx0 = W * 0.3, cw = W * 0.4, cH = 4.6;
+    b.add(cx0, 0, 0.1, cw, cH, D - 2.1, ST);
+    for (let x = cx0 + 0.3; x < cx0 + cw - 0.2; x += 0.8) { b.add(x, 0, -0.2, 0.25, cH - 0.4, 0.3, ST_D); b.add(x + 0.3, 1.2, 0.04, 0.3, 2.6, 0.06, '#3a4a6a', { noLine: true }); b.add(x + 0.05, cH - 0.4, -0.1, 0.15, 0.6, 0.15, ST_D); }
+    for (let k = 0; k < 6; k++) { const i = k * 0.16; b.add(cx0 - 0.05, cH + k * 0.3, 0.05 + i, cw + 0.1, 0.3, D - 2 - i * 2, k % 2 ? '#3a3a42' : '#44444c'); }
+    // La torre grande, con su casco barroco de cobre verde
+    const tx = cx0 + cw, tz = 0.1;
+    b.add(tx, 0, tz, 1.6, 6.4, 1.6, ST);
+    for (let y = 2.5; y < 6; y += 1.2) b.add(tx + 0.55, y, tz + 1.61, 0.5, 0.8, 0.05, '#3a4a6a', { noLine: true });
+    b.add(tx + 0.4, 5.1, tz + 1.62, 0.8, 0.8, 0.04, '#d8a030', { noLine: true, glow: true });
+    b.add(tx - 0.1, 6.4, tz - 0.1, 1.8, 0.2, 1.8, ST_D);
+    for (const [y, w] of [[6.6, 1.4], [6.9, 1.6], [7.2, 1.3], [7.5, 0.8], [7.8, 1.0], [8.1, 0.7], [8.4, 0.35], [8.7, 0.15]] as const) b.add(tx + 0.8 - w / 2, y, tz + 0.8 - w / 2, w, 0.3, w, COPPER);
+    b.add(tx + 0.72, 9.0, tz + 0.72, 0.16, 0.16, 0.16, '#e8c040');
+    return { blocks: b };
+  },
+
+  /**
+   * La iglesia de San Nicolás de Malá Strana (terminada en 1755): barroca, color crema, con la gran cúpula de cobre
+   * verde sobre un tambor con ventanas y, al costado, el campanario con su casco verde. Mozart tocó su órgano en 1787;
+   * cuando murió, en 1791, cuatro mil praguenses vinieron aquí a una misa por él. Mira al sur.
+   */
+  san_nicolas: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4, H = 3;
+    const b = new Blocks();
+    const C = '#f0e0c8', C_D = '#d8c8b0', WHITE = '#f8f4ea', COPPER = '#5aa088', COPPER_D = '#4a8a74';
+    b.add(0, 0, 0, W - 1.3, H, D, C);
+    b.add(-0.06, 0, -0.06, W - 1.18, 0.5, D + 0.12, C_D);
+    b.add(-0.06, H - 0.2, -0.06, W - 1.18, 0.2, D + 0.12, WHITE);
+    for (let x = 0.2; x < W - 1.4; x += 0.9) b.add(x, 0.5, D - 0.02, 0.2, H - 0.7, 0.08, WHITE, { noLine: true });
+    for (let x = 0.55; x < W - 1.6; x += 0.9) b.add(x, 1.3, D + 0.01, 0.4, 0.9, 0.06, '#3a4458', { noLine: true });
+    b.add((W - 1.3) / 2 - 0.35, 0, D + 0.02, 0.7, 1.15, 0.06, '#4a3020', { noLine: true });
+    for (let k = 0; k < 3; k++) b.add(0.4 + k * 0.4, H + k * 0.3, D - 0.4, W - 2.1 - k * 0.8, 0.3, 0.4, k % 2 ? C : WHITE);
+    for (let k = 0; k < 3; k++) b.add(-0.08 + k * 0.3, H + k * 0.22, -0.08 + k * 0.3, W - 1.14 - k * 0.6, 0.22, D - 0.4 - k * 0.6, '#a8483a');
+    // La cúpula: el tambor con ventanas, la media naranja de cobre y la linterna
+    const cx = (W - 1.3) / 2, cz = D / 2 - 0.2;
+    b.add(cx - 1, H, cz - 1, 2, 1, 2, C);
+    for (const [dx, dz, w, d] of [[-0.25, 1.0, 0.5, 0.06], [-0.25, -1.06, 0.5, 0.06], [1.0, -0.25, 0.06, 0.5], [-1.06, -0.25, 0.06, 0.5]] as const) b.add(cx + dx, H + 0.25, cz + dz, w, 0.5, d, '#3a4458', { noLine: true });
+    for (let k = 0; k < 7; k++) { const r = 1.15 * Math.cos((k / 7) * Math.PI / 2); b.add(cx - r, H + 1 + k * 0.22, cz - r, r * 2, 0.22, r * 2, k % 2 ? COPPER_D : COPPER); }
+    b.add(cx - 0.2, H + 2.5, cz - 0.2, 0.4, 0.45, 0.4, WHITE); b.add(cx - 0.25, H + 2.95, cz - 0.25, 0.5, 0.15, 0.5, COPPER);
+    b.add(cx - 0.04, H + 3.1, cz - 0.04, 0.08, 0.4, 0.08, '#e8c040', { noLine: true }); b.add(cx - 0.15, H + 3.3, cz - 0.04, 0.3, 0.07, 0.08, '#e8c040', { noLine: true });
+    // El campanario
+    const tx = W - 1.3, tz = D - 1.3;
+    b.add(tx, 0, tz, 1.3, 4.6, 1.3, C);
+    b.add(tx + 0.4, 3.6, tz + 1.31, 0.5, 0.7, 0.06, '#3a4458', { noLine: true });
+    b.add(tx - 0.06, 4.6, tz - 0.06, 1.42, 0.15, 1.42, WHITE);
+    for (const [y, w] of [[4.75, 1.1], [5.0, 1.25], [5.25, 0.9], [5.5, 0.45], [5.75, 0.6], [6.0, 0.3], [6.25, 0.12]] as const) b.add(tx + 0.65 - w / 2, y, tz + 0.65 - w / 2, w, 0.25, w, COPPER);
+    return { blocks: b };
+  },
+
+  /**
+   * La torre del puente de la Ciudad Vieja (gótica, de Peter Parler): se cruza por debajo, por un arco, de oeste a
+   * este (`d` casillas de ancho; las casillas del medio son el paso). Arriba, el techo empinado de pizarra con las
+   * cuatro agujas de las esquinas. Los pilares van sobre 'Z'; el paso es caminable.
+   */
+  torre_puente: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 4, H = 2.2;
+    const b = new Blocks();
+    const ST = '#b8ae98', ST_D = '#988e7a', SLATE = '#2e2e36';
+    b.add(0, 0, 0, W, H + 1.6, 1, ST);
+    b.add(0, 0, D - 1, W, H + 1.6, 1, ST);
+    b.add(0, H, 1, W, 1.6, D - 2, ST);
+    for (let k = 0; k < 3; k++) b.add(0, H - 0.25 + k * 0.08, 1 + k * 0.2, W, 0.25, D - 2 - k * 0.4, ST_D);
+    for (const x of [-0.02, W - 0.04]) { b.add(x, H + 0.3, D / 2 - 0.5, 0.06, 0.9, 1, '#7a6e5a', { noLine: true }); }
+    b.add(-0.06, H + 1.6, -0.06, W + 0.12, 0.15, D + 0.12, ST_D);
+    for (let k = 0; k < 6; k++) { const i = k * 0.16; b.add(i, H + 1.75 + k * 0.25, i, W - i * 2, 0.25, D - i * 2, SLATE); }
+    for (const [x, z] of [[0, 0], [W - 0.4, 0], [0, D - 0.4], [W - 0.4, D - 0.4]]) for (let k = 0; k < 4; k++) { const w = 0.4 - k * 0.09; b.add(x + 0.2 - w / 2, H + 1.75 + k * 0.3, z + 0.2 - w / 2, w, 0.3, w, SLATE); }
+    b.add(W / 2 - 0.08, H + 3.25, D / 2 - 0.08, 0.16, 0.16, 0.16, '#e8c040');
+    return { blocks: b };
+  },
+
+  /**
+   * El Puente de Piedra sobre el Moldava (hoy, puente de Carlos): el tablero de piedra con sus pretiles, los pilares
+   * con tajamares en el agua y, a los costados, las estatuas barrocas de santos, ennegrecidas por el tiempo (la de san
+   * Juan Nepomuceno, de 1683, con su corona de estrellas). Cruza de oeste a este (`w` casillas): el paso va por las
+   * casillas del medio ('f'); las de los bordes son agua.
+   */
+  puente_piedra: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4;
+    const b = new Blocks();
+    const ST = '#b8ae98', ST_D = '#988e7a', DARK = '#3a3632';
+    b.add(0, -0.7, 0.75, W, 0.78, D - 1.5, ST);
+    for (let x = 0; x < W; x += 0.5) b.add(x, 0.04, 1, 0.48, 0.05, D - 2, (Math.round(x * 2) % 2) ? '#c0b6a0' : '#b0a690', { noLine: true });
+    for (const z of [0.75, D - 0.95]) b.add(0, 0.08, z, W, 0.42, 0.2, ST_D);
+    for (let x = 0.6; x < W; x += 2) for (const [z, d] of [[0.25, 0.5], [D - 0.75, 0.5]] as const) { b.add(x, -0.9, z, 0.9, 1.0, d, ST); b.add(x + 0.2, -0.9, z + (z < 1 ? -0.25 : 0.5), 0.5, 0.8, 0.25, ST_D); }
+    // Las estatuas: un pedestal sobre el pretil y el santo, oscuro; Nepomuceno con sus estrellas doradas
+    let k = 0;
+    for (let x = 0.8; x < W - 0.3; x += 1.7, k++) {
+      const z = k % 2 ? D - 0.85 : 0.35, dir = k % 2 ? 1 : -1;
+      b.add(x - 0.25, 0.1, z, 0.5, 0.55, 0.5, ST_D);
+      b.add(x - 0.18, 0.65, z + 0.07, 0.36, 0.8, 0.36, DARK);
+      b.add(x - 0.12, 1.45, z + 0.13, 0.24, 0.24, 0.24, DARK);
+      b.add(x - 0.22, 1.0, z + 0.1 + dir * 0.18, 0.44, 0.12, 0.12, DARK, { noLine: true });
+      if (k === 1) for (let a = 0; a < 5; a++) b.add(x - 0.03 + Math.cos(a * 1.26) * 0.22, 1.6 + Math.sin(a * 1.26) * 0.22, z + 0.2, 0.06, 0.06, 0.06, '#e8c040', { noLine: true, glow: true });
+    }
+    return { blocks: b };
+  },
+
+  /**
+   * La Bertramka, la villa de los Dušek en las viñas de Smíchov: una casa de campo de dos pisos color amarillo,
+   * con la galería de madera al frente en el piso de arriba, la escalinata y el techo de tejas. Mozart se alojaba con
+   * sus amigos y aquí terminó Don Giovanni. Mira al sur.
+   */
+  villa_bertramka: (s) => {
+    const W = s.w ?? 7, D = s.d ?? 3, H = 2.6;
+    const b = new Blocks();
+    const C = '#ecd088', C_D = '#d8b870', WHITE = '#f8f4ea', WOOD = '#6a4a2a', WOOD_L = '#8a6a44';
+    b.add(0, 0, 0, W, H, D - 0.6, C);
+    b.add(-0.06, 0, -0.06, W + 0.12, 0.5, D - 0.48, C_D);
+    b.add(-0.06, 1.25, -0.06, W + 0.12, 0.08, D - 0.48, WHITE, { noLine: true });
+    for (let x = 0.4; x < W - 0.4; x += 0.9) { b.add(x, 0.6, D - 0.59, 0.45, 0.55, 0.06, '#3a4458', { noLine: true }); b.add(x, 1.55, D - 0.59, 0.45, 0.7, 0.06, '#3a4458', { noLine: true }); b.add(x - 0.05, 0.55, D - 0.58, 0.55, 0.05, 0.08, WHITE, { noLine: true }); }
+    // La galería de madera del piso de arriba, con su baranda y sus pies derechos
+    b.add(0.3, 1.3, D - 0.6, W - 0.6, 0.1, 0.6, WOOD_L);
+    for (let x = 0.3; x < W - 0.2; x += 0.75) b.add(x, 0, D - 0.12, 0.1, H, 0.1, WOOD);
+    b.add(0.3, 1.75, D - 0.1, W - 0.6, 0.06, 0.06, WOOD, { noLine: true });
+    for (let x = 0.4; x < W - 0.3; x += 0.2) b.add(x, 1.4, D - 0.09, 0.03, 0.35, 0.03, WOOD, { noLine: true });
+    b.add(0.2, H - 0.05, D - 0.7, W - 0.4, 0.1, 0.75, WOOD);
+    // La escalinata y la puerta
+    b.add(W / 2 - 0.45, 0, D - 0.62, 0.9, 1.0, 0.05, '#4a3020', { noLine: true });
+    for (let k = 0; k < 3; k++) b.add(W / 2 - 0.6 + k * 0.1, 0, D - 0.6 + k * 0.15, 1.2 - k * 0.2, 0.3 - k * 0.1, 0.55 - k * 0.15, '#c8c0b0');
+    // El techo de tejas, a cuatro aguas, con dos chimeneas
+    for (let k = 0; k < 4; k++) { const i = k * 0.3; b.add(-0.15 + i, H + k * 0.28, -0.15 + i, W + 0.3 - i * 2, 0.28, D - 0.3 - i * 2, k % 2 ? '#a8483a' : '#b85a44'); }
+    for (const x of [1.2, W - 1.6]) b.add(x, H + 0.6, 0.8, 0.35, 0.9, 0.35, C_D);
+    return { blocks: b };
+  },
+
+  /** La mesa de piedra del jardín de la Bertramka, con dos bancos, una partitura y el tintero (se cuenta que Mozart
+   *  escribía aquí, al aire libre). */
+  mesa_piedra: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 1) * FINE, c = W / 2, ST = '#a8a498', ST_D = '#8a867c';
+    v.box(c - 1, 0, c - 1, 2, 6, 2, ST_D);
+    for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) if (Math.hypot(x + 0.5 - c, z + 0.5 - c) <= c - 1.5) v.set(x, 6, z, (x + z) % 5 ? ST : ST_D);
+    v.box(c - 3, 7, c - 2, 5, 1, 4, '#f4ecd8'); for (let k = 0; k < 3; k++) v.box(c - 2, 8, c - 1 + k, 3, 0, 1, '#2a2420');
+    v.box(c + 3, 7, c + 1, 1, 2, 1, '#1a1a20');
+    for (const z of [0, W - 2]) { v.box(2, 0, z, W - 4, 3, 2, ST_D); v.box(2, 3, z, W - 4, 1, 2, ST); }
+    return { v, res: FINE };
+  },
+
+  /** El pabellón del jardín de la Bertramka: un templete redondo de columnas blancas con su cupulita (en uno así,
+   *  cuentan, Josepha Dušek encerró a Mozart hasta que le escribiera un aria). */
+  pabellon_jardin: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 2) * FINE, c = W / 2, R = c - 2, WHITE = '#f4f0e6', COPPER = '#5aa088';
+    for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) { const r = Math.hypot(x + 0.5 - c, z + 0.5 - c); if (r <= R + 1) v.box(x, 0, z, 1, 2, 1, '#c8c0b0'); }
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = Math.round(c - 1 + Math.cos(a) * (R - 1)), z = Math.round(c - 1 + Math.sin(a) * (R - 1)); v.box(x, 2, z, 2, 20, 2, WHITE); }
+    for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) { const r = Math.hypot(x + 0.5 - c, z + 0.5 - c); if (r <= R + 1) v.box(x, 22, z, 1, 2, 1, WHITE); }
+    for (let y = 0; y < 9; y++) for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) { const r = Math.hypot(x + 0.5 - c, z + 0.5 - c); if (r <= (R + 0.5) * Math.cos((y / 9) * Math.PI / 2)) v.set(x, 24 + y, z, (x + y) % 4 ? COPPER : '#4a8a74'); }
+    v.box(c - 1, 33, c - 1, 2, 3, 2, '#e8c040');
+    return { v, res: FINE };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

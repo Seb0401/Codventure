@@ -59,6 +59,8 @@
 //    el teatro del Globo vivo, con la bandera arriba y las máscaras de la comedia y la tragedia).
 //  - Arte, Madrid 1605: Libro de caballerías (un tomo que vuela con sus tapas), Yelmo de Mambrino (la bacía de barbero
 //    con piernas de armadura vacía) y el Gigante de los molinos (la forma del eco de Cervantes: sus aspas giran).
+//  - Arte, Praga 1787: Máscara del baile (media máscara veneciana sobre una capa de dominó que flota), Peluca empolvada
+//    (con rulos, coleta y medias blancas) y el Comendador de piedra (la forma del eco de Mozart: la estatua que tiende la mano).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2208,7 +2210,103 @@ function gigante_molino(spec: ModelSpec) {
   return { body, spin, height: 2.2 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino };
+/** La máscara del baile: una de las máscaras venecianas del primer acto de Don Giovanni (los tres enmascarados que
+ *  entran a la fiesta para desenmascararlo). Media cara blanca con ribetes dorados y plumas, sobre una capucha y una
+ *  capa negra de dominó que flota sin nadie adentro. */
+function mascara_baile(spec: ModelSpec) {
+  const v = new Vox();
+  const cape = spec.body || '#1e1a2a', dk = '#120e1a', white = spec.skin ?? '#f4f0e8', gold = spec.accent ?? '#d8a030', eyes = spec.eyes ?? '#c23cff';
+  // La capa de dominó: un cono hueco que flota, con el borde de abajo deshilachado
+  for (let y = 3; y <= 15; y++) {
+    const r = 7.5 - (y - 3) * 0.3;
+    for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) {
+      const q = Math.hypot(x, z);
+      if (q > r || q < r - 1.6) continue;
+      if (y === 3 && (x + z) % 3 === 0) continue;
+      v.set(x, y, z, (Math.atan2(z, x) * 4 + 8) % 2 < 1 ? cape : dk);
+    }
+  }
+  // La capucha
+  for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) for (let z = -5; z <= 5; z++) if (x * x + y * y * 1.1 + z * z <= 26) v.set(x, 20 + y, z, (x + y) % 5 === 0 ? dk : cape);
+  // La máscara al frente: blanca, con el ribete dorado, la nariz y los huecos de los ojos con la estática adentro
+  for (let x = -5; x <= 5; x++) for (let y = 16; y <= 22; y++) {
+    const edge = Math.abs(x) === 5 || y === 16 || y === 22 || (y === 21 && Math.abs(x) === 4);
+    if (y === 16 && Math.abs(x) > 3) continue;
+    v.set(x, y, 5, edge ? gold : white);
+    if (!edge) v.set(x, y, 6, white);
+  }
+  v.box(0, 17, 6, 1, 3, 2, white);
+  for (const x of [-3, 2]) { v.box(x, 19, 6, 2, 2, 1, '#120e1a'); v.set(x + (x < 0 ? 1 : 0), 19, 7, eyes, true); }
+  for (const x of [-4, 3]) v.box(x, 21, 7, 2, 1, 1, gold);
+  // Las plumas, a un costado, y las cintas que se atan atrás
+  for (let t = 0; t < 9; t++) { v.set(-6 - Math.round(t * 0.4), 22 + t, 2 - Math.round(t * 0.2), t % 3 === 2 ? gold : '#c8302a'); v.set(-5 - Math.round(t * 0.5), 23 + t, 1, '#a8202a'); }
+  for (let t = 0; t < 7; t++) for (const sx of [-1, 1]) v.set(sx * 6, 19 - t, 3 - t, gold);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.5 };
+}
+
+/** La peluca empolvada: una peluca blanca de corte, de las de 1787, con los rulos a los costados, la coleta atrás con
+ *  su moño de seda negra y una nube de polvo de arroz. Camina sola, en medias blancas y zapatos de hebilla. */
+function peluca(spec: ModelSpec) {
+  const v = new Vox();
+  const wig = spec.body || '#ecebe8', dk = '#cfcdc6', coat = spec.accent ?? '#a8302a', eyes = spec.eyes ?? '#c23cff';
+  // Las piernas: medias blancas, calzones de terciopelo y zapatos con hebilla dorada
+  for (const x of [-4, 2]) { v.box(x, 0, -1, 3, 1, 4, '#1e1a1a'); v.box(x + 1, 1, 2, 1, 1, 1, '#e8c040'); v.box(x, 1, -1, 3, 5, 3, '#f4f2ec'); v.box(x, 6, -1, 3, 2, 3, coat); }
+  v.box(-5, 7, -2, 11, 2, 5, coat);
+  // La peluca: un bulto redondo y alto
+  for (let x = -8; x <= 8; x++) for (let y = 0; y <= 15; y++) for (let z = -7; z <= 7; z++) {
+    if ((x / 8.5) ** 2 + ((y - 7) / 8) ** 2 + (z / 7.5) ** 2 > 1) continue;
+    v.set(x, 9 + y, z, (x * 3 + y * 5 + z) % 11 === 0 ? dk : wig);
+  }
+  // Los rulos de los costados: dos filas de cilindros acostados, de adelante hacia atrás
+  for (const sx of [-1, 1]) for (const cy of [12, 16]) for (let z = -5; z <= 5; z++) for (let a = 0; a < 12; a++) {
+    const x = Math.round(sx * 8.5 + Math.cos(a / 12 * Math.PI * 2) * 1.6), y = Math.round(cy + Math.sin(a / 12 * Math.PI * 2) * 1.6);
+    v.set(x, y, z, a % 3 ? wig : dk);
+  }
+  // Debajo del flequillo, en la sombra, los ojos
+  v.box(-4, 11, 6, 9, 4, 2, '#2a2024');
+  v.set(-2, 13, 8, eyes, true); v.set(2, 13, 8, eyes, true);
+  for (let x = -5; x <= 5; x++) v.set(x, 15, 8, wig);
+  // La coleta atrás con el moño negro
+  v.box(-1, 6, -9, 3, 10, 2, wig); for (let x = -4; x <= 4; x++) if (Math.abs(x) !== 1 || x === 0) v.box(x, 14 - Math.abs(x) % 2, -10, 1, 2 + (Math.abs(x) > 1 ? 1 : 0), 1, '#121214');
+  // La nube de polvo de arroz
+  for (const [x, y, z] of [[-10, 22, 3], [9, 25, -2], [-5, 27, -4], [11, 18, 5]]) v.set(x, y, z, '#f8f8f6');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.3 };
+}
+
+/** El Comendador de piedra: el eco de Mozart hecho la estatua del final de Don Giovanni, la que el seductor invita a
+ *  cenar en broma y que llega de verdad. Un caballero de armadura y capa, todo de piedra gris con grietas, sobre su
+ *  pedestal con la inscripción, que tiende la mano derecha: «¡Dame la mano en prenda!». */
+function comendador(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#b8b4a8', dk = shadeBrick(st), lt = '#d0ccc0', eyes = spec.eyes ?? '#c23cff';
+  const piedra = (x: number, y: number, z: number) => ((x * 7 + y * 3 + z * 5) % 17 === 0 ? dk : (x + y * 2 + z) % 9 === 0 ? lt : st);
+  const bloque = (x0: number, y0: number, z0: number, w: number, h: number, d: number) => { for (let x = x0; x < x0 + w; x++) for (let y = y0; y < y0 + h; y++) for (let z = z0; z < z0 + d; z++) v.set(x, y, z, piedra(x, y, z)); };
+  // El pedestal, con la moldura y las líneas de la inscripción al frente
+  v.box(-9, 0, -7, 19, 2, 15, '#8a867c'); bloque(-8, 2, -6, 17, 6, 13); v.box(-9, 8, -7, 19, 1, 15, '#9a968c');
+  for (const [y, w] of [[6, 11], [4, 7]]) v.box(-Math.floor(w / 2), y, 7, w, 1, 1, '#5a564e');
+  // Las piernas de armadura, la falda de placas y el torso con su peto
+  bloque(-4, 9, -2, 3, 10, 4); bloque(2, 9, -2, 3, 10, 4);
+  for (let k = 0; k < 3; k++) v.box(-5 + k, 18 + k, -3 + k, 11 - k * 2, 1, 7 - k * 2, k % 2 ? dk : st);
+  bloque(-5, 21, -3, 11, 11, 6); v.box(-1, 22, 3, 3, 9, 1, lt);
+  // La capa, cayendo por la espalda
+  bloque(-6, 12, -5, 13, 20, 2); for (let x = -6; x <= 6; x += 3) v.box(x, 12, -6, 1, 18, 1, dk);
+  // Las hombreras y la cabeza con el yelmo, la visera con la estática y el penacho
+  bloque(-8, 29, -3, 3, 4, 6); bloque(6, 29, -3, 3, 4, 6);
+  bloque(-3, 33, -3, 7, 7, 7); v.box(-3, 36, 4, 7, 1, 1, '#2a2826');
+  v.set(-1, 36, 5, eyes, true); v.set(1, 36, 5, eyes, true);
+  for (let t = 0; t < 8; t++) v.box(0, 40 + Math.round(Math.sin(t / 3) * 2), 2 - t, 1, 2, 1, t % 2 ? lt : st);
+  // El brazo derecho tendido hacia adelante, con la mano abierta
+  bloque(-8, 27, -1, 3, 3, 4); bloque(-8, 27, 3, 3, 3, 9); bloque(-9, 26, 12, 5, 4, 2);
+  for (const x of [-9, -7, -5]) v.box(x, 30, 13, 1, 2, 1, st);
+  // El brazo izquierdo abajo, con la espada de piedra apoyada
+  bloque(6, 20, -1, 3, 9, 3); v.box(9, 9, 1, 1, 14, 1, lt); v.box(8, 22, 0, 3, 1, 3, dk); v.box(9, 23, 1, 1, 2, 1, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.4 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
