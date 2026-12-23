@@ -25,6 +25,7 @@ import { checkVerso } from '../src/game/verso';
 import { checkAcorde } from '../src/game/acorde';
 import { checkCorte } from '../src/game/corte';
 import { checkRecua } from '../src/game/recua';
+import { checkSimetria } from '../src/game/simetria';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -398,6 +399,10 @@ for (const f of FIELDS) {
     if (r.kind === 'recua') {
       if (!r.recua) err(`${w}: recua necesita recua`);
       else for (const e of checkRecua(r.recua)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'simetria') {
+      if (!r.simetria) err(`${w}: simetria necesita simetria`);
+      else for (const e of checkSimetria(r.simetria)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);

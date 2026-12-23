@@ -26,6 +26,7 @@ import { esquema as versoEsquema, limpio as limpioVerso, medir as versoMedir, ri
 import { bonita as notaBonita, esTriada, hz as teclaHz, intervalo as acIntervalo, negra as teclaNegra, nombreTriada, opcionesIntervalo, PASOS, posiciones as acPosiciones, teclasTriada, tipoDe, TIPOS, triada, type AcordeDef } from '../game/acorde';
 import { fmtAnio, opcionesFecha, ordenBien as corteOrdenBien, respuestaRitmo, secuencia as corteSecuencia, type CorteDef } from '../game/corte';
 import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, respuestaRecua, vecinos as recuaVecinos, type RecuaDef } from '../game/recua';
+import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -39,7 +40,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -61,6 +62,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  simetria: 'Recorta como en Coyoacán. Lo que hay de un lado del eje, del otro lado está igual pero al revés, como en un espejo. Al doblar un papel y cortarlo, el corte se repite reflejado del otro lado del doblez.',
   recua: 'Viaja como Túpac Amaru, que era arriero. Si la carga no entra justa, hace falta una mula más. Las mulas caminan unas pocas leguas por día y descansan. Y el camino con menos pueblos no siempre es el más corto: suma las leguas de cada tramo.',
   corte: 'Excava como Tello. La tierra se va juntando en capas: la de abajo llegó primero y es la más antigua. Un hoyo es más nuevo que las capas que corta. Ordena las capas por edad, di entre qué fechas queda una capa o calcula cuánto tiempo pasó según los centímetros de tierra.',
   compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
@@ -89,7 +91,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -3727,3 +3729,153 @@ function recuaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
     render();
   });
 }
+
+// ---------- El papel picado (Arte, con Frida Kahlo): espejos, ejes y papel doblado ----------
+async function simetria(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['simetria'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await simetriaRound(sh, c, `Papel ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} papeles bien picados`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+const PICADO = ['#e8307a', '#ff8a1a', '#2a9ad8', '#8a3ac8', '#3ab05a', '#e8c020'];
+
+function simetriaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: SimetriaDef = c.simetria!, fig = simParse(d.figura), H = fig.length, W = fig[0].length;
+    const NS = 'http://www.w3.org/2000/svg', BLUE = '#2a5ab8', GREEN = '#3a8a3a', RED = '#b8302a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const color = PICADO[Math.abs([...c.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7)) % PICADO.length];
+    const ejesBien = d.modo === 'ejes' ? ejesDe(d) : [];
+    const opciones = d.modo === 'doblar' ? shuffle(opcionesDoblar(d)) : [];
+    // 'espejo': lo que pinta el jugador (empieza con la parte visible); 'ejes': los que marca; 'doblar': la opción elegida
+    const pint: SimGrid = fig.map((r, z) => r.map((v, x) => (d.modo === 'espejo' && simVisible(d, x, z) ? v : false)));
+    const marc = new Set<Eje>();
+    let elegida = -1, cx = 0, cz = 0, left = tries, done = false, acerto = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    // Una hoja de papel picado: la tira de cordel arriba y los huecos recortados
+    const hoja = (svg: SVGSVGElement, g: SimGrid, x0: number, y0: number, cell: number, col: string, opt: { cursor?: boolean; clic?: (x: number, z: number) => void; fijo?: (x: number, z: number) => boolean; mal?: SimGrid } = {}) => {
+      const gh = g.length, gw = g[0].length;
+      svg.append(el('line', { x1: x0 - 8, y1: y0 - 6, x2: x0 + gw * cell + 8, y2: y0 - 6, stroke: '#8a6a4a', 'stroke-width': 2 }));
+      for (let z = 0; z < gh; z++) for (let x = 0; x < gw; x++) {
+        const on = g[z][x], bad = opt.mal && opt.mal[z][x] !== on;
+        const r = el('rect', { x: x0 + x * cell, y: y0 + z * cell, width: cell, height: cell, fill: on ? col : '#fffaf0', 'fill-opacity': on ? 1 : 0.35, stroke: bad ? RED : opt.fijo?.(x, z) ? '#00000022' : '#00000018', 'stroke-width': bad ? 3 : 1 });
+        if (opt.clic && !(opt.fijo?.(x, z))) { r.setAttribute('style', 'cursor:pointer'); r.addEventListener('click', () => opt.clic!(x, z)); }
+        svg.append(r);
+      }
+      if (opt.cursor) svg.append(el('rect', { x: x0 + cx * cell + 2, y: y0 + cz * cell + 2, width: cell - 4, height: cell - 4, fill: 'none', stroke: BLUE, 'stroke-width': 3, rx: 3 }));
+    };
+    const ejeLinea = (svg: SVGSVGElement, e: Eje, x0: number, y0: number, w: number, hh: number, col: string, dash = '6 4') => {
+      const [a, b, cc, dd] = e === 'v' ? [x0 + w / 2, y0 - 10, x0 + w / 2, y0 + hh + 10] : e === 'h' ? [x0 - 10, y0 + hh / 2, x0 + w + 10, y0 + hh / 2] : e === 'd1' ? [x0 - 8, y0 - 8, x0 + w + 8, y0 + hh + 8] : [x0 + w + 8, y0 - 8, x0 - 8, y0 + hh + 8];
+      svg.append(el('line', { x1: a, y1: b, x2: cc, y2: dd, stroke: col, 'stroke-width': 3, 'stroke-dasharray': dash }));
+    };
+    const render = () => {
+      const VW = 580, VH = 320;
+      const svg = el('svg', { viewBox: `0 0 ${VW} ${VH}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: VW, height: VH, fill: '#2a6ab0' }));
+      svg.append(el('rect', { x: 0, y: 0, width: VW, height: VH, fill: '#3a7ac0', opacity: 0.5 }));
+      const t = (x: number, y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x, y, 'font-size': 13, fill: '#fffaf0', ...o }, s));
+      if (d.modo === 'espejo') {
+        const cell = Math.min(30, Math.floor(240 / H), Math.floor(420 / W)), x0 = (VW - W * cell) / 2, y0 = 40;
+        hoja(svg, pint, x0, y0, cell, color, { cursor: !done, fijo: (x, z) => simVisible(d, x, z), clic: done ? undefined : (x, z) => { cx = x; cz = z; tog(); }, mal: done ? fig : undefined });
+        for (const e of d.ejes ?? ['v']) ejeLinea(svg, e, x0, y0, W * cell, H * cell, '#ffe070');
+        t(10, VH - 12, 'Lo de un lado está igual del otro, al revés. Pinta lo que falta.', { 'font-size': 12 });
+      } else if (d.modo === 'ejes') {
+        const cell = Math.min(40, Math.floor(230 / H)), x0 = (VW - W * cell) / 2, y0 = 44;
+        hoja(svg, fig, x0, y0, cell, color);
+        for (const e of EJES) {
+          if (marc.has(e)) ejeLinea(svg, e, x0, y0, W * cell, H * cell, done ? (ejesBien.includes(e) ? GREEN : RED) : '#ffe070');
+          else if (done && ejesBien.includes(e)) ejeLinea(svg, e, x0, y0, W * cell, H * cell, GREEN, '2 3');
+        }
+        t(10, VH - 12, done ? `Tiene ${ejesBien.length} eje${ejesBien.length === 1 ? '' : 's'}: ${ejesBien.length ? ejesBien.map(EJE_NOMBRE).join(', ') : 'ninguno'}` : 'Marca todos los ejes por donde el dibujo se puede doblar y queda igual.', { 'font-size': 12, 'font-weight': done ? 'bold' : 'normal' });
+      } else {
+        // El papel doblado a la izquierda, con su doblez marcado, y las opciones a la derecha
+        const pcell = Math.min(22, Math.floor(110 / Math.max(W, H))), px0 = 30, py0 = 70;
+        hoja(svg, fig, px0, py0, pcell, color);
+        const ej = d.ejes ?? ['v'];
+        if (ej.includes('v')) svg.append(el('line', { x1: px0 + W * pcell, y1: py0 - 4, x2: px0 + W * pcell, y2: py0 + H * pcell + 4, stroke: '#ffe070', 'stroke-width': 4 }));
+        if (ej.includes('h')) svg.append(el('line', { x1: px0 - 4, y1: py0 + H * pcell, x2: px0 + W * pcell + 4, y2: py0 + H * pcell, stroke: '#ffe070', 'stroke-width': 4 }));
+        t(px0, py0 - 22, 'Doblado', { 'font-weight': 'bold' });
+        t(px0, py0 + H * pcell + 22, 'Amarillo: el doblez', { 'font-size': 11, fill: '#ffe070' });
+        const n = opciones.length, ow = (VW - 190) / n;
+        opciones.forEach((o, i) => {
+          const gw = o.grid[0].length, gh = o.grid.length, cell = Math.min(24, Math.floor((ow - 24) / gw), Math.floor((VH - 120) / gh));
+          const ox = 180 + i * ow + (ow - gw * cell) / 2, oy = 30 + (VH - 90 - gh * cell) / 2;
+          const sel = i === elegida, cur = i === cx && !done;
+          const fr = el('rect', { x: 180 + i * ow + 4, y: 30, width: ow - 8, height: VH - 60, rx: 10, fill: sel ? '#ffffff30' : '#ffffff10', stroke: done && o.bien ? GREEN : sel ? '#ffe070' : cur ? '#ffffff' : '#ffffff40', 'stroke-width': sel || (done && o.bien) || cur ? 3 : 1, style: done ? '' : 'cursor:pointer' });
+          if (!done) fr.addEventListener('click', () => { cx = i; elegida = i; audio.play('click'); render(); });
+          svg.append(fr);
+          hoja(svg, o.grid, ox, oy, cell, color);
+          t(180 + i * ow + ow / 2, VH - 40, String.fromCharCode(65 + i), { 'text-anchor': 'middle', 'font-weight': 'bold', 'font-size': 15 });
+        });
+      }
+      t(10, 18, d.modo === 'espejo' ? `Completa ${d.que ?? 'el dibujo'}` : d.modo === 'ejes' ? `Los ejes de ${d.que ?? 'la figura'}` : `¿Cómo queda ${d.que ?? 'el papel'} al abrirlo?`, { 'font-weight': 'bold' });
+      box.replaceChildren(svg);
+      const parts: HTMLElement[] = [];
+      if (d.modo === 'ejes') for (const e of EJES) parts.push(h('button', { class: `btn ${marc.has(e) ? 'primary' : ''}`, disabled: done, onclick: () => { if (marc.has(e)) marc.delete(e); else marc.add(e); audio.play('click'); render(); } }, EJE_NOMBRE(e)));
+      if (d.modo === 'espejo') parts.push(h('button', { class: 'btn', disabled: done, onclick: () => { for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (!simVisible(d, x, z)) pint[z][x] = false; render(); } }, 'Borrar'));
+      parts.push(h('button', { class: 'btn primary', disabled: done || (d.modo === 'doblar' && elegida < 0), onclick: () => void check() }, d.modo === 'ejes' && !marc.size ? 'No tiene ejes' : 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      ctl.replaceChildren(...parts);
+    };
+    const tog = () => {
+      if (done || simVisible(d, cx, cz)) return;
+      pint[cz][cx] = !pint[cz][cx];
+      audio.play('click');
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (d.modo === 'espejo') {
+        hit = pint.every((r, z) => r.every((v, x) => v === fig[z][x]));
+        why = 'Cuenta la distancia al eje: una casilla pintada a dos del eje tiene su gemela a dos del otro lado.';
+      } else if (d.modo === 'ejes') {
+        hit = ejesBien.length === marc.size && ejesBien.every((e) => marc.has(e));
+        why = 'Para cada eje, imagina que doblas el dibujo por ahí: si las dos mitades coinciden en todo, es un eje.';
+      } else {
+        hit = opciones[elegida]?.bien ?? false;
+        why = opciones[elegida]?.por || 'Mira el doblez: el corte se repite del otro lado, al revés.';
+      }
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'El papel no quedó así.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); elegida = -1; render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, acerto ? '¡Qué bonito papel picado!' : `${why}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (done) return;
+      if (d.modo === 'espejo') {
+        if (k === 'ArrowLeft') cx = Math.max(0, cx - 1); else if (k === 'ArrowRight') cx = Math.min(W - 1, cx + 1);
+        else if (k === 'ArrowUp') cz = Math.max(0, cz - 1); else if (k === 'ArrowDown') cz = Math.min(H - 1, cz + 1);
+        else if (k === ' ') { e.preventDefault(); tog(); return; } else if (k === 'Enter') { e.preventDefault(); void check(); return; } else return;
+        e.preventDefault(); render(); return;
+      }
+      if (d.modo === 'ejes') {
+        const i = ['1', '2', '3', '4'].indexOf(k);
+        if (i >= 0) { const ee = EJES[i]; if (marc.has(ee)) marc.delete(ee); else marc.add(ee); render(); } else if (k === 'Enter') void check(); else return;
+        e.preventDefault(); return;
+      }
+      if (k === 'ArrowLeft' || k === 'ArrowRight') { cx = (cx + (k === 'ArrowRight' ? 1 : opciones.length - 1)) % opciones.length; elegida = cx; }
+      else if (k === 'Enter' && elegida >= 0) void check(); else return;
+      e.preventDefault(); render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+const EJE_NOMBRE = (e: Eje) => ({ v: 'Vertical |', h: 'Horizontal —', d1: 'Diagonal \\', d2: 'Diagonal /' })[e];

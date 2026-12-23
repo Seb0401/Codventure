@@ -89,6 +89,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cuando llego a un pueblo, pregunto en quechua. Los abuelos saben dónde están las ruinas, qué contaban sus padres y qué no hay que tocar. Un arqueólogo que no escucha no encuentra nada.',
     'Muchas piezas se venden y se van del país. Por eso quiero museos: lo que sale de esta tierra tiene que poder verlo la gente de esta tierra.',
   ],
+  frida: [
+    'A los seis años tuve polio y me quedó una pierna flaca. Los niños me decían «Frida, pata de palo». Me puse tres calcetines para que no se notara.',
+    'Quería ser doctora. Era una de las pocas muchachas en la Preparatoria, y la más traviesa.',
+    'Después del accidente estuve meses acostada, mirando el techo. Mi mamá puso un espejo ahí arriba, y empecé a pintar lo único que veía: a mí.',
+    'Me casé con Diego, que era el doble de grande y el doble de viejo. Mi mamá dijo que era la boda de un elefante con una paloma.',
+    'Dicen que soy surrealista. Yo nunca pinté sueños: pinté mi propia realidad.',
+    'Tuve un mono, Fulang-Chang, loros, un venado, perros xoloitzcuintles y un águila. Todos están en mis cuadros.',
+  ],
   mozart: [
     'A los seis años tocaba para la emperatriz en Viena. Me resbalé en el piso del palacio y una archiduquesa me ayudó a levantarme. Le dije que cuando fuera grande me casaría con ella.',
     'Mi padre me llevó por media Europa en carruaje: Múnich, París, Londres, Roma. Los caminos eran tan malos que se nos rompían las ruedas. Así aprendí a componer en cualquier parte, hasta saltando.',

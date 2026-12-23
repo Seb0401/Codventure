@@ -4109,6 +4109,70 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** La Casa Azul de Coyoacán: la casa donde nació Frida, que construyó su padre en 1904. Muros de un azul cobalto
+   *  intenso con zócalo y marcos rojo ocre, ventanas altas con rejas, el portón en la esquina y, adentro, el patio con
+   *  sus plantas, sus macetas de barro y el estudio con su ventanal. Mira al sur. */
+  casa_azul: (s) => {
+    const W = s.w ?? 9, D = s.d ?? 7, H = 2.6, T = 0.5;
+    const b = new Blocks();
+    const AZ = s.color ?? '#1a4ab8', OC = '#b8402a', FLOOR = '#c8a888', WOOD = '#5a3420';
+    // El patio (piso), y las alas: norte (el estudio, más alta), oeste y este, y el muro del frente
+    b.add(0, 0, 0, W, 0.05, D, FLOOR, { noLine: true });
+    const ala = (x: number, z: number, w: number, d: number, hh: number) => { b.add(x, 0, z, w, hh, d, AZ); b.add(x - 0.03, 0, z - 0.03, w + 0.06, 0.35, d + 0.06, OC, { noLine: true }); b.add(x - 0.05, hh, z - 0.05, w + 0.1, 0.12, d + 0.1, OC); };
+    ala(0, 0, W, 2, H + 0.6);
+    ala(0, 2, 2, D - 2 - T, H);
+    ala(W - 2, 2, 2, D - 2 - T, H);
+    ala(0, D - T, W, T, H);
+    // El ventanal del estudio, que mira al patio (al sur)
+    b.add(2.4, 1.2, 2.0, W - 4.8, 1.8, 0.06, '#a8c8e0', { noLine: true });
+    for (let x = 2.4; x <= W - 2.4; x += (W - 4.8) / 4) b.add(x, 1.2, 2.02, 0.06, 1.8, 0.06, '#2a2a2a', { noLine: true });
+    // Ventanas altas con rejas en el frente y marcos rojos
+    for (let x = 1; x < W - 1.5; x += 1.6) {
+      if (Math.abs(x - (W - 2)) < 0.6) continue;
+      b.add(x - 0.08, 0.5, D + 0.01, 0.76, 1.7, 0.04, OC, { noLine: true });
+      b.add(x, 0.58, D + 0.04, 0.6, 1.54, 0.03, '#2a3a4a', { noLine: true });
+      for (let k = 0; k < 4; k++) b.add(x + 0.05 + k * 0.17, 0.58, D + 0.08, 0.03, 1.54, 0.03, '#1a1a1a', { noLine: true });
+    }
+    // El portón de madera, cerca de la esquina este
+    b.add(W - 2.5, 0, D + 0.01, 1.2, 2.0, 0.05, OC, { noLine: true }); b.add(W - 2.4, 0, D + 0.05, 1.0, 1.85, 0.05, WOOD, { noLine: true });
+    // El patio: plantas, macetas de barro, un nopal, una fuentecita y un Judas de cartón colgado
+    for (const [x, z, c] of [[2.4, 3.0, '#3a8a3a'], [W - 2.9, 3.2, '#2a7a3a'], [2.6, D - 1.4, '#4a9a4a'], [W - 3.0, D - 1.3, '#3a8a3a']] as [number, number, string][]) {
+      b.add(x, 0, z, 0.4, 0.35, 0.4, '#b8602a'); b.add(x - 0.1, 0.35, z - 0.1, 0.6, 0.55, 0.6, c, { noLine: true });
+    }
+    b.add(W / 2 - 0.5, 0, D / 2 + 0.3, 1, 0.3, 1, '#9a9a9a'); b.add(W / 2 - 0.35, 0.3, D / 2 + 0.45, 0.7, 0.02, 0.7, '#4a9ad8', { noLine: true });
+    b.add(W / 2 - 0.1, 0.3, D / 2 + 0.7, 0.2, 0.5, 0.2, '#c8a040');
+    b.add(3.4, 0, 4.2, 0.12, 0.9, 0.12, '#3a8a3a'); b.add(3.15, 0.6, 4.18, 0.3, 0.5, 0.12, '#3a8a3a'); b.add(3.55, 0.8, 4.18, 0.3, 0.45, 0.12, '#4a9a4a');
+    b.add(W - 3.3, 1.3, 2.1, 0.5, 0.7, 0.3, '#d83a3a'); b.add(W - 3.2, 2.0, 2.15, 0.3, 0.3, 0.2, '#f0b0a0'); b.add(W - 3.1, 2.3, 2.15, 0.06, 0.4, 0.06, '#7a5a3a');
+    return { blocks: b };
+  },
+
+  /** El kiosco del jardín de Coyoacán: ocho columnas de fierro, la baranda, el piso alto con escalones y una cúpula
+   *  con su veleta. Ahí toca la banda los domingos. */
+  kiosco: (s) => {
+    const W = s.w ?? 3;
+    const b = new Blocks();
+    const C = s.color ?? '#2a6a4a', CR = '#e8e0d0';
+    b.add(0, 0, 0, W, 0.45, W, '#b8a890');
+    b.add(W / 2 - 0.4, 0, W, 0.8, 0.15, 0.3, '#a89880'); b.add(W / 2 - 0.4, 0, W - 0.01, 0.8, 0.3, 0.15, '#a89880');
+    const r = W / 2 - 0.2, cx = W / 2;
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, x = cx + Math.cos(a) * r - 0.06, z = cx + Math.sin(a) * r - 0.06; b.add(x, 0.45, z, 0.12, 1.6, 0.12, C); }
+    for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12; if (i === 6) continue; b.add(cx + Math.cos(a) * r - 0.04, 0.45, cx + Math.sin(a) * r - 0.04, 0.08, 0.4, 0.08, C, { noLine: true }); }
+    for (let k = 0; k < 5; k++) { const rr = r + 0.15 - k * 0.3; b.add(cx - rr, 2.05 + k * 0.18, cx - rr, rr * 2, 0.18, rr * 2, k % 2 ? CR : C); }
+    b.add(cx - 0.04, 2.95, cx - 0.04, 0.08, 0.5, 0.08, '#2a2a2a'); b.add(cx - 0.2, 3.3, cx - 0.02, 0.4, 0.1, 0.04, '#2a2a2a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Un nopal: las pencas verdes, planas, una sobre otra, con sus tunas rojas en el borde. */
+  nopal: (s) => {
+    const b = new Blocks();
+    const G = s.color ?? '#4a8a3a', G2 = '#3a7a2a';
+    b.add(0.4, 0, 0.45, 0.2, 0.35, 0.12, '#6a7a3a');
+    const penca = (x: number, y: number, w: number, hh: number, c: string) => b.add(x, y, 0.44, w, hh, 0.12, c);
+    penca(0.3, 0.3, 0.4, 0.55, G); penca(0.05, 0.7, 0.35, 0.45, G2); penca(0.6, 0.75, 0.35, 0.45, G2); penca(0.35, 0.85, 0.3, 0.45, G); penca(0.0, 1.1, 0.25, 0.35, G);
+    for (const [x, y] of [[0.1, 1.15], [0.45, 1.3], [0.85, 1.2], [0.05, 1.45]]) b.add(x, y, 0.45, 0.1, 0.12, 0.1, '#c8304a', { noLine: true });
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

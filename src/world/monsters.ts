@@ -67,6 +67,8 @@
 //  - Historia, Tinta 1780: Fardo del reparto (el bulto de mercadería que el corregidor obligaba a comprar, con patas
 //    de mula), Vara del corregidor (su bastón de mando, con la lista de precios) y el Cerro Rico de Potosí (la forma
 //    del eco de Túpac Amaru: la montaña de la mita, con sus socavones encendidos).
+//  - Arte, Coyoacán 1938: Judas de cartón (los muñecos de cartonería del Sábado de Gloria), Calavera de azúcar (la
+//    del Día de Muertos) y el Espejo del dosel (la forma del eco de Frida: el espejo sobre su cama, con marco de hojalata).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2489,7 +2491,80 @@ function cerro_rico(spec: ModelSpec) {
   return { body, height: 2.6 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico };
+/** Judas de cartón: los muñecos grandes de cartonería, pintados de colores, que en México se queman el Sábado de Gloria
+ *  con cohetes adentro. Frida y Diego los coleccionaban y los ponían en la Casa Azul. Este se soltó, con cuernos, bigote
+ *  y la mecha encendida. */
+function judas_carton(spec: ModelSpec) {
+  const v = new Vox();
+  const red = spec.body || '#d83a3a', eyes = spec.eyes ?? '#c23cff', blk = '#1a1a1a', yel = '#f0c020', grn = '#3ab05a';
+  // Piernas de cartón con rayas y zapatos negros
+  for (const x of [-4, 2]) { v.box(x, 0, -1, 3, 2, 4, blk); for (let y = 2; y < 10; y++) v.box(x, y, -1, 3, 1, 3, y % 2 ? yel : red); }
+  // El cuerpo: un barril pintado con rombos
+  for (let y = 10; y < 22; y++) for (let x = -5; x <= 5; x++) for (let z = -3; z <= 3; z++) {
+    if (x * x / 30 + z * z / 12 > 1) continue;
+    v.set(x, y, z, (Math.abs(x) + y) % 4 === 0 ? yel : (Math.abs(x - y) % 6 === 0 ? grn : red));
+  }
+  // Brazos abiertos, con manos amarillas
+  for (const sg of [-1, 1]) { for (let k = 0; k < 6; k++) v.box(sg * (6 + k), 18 + (k >> 1), 0, 1, 2, 2, red); v.box(sg * 12 - (sg < 0 ? 1 : 0), 20, 0, 2, 3, 2, yel); }
+  // La cabeza redonda, la cara rosada, los ojos, el bigote y los cuernos
+  for (let x = -4; x <= 4; x++) for (let y = 0; y <= 8; y++) for (let z = -4; z <= 4; z++) if (x * x + (y - 4) ** 2 + z * z <= 18) v.set(x, 22 + y, z, '#f0b0a0');
+  v.set(-2, 27, 4, eyes, true); v.set(2, 27, 4, eyes, true); v.box(-2, 28, 4, 1, 1, 1, blk); v.box(2, 28, 4, 1, 1, 1, blk);
+  v.box(-3, 24, 4, 7, 1, 1, blk); v.box(-4, 23, 4, 1, 1, 1, blk); v.box(4, 23, 4, 1, 1, 1, blk);
+  for (const sg of [-1, 1]) for (let k = 0; k < 4; k++) v.set(sg * (3 + (k >> 1)), 30 + k, 0, k > 2 ? yel : red);
+  // La mecha con su chispa
+  v.box(0, 31, 0, 1, 3, 1, '#7a5a3a'); v.set(0, 34, 0, '#ffb040', true); v.set(1, 35, 0, '#ffe080', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.9 };
+}
+
+/** Calavera de azúcar: las del Día de Muertos, blancas, con flores de colores, los ojos de papel brillante y un nombre
+ *  en la frente. Esta rueda sola y se ríe. */
+function calavera_azucar(spec: ModelSpec) {
+  const v = new Vox();
+  const wh = spec.body || '#f8f4ec', eyes = spec.eyes ?? '#c23cff', P = ['#e8307a', '#2a9ad8', '#3ab05a', '#ff8a1a', '#e8c020'];
+  for (let x = -7; x <= 7; x++) for (let y = 0; y <= 15; y++) for (let z = -6; z <= 6; z++) {
+    const top = (x * x) / 52 + ((y - 9) ** 2) / 40 + (z * z) / 40 <= 1, jaw = y < 6 && Math.abs(x) <= 5 && Math.abs(z) <= 4 && y >= 1;
+    if (top || jaw) v.set(x, y, z, wh);
+  }
+  // Los ojos grandes con su aro de colores
+  for (const sx of [-3, 3]) { for (let a = 0; a < 12; a++) v.set(sx + Math.round(Math.cos(a * 0.52) * 2.4), 9 + Math.round(Math.sin(a * 0.52) * 2.4), 6, P[a % 5]); v.box(sx - 1, 8, 6, 3, 3, 1, '#1a1a1a'); v.set(sx, 9, 7, eyes, true); }
+  // La nariz como un corazón al revés y la sonrisa con dientes
+  v.box(-1, 6, 6, 3, 1, 1, '#e8307a'); v.set(0, 5, 6, '#e8307a');
+  for (let x = -4; x <= 4; x++) { v.set(x, 3, 5, x % 2 ? '#1a1a1a' : wh); v.set(x, 2, 5, '#1a1a1a'); }
+  // Las flores en la frente y los costados
+  for (const [x, y, z, k] of [[0, 14, 3, 0], [-4, 13, 3, 1], [4, 13, 3, 2], [-7, 9, 0, 3], [7, 9, 0, 4]]) { v.set(x, y, z + 1, P[k]); v.set(x + 1, y, z, P[k]); v.set(x - 1, y, z, P[k]); v.set(x, y + 1, z, P[k]); v.set(x, y, z + 2, '#ffe080'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 0.9 };
+}
+
+/** El espejo del dosel (el eco de Frida transformado): el espejo que su madre hizo poner en el techo de su cama después
+ *  del accidente, para que pudiera pintarse a sí misma acostada. Aquí es enorme, con un marco de hojalata recortada y
+ *  pintada como los de Oaxaca, y en el vidrio no se ve una cara: se ven dos ojos que no parpadean. */
+function espejo_dosel(spec: ModelSpec) {
+  const v = new Vox();
+  const tin = spec.body || '#c8ccd4', eyes = spec.eyes ?? '#c23cff', P = ['#e8307a', '#2a9ad8', '#3ab05a', '#ff8a1a', '#e8c020'];
+  const W = 14, H = 22, base = 6;
+  // El pie de madera torneada, como de cama antigua
+  v.box(-2, 0, -2, 5, 2, 5, '#5a3420'); for (let y = 2; y < base; y++) v.box(-1, y, -1, 3, 1, 3, y % 2 ? '#6a4028' : '#5a3420');
+  // El marco de hojalata con soles en las esquinas
+  for (let y = 0; y <= H; y++) for (let x = -W; x <= W; x++) {
+    const ex = (x / W) ** 2 + ((y - H / 2) / (H / 2)) ** 2;
+    if (ex > 1.05) continue;
+    const borde = ex > 0.72;
+    v.set(x, base + y, 0, borde ? ((x + y) % 3 ? tin : P[(Math.abs(x) + y) % 5]) : (y + x) % 7 === 0 ? '#c8dce8' : '#9ab8cc', !borde && (x + y) % 9 === 0);
+    if (borde) v.set(x, base + y, -1, '#8a8e98');
+  }
+  for (const [x, y] of [[-W, 0], [W, 0], [-W, H], [W, H], [0, H + 2]]) for (let a = 0; a < 8; a++) { v.set(x + Math.round(Math.cos(a * 0.785) * 2), base + y + Math.round(Math.sin(a * 0.785) * 2), 1, P[4]); v.set(x, base + y, 1, P[3]); }
+  // Los ojos en el vidrio, con cejas que se juntan
+  for (const sx of [-5, 5]) { v.box(sx - 2, base + 12, 1, 5, 3, 1, '#f8f4ec'); v.box(sx - 1, base + 12, 2, 3, 3, 1, '#2a1a10'); v.set(sx, base + 13, 3, eyes, true); }
+  v.box(-8, base + 16, 1, 17, 1, 1, '#1a120c'); v.box(-1, base + 15, 1, 3, 1, 1, '#1a120c');
+  // Las cintas de colores que cuelgan del marco
+  for (const [x, k] of [[-10, 0], [-6, 1], [6, 3], [10, 2]]) for (let y = 0; y < 8; y++) v.set(x + (y % 3 === 0 ? 1 : 0), base + 1 - y + 2, 1, P[k]);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.4 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

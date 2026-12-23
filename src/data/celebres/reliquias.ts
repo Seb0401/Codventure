@@ -41,6 +41,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'estribo_tupacamaru', name: 'Estribo de Túpac Amaru', rarity: 'epico', color: '#c8c8d0', bonus: { atk: 1, hp: 4 }, perks: { coins: 0.08 },
     description: 'Un estribo grande de plata labrada, de los que se usaban en la sierra, con forma de zapato cerrado para que el pie no se moje ni se golpee contra las piedras.',
     lore: 'José Gabriel Condorcanqui viajaba a caballo junto a su recua por todo el Camino Real. En la sierra se usaban estribos cerrados, de madera o de plata, que protegían el pie del frío, de las espinas y de las rocas de los senderos angostos. La plata, claro, venía de Potosí.' }),
+  R({ id: 'collar_jade_frida', name: 'Collar de jade de Frida', rarity: 'epico', color: '#3a9a6a', bonus: { hp: 6 }, perks: { coins: 0.08 },
+    description: 'Un collar de cuentas grandes de jade verde, pulidas, de las que se encuentran en las tumbas antiguas de México.',
+    lore: 'Frida se vestía como una obra más: el vestido de tehuana, flores y cintas en el pelo, anillos en todos los dedos y collares de cuentas prehispánicas de jade, que se ven en varios de sus autorretratos. Para ella, ponerse esas cosas era decir de dónde venía.' }),
   R({ id: 'telescopio_galileo', name: 'Telescopio de Galileo', rarity: 'epico', color: '#8a5a32', perks: { bossDmg: 0.15 },
     description: 'Ves al grande de cerca: haces más daño a los jefes.',
     lore: 'En 1609 Galileo mejoró el catalejo y lo apuntó al cielo. Vio montañas en la Luna, las fases de Venus y cuatro lunas alrededor de Júpiter.' }),
@@ -88,7 +91,7 @@ export const CELEB_RELICS: ItemDef[] = [
 /** La reliquia que suelta el eco de cada célebre la primera vez. */
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
-  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl', tupacamaru: 'estribo_tupacamaru',
+  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl', tupacamaru: 'estribo_tupacamaru', frida: 'collar_jade_frida',
   gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven', shakespeare: 'pluma_shakespeare', cervantes: 'bacia_mambrino', tello: 'cabeza_clava_tello',
   bolivar: 'estandarte_bolivar',
 };
