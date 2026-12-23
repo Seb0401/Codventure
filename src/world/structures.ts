@@ -4173,6 +4173,77 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** El monitor Huáscar fondeado: casco de hierro bajo, casi a ras del agua, con el espolón en la proa; la torre
+   *  giratoria redonda con sus dos cañones, detrás la torre de mando, la chimenea entre los dos palos, botes colgados y
+   *  la bandera del Perú a popa. Va sobre el agua, de oeste (proa) a este (popa). `w` es el largo. */
+  huascar: (s) => {
+    const L = s.w ?? 7, B = 1.4, z0 = ((s.d ?? 2) - B) / 2;
+    const b = new Blocks();
+    const add = (x: number, y: number, z: number, w: number, hh: number, d: number, c: string, o?: { noLine?: boolean; glow?: boolean }) => b.add(x, y + 0.3, z, w, hh, d, c, o);
+    const HULL = '#2a2a30', DECK = '#8a7a62', IRON = '#4a4a52', RED = '#c8102e';
+    // El casco: bajo, con la proa afilada y el espolón
+    add(0.8, -0.25, z0, L - 1.1, 0.55, B, HULL);
+    add(0.4, -0.25, z0 + 0.25, 0.45, 0.5, B - 0.5, HULL); add(0.1, -0.25, z0 + 0.5, 0.35, 0.35, B - 1.0, HULL);
+    add(L - 0.35, -0.25, z0 + 0.15, 0.25, 0.55, B - 0.3, HULL);
+    add(0.6, 0.3, z0 + 0.05, L - 0.95, 0.04, B - 0.1, DECK, { noLine: true });
+    add(0.6, 0.3, z0, L - 0.95, 0.14, 0.05, '#5a5a62', { noLine: true }); add(0.6, 0.3, z0 + B - 0.05, L - 0.95, 0.14, 0.05, '#5a5a62', { noLine: true });
+    // La torre giratoria (Coles), redonda, con los dos cañones hacia la proa
+    const tx = 1.9, tz = z0 + B / 2;
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; add(tx + Math.cos(a) * 0.42 - 0.2, 0.34, tz + Math.sin(a) * 0.42 - 0.2, 0.4, 0.55, 0.4, IRON); }
+    add(tx - 0.45, 0.34, tz - 0.45, 0.9, 0.55, 0.9, IRON); add(tx - 0.48, 0.89, tz - 0.48, 0.96, 0.06, 0.96, '#5a5a62');
+    for (const dz of [-0.2, 0.2]) add(tx - 1.25, 0.55, tz + dz - 0.07, 0.85, 0.14, 0.14, '#1a1a1e');
+    // La torre de mando: chica, de hierro, con su mirilla
+    add(2.9, 0.34, tz - 0.3, 0.6, 0.75, 0.6, IRON); add(2.85, 1.09, tz - 0.35, 0.7, 0.06, 0.7, '#5a5a62');
+    add(2.9, 0.8, tz - 0.31, 0.6, 0.08, 0.02, '#e8c040', { noLine: true, glow: true });
+    // La chimenea con su franja, los palos y los botes
+    add(3.9, 0.34, tz - 0.22, 0.44, 1.5, 0.44, '#1a1a1e'); add(3.88, 1.5, tz - 0.24, 0.48, 0.12, 0.48, '#c8a050');
+    for (const mx of [3.4, 5.3]) { add(mx, 0.34, tz - 0.05, 0.1, 2.6, 0.1, '#5a3a24'); add(mx - 0.6, 2.3, tz - 0.03, 1.3, 0.06, 0.06, '#5a3a24'); }
+    for (const bx of [4.5, 5.6]) { add(bx, 0.55, z0 - 0.25, 0.7, 0.18, 0.28, '#f0e8d8'); add(bx, 0.55, z0 + B - 0.03, 0.7, 0.18, 0.28, '#f0e8d8'); }
+    // La bandera a popa: roja, blanca, roja
+    add(L - 0.5, 0.44, tz - 0.03, 0.05, 1.4, 0.06, '#5a3a24');
+    add(L - 0.45, 1.4, tz - 0.02, 0.2, 0.4, 0.04, RED, { noLine: true }); add(L - 0.25, 1.4, tz - 0.02, 0.2, 0.4, 0.04, '#f8f8f8', { noLine: true }); add(L - 0.05, 1.4, tz - 0.02, 0.2, 0.4, 0.04, RED, { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La iglesia de San Marcos de Arica: hecha de hierro en los talleres de Eiffel, en Francia, y armada en Arica en 1876.
+   *  Muros de placas de hierro pintadas, ventanas ojivales, columnitas, el techo a dos aguas y una torre con su aguja. Mira
+   *  al sur. */
+  iglesia_hierro: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 6, H = 2.6;
+    const b = new Blocks();
+    const C = s.color ?? '#e8e0d0', TRIM = '#8a4a3a', ROOF = '#5a5a62';
+    b.add(0, 0, 0, W, H, D, C);
+    b.add(-0.04, 0, -0.04, W + 0.08, 0.3, D + 0.08, '#9a8a7a', { noLine: true });
+    for (let z = 0.5; z < D - 0.4; z += 0.6) for (const x of [-0.03, W - 0.02]) b.add(x, 0.3, z, 0.05, H - 0.3, 0.06, TRIM, { noLine: true });
+    for (let z = 0.8; z < D - 1.2; z += 1.2) for (const x of [-0.02, W - 0.03]) { b.add(x, 0.9, z, 0.05, 1.2, 0.4, '#3a5a8a', { noLine: true }); b.add(x, 2.1, z + 0.1, 0.05, 0.2, 0.2, '#3a5a8a', { noLine: true }); }
+    const n = 6;
+    for (let k = 0; k < n; k++) b.add(-0.15 + (k * W) / (2 * n), H + k * 0.22, -0.1, W + 0.3 - (k * W) / n, 0.22, D + 0.2, ROOF);
+    // La torre al frente, con su reloj y la aguja
+    const tw = 1.4, tx = (W - tw) / 2;
+    b.add(tx, 0, D - 0.3, tw, H + 1.6, tw, C);
+    b.add(tx + 0.4, 0, D + tw - 0.29, 0.6, 1.4, 0.03, TRIM, { noLine: true }); b.add(tx + 0.5, 1.3, D + tw - 0.28, 0.4, 0.2, 0.02, TRIM, { noLine: true });
+    b.add(tx + 0.45, H + 0.6, D + tw - 0.28, 0.5, 0.5, 0.03, '#f8f8f0', { noLine: true });
+    for (let k = 0; k < 5; k++) { const r = tw / 2 - k * 0.13; b.add(tx + tw / 2 - r, H + 1.6 + k * 0.32, D - 0.3 + tw / 2 - r, r * 2, 0.32, r * 2, ROOF); }
+    b.add(tx + tw / 2 - 0.03, H + 3.2, D - 0.3 + tw / 2 - 0.03, 0.06, 0.4, 0.06, '#2a2a2a');
+    return { blocks: b };
+  },
+
+  /** La Aduana de Arica: un edificio de dos pisos, de ladrillo y hierro con piezas hechas en Francia, cerca del muelle,
+   *  con franjas, arcos en la planta baja, un balcón corrido y fardos y cajas en la puerta. Mira al sur. */
+  aduana: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 4, H = 3.0;
+    const b = new Blocks();
+    const C = s.color ?? '#d8a888', BAND = '#f0e8d8';
+    b.add(0, 0, 0, W, H, D, C);
+    for (let y = 0.4; y < H; y += 0.5) b.add(-0.02, y, -0.02, W + 0.04, 0.08, D + 0.04, BAND, { noLine: true });
+    for (let x = 0.4; x < W - 0.6; x += 1.1) { b.add(x, 0, D + 0.01, 0.7, 1.2, 0.04, '#3a2a20', { noLine: true }); b.add(x + 0.1, 1.2, D + 0.01, 0.5, 0.12, 0.04, '#3a2a20', { noLine: true }); b.add(x + 0.1, 1.8, D + 0.01, 0.5, 0.75, 0.04, '#3a4a5a', { noLine: true }); }
+    b.add(0, 1.55, D, W, 0.08, 0.45, '#5a5a62'); for (let x = 0; x <= W - 0.05; x += 0.5) b.add(x, 1.63, D + 0.38, 0.04, 0.35, 0.04, '#2a2a2a', { noLine: true });
+    b.add(0, 1.95, D + 0.38, W, 0.04, 0.04, '#2a2a2a', { noLine: true });
+    b.add(-0.1, H, -0.1, W + 0.2, 0.2, D + 0.2, '#8a5a3a');
+    for (const [x, c] of [[0.3, '#c8a868'], [0.9, '#b89858'], [W - 1.2, '#8a6a42']] as [number, string][]) b.add(x, 0, D + 0.5, 0.5, 0.45, 0.45, c);
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

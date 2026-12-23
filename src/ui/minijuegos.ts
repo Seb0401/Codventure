@@ -27,6 +27,7 @@ import { bonita as notaBonita, esTriada, hz as teclaHz, intervalo as acIntervalo
 import { fmtAnio, opcionesFecha, ordenBien as corteOrdenBien, respuestaRitmo, secuencia as corteSecuencia, type CorteDef } from '../game/corte';
 import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, respuestaRecua, vecinos as recuaVecinos, type RecuaDef } from '../game/recua';
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
+import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -40,7 +41,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -62,6 +63,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  navegacion: 'Navega como Grau. Un nudo es una milla por hora: millas = nudos × horas. Estribor es la derecha y babor la izquierda, mirando a la proa; cada 45° es un rumbo de la rosa. Y para saber dónde quedó el buque, sigue los tramos uno por uno.',
   simetria: 'Recorta como en Coyoacán. Lo que hay de un lado del eje, del otro lado está igual pero al revés, como en un espejo. Al doblar un papel y cortarlo, el corte se repite reflejado del otro lado del doblez.',
   recua: 'Viaja como Túpac Amaru, que era arriero. Si la carga no entra justa, hace falta una mula más. Las mulas caminan unas pocas leguas por día y descansan. Y el camino con menos pueblos no siempre es el más corto: suma las leguas de cada tramo.',
   corte: 'Excava como Tello. La tierra se va juntando en capas: la de abajo llegó primero y es la más antigua. Un hoyo es más nuevo que las capas que corta. Ordena las capas por edad, di entre qué fechas queda una capa o calcula cuánto tiempo pasó según los centímetros de tierra.',
@@ -91,7 +93,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -3879,3 +3881,168 @@ function simetriaRound(sh: Shell, c: ChallengeDef, label: string, tries: number)
 }
 
 const EJE_NOMBRE = (e: Eje) => ({ v: 'Vertical |', h: 'Horizontal —', d1: 'Diagonal \\', d2: 'Diagonal /' })[e];
+
+// ---------- La carta náutica (Historia, con Miguel Grau): nudos, rumbos y estima ----------
+async function navegacion(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['navegacion'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await navegacionRound(sh, c, `Singladura ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} singladuras bien hechas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function navegacionRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: NavegacionDef = c.navegacion!;
+    const NS = 'http://www.w3.org/2000/svg', SEA = '#1e4a7a', SEA2 = '#2a5a8a', PAPER = '#f0e6cc', INK = '#2a2018', GOLD = '#e8c040', GREEN = '#3ab05a', RED = '#d84a3a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const objetivo = d.modo === 'velocidad' ? respuestaVelocidad(d) : 0, rumboBien = d.modo === 'rumbo' ? rumboFinal(d) : 'N';
+    const meta = d.modo === 'estima' ? navLlegada(d) : [0, 0];
+    let typed = '', guess = 0, elegido: Rumbo | null = null, cx = d.inicio?.[0] ?? 0, cz = d.inicio?.[1] ?? 0, marca: [number, number] | null = null;
+    let left = tries, done = false, acerto = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    // Un buque visto desde arriba, que apunta hacia `ang` (0 = norte), con su torre y su chimenea
+    const buque = (svg: SVGSVGElement, x: number, y: number, s: number, ang: number, col = '#2a2a30') => {
+      const g = el('g', { transform: `translate(${x} ${y}) rotate(${ang}) scale(${s})` });
+      g.append(el('path', { d: 'M0,-14 L5,-6 L5,10 L3,13 L-3,13 L-5,10 L-5,-6 Z', fill: col, stroke: '#f0f0f0', 'stroke-width': 0.8 }));
+      g.append(el('circle', { cx: 0, cy: -4, r: 2.6, fill: '#5a5a62' }));
+      g.append(el('rect', { x: -1.2, y: 1, width: 2.4, height: 3, fill: GOLD }));
+      svg.append(g);
+    };
+    const rosa = (svg: SVGSVGElement, x: number, y: number, r: number, interactive: boolean) => {
+      svg.append(el('circle', { cx: x, cy: y, r: r + 14, fill: PAPER, stroke: INK, 'stroke-width': 1.5 }));
+      ROSA.forEach((p, i) => {
+        const a = (i * Math.PI) / 4, px = x + Math.sin(a) * r, py = y - Math.cos(a) * r, big = i % 2 === 0;
+        svg.append(el('path', { d: `M${x},${y} L${x + Math.sin(a - 0.18) * r * 0.3},${y - Math.cos(a - 0.18) * r * 0.3} L${x + Math.sin(a) * (r - 14)},${y - Math.cos(a) * (r - 14)} L${x + Math.sin(a + 0.18) * r * 0.3},${y - Math.cos(a + 0.18) * r * 0.3} Z`, fill: big ? INK : '#8a7a5a' }));
+        const sel = elegido === p, ok = done && p === rumboBien, bad = done && sel && p !== rumboBien;
+        const g = el('g', { style: interactive && !done ? 'cursor:pointer' : '' });
+        g.append(el('circle', { cx: px, cy: py, r: 13, fill: ok ? GREEN : bad ? RED : sel ? GOLD : '#fffaf0', stroke: INK, 'stroke-width': 1.2 }));
+        g.append(el('text', { x: px, y: py + 4, 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle', fill: INK }, p));
+        if (interactive && !done) g.addEventListener('click', () => { elegido = p; audio.play('click'); render(); });
+        svg.append(g);
+      });
+    };
+    const render = () => {
+      const W = 580, H = 320;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      const t = (x: number, y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x, y, 'font-size': 13, fill: '#f0f0f0', ...o }, s));
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: SEA }));
+      for (let y = 30; y < H; y += 26) svg.append(el('path', { d: `M0,${y} q15,-5 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0`, fill: 'none', stroke: SEA2, 'stroke-width': 2 }));
+      if (d.modo === 'velocidad') {
+        // La estela: una regla de millas con una marca por hora
+        const x0 = 40, x1 = 540, y = 130, hrs = d.horas ?? (d.pide === 'horas' ? (done ? objetivo : 0) : 0);
+        const mill = d.millas ?? (done ? objetivo : 0), nud = d.nudos ?? (done ? objetivo : 0);
+        svg.append(el('line', { x1: x0, y1: y, x2: x1, y2: y, stroke: '#a8c8e8', 'stroke-width': 3, 'stroke-dasharray': '8 6' }));
+        const total = d.millas ?? (d.nudos! * d.horas!);
+        if (done && nud && hrs && hrs <= 40) for (let k = 1; k <= hrs; k++) { const px = x0 + ((k * nud) / Math.max(total, 1)) * (x1 - x0); svg.append(el('circle', { cx: px, cy: y, r: 4, fill: GOLD })); if (hrs <= 16) t(px, y - 12, `${k} h`, { 'font-size': 10, 'text-anchor': 'middle', fill: GOLD }); }
+        buque(svg, done ? x1 : x0 + 10, y, 1.6, 90);
+        t(x0, y + 34, '0', { 'font-size': 11 }); t(x1, y + 34, `${d.millas ?? (done ? mill : '?')} millas`, { 'font-size': 11, 'text-anchor': 'end' });
+        const dato = (k: string, v: number | undefined, u: string) => `${k}: ${v !== undefined ? `${v} ${u}` : '?'}`;
+        t(40, 210, dato('Velocidad', d.nudos, 'nudos (millas por hora)'), { 'font-weight': d.pide === 'nudos' ? 'bold' : 'normal', fill: d.pide === 'nudos' ? GOLD : '#f0f0f0' });
+        t(40, 232, dato('Tiempo', d.horas, 'horas'), { 'font-weight': d.pide === 'horas' ? 'bold' : 'normal', fill: d.pide === 'horas' ? GOLD : '#f0f0f0' });
+        t(40, 254, dato('Distancia', d.millas, 'millas'), { 'font-weight': d.pide === 'millas' ? 'bold' : 'normal', fill: d.pide === 'millas' ? GOLD : '#f0f0f0' });
+        if (done) t(40, 290, d.pide === 'millas' ? `${d.nudos} × ${d.horas} = ${objetivo} millas` : d.pide === 'horas' ? `${d.millas} ÷ ${d.nudos} = ${objetivo} horas` : `${d.millas} ÷ ${d.horas} = ${objetivo} nudos`, { 'font-weight': 'bold', fill: GOLD });
+      } else if (d.modo === 'rumbo') {
+        // La rosa a la izquierda, con el buque en el centro; los giros a la derecha
+        const cx0 = 150, cy0 = 165;
+        rosa(svg, cx0, cy0, 105, true);
+        let i = ROSA.indexOf(d.inicial!);
+        buque(svg, cx0, cy0, 2, i * 45, '#2a2a30');
+        if (done) buque(svg, cx0, cy0, 2, ROSA.indexOf(rumboBien) * 45, acerto ? GREEN : RED);
+        t(310, 60, `La proa apunta al ${NOMBRE_RUMBO[d.inicial!]} (${d.inicial}).`, { 'font-weight': 'bold' });
+        (d.giros ?? []).forEach(([lado, g], k) => {
+          i = (i + (lado === 'estribor' ? 1 : -1) * (g / 45) + 80) % 8;
+          t(310, 90 + k * 26, `${k + 1}. Gira ${g}° a ${lado} (${lado === 'estribor' ? 'derecha' : 'izquierda'})${done ? `: queda al ${ROSA[i]}` : ''}`, { fill: done ? GOLD : '#f0f0f0' });
+        });
+        t(310, 90 + (d.giros ?? []).length * 26 + 20, '¿Hacia dónde apunta ahora?', { 'font-weight': 'bold', fill: GOLD });
+      } else {
+        // La carta en cuadrícula, con la costa, los puertos, la salida y los tramos a la derecha
+        const AW = d.ancho!, AH = d.alto!, cell = Math.min(34, Math.floor(360 / AW), Math.floor(270 / AH)), x0 = 20, y0 = 30;
+        svg.append(el('rect', { x: x0 - 4, y: y0 - 4, width: AW * cell + 8, height: AH * cell + 8, fill: PAPER, rx: 4 }));
+        for (let z = 0; z < AH; z++) for (let x = 0; x < AW; x++) {
+          const land = d.costa?.[z]?.[x] === '#';
+          const r = el('rect', { x: x0 + x * cell, y: y0 + z * cell, width: cell, height: cell, fill: land ? '#c8a868' : '#a8c8e0', stroke: '#6a8aa8', 'stroke-width': 0.6, style: !done && !land ? 'cursor:pointer' : '' });
+          if (!done && !land) r.addEventListener('click', () => { cx = x; cz = z; marca = [x, z]; audio.play('click'); render(); });
+          svg.append(r);
+        }
+        for (const p of d.puertos ?? []) { svg.append(el('circle', { cx: x0 + p.x * cell + cell / 2, cy: y0 + p.z * cell + cell / 2, r: 4, fill: INK })); svg.append(el('text', { x: x0 + p.x * cell + cell / 2, y: y0 + p.z * cell + cell / 2 - 7, 'font-size': 10, 'font-weight': 'bold', 'text-anchor': 'middle', fill: INK }, p.nombre)); }
+        if (done) {
+          const pts = navRecorrido(d).map(([x, z]) => `${x0 + x * cell + cell / 2},${y0 + z * cell + cell / 2}`).join(' ');
+          svg.append(el('polyline', { points: pts, fill: 'none', stroke: GREEN, 'stroke-width': 3, 'stroke-dasharray': '6 3' }));
+          svg.append(el('rect', { x: x0 + meta[0] * cell + 2, y: y0 + meta[1] * cell + 2, width: cell - 4, height: cell - 4, fill: 'none', stroke: GREEN, 'stroke-width': 3 }));
+        }
+        if (marca) svg.append(el('rect', { x: x0 + marca[0] * cell + 4, y: y0 + marca[1] * cell + 4, width: cell - 8, height: cell - 8, fill: done ? (acerto ? GREEN : RED) : GOLD, opacity: 0.8, rx: 3 }));
+        if (!done) svg.append(el('rect', { x: x0 + cx * cell + 1, y: y0 + cz * cell + 1, width: cell - 2, height: cell - 2, fill: 'none', stroke: '#1a3a9a', 'stroke-width': 2.5 }));
+        buque(svg, x0 + d.inicio![0] * cell + cell / 2, y0 + d.inicio![1] * cell + cell / 2, cell / 34, 0);
+        const tx = x0 + AW * cell + 24;
+        t(tx, 46, `Cada casilla: ${d.escala} millas`, { 'font-size': 12 });
+        d.tramos!.forEach(([r, n], k) => t(tx, 76 + k * 24, `${k + 1}. ${n * d.escala!} millas al ${NOMBRE_RUMBO[r]}`, { 'font-size': 12, fill: done ? GOLD : '#f0f0f0' }));
+        t(tx, 76 + d.tramos!.length * 24 + 16, '¿Dónde quedó el buque?', { 'font-size': 12, 'font-weight': 'bold', fill: GOLD });
+      }
+      t(10, 20, d.modo === 'velocidad' ? 'La corredera: nudos, horas y millas' : d.modo === 'rumbo' ? 'La rosa de los vientos' : 'Navegación por estima', { 'font-weight': 'bold' });
+      box.replaceChildren(svg);
+      if (d.modo === 'velocidad') {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'ecu-chip sek-val' }, `${typed || guess} ${d.pide}`), h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        ctl.replaceChildren(h('button', { class: 'btn primary', disabled: done || (d.modo === 'rumbo' ? !elegido : !marca), onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const key = (k: string) => {
+      if (done) return;
+      if (k === 'Backspace') typed = typed.slice(0, -1); else if (typed.length < 5) typed = (typed + k).replace(/^0+/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (d.modo === 'velocidad') {
+        hit = guess === objetivo;
+        why = d.pide === 'millas' ? 'Multiplica: cada hora avanza tantas millas como nudos.' : d.pide === 'horas' ? 'Divide las millas entre los nudos: cuántas horas de tantas millas caben.' : 'Divide las millas entre las horas: cuántas millas en cada hora.';
+      } else if (d.modo === 'rumbo') {
+        hit = elegido === rumboBien;
+        why = 'Cada 45° es un rumbo de la rosa. Estribor gira como las agujas del reloj; babor, al revés.';
+      } else {
+        hit = !!marca && marca[0] === meta[0] && marca[1] === meta[1];
+        why = 'Sigue los tramos uno por uno desde el buque: divide las millas entre la escala para saber cuántas casillas.';
+      }
+      left--;
+      typed = '';
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'Así el buque se pierde.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = d.modo === 'velocidad' ? `Eran ${objetivo} ${d.pide}.` : d.modo === 'rumbo' ? `Queda al ${NOMBRE_RUMBO[rumboBien]}.` : 'La casilla verde.';
+      msg.replaceChildren(h('b', null, acerto ? '¡Buena guardia, timonel!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (done) return;
+      if (d.modo === 'velocidad') { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else if (k === 'Enter') void check(); else return; e.preventDefault(); return; }
+      if (d.modo === 'rumbo') {
+        const i = elegido ? ROSA.indexOf(elegido) : ROSA.indexOf(d.inicial!);
+        if (k === 'ArrowRight') elegido = ROSA[(i + 1) % 8]; else if (k === 'ArrowLeft') elegido = ROSA[(i + 7) % 8]; else if (k === 'Enter' && elegido) void check(); else return;
+        e.preventDefault(); render(); return;
+      }
+      if (k === 'ArrowLeft') cx = Math.max(0, cx - 1); else if (k === 'ArrowRight') cx = Math.min(d.ancho! - 1, cx + 1);
+      else if (k === 'ArrowUp') cz = Math.max(0, cz - 1); else if (k === 'ArrowDown') cz = Math.min(d.alto! - 1, cz + 1);
+      else if (k === ' ') { if (d.costa?.[cz]?.[cx] !== '#') marca = [cx, cz]; } else if (k === 'Enter' && marca) { e.preventDefault(); void check(); return; } else return;
+      e.preventDefault(); render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}

@@ -69,6 +69,8 @@
 //    del eco de Túpac Amaru: la montaña de la mita, con sus socavones encendidos).
 //  - Arte, Coyoacán 1938: Judas de cartón (los muñecos de cartonería del Sábado de Gloria), Calavera de azúcar (la
 //    del Día de Muertos) y el Espejo del dosel (la forma del eco de Frida: el espejo sobre su cama, con marco de hojalata).
+//  - Historia, Arica 1879: Brújula loca (la bitácora de un buque que perdió el norte), Catalejo vigía (un anteojo de
+//    larga vista con un ojo en la lente) y la Marejada (la forma del eco de Grau: una ola negra sin piedad).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2564,7 +2566,73 @@ function espejo_dosel(spec: ModelSpec) {
   return { body, height: 2.4 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel };
+/** Brújula loca: la bitácora de bronce de un buque (la caja con la aguja de marear), con la rosa girando sin parar y la
+ *  aguja que no sabe dónde está el norte. Camina sobre tres patas de cardán. */
+function brujula_loca(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#c8963a', dk = '#8a6424', eyes = spec.eyes ?? '#c23cff';
+  for (const [x, z] of [[-5, -3], [5, -3], [0, 6]]) for (let y = 0; y < 7; y++) v.box(x, y, z, 2, 1, 2, dk);
+  // La caja redonda de bronce
+  for (let x = -7; x <= 7; x++) for (let z = -7; z <= 7; z++) for (let y = 7; y <= 13; y++) {
+    const r = Math.hypot(x, z);
+    if (r > 7.4) continue;
+    v.set(x, y, z, y === 13 && r < 6.2 ? '#f0e6cc' : (x + z + y) % 5 === 0 ? dk : br);
+  }
+  // La rosa en el vidrio: los cuatro rumbos y la aguja torcida, con la punta roja
+  for (let k = -5; k <= 5; k++) { v.set(k, 14, 0, '#2a2018'); v.set(0, 14, k, '#2a2018'); }
+  for (let k = 0; k < 6; k++) { v.set(k, 15, -(k >> 1), '#d83a3a', true); v.set(-k, 15, k >> 1, '#2a2a30'); }
+  // La tapa abierta detrás, con los ojos
+  for (let x = -6; x <= 6; x++) for (let y = 0; y < 8; y++) if (Math.hypot(x, y - 1) < 7) v.set(x, 14 + y, -7, (x + y) % 4 ? br : dk);
+  v.box(-3, 18, -6, 2, 2, 1, '#f0f0f0'); v.box(2, 18, -6, 2, 2, 1, '#f0f0f0'); v.set(-2, 18, -5, eyes, true); v.set(3, 18, -5, eyes, true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** Catalejo vigía: un anteojo de larga vista de bronce y cuero, extendido, que flota y mira todo sin parpadear, con
+ *  un ojo enorme en la lente. */
+function catalejo_vigia(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#c8a050', lea = '#5a3a24', eyes = spec.eyes ?? '#c23cff';
+  const segs: [number, number, string][] = [[0, 2, br], [5, 3, lea], [11, 4, br], [17, 5, lea]];
+  for (const [z0, r, c] of segs) for (let z = z0; z < z0 + 6; z++) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) {
+    if (x * x + y * y > r * r + 1) continue;
+    v.set(x, 16 + y, z - 10, z === z0 ? '#e8c878' : c);
+  }
+  // La lente grande con el ojo
+  for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (x * x + y * y <= 17) v.set(x, 16 + y, 13, x * x + y * y <= 4 ? eyes : '#f0f0f0', x * x + y * y <= 4);
+  // La cinta para colgarlo y un remolino de bruma debajo, como si flotara
+  for (let k = 0; k < 8; k++) v.set(2 + (k >> 1), 11 - k, -2 + k, '#3a2a1a');
+  for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (x * x + z * z <= 9) v.set(x, 0, z, '#9ab8d0', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.4 };
+}
+
+/** La marejada (el eco de Grau transformado): una ola negra enorme del Pacífico, con la cresta de espuma, que se
+ *  levanta sin piedad para nadie en el mar. Dos ojos en el hueco de la ola y restos de tablones en la espuma. */
+function marejada(spec: ModelSpec) {
+  const v = new Vox();
+  const sea = spec.body || '#1a3a5a', dk = '#0e2238', foam = '#e8f0f8', eyes = spec.eyes ?? '#c23cff';
+  const L = 18, H = 44;
+  for (let x = -L; x <= L; x++) {
+    const w = 1 - (x / (L + 1)) ** 2;
+    for (let y = 0; y < H * w + 4; y++) {
+      const curl = Math.max(0, y - H * 0.55 * w) * 0.6;
+      for (let z = -8; z <= 14; z++) {
+        const zc = z - curl;
+        if (zc < -8 + y * 0.12 || zc > 6 - y * 0.06) continue;
+        const top = y > H * w;
+        v.set(x, y, z, top ? foam : (x * 3 + y + z * 5) % 11 === 0 ? '#2a5a7a' : (y + z) % 7 === 0 ? dk : sea);
+      }
+    }
+  }
+  for (let x = -L - 2; x <= L + 2; x++) for (let z = -10; z <= 9; z++) if ((x * x) / ((L + 3) ** 2) + (z * z) / 100 <= 1 && (x + z) % 3) v.set(x, 0, z, foam);
+  for (const sx of [-5, 5]) { v.box(sx - 2, 22, 5, 5, 3, 1, '#f0f0f0'); v.box(sx - 1, 22, 6, 3, 3, 1, eyes, true); }
+  for (const [x, y, z] of [[-9, 26, 6], [8, 29, 6], [2, 34, 7]]) { v.box(x, y, z, 4, 1, 1, '#7a5a3a'); v.box(x + 1, y + 1, z, 1, 1, 1, '#c8a878'); }
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.6 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

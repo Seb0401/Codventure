@@ -89,6 +89,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cuando llego a un pueblo, pregunto en quechua. Los abuelos saben dónde están las ruinas, qué contaban sus padres y qué no hay que tocar. Un arqueólogo que no escucha no encuentra nada.',
     'Muchas piezas se venden y se van del país. Por eso quiero museos: lo que sale de esta tierra tiene que poder verlo la gente de esta tierra.',
   ],
+  grau: [
+    'Me fui al mar a los nueve años, en un barco mercante. En el primer viaje naufragamos. Mi padre pensó que se me quitarían las ganas; no se me quitaron.',
+    'Navegué años en barcos de comercio, por medio mundo, antes de entrar a la Marina. Ahí aprendí que el mar no tiene bandera.',
+    'Dolores, mi esposa, cría a nuestros diez hijos en Lima. Le escribo siempre que puedo, aunque sea dos líneas desde el puente.',
+    'Fui diputado por Paita. En el Congreso se habla mucho; en el mar, una orden se cumple o el buque se pierde.',
+    'En Iquique saqué del agua a los hombres de Prat. Un marino que se hunde ya no es enemigo: es un marino.',
+    'Si el Huáscar no vuelve, no vuelvo yo. No lo digo por valiente: lo digo porque es mi deber.',
+  ],
   frida: [
     'A los seis años tuve polio y me quedó una pierna flaca. Los niños me decían «Frida, pata de palo». Me puse tres calcetines para que no se notara.',
     'Quería ser doctora. Era una de las pocas muchachas en la Preparatoria, y la más traviesa.',

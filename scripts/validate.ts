@@ -26,6 +26,7 @@ import { checkAcorde } from '../src/game/acorde';
 import { checkCorte } from '../src/game/corte';
 import { checkRecua } from '../src/game/recua';
 import { checkSimetria } from '../src/game/simetria';
+import { checkNavegacion } from '../src/game/navegacion';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -403,6 +404,10 @@ for (const f of FIELDS) {
     if (r.kind === 'simetria') {
       if (!r.simetria) err(`${w}: simetria necesita simetria`);
       else for (const e of checkSimetria(r.simetria)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'navegacion') {
+      if (!r.navegacion) err(`${w}: navegacion necesita navegacion`);
+      else for (const e of checkNavegacion(r.navegacion)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);
