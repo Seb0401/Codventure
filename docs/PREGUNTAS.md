@@ -16,3 +16,6 @@ Se responden antes de empezar cada etapa. Al responder, la decisión pasa a [DEC
 ## Antes de la etapa 7 (Ciencia)
 11. ~~Campo siguiente~~: **Ciencia** (ver DECISIONES).
 12. ~~Rigor~~: **escolar con chispa** (ver DECISIONES).
+
+## Más campos culturales (2026-12-23)
+Sebastián pidió crear muchos más campos además de Ciencia, Arte, Historia y Computación. Antes de abrir cada uno, preguntar cuál sigue. Candidatos: Matemáticas (Pitágoras, Ramanujan, Noether…), Literatura (Vallejo, Garcilaso, Chabuca…), Filosofía (Sócrates, Confucio…), Exploración (Earhart, Amundsen…), Medicina, Música (si se separa del Arte) y Ecología (Maathai). Varios célebres de estos ya están en el roster con su invocación.

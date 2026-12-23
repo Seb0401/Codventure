@@ -211,6 +211,14 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **París con edificios de época** (2026-12-05): las manzanas de la calle Lhomond son edificios estilo Haussmann (piedra, balcones de hierro, mansarda de pizarra), como las casas del Oeste en Colorado.
 - **La radiación se menciona con cuidado:** en 1898 no se sabía que era peligrosa. Curie cuenta, sin dramatizar, que su salud lo pagó y que sus cuadernos todavía brillan, y lo deja como lección de seguridad (tiempo, distancia y blindaje).
 
+## Computación (2026-12-23)
+- **Cuarto campo cultural del modo Historia**, aparte de Programación: Programación es la carrera del modo Universidad y las salidas no cruzan de un modo a otro, así que la historia de las máquinas que calculan va en su propio campo. Aquí se cuenta la historia y las ideas; en Programación se programa. Color índigo; la energía se llama Vapor.
+- Sebastián pidió que Computación quede como campo nuevo **y que se creen muchos más campos** (ver PREGUNTAS).
+- **Primera época: Ada Lovelace en Londres, verano de 1843**, mientras escribe las notas de su traducción del artículo de Menabrea (se publicaron en septiembre). Londres se junta en un solo mapa: la casa de Babbage, la plaza frente a la de Ada, Spitalfields y Covent Garden. De Morgan pasea por la calle aunque le enseñaba por cartas.
+- La escena de Lovelace del prólogo (bloques) sigue pendiente y es otra cosa: la Custodia la nombra como «otra puerta, no la índigo».
+- **Minijuego propio: la máquina analítica** (seguir tarjetas que hacen cuentas con variables del Almacén, completar el programa y seguir un ciclo). Enseña asignación, trazas y bucles: sirve igual para Programación y para Matemáticas.
+- El eco se queda en un ciclo sin la cuenta de vueltas (el bucle infinito) y se transforma en un telar de Jacquard con una cadena de tarjetas que no termina. Se cuenta también la objeción de Lady Lovelace (la máquina no origina nada), que Turing discutió en 1950.
+
 ## Dos modos: Universidad e Historia (2026-12-04)
 - El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.
 - Cada modo tiene su propia partida guardada; no se comparte nada (ni cartas, ni nivel, ni célebres). La Universidad conserva la llave de guardado de siempre.

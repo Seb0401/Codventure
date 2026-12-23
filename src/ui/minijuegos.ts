@@ -29,6 +29,7 @@ import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, resp
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
 import { alturaDe as astAlturaDe, conicaDe, CONICAS, NOMBRE_CONICA, respuestaAstrolabio, type AstrolabioDef, type Conica } from '../game/astrolabio';
+import { conOpcion, correr, opcionCorrecta, secuencia, textoCarta, valorFinal, type Carta, type MaquinaDef } from '../game/maquina';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -42,7 +43,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -64,6 +65,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  maquina: 'Programa como Ada Lovelace. El Almacén guarda los números en variables (V1, V2…). Cada tarjeta toma dos variables, hace la cuenta en el Molino y guarda el resultado en la variable de la flecha: lo que había ahí se borra. Sigue las tarjetas en orden; si un grupo de tarjetas se repite, es un ciclo: síguelo tantas veces como dice.',
   astrolabio: 'Mide como Hipatia. Con el polo del cielo, la latitud es su altura sobre el horizonte; con el sol del mediodía, latitud = 90 − altura + declinación. Eratóstenes midió la Tierra: si el sol cambia tantos grados entre dos ciudades, su distancia es esa parte de los 360° de la vuelta. Y un plano que corta un cono da un círculo, una elipse, una parábola o una hipérbola según cuánto se incline.',
   navegacion: 'Navega como Grau. Un nudo es una milla por hora: millas = nudos × horas. Estribor es la derecha y babor la izquierda, mirando a la proa; cada 45° es un rumbo de la rosa. Y para saber dónde quedó el buque, sigue los tramos uno por uno.',
   simetria: 'Recorta como en Coyoacán. Lo que hay de un lado del eje, del otro lado está igual pero al revés, como en un espejo. Al doblar un papel y cortarlo, el corte se repite reflejado del otro lado del doblez.',
@@ -95,7 +97,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -4212,6 +4214,125 @@ function astrolabioRound(sh: Shell, c: ChallengeDef, label: string, tries: numbe
       if (done) return;
       if (numerico) { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else if (k === 'Enter') void check(); else return; e.preventDefault(); return; }
       if (/^[1-4]$/.test(k)) { elegida = CONICAS[Number(k) - 1]; render(); } else if (k === 'Enter' && elegida) void check(); else return;
+      e.preventDefault();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- La máquina analítica (Computación, con Ada Lovelace): el Almacén, las tarjetas y los ciclos ----------
+async function maquina(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['maquina'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await maquinaRound(sh, c, `Programa ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} programas bien seguidos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function maquinaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: MaquinaDef = c.maquina!;
+    const NS = 'http://www.w3.org/2000/svg', BG = '#2a2620', BRASS = '#c8a050', BRASS_D = '#8a6a30', CARD = '#efe4c8', INK = '#2a2018', GOLD = '#ffd86a', GREEN = '#3ab05a', RED = '#d84a3a', TXT = '#f0ead8';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+    const completar = d.modo === 'completar';
+    const objetivo = completar ? 0 : valorFinal(d)!, buena = completar ? opcionCorrecta(d) : -1;
+    let typed = '', guess = 0, elegida: number | null = null, left = tries, done = false, acerto = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    // Una tarjeta perforada: cartón crema con agujeros y la operación escrita
+    const tarjeta = (svg: SVGSVGElement, x: number, y: number, w: number, carta: Carta | null, o: { idx?: number; color?: string; dashed?: boolean } = {}) => {
+      const g = el('g', {});
+      g.append(el('rect', { x, y, width: w, height: 58, rx: 4, fill: carta ? CARD : '#4a4238', stroke: o.color ?? INK, 'stroke-width': o.color ? 3 : 1.2, 'stroke-dasharray': o.dashed ? '5 3' : 'none' }));
+      if (carta) {
+        for (let k = 0; k < 7; k++) for (let r = 0; r < 2; r++) if ((k * 3 + r + carta[1] + carta[3]) % 3 !== 0) g.append(el('circle', { cx: x + 7 + k * ((w - 14) / 6), cy: y + 8 + r * 8, r: 2, fill: INK }));
+        g.append(el('text', { x: x + w / 2, y: y + 44, 'font-size': w < 70 ? 11 : 13, 'font-weight': 'bold', 'text-anchor': 'middle', fill: INK, 'font-family': 'JetBrains Mono, monospace' }, textoCarta(carta)));
+      } else g.append(el('text', { x: x + w / 2, y: y + 36, 'font-size': 20, 'font-weight': 'bold', 'text-anchor': 'middle', fill: GOLD }, '?'));
+      if (o.idx !== undefined) g.append(el('text', { x: x + 4, y: y - 4, 'font-size': 10, fill: '#c8bca0' }, `${o.idx + 1}`));
+      svg.append(g);
+    };
+    const render = () => {
+      const W = 580, H = 320;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      const t = (x: number, y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x, y, 'font-size': 13, fill: TXT, ...o }, s));
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: BG }));
+      // El Almacén: una columna de ruedas por variable
+      const n = d.vars.length, cw = Math.min(80, 540 / n), x0 = (W - cw * n) / 2;
+      const prog = completar ? (elegida !== null && done ? conOpcion(d, elegida) : d.cartas) : d.cartas;
+      const fin = done ? (correr(d, completar ? conOpcion(d, buena) : d.cartas).pasos.at(-1) ?? d.vars) : null;
+      t(16, 22, 'El Almacén', { 'font-weight': 'bold', fill: BRASS });
+      d.vars.forEach((v, i) => {
+        const x = x0 + i * cw, pedida = i + 1 === d.pide;
+        svg.append(el('rect', { x: x + 6, y: 32, width: cw - 12, height: 70, rx: 6, fill: '#3a342a', stroke: pedida ? GOLD : BRASS_D, 'stroke-width': pedida ? 3 : 1.5 }));
+        // Los dientes de las ruedas, a los costados, para que no tapen el número
+        for (let k = 0; k < 6; k++) for (const sx of [x + 9, x + cw - 15]) svg.append(el('rect', { x: sx, y: 38 + k * 10, width: 6, height: 6, rx: 1.5, fill: BRASS, opacity: 0.45 }));
+        t(x + cw / 2, 50, `V${i + 1}`, { 'text-anchor': 'middle', 'font-weight': 'bold', fill: pedida ? GOLD : TXT });
+        t(x + cw / 2, 76, `${v}`, { 'text-anchor': 'middle', 'font-size': 16, 'font-family': 'JetBrains Mono, monospace' });
+        if (fin) t(x + cw / 2, 96, `→ ${fin[i]}`, { 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 'bold', fill: pedida ? GREEN : '#c8bca0', 'font-family': 'JetBrains Mono, monospace' });
+        else if (pedida) t(x + cw / 2, 96, completar ? `meta: ${d.meta}` : '¿al final?', { 'text-anchor': 'middle', 'font-size': 11, fill: GOLD });
+      });
+      // Las tarjetas, en orden, con la llave del ciclo
+      t(16, 130, 'Las tarjetas', { 'font-weight': 'bold', fill: BRASS });
+      const m = prog.length, tw = Math.min(110, (540 - (m - 1) * 8) / m), tx0 = (W - (tw * m + (m - 1) * 8)) / 2, ty = 160;
+      if (d.modo === 'repetir' && d.ciclo) {
+        const [i, j] = d.ciclo, a = tx0 + i * (tw + 8) - 4, b = tx0 + j * (tw + 8) + tw + 4;
+        svg.append(el('path', { d: `M${a},${ty + 70} L${a},${ty + 80} L${b},${ty + 80} L${b},${ty + 70}`, fill: 'none', stroke: GOLD, 'stroke-width': 2.5 }));
+        svg.append(el('path', { d: `M${b},${ty + 80} q14,0 14,-40 q0,-40 -14,-40`, fill: 'none', stroke: GOLD, 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
+        t((a + b) / 2, ty + 98, `se repite ${d.veces} veces`, { 'text-anchor': 'middle', 'font-weight': 'bold', fill: GOLD });
+      }
+      prog.forEach((cc, i) => {
+        const hueco = completar && i === d.falta && !(done && elegida !== null);
+        tarjeta(svg, tx0 + i * (tw + 8), ty, tw, hueco ? null : cc, { idx: i, color: completar && i === d.falta ? (done ? (acerto ? GREEN : RED) : GOLD) : undefined, dashed: hueco });
+      });
+      if (done && !completar) {
+        const pasos = secuencia(d).length;
+        t(W / 2, 300, `Se usaron ${pasos} tarjetas. V${d.pide} termina en ${objetivo}.`, { 'text-anchor': 'middle', 'font-weight': 'bold', fill: GREEN });
+      }
+      if (done && completar && !acerto) t(W / 2, 300, `La buena era ${textoCarta(d.opciones![buena])}.`, { 'text-anchor': 'middle', 'font-weight': 'bold', fill: GREEN });
+      box.replaceChildren(svg);
+      if (!completar) {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'ecu-chip sek-val' }, `V${d.pide} = ${typed || guess}`), h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Correr'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        const ops = d.opciones!.map((k, i) => h('button', { class: `btn${elegida === i ? ' primary' : ''}`, disabled: done, onclick: () => { elegida = i; audio.play('click'); render(); } }, `${i + 1}. ${textoCarta(k)}`));
+        ctl.replaceChildren(...ops, h('button', { class: 'btn primary', disabled: done || elegida === null, onclick: () => void check() }, 'Correr'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const key = (k: string) => {
+      if (done) return;
+      if (k === 'Backspace') typed = typed.slice(0, -1); else if (typed.length < 6) typed = (typed + k).replace(/^0+(?=\d)/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      const hit = completar ? elegida === buena : guess === objetivo;
+      const why = completar ? 'Pon cada tarjeta en el hueco y sigue el programa: solo una deja la meta en la variable marcada.'
+        : d.modo === 'repetir' ? 'Sigue el ciclo una vuelta por vez y anota cómo cambia cada variable; después repite.' : 'Sigue las tarjetas en orden y anota cada resultado en su variable: lo de antes se borra.';
+      left--;
+      typed = '';
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'La máquina dio otro número.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, acerto ? '¡La máquina obedece!' : `${why}${completar ? '' : ` Era ${objetivo}.`}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (done) return;
+      if (!completar) { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else if (k === 'Enter') void check(); else return; e.preventDefault(); return; }
+      if (/^[1-4]$/.test(k)) { elegida = Number(k) - 1; render(); } else if (k === 'Enter' && elegida !== null) void check(); else return;
       e.preventDefault();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

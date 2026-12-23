@@ -73,6 +73,8 @@
 //    larga vista con un ojo en la lente) y la Marejada (la forma del eco de Grau: una ola negra sin piedad).
 //  - Ciencia, Alejandría hacia 400: Esfera desquiciada (una esfera armilar con los anillos torcidos), Clepsidra rota (un
 //    reloj de agua rajado) y el Cono de Apolonio (la forma del eco de Hipatia: un cono doble cortado por un plano de luz).
+//  - Computación, Londres 1843: Tarjeta loca (una tarjeta perforada de telar), Rueda de cifras (una columna de la
+//    máquina diferencial) y el Telar sin fin (la forma del eco de Lovelace: un programa que no termina).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2714,7 +2716,85 @@ function cono_apolonio(spec: ModelSpec) {
   return { body, height: 2.2 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio };
+/** Tarjeta loca: una tarjeta perforada de cartón, de las del telar de Jacquard, que se dobla y aletea. Los agujeros
+ *  forman la cara; la Entropía le abrió agujeros donde no van y ahora ordena cualquier cosa. */
+function tarjeta_perforada(spec: ModelSpec) {
+  const v = new Vox();
+  const card = spec.body || '#efe4c8', dk = spec.accent || '#a8946a', eyes = spec.eyes ?? '#c23cff';
+  // La tarjeta, parada y un poco curvada, con un cordón arriba que la une a la siguiente
+  for (let x = -8; x <= 8; x++) for (let y = 2; y <= 14; y++) {
+    const z = Math.round((x * x) / 28);
+    const hole = (x + 8) % 3 === 1 && (y - 2) % 3 === 1 && !(y >= 9 && y <= 11 && Math.abs(x) >= 3 && Math.abs(x) <= 5);
+    if (hole) continue;
+    v.set(x, y, z, y === 2 || y === 14 || Math.abs(x) === 8 ? dk : card);
+  }
+  for (const x of [-5, 5]) for (let y = 15; y < 18; y++) v.set(x, y, 0, '#5a3a24');
+  for (let x = -5; x <= 5; x++) v.set(x, 18, 0, '#5a3a24');
+  // Los ojos (dos agujeros grandes con luz violeta) y la boca, una fila de agujeros chuecos
+  for (const ex of [-4, 4]) { v.box(ex - 1, 9, 1, 3, 3, 1, '#2a2018'); v.set(ex, 10, 2, eyes, true); }
+  for (let k = -3; k <= 3; k++) v.set(k, 5 + (k % 2 === 0 ? 0 : 1), 1, '#2a2018');
+  // Las patitas: dos pliegues de cartón
+  v.box(-5, 0, 0, 2, 2, 1, dk); v.box(4, 0, 0, 2, 2, 1, dk);
+  for (const [x, y, z] of [[9, 12, 2], [-10, 6, -1], [3, 17, 2]]) v.set(x, y, z, '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.1 };
+}
+
+/** Rueda de cifras: una columna de la máquina diferencial de Babbage, ruedas de bronce apiladas con las cifras
+ *  grabadas, que gira sin parar y escupe números equivocados. */
+function rueda_cifras(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#c8a050', dk = spec.accent || '#8a6a30', eyes = spec.eyes ?? '#c23cff';
+  // La base de hierro
+  for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) if (Math.abs(x) + Math.abs(z) <= 9) v.set(x, 0, z, '#3a3a40');
+  // El eje y cinco ruedas con dientes, cada una con su cifra (marcas oscuras)
+  for (let y = 1; y < 22; y++) v.set(0, y, 0, '#5a5a62');
+  for (let k = 0; k < 5; k++) {
+    const y = 3 + k * 4;
+    for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) {
+      const r = Math.hypot(x, z);
+      if (r > 5.3) continue;
+      const diente = r > 4.4 && (Math.round(Math.atan2(z, x) * 3) + k) % 2 === 0;
+      if (r > 4.4 && !diente) continue;
+      v.set(x, y, z, z === 5 && x % 2 === 0 ? '#2a2018' : (x + z + k) % 4 === 0 ? dk : br);
+      if (r < 4.6) v.set(x, y + 1, z, br);
+    }
+  }
+  // La cara en la rueda del medio y una manija arriba
+  v.box(-3, 12, 5, 2, 2, 1, '#f0f0f0'); v.box(2, 12, 5, 2, 2, 1, '#f0f0f0'); v.set(-2, 12, 6, eyes, true); v.set(2, 12, 6, eyes, true);
+  for (let x = 0; x < 5; x++) v.set(x, 23, 0, '#5a5a62'); for (let y = 23; y < 26; y++) v.set(5, y, 0, '#5a5a62');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.4 };
+}
+
+/** El telar sin fin (la forma del eco de Lovelace): un telar de Jacquard enorme, de madera oscura, con una cadena de
+ *  tarjetas que sale por arriba, da la vuelta y nunca termina: un programa que no para. Teje una tela violeta. */
+function telar_sin_fin(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#4a3424', dk = '#2a1a12', card = spec.accent || '#efe4c8', eyes = spec.eyes ?? '#c23cff';
+  // El armazón: cuatro postes, travesaños y el banco del tejedor
+  for (const x of [-10, 10]) for (const z of [-6, 6]) for (let y = 0; y < 30; y++) v.set(x, y, z, wood);
+  for (let x = -10; x <= 10; x++) for (const y of [12, 29]) for (const z of [-6, 6]) v.set(x, y, z, wood);
+  for (let z = -6; z <= 6; z++) for (const x of [-10, 10]) v.set(x, 29, z, wood);
+  // La tela violeta, tensa, con un dibujo que se repite
+  for (let x = -9; x <= 9; x++) for (let y = 4; y <= 11; y++) v.set(x, y, 3, (x + y) % 4 === 0 ? '#e8c8ff' : '#6a2a9a', (x + y) % 4 === 0);
+  // Los hilos de la urdimbre
+  for (let x = -9; x <= 9; x += 2) for (let y = 13; y < 28; y++) v.set(x, y, 0, '#d8d0c0');
+  // La cabeza de Jacquard arriba y la cadena de tarjetas, que da toda la vuelta
+  for (let x = -6; x <= 6; x++) for (let z = -4; z <= 4; z++) for (let y = 30; y < 35; y++) v.set(x, y, z, (x + y) % 5 ? dk : wood);
+  for (let k = 0; k < 40; k++) {
+    const a = (k / 40) * Math.PI * 2, x = Math.round(Math.cos(a) * 13), y = 34 + Math.round(Math.sin(a) * 8);
+    if (y < 31) continue;
+    for (let z = -3; z <= 3; z++) v.set(x, y, z, k % 3 === 0 ? '#a8946a' : card);
+  }
+  // Los ojos en la cabeza del telar
+  v.box(-4, 32, 5, 2, 2, 1, '#f0f0f0'); v.box(3, 32, 5, 2, 2, 1, '#f0f0f0'); v.set(-3, 32, 6, eyes, true); v.set(3, 32, 6, eyes, true);
+  for (const [x, y, z] of [[13, 20, 4], [-14, 26, -3], [8, 40, 2], [-7, 3, 8]]) v.set(x, y, z, '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.3 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

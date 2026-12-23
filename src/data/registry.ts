@@ -10,9 +10,10 @@ import { JAVA } from './fields/java';
 import { CIENCIA } from './fields/ciencia';
 import { ARTE } from './fields/arte';
 import { HISTORIA } from './fields/historia';
+import { COMPUTACION } from './fields/computacion';
 import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, ShopDef, UnitDef, UpgradeDef } from './types';
 
-export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA, CIENCIA, ARTE, HISTORIA];
+export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA, CIENCIA, ARTE, HISTORIA, COMPUTACION];
 
 export const fieldById = new Map(FIELDS.map((f) => [f.id, f]));
 export const unitById = new Map<string, UnitDef>();

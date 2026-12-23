@@ -4326,6 +4326,88 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** Casa georgiana de Londres: ladrillo, tres pisos, ventanas de guillotina con marco blanco, una puerta de color con
+   *  su abanico de vidrio arriba, la reja de hierro negro y las chimeneas en el techo de pizarra. Mira al sur. */
+  casa_georgiana: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2, n = s.h ?? 3;
+    const b = new Blocks();
+    const BRICK = s.color ?? ['#a8543a', '#9a6a4a', '#b86a48', '#8a4a34', '#c8a070'][(s.x * 3 + s.z) % 5];
+    const DOOR = ['#1a3a2a', '#2a2a4a', '#6a1a1a', '#1a1a1a'][(s.x + s.z * 2) % 4], WIN = '#34404e', WHITE = '#f0ece4';
+    const FH = 1.1;
+    b.add(0, 0, 0, W, 0.2, D, '#8a8478');
+    b.add(0, 0.2, 0, W, FH * n, D, BRICK);
+    // Ventanas de guillotina en cada piso, de a dos por casa
+    for (let f = 0; f < n; f++) {
+      const y = 0.45 + f * FH;
+      for (let k = 0; k < 2; k++) {
+        const x = W / 4 + k * (W / 2) - 0.2;
+        if (f === 0 && k === 0) continue;
+        b.add(x - 0.04, y - 0.04, D, 0.48, (f === 1 ? 0.78 : 0.6) + 0.08, 0.05, WHITE, { noLine: true });
+        b.add(x, y, D + 0.01, 0.4, f === 1 ? 0.78 : 0.6, 0.05, WIN, { noLine: true });
+        b.add(x, y + (f === 1 ? 0.37 : 0.28), D + 0.02, 0.4, 0.04, 0.05, WHITE, { noLine: true });
+      }
+    }
+    // La puerta con el abanico y la escalinata
+    const dx = W / 4 - 0.22;
+    b.add(dx, 0.2, D, 0.44, 0.85, 0.06, DOOR, { noLine: true });
+    b.add(dx - 0.04, 1.05, D, 0.52, 0.18, 0.06, WHITE, { noLine: true });
+    b.add(dx - 0.05, 0, D, 0.54, 0.2, 0.25, '#bab4a8');
+    // La reja negra delante (deja libre la entrada)
+    for (let x = 0.05; x < W; x += 0.16) if (x < dx - 0.05 || x > dx + 0.5) b.add(x, 0, D + 0.32, 0.03, 0.42, 0.03, '#1a1a1a', { noLine: true });
+    // Cornisa, techo de pizarra y chimeneas
+    b.add(-0.05, 0.2 + FH * n, -0.05, W + 0.1, 0.12, D + 0.1, WHITE);
+    b.add(0.05, 0.32 + FH * n, 0.05, W - 0.1, 0.35, D - 0.1, '#4a4e58');
+    for (const x of [0.15, W - 0.45]) {
+      b.add(x, 0.67 + FH * n, D / 2 - 0.2, 0.3, 0.5, 0.4, BRICK);
+      for (let k = 0; k < 2; k++) b.add(x + 0.04 + k * 0.13, 1.17 + FH * n, D / 2 - 0.08, 0.08, 0.14, 0.08, '#c87a4a');
+    }
+    return { blocks: b };
+  },
+
+  /** El trozo de la máquina diferencial de Babbage (1832): un armazón de bronce y acero con tres columnas de ruedas
+   *  numeradas, sobre una mesa de caoba, con la manivela al costado. Babbage lo mostraba en su salón. */
+  maquina_diferencial: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const BR = '#c8a050', BR_D = '#8a6a30', STEEL = '#8a8a92', WOOD = '#5a2a1a';
+    b.add(0.1, 0, 0.1, W - 0.2, 0.55, D - 0.2, WOOD);
+    b.add(0.05, 0.55, 0.05, W - 0.1, 0.08, D - 0.1, '#6a3a24');
+    const cols = 3, gap = (W - 0.6) / (cols - 1);
+    for (let c = 0; c < cols; c++) {
+      const x = 0.3 + c * gap;
+      b.add(x - 0.03, 0.63, D / 2 - 0.03, 0.06, 1.5, 0.06, STEEL);
+      for (let k = 0; k < 6; k++) b.add(x - 0.17, 0.72 + k * 0.23, D / 2 - 0.17, 0.34, 0.12, 0.34, k % 2 ? BR_D : BR);
+    }
+    // El armazón: placas arriba y abajo y los postes de las esquinas
+    for (const y of [0.63, 2.1]) b.add(0.1, y, 0.15, W - 0.2, 0.06, D - 0.3, BR);
+    for (const x of [0.1, W - 0.16]) for (const z of [0.15, D - 0.21]) b.add(x, 0.63, z, 0.06, 1.5, 0.06, BR_D);
+    // La manivela
+    b.add(W - 0.08, 1.2, D / 2 - 0.03, 0.18, 0.06, 0.06, STEEL);
+    b.add(W + 0.08, 1.0, D / 2 - 0.03, 0.06, 0.26, 0.06, STEEL);
+    return { blocks: b };
+  },
+
+  /** Telar de Jacquard: el armazón de madera del tejedor, la tela a medio tejer y, arriba, la cabeza de Jacquard con la
+   *  cadena de tarjetas perforadas que dicen qué hilo sube en cada pasada. Mira al sur. */
+  telar_jacquard: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const WOOD = '#6a4a2a', DK = '#4a3020', CARD = '#efe4c8', CLOTH = s.color ?? '#8a2a4a';
+    for (const x of [0.1, W - 0.2]) for (const z of [0.1, D - 0.2]) b.add(x, 0, z, 0.1, 2.0, 0.1, WOOD);
+    for (const y of [0.9, 1.95]) b.add(0.1, y, 0.1, W - 0.2, 0.08, D - 0.2, DK);
+    // La tela con su dibujo, y el banco
+    b.add(0.25, 0.55, D - 0.25, W - 0.5, 0.35, 0.04, CLOTH, { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(0.35 + k * ((W - 0.8) / 3), 0.65, D - 0.22, 0.12, 0.12, 0.02, '#f0d070', { noLine: true });
+    b.add(0.3, 0, D + 0.05, W - 0.6, 0.4, 0.25, DK);
+    // Los hilos de la urdimbre
+    for (let x = 0.3; x < W - 0.25; x += 0.12) b.add(x, 0.9, D / 2, 0.015, 1.05, 0.015, '#e8e0d0', { noLine: true });
+    // La cabeza de Jacquard y la cadena de tarjetas que cuelga
+    b.add(W / 2 - 0.4, 2.03, 0.15, 0.8, 0.35, D - 0.3, DK);
+    for (let k = 0; k < 7; k++) b.add(W / 2 + 0.42, 2.3 - k * 0.14, 0.2, 0.04, 0.12, D - 0.4, k % 2 ? '#d8c8a0' : CARD, { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(W / 2 - 0.3 + k * 0.17, 2.38, 0.25, 0.14, 0.04, D - 0.5, CARD, { noLine: true });
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;
