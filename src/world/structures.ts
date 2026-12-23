@@ -4000,6 +4000,115 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** Una casona colonial de la sierra: dos pisos de adobe encalado sobre un zócalo de piedra, portón de madera con
+   *  marco de piedra y un escudo encima, balcón de cajón de madera tallada en el segundo piso y techo de teja. Mira al
+   *  sur. */
+  casona_colonial: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4, H = 3.4;
+    const b = new Blocks();
+    const CAL = s.color ?? '#f0e8d8', ST = '#9a9080', WOOD = '#5a3420', TEJA = '#a84e32', TEJA2 = '#b85a3a';
+    b.add(0, 0, 0, W, H, D, CAL);
+    b.add(-0.05, 0, -0.05, W + 0.1, 0.6, D + 0.1, ST);
+    b.add(-0.06, 1.7, -0.06, W + 0.12, 0.1, D + 0.12, '#d8ccb4', { noLine: true });
+    const n = 5;
+    for (let k = 0; k < n; k++) b.add(-0.2 + k * (W / (2 * n)), H + k * 0.2, -0.2, W + 0.4 - k * (W / n), 0.2, D + 0.4, k % 2 ? TEJA : TEJA2);
+    // El portón con su marco de piedra y el escudo
+    const px = W / 2 - 0.55;
+    b.add(px - 0.15, 0, D, 1.4, 1.65, 0.08, ST);
+    b.add(px, 0, D + 0.05, 1.1, 1.45, 0.06, WOOD, { noLine: true });
+    for (const y of [0.4, 0.9]) for (const x of [0.2, 0.55, 0.9]) b.add(px + x, y, D + 0.1, 0.06, 0.06, 0.03, '#2a2020', { noLine: true });
+    b.add(W / 2 - 0.2, 1.85, D, 0.4, 0.45, 0.08, ST); b.add(W / 2 - 0.12, 1.92, D + 0.06, 0.24, 0.3, 0.04, '#c8a040', { noLine: true });
+    // Ventanas con rejas abajo
+    for (const x of [0.5, W - 1.1]) { b.add(x, 0.75, D, 0.6, 0.7, 0.05, '#2a2a30', { noLine: true }); for (let k = 0; k < 4; k++) b.add(x + 0.06 + k * 0.15, 0.75, D + 0.04, 0.03, 0.7, 0.03, '#1a1a1a', { noLine: true }); }
+    // El balcón de cajón: una caja de madera colgada con celosías, y su techito
+    const bw = Math.min(W - 1.2, 2.8), bx = (W - bw) / 2;
+    b.add(bx, 2.0, D, bw, 0.12, 0.55, WOOD);
+    b.add(bx, 2.12, D + 0.45, bw, 0.95, 0.1, '#6a3e24');
+    for (let x = bx + 0.15; x < bx + bw - 0.1; x += 0.3) { b.add(x, 2.3, D + 0.55, 0.18, 0.55, 0.02, '#3a2414', { noLine: true }); }
+    for (const x of [bx, bx + bw - 0.1]) b.add(x, 2.12, D, 0.1, 0.95, 0.55, '#6a3e24');
+    b.add(bx - 0.08, 3.07, D - 0.05, bw + 0.16, 0.08, 0.7, WOOD);
+    for (let x = bx + 0.1; x < bx + bw; x += 0.5) b.add(x, 1.75, D + 0.1, 0.12, 0.25, 0.35, WOOD, { noLine: true });
+    // Ventanas del segundo piso, a los costados
+    for (const x of [0.35, W - 0.85]) b.add(x, 2.3, D, 0.5, 0.7, 0.05, '#3a3a48', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Un obraje: el taller de tejidos de la colonia, una casa larga y baja de adobe con techo de teja y un corredor
+   *  de pilares al frente, donde se ven los telares, las madejas teñidas colgando y la tina de los tintes. Mira al sur. */
+  obraje: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 3, H = 2.0;
+    const b = new Blocks();
+    const ADB = '#c8a07a', WOOD = '#6a4a2a', TEJA = '#a84e32', TEJA2 = '#b85a3a';
+    const PD = 1.0; // el corredor
+    b.add(0, 0, 0, W, H, D - PD, ADB);
+    b.add(-0.04, 0, -0.04, W + 0.08, 0.35, D - PD + 0.08, '#9a8a70', { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(-0.15 + k * 0.25, H + k * 0.22, -0.15, W + 0.3 - k * 0.5, 0.22, D + 0.3, k % 2 ? TEJA : TEJA2);
+    for (let x = 0; x <= W - 0.2; x += W / Math.round(W / 1.5)) b.add(x, 0, D - 0.2, 0.2, H, 0.2, WOOD);
+    b.add(0, H - 0.15, D - 0.2, W, 0.15, 0.2, WOOD);
+    for (let x = 0.8; x < W - 0.5; x += 2) b.add(x, 0, D - PD, 0.7, 1.4, 0.05, '#3a2a1a', { noLine: true });
+    // Los telares de pedal bajo el corredor
+    for (let x = 0.4; x < W - 1; x += 2) {
+      for (const dx of [0, 0.9]) { b.add(x + dx, 0, D - PD + 0.15, 0.08, 1.1, 0.08, WOOD); b.add(x + dx, 0, D - 0.35, 0.08, 1.1, 0.08, WOOD); }
+      b.add(x, 1.05, D - PD + 0.15, 0.98, 0.08, 0.6, WOOD);
+      b.add(x + 0.1, 0.55, D - PD + 0.2, 0.78, 0.04, 0.5, ['#c23c3a', '#2a4a8a', '#e8c040'][Math.round(x) % 3], { noLine: true });
+    }
+    // Las madejas colgando y la tina de tintes
+    for (let k = 0; k < 5; k++) b.add(W - 1.1 + (k % 3) * 0.3, 1.2, D - 0.5 - Math.floor(k / 3) * 0.3, 0.12, 0.45, 0.12, ['#c23c3a', '#2a4a8a', '#e8c040', '#3a8a4a', '#8a3a8a'][k], { noLine: true });
+    b.add(W + 0.05, 0, D - 0.9, 0.7, 0.5, 0.7, '#7a5a3a'); b.add(W + 0.12, 0.5, D - 0.83, 0.56, 0.02, 0.56, '#2a3a8a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Una mula con su carga: dos fardos amarrados a los costados sobre la enjalma y el cencerro al cuello. Va sobre una
+   *  casilla 'Z'; `color` cambia el pelaje. */
+  mula_carga: (s) => {
+    const b = new Blocks();
+    const C = s.color ?? ['#5a4030', '#3a2a22', '#7a5a42'][(s.x + s.z) % 3], DK = '#1e1612';
+    b.add(0.2, 0.45, 0.32, 0.6, 0.32, 0.36, C);
+    for (const [x, z] of [[0.24, 0.34], [0.68, 0.34], [0.24, 0.6], [0.68, 0.6]]) b.add(x, 0, z, 0.08, 0.47, 0.08, C);
+    b.add(0.74, 0.65, 0.4, 0.14, 0.3, 0.2, C); b.add(0.82, 0.82, 0.4, 0.22, 0.13, 0.2, C);
+    b.add(0.86, 0.95, 0.42, 0.04, 0.16, 0.04, C); b.add(0.86, 0.95, 0.54, 0.04, 0.16, 0.04, C);
+    b.add(1.0, 0.84, 0.46, 0.04, 0.05, 0.08, DK, { noLine: true });
+    b.add(0.14, 0.55, 0.46, 0.08, 0.2, 0.06, DK);
+    // La enjalma y los fardos
+    b.add(0.3, 0.76, 0.3, 0.4, 0.06, 0.4, '#8a3a2a');
+    for (const z of [0.18, 0.66]) b.add(0.32, 0.5, z, 0.36, 0.34, 0.18, '#c8a868');
+    b.add(0.34, 0.82, 0.32, 0.32, 0.18, 0.36, '#b89858');
+    b.add(0.8, 0.58, 0.47, 0.06, 0.08, 0.06, '#c8a040', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Un corral de pirca: un muro bajo de piedras sin argamasa, con la tranquera de palos y unas mulas adentro. */
+  corral_piedra: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 3;
+    const b = new Blocks();
+    const ST = ['#8a8070', '#9a9080', '#7a7062'];
+    let k = 0;
+    const pirca = (x: number, z: number, w: number, d: number) => { for (let t = 0; t < Math.max(w, d) - 0.05; t += 0.4, k++) b.add(x + (w > d ? t : 0), 0, z + (d > w ? t : 0), w > d ? Math.min(0.42, w - t) : w, 0.55 + (k % 3) * 0.06, d > w ? Math.min(0.42, d - t) : d, ST[k % 3]); };
+    pirca(0, 0, W, 0.3); pirca(0, 0, 0.3, D); pirca(W - 0.3, 0, 0.3, D);
+    pirca(0, D - 0.3, W / 2 - 0.5, 0.3); pirca(W / 2 + 0.5, D - 0.3, W / 2 - 0.5, 0.3);
+    for (const y of [0.2, 0.45]) b.add(W / 2 - 0.5, y, D - 0.2, 1, 0.06, 0.06, '#7a5a3a');
+    // Las mulas adentro, comiendo
+    const mula = (x: number, z: number, c: string, dir: number) => {
+      b.add(x, 0.42, z, 0.55, 0.3, 0.3, c);
+      for (const [dx, dz] of [[0.03, 0.02], [0.45, 0.02], [0.03, 0.22], [0.45, 0.22]]) b.add(x + dx, 0, z + dz, 0.07, 0.43, 0.07, c);
+      b.add(dir > 0 ? x + 0.5 : x - 0.15, 0.3, z + 0.08, 0.2, 0.25, 0.15, c);
+    };
+    mula(0.8, 0.7, '#5a4030', 1); mula(2.1, 1.5, '#3a2a22', -1); if (W > 3) mula(W - 1.2, 0.6, '#7a5a42', 1);
+    b.add(0.5, 0, 1.6, 0.6, 0.15, 0.5, '#c8b060', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Una apacheta: el montón de piedras que los viajeros dejan en lo alto de un abra, una por cada uno que pasa, para
+   *  agradecer y dejar el cansancio. Con hojas de coca entre las piedras y una crucecita de palo arriba. */
+  apacheta: () => {
+    const b = new Blocks();
+    const ST = ['#8a8070', '#9a9080', '#7a7062', '#a89c86'];
+    for (let k = 0; k < 7; k++) { const r = 0.45 - k * 0.06, y = k * 0.17; for (let i = 0; i < 6; i++) { const a = i * 1.05 + k; b.add(0.5 + Math.cos(a) * r - 0.1, y, 0.5 + Math.sin(a) * r - 0.1, 0.2, 0.18, 0.2, ST[(i + k) % 4]); } }
+    b.add(0.46, 1.15, 0.46, 0.08, 0.55, 0.08, '#6a4a2a'); b.add(0.32, 1.5, 0.46, 0.36, 0.07, 0.08, '#6a4a2a');
+    for (const [x, z] of [[0.2, 0.7], [0.75, 0.3], [0.6, 0.78]]) b.add(x, 0.36, z, 0.1, 0.02, 0.06, '#4a8a3a', { noLine: true });
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

@@ -64,6 +64,9 @@
 //  - Ciencia, Chavín 1919: Cabeza clava (una de las cabezas de piedra de los muros del templo, con su espiga, que se
 //    soltó y flota), Pututo encantado (una caracola marina tallada que sopla sola) y el Lanzón (la forma del eco de
 //    Tello: el monolito del corazón del templo, arrancado del piso).
+//  - Historia, Tinta 1780: Fardo del reparto (el bulto de mercadería que el corregidor obligaba a comprar, con patas
+//    de mula), Vara del corregidor (su bastón de mando, con la lista de precios) y el Cerro Rico de Potosí (la forma
+//    del eco de Túpac Amaru: la montaña de la mita, con sus socavones encendidos).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2409,7 +2412,84 @@ function lanzon(spec: ModelSpec) {
   return { body, height: 2.8 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon };
+/** El fardo del reparto: un bulto de tela amarrado con sogas, lleno de lo que el corregidor obligaba a comprar a
+ *  precio alto (paño, medias de seda, un espejo, agujas). Sale lo que lleva por las rendijas, y camina con patas de mula. */
+function fardo_reparto(spec: ModelSpec) {
+  const v = new Vox();
+  const cl = spec.body || '#b8a078', dk = '#8a7454', rope = '#6a4a2a', eyes = spec.eyes ?? '#c23cff';
+  // Las cuatro patas de mula, con cascos
+  for (const [x, z] of [[-5, -4], [3, -4], [-5, 3], [3, 3]]) { v.box(x, 0, z, 2, 1, 2, '#2a2420'); v.box(x, 1, z, 2, 6, 2, '#5a4030'); }
+  // El fardo: un bulto redondeado, con pliegues
+  for (let x = -8; x <= 8; x++) for (let y = 0; y <= 14; y++) for (let z = -7; z <= 7; z++) {
+    if ((x / 8.5) ** 2 + ((y - 7) / 7.5) ** 2 + (z / 7.5) ** 2 > 1) continue;
+    v.set(x, 7 + y, z, (x * 3 + y * 5 + z * 7) % 9 === 0 ? dk : cl);
+  }
+  // Las sogas que lo amarran, en cruz
+  for (let y = 7; y <= 21; y++) for (let z = -7; z <= 7; z++) if ((((y - 14) / 7.6) ** 2 + (z / 7.6) ** 2) <= 1.05 && (((y - 14) / 7.6) ** 2 + (z / 7.6) ** 2) >= 0.8) v.set(0, y, z, rope);
+  for (let y = 7; y <= 21; y++) for (let x = -8; x <= 8; x++) if ((((y - 14) / 7.6) ** 2 + (x / 8.6) ** 2) <= 1.05 && (((y - 14) / 7.6) ** 2 + (x / 8.6) ** 2) >= 0.8) v.set(x, y, 0, rope);
+  // La rendija con los ojos
+  v.box(-4, 15, 7, 9, 3, 1, '#2a1a10'); v.set(-2, 16, 8, eyes, true); v.set(2, 16, 8, eyes, true);
+  // Lo que se asoma: una pieza de paño azul, una media de seda y un espejo que brilla
+  v.box(5, 18, 2, 6, 2, 3, '#2a4a8a'); v.box(10, 17, 2, 1, 3, 3, '#1a3a6a');
+  v.box(-9, 16, -2, 2, 7, 2, '#f0ece0'); v.box(-10, 22, -2, 2, 2, 3, '#f0ece0');
+  v.box(-2, 21, -3, 4, 5, 1, '#c8c8d0'); v.box(-1, 22, -3, 2, 3, 1, '#e8f4ff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** La vara del corregidor: el bastón negro con puño de plata que era el signo de su mando, flotando, con las cintas
+ *  y la lista de precios del reparto prendida, que nadie podía discutir. */
+function vara_corregidor(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#1e1a1e', silver = '#c8c8d0', eyes = spec.eyes ?? '#c23cff';
+  // La vara, inclinada apenas, flotando sobre su sombra
+  for (let y = 4; y <= 34; y++) v.box(-1, y, -1, 3, 1, 3, y % 7 === 0 ? '#3a343a' : wood);
+  v.box(-1, 2, -1, 3, 2, 3, silver);
+  // El puño de plata, redondo, con los ojos
+  for (let x = -3; x <= 3; x++) for (let y = 0; y <= 6; y++) for (let z = -3; z <= 3; z++) if (x * x + (y - 3) ** 2 + z * z <= 11) v.set(x, 35 + y, z, (x + y + z) % 4 ? silver : '#e8e8f0');
+  v.set(-1, 39, 3, eyes, true); v.set(1, 39, 3, eyes, true);
+  // Las cintas rojas que cuelgan
+  for (let k = 0; k < 10; k++) { v.set(2 + (k >> 2), 33 - k, 1, '#c23c3a'); v.set(-2 - (k >> 2), 32 - k, 0, '#a82a2a'); }
+  // La lista de precios: un papel con renglones, prendido de la vara
+  v.box(2, 18, 0, 7, 10, 1, '#f4ecd8');
+  for (let y = 19; y <= 26; y += 2) v.box(3, y, 1, 5 - (y % 4 === 1 ? 1 : 0), 1, 0, '#3a2a1a');
+  v.box(3, 27, 1, 2, 1, 0, '#c23c3a');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.0 };
+}
+
+/** El Cerro Rico de Potosí (el eco de Túpac Amaru transformado): la montaña roja de plata adonde la mita llevaba,
+ *  por turnos, a los hombres de los pueblos a trabajar en las minas. Tiene las bocas de los socavones encendidas,
+ *  vetas de plata y caminitos en zigzag por donde bajan las llamas cargadas. */
+function cerro_rico(spec: ModelSpec) {
+  const v = new Vox();
+  const rk = spec.body || '#a85a3a', dk = '#7a3a2a', lt = '#c87a4a', eyes = spec.eyes ?? '#c23cff', silver = '#e8e8f0';
+  const R = 22, Hh = 50;
+  for (let y = 0; y < Hh; y++) {
+    const r = R * (1 - y / Hh) + 1.5;
+    for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) {
+      const d = Math.hypot(x, z);
+      if (d > r || (d < r - 2.5 && y > 1 && Math.abs(x) < r - 3 && Math.abs(z) < r - 3)) continue;
+      v.set(x, y, z, (x * 3 + y * 7 + z * 5) % 13 === 0 ? dk : (x + y * 2 + z) % 11 === 0 ? lt : rk);
+    }
+  }
+  // Los caminitos en zigzag, al frente
+  for (let y = 2; y < 42; y++) { const r = R * (1 - y / Hh) + 1.5, ang = Math.sin(y / 5) * 0.7; v.set(Math.round(Math.sin(ang) * r), y, Math.round(Math.cos(ang) * r), '#d8b088'); }
+  // Las vetas de plata que brillan
+  for (const [a0, y0] of [[0.9, 10], [-1.1, 18], [2.2, 26], [-2.4, 8]]) for (let k = 0; k < 6; k++) { const y = y0 + k, r = R * (1 - y / Hh) + 1.5, a = a0 + k * 0.05; v.set(Math.round(Math.sin(a) * r), y, Math.round(Math.cos(a) * r), silver, true); }
+  // Los socavones: dos que miran como ojos y uno más grande como boca
+  const boca = (a: number, y: number, w: number, hh: number, glow: string) => {
+    const r = R * (1 - y / Hh) + 1.5;
+    for (let i = -w; i <= w; i++) for (let j = 0; j < hh; j++) { const aa = a + i / r; v.set(Math.round(Math.sin(aa) * (r + 0.3)), y + j, Math.round(Math.cos(aa) * (r + 0.3)), j === hh - 1 || Math.abs(i) === w ? '#3a2018' : glow, j < hh - 1 && Math.abs(i) < w); }
+  };
+  boca(-0.25, 30, 2, 4, eyes); boca(0.25, 30, 2, 4, eyes); boca(0, 16, 4, 5, '#ff8a3a');
+  // La cumbre con nieve sucia
+  for (let y = Hh - 4; y < Hh + 1; y++) for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) if (x * x + z * z <= (Hh + 1 - y) * 1.5) v.set(x, y, z, '#e8e0d8');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.6 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

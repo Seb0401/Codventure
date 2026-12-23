@@ -25,6 +25,7 @@ import { alturaDe, barrasDe, cuantos as comCuantos, cuenta as comCuenta, esSilen
 import { esquema as versoEsquema, limpio as limpioVerso, medir as versoMedir, rimanCon as versoRimanCon, silabas as versoSilabas, type VersoDef } from '../game/verso';
 import { bonita as notaBonita, esTriada, hz as teclaHz, intervalo as acIntervalo, negra as teclaNegra, nombreTriada, opcionesIntervalo, PASOS, posiciones as acPosiciones, teclasTriada, tipoDe, TIPOS, triada, type AcordeDef } from '../game/acorde';
 import { fmtAnio, opcionesFecha, ordenBien as corteOrdenBien, respuestaRitmo, secuencia as corteSecuencia, type CorteDef } from '../game/corte';
+import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, respuestaRecua, vecinos as recuaVecinos, type RecuaDef } from '../game/recua';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -38,7 +39,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -60,6 +61,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  recua: 'Viaja como Túpac Amaru, que era arriero. Si la carga no entra justa, hace falta una mula más. Las mulas caminan unas pocas leguas por día y descansan. Y el camino con menos pueblos no siempre es el más corto: suma las leguas de cada tramo.',
   corte: 'Excava como Tello. La tierra se va juntando en capas: la de abajo llegó primero y es la más antigua. Un hoyo es más nuevo que las capas que corta. Ordena las capas por edad, di entre qué fechas queda una capa o calcula cuánto tiempo pasó según los centímetros de tierra.',
   compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
   cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
@@ -87,7 +89,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -3541,6 +3543,183 @@ function corteRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
         const m = fe!.opciones.length;
         pick = pick < 0 ? (fwd ? 0 : m - 1) : (pick + (fwd ? 1 : m - 1)) % m;
       }
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- La recua (Historia, con Túpac Amaru II): mulas, jornadas y caminos ----------
+async function recua(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['recua'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await recuaRound(sh, c, `Viaje ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} viajes bien hechos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function recuaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: RecuaDef = c.recua!, ruta = d.modo === 'ruta';
+    const NS = 'http://www.w3.org/2000/svg', INK = '#2a2018', BLUE = '#2a5ab8', GOLD = '#d8a030', GREEN = '#3a8a3a', RED = '#b8302a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const target = respuestaRecua(d), best = ruta ? recuaMasCorto(d) : null;
+    const nodos = d.nodos ?? [], byId = new Map(nodos.map((n) => [n.id, n]));
+    const camino: string[] = ruta ? [d.desde!] : [];
+    let cur = 0, left = tries, done = false, acerto = false, typed = '', guess = 0;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const mula = (svg: SVGSVGElement, x: number, y: number, s: number, col: string) => {
+      svg.append(el('rect', { x, y: y + 4 * s, width: 16 * s, height: 7 * s, rx: 3 * s, fill: col }));
+      svg.append(el('rect', { x: x + 14 * s, y, width: 5 * s, height: 7 * s, rx: 2 * s, fill: col }));
+      svg.append(el('rect', { x: x + 17 * s, y: y - 3 * s, width: 1.5 * s, height: 4 * s, fill: col }));
+      for (const lx of [1, 4, 11, 14]) svg.append(el('rect', { x: x + lx * s, y: y + 10 * s, width: 1.8 * s, height: 5 * s, fill: col }));
+      svg.append(el('rect', { x: x + 3 * s, y: y + 1 * s, width: 9 * s, height: 5 * s, rx: 1.5 * s, fill: '#c8a868', stroke: '#7a5a2a', 'stroke-width': 0.6 }));
+    };
+    const render = () => {
+      const W = 580, H = 300;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#f4ecd8' }));
+      const t = (x: number, y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x, y, 'font-size': 13, fill: INK, ...o }, s));
+      if (d.modo === 'carga') {
+        // Los fardos a la izquierda y, a la derecha, las mulas que el jugador va pidiendo
+        const fardos = Math.min(60, Math.ceil(d.total! / d.porMula!) * 2);
+        for (let i = 0; i < fardos; i++) { const x = 20 + (i % 10) * 22, y = 200 - Math.floor(i / 10) * 18; svg.append(el('rect', { x, y, width: 19, height: 15, rx: 3, fill: i % 3 ? '#c8a868' : '#b89858', stroke: '#7a5a2a', 'stroke-width': 1 })); }
+        t(20, 240, `${d.total!.toLocaleString('es')} arrobas de ${d.que ?? 'carga'}`, { 'font-weight': 'bold' });
+        t(20, 258, `Cada mula carga ${d.porMula} arrobas`, { fill: '#6a5a4a' });
+        const n = done ? target : guess, shown = Math.min(n, 48);
+        for (let i = 0; i < shown; i++) mula(svg, 280 + (i % 8) * 36, 40 + Math.floor(i / 8) * 32, 1.4, done ? (n === guess ? GREEN : BLUE) : '#6a4a2a');
+        if (n > 48) t(430, 250, `… y ${n - 48} más`, { 'text-anchor': 'middle' });
+        if (done) {
+          const q = Math.floor(d.total! / d.porMula!), r = d.total! % d.porMula!;
+          t(280, 270, `${d.total} ÷ ${d.porMula} = ${q}${r ? `, y sobran ${r} arrobas` : ' justo'}`, { 'font-size': 12 });
+          t(280, 288, r ? `Esas ${r} van en otra mula: ${q} + 1 = ${q + 1} mulas` : `${q} mulas`, { 'font-size': 12, fill: BLUE, 'font-weight': 'bold' });
+        }
+      } else if (d.modo === 'jornadas') {
+        // El camino, con una marca por legua, y la recua avanzando de a una jornada
+        const L = d.leguas!, x0 = 30, x1 = 550, y = 120, px = (l: number) => x0 + (l / L) * (x1 - x0);
+        svg.append(el('rect', { x: x0, y: y - 6, width: x1 - x0, height: 12, rx: 6, fill: '#c8b08a' }));
+        const paso = L <= 40 ? 1 : L <= 120 ? 5 : 10;
+        for (let l = 0; l <= L; l += paso) svg.append(el('line', { x1: px(l), y1: y - 9, x2: px(l), y2: y + 9, stroke: '#8a6a4a', 'stroke-width': l % (paso * 5) === 0 ? 2 : 0.8 }));
+        t(x0, y + 30, '0', { 'font-size': 11, 'text-anchor': 'middle' }); t(x1, y + 30, `${L} leguas`, { 'font-size': 11, 'text-anchor': 'end' });
+        mula(svg, x0 - 10, y - 40, 1.6, '#6a4a2a');
+        if (done) {
+          const { camino: dc } = recuaDias(d);
+          for (let k = 1; k <= dc; k++) {
+            const l = Math.min(L, k * d.porDia!);
+            svg.append(el('circle', { cx: px(l), cy: y, r: 5, fill: GOLD, stroke: INK, 'stroke-width': 1 }));
+            if (dc <= 25) t(px(l), y - 16, String(k), { 'font-size': 10, 'text-anchor': 'middle', fill: '#8a5a10' });
+          }
+        }
+        t(30, 200, `${L} leguas de camino`, { 'font-weight': 'bold' });
+        t(30, 218, `La recua camina ${d.porDia} leguas por día${d.descanso ? `, y descansa un día cada ${d.descanso} días de camino` : ''}`, { fill: '#6a5a4a' });
+        t(30, 246, '¿Cuántos días tarda en llegar?', { fill: BLUE, 'font-weight': 'bold' });
+        if (done) {
+          const dd = recuaDias(d), q = Math.floor(L / d.porDia!), r = L % d.porDia!;
+          t(30, 270, `${L} ÷ ${d.porDia} = ${q}${r ? `, y faltan ${r} leguas: un día más, ${dd.camino} días de camino` : ` días de camino`}`, { 'font-size': 12 });
+          if (d.descanso) t(30, 288, `Descansos: ${dd.total - dd.camino} (después de cada ${d.descanso} días, sin contar la llegada). Total: ${dd.total} días`, { 'font-size': 12, fill: BLUE, 'font-weight': 'bold' });
+        }
+      } else {
+        // El mapa: los pueblos, los tramos con sus leguas y el camino que va armando el jugador
+        const P = (n: { x: number; y: number }) => [30 + n.x * 3.4, 30 + n.y * 2.2];
+        const enCamino = (a: string, b: string) => camino.some((v, i) => i > 0 && ((camino[i - 1] === a && v === b) || (camino[i - 1] === b && v === a)));
+        const enBest = (a: string, b: string) => best!.camino.some((v, i) => i > 0 && ((best!.camino[i - 1] === a && v === b) || (best!.camino[i - 1] === b && v === a)));
+        for (const [a, b, l] of d.tramos!) {
+          const [ax, ay] = P(byId.get(a)!), [bx, by] = P(byId.get(b)!);
+          const col = enCamino(a, b) ? (done ? (acerto ? GREEN : RED) : GOLD) : done && enBest(a, b) ? GREEN : '#b8a888';
+          svg.append(el('line', { x1: ax, y1: ay, x2: bx, y2: by, stroke: col, 'stroke-width': enCamino(a, b) || (done && enBest(a, b)) ? 5 : 3, 'stroke-linecap': 'round' }));
+          svg.append(el('rect', { x: (ax + bx) / 2 - 13, y: (ay + by) / 2 - 9, width: 26, height: 17, rx: 8, fill: '#fffaf0', stroke: '#8a7a5a', 'stroke-width': 0.8 }));
+          t((ax + bx) / 2, (ay + by) / 2 + 4, String(l), { 'font-size': 11, 'text-anchor': 'middle', 'font-weight': 'bold' });
+        }
+        const last = camino[camino.length - 1], ady = new Set(recuaVecinos(d, last).map(([w]) => w));
+        nodos.forEach((n, i) => {
+          const [x, y] = P(n), isEnd = n.id === d.desde || n.id === d.hasta, puede = !done && ady.has(n.id);
+          const g = el('g', { style: puede ? 'cursor:pointer' : '' });
+          g.append(el('circle', { cx: x, cy: y, r: isEnd ? 11 : 8, fill: n.id === last ? GOLD : isEnd ? BLUE : '#fffaf0', stroke: i === cur && !done ? BLUE : INK, 'stroke-width': i === cur && !done ? 3 : 1.5 }));
+          if (puede) g.append(el('circle', { cx: x, cy: y, r: 14, fill: 'none', stroke: GOLD, 'stroke-width': 1.5, 'stroke-dasharray': '3 2' }));
+          g.append(el('text', { x, y: y - 15, 'font-size': 12, 'font-weight': 'bold', fill: INK, 'text-anchor': 'middle', style: 'paint-order:stroke', stroke: '#f4ecd8', 'stroke-width': 3 }, n.nombre));
+          g.addEventListener('click', () => { cur = i; ir(n.id); });
+          svg.append(g);
+        });
+        const lg = recuaLargo(d, camino) ?? 0;
+        t(W - 10, H - 12, `Tu camino: ${lg} leguas`, { 'text-anchor': 'end', 'font-weight': 'bold', fill: done ? (acerto ? GREEN : RED) : INK });
+        if (done) t(10, H - 12, `Lo más corto: ${best!.leguas} leguas`, { fill: GREEN, 'font-weight': 'bold' });
+      }
+      const head = d.modo === 'carga' ? '¿Cuántas mulas hacen falta?' : d.modo === 'jornadas' ? 'Una jornada tras otra' : `De ${byId.get(d.desde!)!.nombre} a ${byId.get(d.hasta!)!.nombre}, por el camino más corto`;
+      t(10, 18, head, { 'font-weight': 'bold' });
+      box.replaceChildren(svg);
+      if (ruta) {
+        ctl.replaceChildren(h('button', { class: 'btn', disabled: done || camino.length < 2, onclick: () => { camino.pop(); render(); } }, 'Deshacer'),
+          h('button', { class: 'btn', disabled: done || camino.length < 2, onclick: () => { camino.length = 1; render(); } }, 'Borrar'),
+          h('button', { class: 'btn primary', disabled: done || camino[camino.length - 1] !== d.hasta, onclick: () => void check() }, 'Llegué'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'ecu-chip sek-val' }, d.modo === 'carga' ? `${typed || guess} mulas` : `${typed || guess} días`), h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const ir = (id: string) => {
+      if (done) return;
+      const last = camino[camino.length - 1];
+      if (camino.length > 1 && id === camino[camino.length - 2]) camino.pop();
+      else if (recuaVecinos(d, last).some(([w]) => w === id) && last !== d.hasta) camino.push(id);
+      else return;
+      audio.play('click');
+      render();
+    };
+    const key = (kk: string) => {
+      if (done) return;
+      if (kk === 'Backspace') typed = typed.slice(0, -1);
+      else if (typed.length < 5) typed = (typed + kk).replace(/^0+/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (ruta) {
+        hit = recuaLargo(d, camino) === target;
+        why = `Suma las leguas de cada tramo. A veces el camino con menos pueblos no es el más corto: prueba los otros.`;
+      } else {
+        hit = guess === target;
+        why = d.modo === 'carga' ? `Divide las ${d.total} arrobas entre las ${d.porMula} de cada mula. Si sobra algo, aunque sea poco, hace falta una mula más.`
+          : `Divide las leguas entre las de cada día; si sobra un pedazo, es un día más.${d.descanso ? ' Después suma los descansos: uno cada tantos días, pero no el día que llegan.' : ''}`;
+      }
+      left--;
+      typed = '';
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'La recua no llega así.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); if (ruta) camino.length = 1; render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = ruta ? `Lo más corto: ${best!.camino.map((id) => byId.get(id)!.nombre).join(', ')} (${target} leguas).` : d.modo === 'carga' ? `Eran ${target} mulas.` : `Eran ${target} días.`;
+      msg.replaceChildren(h('b', null, acerto ? '¡Buen viaje!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (!ruta) {
+        if (/^[0-9]$/.test(kk) || kk === 'Backspace') key(kk); else if (kk === 'Enter') void check(); else return;
+        e.preventDefault();
+        return;
+      }
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' ', 'Backspace'].includes(kk)) return;
+      e.preventDefault();
+      if (done) return;
+      if (kk === 'Enter') { if (camino[camino.length - 1] === d.hasta) void check(); return; }
+      if (kk === 'Backspace') { if (camino.length > 1) { camino.pop(); render(); } return; }
+      if (kk === ' ') { ir(nodos[cur].id); return; }
+      const fwd = kk === 'ArrowRight' || kk === 'ArrowDown';
+      cur = (cur + (fwd ? 1 : nodos.length - 1)) % nodos.length;
       render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

@@ -24,6 +24,7 @@ import { checkReparto } from '../src/game/reparto';
 import { checkVerso } from '../src/game/verso';
 import { checkAcorde } from '../src/game/acorde';
 import { checkCorte } from '../src/game/corte';
+import { checkRecua } from '../src/game/recua';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -393,6 +394,10 @@ for (const f of FIELDS) {
     if (r.kind === 'corte') {
       if (!r.corte) err(`${w}: corte necesita corte`);
       else for (const e of checkCorte(r.corte)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'recua') {
+      if (!r.recua) err(`${w}: recua necesita recua`);
+      else for (const e of checkRecua(r.recua)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);

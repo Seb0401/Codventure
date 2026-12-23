@@ -113,6 +113,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'En 1809 tres nobles de Viena me dieron una renta para toda la vida, con una sola condición: que no me fuera de la ciudad. Fue la primera vez que un músico vivía de su música sin servir a nadie.',
     'Cuando estrenamos la Novena ya no oía nada. Seguí marcando el tiempo después de que la orquesta terminara, hasta que una cantante me dio vuelta para que viera los aplausos.',
   ],
+  tupacamaru: [
+    'Nací en Surimana. Mi madre murió cuando yo era muy chico, y me crió la familia. A los diez años ya me mandaron a estudiar al Cusco.',
+    'Fui arriero antes que nada. En el camino aprendí que cada pueblo tiene la misma pena con distinto nombre.',
+    'Micaela llevaba las cuentas mejor que nadie. Cuando yo estaba lejos, ella mandaba, y todos la obedecían.',
+    'Antes de levantarme, escribí, firmé, esperé. Esperé casi un año en Lima. La paciencia también se acaba.',
+    'Me llamé Túpac Amaru por mi antepasado, el último inca. No quería un trono: quería que dejaran de abusar de mi gente.',
+    'Dicen que antes de morir dije que volvería y sería millones. No sé si lo dije. Pero mira cuántos llevan mi nombre.',
+  ],
   nezahualcoyotl: [
     'Tenía dieciséis años cuando mataron a mi padre. Lo vi todo escondido entre las ramas de un árbol. Después pasé años huyendo de pueblo en pueblo.',
     'Me llamo Coyote que ayuna. El coyote sabe esperar, y yo tuve que aprender a esperar mucho antes de volver a Texcoco.',
