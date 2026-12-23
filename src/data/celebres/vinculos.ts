@@ -81,6 +81,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cobrando impuestos por los pueblos de Andalucía conocí ventas, arrieros, pastores y pícaros. Todos están en mi libro.',
     'A mis años me dicen viejo para empezar. Pero un libro no pregunta la edad de quien lo escribe.',
   ],
+  tello: [
+    'Nací en Huarochirí, en la sierra de Lima. En mi casa se hablaba quechua. De chico encontré en una cueva cráneos antiguos con agujeros redondos, hechos a propósito: los médicos del antiguo Perú operaban la cabeza.',
+    'Un tío me llevó a Lima a estudiar. Para pagarme la universidad trabajé en la Biblioteca Nacional, entre libros viejos y papeles de siglos.',
+    'Mi tesis de médico fue sobre esos cráneos. Me fui a estudiar a Harvard y volví convencido de que el Perú tenía que estudiar su pasado con sus propios ojos.',
+    'Dicen que nuestra civilización vino de fuera. Yo veo jaguares de la selva, caracolas del mar del norte y piedras de la sierra, juntos en un mismo templo. Esto nació aquí.',
+    'Cuando llego a un pueblo, pregunto en quechua. Los abuelos saben dónde están las ruinas, qué contaban sus padres y qué no hay que tocar. Un arqueólogo que no escucha no encuentra nada.',
+    'Muchas piezas se venden y se van del país. Por eso quiero museos: lo que sale de esta tierra tiene que poder verlo la gente de esta tierra.',
+  ],
   mozart: [
     'A los seis años tocaba para la emperatriz en Viena. Me resbalé en el piso del palacio y una archiduquesa me ayudó a levantarme. Le dije que cuando fuera grande me casaría con ella.',
     'Mi padre me llevó por media Europa en carruaje: Múnich, París, Londres, Roma. Los caminos eran tan malos que se nos rompían las ruedas. Así aprendí a componer en cualquier parte, hasta saltando.',

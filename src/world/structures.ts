@@ -164,6 +164,47 @@ function trapecio(b: Blocks, cx: number, y0: number, z: number, wb: number, wt: 
   for (let k = 0; k < n; k++) { const w = wb - k * 0.25; b.add(x0 - w / 2, y0 + (h / n) * k, z, w, h / n + (k < n - 1 ? 0 : 0), 0.06, c, { noLine: true }); }
 }
 
+/** Muro de piedra de Chavín: hileras gruesas de piedra labrada alternadas con hileras delgadas de lajas, una cornisa
+ *  arriba y, en las cuatro caras (o solo en `caras`), cabezas clavas encajadas bajo la cornisa. */
+function muroChavin(b: Blocks, x0: number, z0: number, W: number, D: number, H: number, caras = 'nsew') {
+  const ST = ['#c8bca4', '#b8ac94', '#d4c8b0', '#a89c86'], LAJA = '#6a6052', HEAD = '#a89c88';
+  b.add(x0, 0, z0, W, H, D, ST[0]);
+  // Las hileras: piedras de largo distinto en cada una, y una laja delgada encima
+  for (let y = 0, row = 0; y < H - 0.5; y += 0.5, row++) {
+    b.add(x0 - 0.03, y + 0.38, z0 - 0.03, W + 0.06, 0.1, D + 0.06, LAJA, { noLine: true });
+    const sides: [number, number, number, number, boolean][] = [[x0, z0 + D, W, 0, true], [x0, z0 - 0.04, W, 0, true], [x0 - 0.04, z0, 0, D, false], [x0 + W, z0, 0, D, false]];
+    for (const [sx, sz, lw, ld, alongX] of sides) {
+      const len = alongX ? lw : ld;
+      for (let t = 0, k = row; t < len - 0.05; k++) {
+        const seg = Math.min(len - t, 0.55 + ((k * 7 + row * 3) % 5) * 0.16);
+        const c = ST[(k * 3 + row) % ST.length];
+        if (alongX) b.add(sx + t + 0.02, y + 0.02, sz, seg - 0.04, 0.34, 0.04, c, { noLine: true });
+        else b.add(sx, y + 0.02, sz + t + 0.02, 0.04, 0.34, seg - 0.04, c, { noLine: true });
+        t += seg;
+      }
+    }
+  }
+  // La cornisa
+  b.add(x0 - 0.12, H - 0.14, z0 - 0.12, W + 0.24, 0.16, D + 0.24, '#d8ccb4');
+  b.add(x0 - 0.1, H - 0.2, z0 - 0.1, W + 0.2, 0.06, D + 0.2, LAJA, { noLine: true });
+  // Las cabezas clavas, cada metro y medio, con ojos, nariz y colmillos
+  const head = (hx: number, hz: number, dx: number, dz: number) => {
+    const y = H - 0.72;
+    b.add(hx - 0.2 + dx * 0.16, y, hz - 0.2 + dz * 0.16, 0.4, 0.44, 0.4, HEAD);
+    const fx = hx + dx * 0.37, fz = hz + dz * 0.37;
+    for (const s of [-1, 1]) {
+      const ox = dz !== 0 ? s * 0.1 : 0, oz = dx !== 0 ? s * 0.1 : 0;
+      b.add(fx + ox - 0.04, y + 0.28, fz + oz - 0.04, 0.08, 0.08, 0.08, '#f0e8d8', { noLine: true });
+      b.add(fx + ox - 0.025, y + 0.04, fz + oz - 0.025, 0.05, 0.1, 0.05, '#f4eee0', { noLine: true });
+    }
+    b.add(fx - 0.06, y + 0.14, fz - 0.06, 0.12, 0.1, 0.12, '#8a7e6c', { noLine: true });
+  };
+  for (let t = 0.75; t < W - 0.3; t += 1.5) { if (caras.includes('s')) head(x0 + t, z0 + D, 0, 1); if (caras.includes('n')) head(x0 + t, z0, 0, -1); }
+  for (let t = 0.75; t < D - 0.3; t += 1.5) { if (caras.includes('e')) head(x0 + W, z0 + t, 1, 0); if (caras.includes('w')) head(x0, z0 + t, -1, 0); }
+  // Pasto arriba, entre las piedras
+  for (let k = 0; k < Math.floor(W * D / 3); k++) b.add(x0 + 0.2 + ((k * 0.77) % (W - 0.4)), H, z0 + 0.2 + ((k * 1.31) % (D - 0.4)), 0.18, 0.08, 0.18, k % 2 ? '#8aa858' : '#9ab868', { noLine: true });
+}
+
 const BUILDERS: Record<string, Builder> = {
   /**
    * Pabellón principal (el de las lamas y el logo). Al sur (la avenida), la caja de lamas en todos los pisos altos
@@ -3805,6 +3846,158 @@ const BUILDERS: Record<string, Builder> = {
     for (let y = 0; y < 9; y++) for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) { const r = Math.hypot(x + 0.5 - c, z + 0.5 - c); if (r <= (R + 0.5) * Math.cos((y / 9) * Math.PI / 2)) v.set(x, 24 + y, z, (x + y) % 4 ? COPPER : '#4a8a74'); }
     v.box(c - 1, 33, c - 1, 2, 3, 2, '#e8c040');
     return { v, res: FINE };
+  },
+
+  /** Un muro del templo antiguo de Chavín (los brazos de la U): piedra labrada en hileras, cornisa y cabezas clavas.
+   *  `h` es la altura. Las cabezas van en las cuatro caras. */
+  muro_chavin: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2, H = s.h ?? 2.6;
+    const b = new Blocks();
+    muroChavin(b, 0, 0, W, D, H);
+    // Los ductos de ventilación de las galerías, abajo
+    for (let x = 0.6; x < W - 0.4; x += 2) b.add(x, 0.3, D + 0.01, 0.22, 0.18, 0.05, '#2a241c', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** El Castillo de Chavín (el templo nuevo): una plataforma enorme de piedra con cabezas clavas y, al este, la Portada
+   *  de las Falcónidas. Mitad negra (al sur, de caliza) y mitad blanca (al norte, de granito): dos columnas redondas
+   *  con aves talladas sostienen el dintel, y una escalinata sube a la cima. */
+  castillo_chavin: (s) => {
+    const W = s.w ?? 8, D = s.d ?? 8, H = s.h ?? 3.4;
+    const b = new Blocks();
+    const PW = 1.4, pz = D / 2 - 1.3, pd = 2.6; // la portada: un entrante en la cara este
+    muroChavin(b, 0, 0, W - PW, D, H, 'nsw');
+    muroChavin(b, W - PW, 0, PW, pz, H, 'nse');
+    muroChavin(b, W - PW, pz + pd, PW, D - pz - pd, H, 'sen');
+    const NEG = '#2a2a2e', NEG2 = '#3a3a40', BLA = '#ece8dc', BLA2 = '#d8d4c8';
+    // La escalinata, de la portada hacia arriba (hacia el oeste): mitad negra, mitad blanca
+    for (let k = 0; k < 8; k++) {
+      const x = W - 0.15 - (k + 1) * (PW / 8) - 0.0, y = 0, hh = (k + 1) * (H / 9);
+      b.add(x, y, pz, PW / 8 + 0.02, hh, pd / 2, k % 2 ? NEG : NEG2);
+      b.add(x, y, pz + pd / 2, PW / 8 + 0.02, hh, pd / 2, k % 2 ? BLA : BLA2);
+    }
+    b.add(W - PW - 0.1, 0, pz, 0.1, H, pd, '#8a7e6c');
+    // Las dos columnas con las aves (falcónidas) talladas, y el dintel
+    for (const [cz, C, C2] of [[pz + 0.45, NEG, '#5a5a62'], [pz + pd - 0.75, BLA, '#a8a498']] as [number, string, string][]) {
+      b.add(W - 0.2, 0, cz, 0.3, H - 0.5, 0.3, C);
+      for (let y = 0.4; y < H - 0.8; y += 0.55) b.add(W + 0.09, y, cz + 0.06, 0.03, 0.3, 0.18, C2, { noLine: true });
+      b.add(W - 0.3, H - 0.55, cz - 0.1, 0.5, 0.12, 0.5, C2);
+    }
+    b.add(W - 0.35, H - 0.45, pz + 0.3, 0.6, 0.32, pd / 2 - 0.3, NEG);
+    b.add(W - 0.35, H - 0.45, pz + pd / 2, 0.6, 0.32, pd / 2 - 0.3, BLA);
+    for (let z = pz + 0.4; z < pz + pd - 0.4; z += 0.3) b.add(W + 0.26, H - 0.36, z, 0.02, 0.12, 0.14, '#c8a040', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La plaza circular hundida, delante del templo antiguo: un anillo de lajas talladas (jaguares y personajes con
+   *  pututos, en fila) con escalinatas al este y al oeste. Va sobre casillas caminables; no estorba. */
+  plaza_circular: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 4) * FINE, c = W / 2, R = c - 1;
+    for (let x = 0; x < W; x++) for (let z = 0; z < W; z++) {
+      const r = Math.hypot(x + 0.5 - c, z + 0.5 - c), ang = Math.atan2(z + 0.5 - c, x + 0.5 - c);
+      const stair = Math.abs(Math.sin(ang)) < 0.2;
+      if (r > R + 0.5) continue;
+      if (r > R - 1.5) {
+        if (stair) { v.box(x, 0, z, 1, 1, 1, '#b8ac94'); continue; }
+        // El anillo: lajas en dos filas, una con jaguares y otra con personajes
+        const slab = Math.floor((ang + Math.PI) * 6);
+        v.box(x, 0, z, 1, 4, 1, slab % 2 ? '#c8bca4' : '#b8ac94');
+        if (r < R - 0.6) { v.set(x, 1, z, slab % 3 ? '#8a7e6c' : '#6a6052'); v.set(x, 3, z, slab % 4 ? '#8a7e6c' : '#c8a878'); }
+      } else v.set(x, 0, z, (Math.floor(x / 3) + Math.floor(z / 3)) % 2 ? '#b8b0a0' : '#c8c0b0');
+    }
+    return { v, res: FINE };
+  },
+
+  /** El Obelisco Tello: un prisma de granito de dos metros y medio, tallado en las cuatro caras con dos caimanes
+   *  míticos rodeados de plantas, aves y felinos. Está amarrado con sogas, listo para viajar a Lima. */
+  obelisco_tello: (s) => {
+    const v = new Vox();
+    const W = (s.w ?? 1) * FINE, c = Math.floor(W / 2), G = '#d8d0c0', DK = '#7a7062', ROPE = '#c8a868';
+    v.box(c - 4, 0, c - 4, 8, 2, 8, '#8a7a5a');
+    for (let y = 2; y < 32; y++) {
+      const hw = y > 28 ? 1 : 2;
+      for (let x = -hw; x < hw; x++) for (let z = -hw; z < hw; z++) v.set(c + x, y, c + z, G);
+      // Los caimanes y las plantas, en líneas talladas que serpentean por las caras
+      if (y < 29) for (const [x, z] of [[c - 2 + ((y >> 1) % 4), c + 2], [c - 3, c - 2 + ((y >> 2) % 4)], [c - 2 + ((y + 3) >> 1) % 4, c - 3], [c + 2, c - 2 + ((y + 1) >> 2) % 4]]) if (y % 3) v.set(x, y, z, DK);
+    }
+    for (const y of [8, 18]) { for (let x = -3; x < 3; x++) { v.set(c + x, y, c + 2, ROPE); v.set(c + x, y, c - 3, ROPE); } for (let z = -3; z < 3; z++) { v.set(c - 3, y, c + z, ROPE); v.set(c + 2, y, c + z, ROPE); } }
+    return { v, res: FINE };
+  },
+
+  /** El corte de la excavación de Tello: un pozo cuadrado con las paredes bien rectas, donde se ven las capas de
+   *  tierra, una escalera, baldes, el cernidor para la tierra, la regla graduada y los hilos de la cuadrícula. */
+  corte_excavacion: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2;
+    const b = new Blocks();
+    const CAPAS = ['#6a8a3a', '#7a5a3a', '#b89868', '#8a6a4a', '#c8a878', '#5a4436'];
+    const T = 0.28, H = 0.9;
+    // Las cuatro paredes del corte, con las capas a la vista por dentro
+    const pared = (x: number, z: number, w: number, d: number) => {
+      CAPAS.forEach((c, k) => b.add(x, H - (k + 1) * (H / CAPAS.length), z, w, H / CAPAS.length, d, c, { noLine: k > 0 }));
+    };
+    pared(0, 0, W, T); pared(0, D - T, W, T); pared(0, T, T, D - T * 2); pared(W - T, T, T, D - T * 2);
+    b.add(T, 0, T, W - T * 2, 0.04, D - T * 2, '#5a4436', { noLine: true });
+    // Los montones de tierra sacada, afuera
+    b.add(-0.25, 0, D * 0.3, 0.3, 0.35, D * 0.4, '#8a6a4a');
+    // La escalera de madera apoyada en una pared
+    for (const x of [W - T - 0.32, W - T - 0.08]) b.add(x, 0, T + 0.05, 0.05, 1.1, 0.05, '#7a5a3a');
+    for (let y = 0.2; y < 1.1; y += 0.22) b.add(W - T - 0.32, y, T + 0.05, 0.29, 0.04, 0.05, '#7a5a3a', { noLine: true });
+    // La regla graduada, a franjas, contra la pared del fondo
+    for (let k = 0; k < 6; k++) b.add(T + 0.15, k * 0.15, T + 0.01, 0.06, 0.15, 0.03, k % 2 ? '#c83a2a' : '#f4f0e8', { noLine: true });
+    // Los baldes y el cernidor
+    b.add(T + 0.3, 0.04, D - T - 0.4, 0.22, 0.26, 0.22, '#8a8a90'); b.add(T + 0.33, 0.28, D - T - 0.37, 0.16, 0.02, 0.16, '#6a5040', { noLine: true });
+    for (const [x, z] of [[W + 0.05, 0.1], [W + 0.45, 0.1], [W + 0.05, 0.5], [W + 0.45, 0.5]]) b.add(x, 0, z, 0.04, 0.55, 0.04, '#7a5a3a');
+    b.add(W, 0.55, 0.05, 0.55, 0.06, 0.55, '#a89070');
+    // Los hilos de la cuadrícula, de estaca a estaca
+    for (const [x, z] of [[0, 0], [W - 0.06, 0], [0, D - 0.06], [W - 0.06, D - 0.06]]) b.add(x, H, z, 0.06, 0.25, 0.06, '#c8a868');
+    b.add(0, H + 0.18, 0.02, W, 0.015, 0.015, '#f4f0e0', { noLine: true }); b.add(0, H + 0.18, D - 0.04, W, 0.015, 0.015, '#f4f0e0', { noLine: true });
+    b.add(0.02, H + 0.18, 0, 0.015, 0.015, D, '#f4f0e0', { noLine: true }); b.add(W - 0.04, H + 0.18, 0, 0.015, 0.015, D, '#f4f0e0', { noLine: true });
+    b.add(W / 2, H + 0.18, 0, 0.015, 0.015, D, '#f4f0e0', { noLine: true }); b.add(0, H + 0.18, D / 2, W, 0.015, 0.015, '#f4f0e0', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La iglesia de un pueblo de la sierra: nave de adobe encalado, techo de teja a dos aguas, una torre campanario al
+   *  costado de la puerta y un atrio con su cruz. Mira al sur. */
+  iglesia_andina: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 6, H = 2.6;
+    const b = new Blocks();
+    const CAL = '#f4efe4', CAL_D = '#e0d8c8', TEJA = '#a84e32', TEJA2 = '#b85a3a', WOOD = '#6a4024';
+    const NW = W - 1.4;
+    b.add(0, 0, 0, NW, H, D, CAL);
+    b.add(-0.04, 0, -0.04, NW + 0.08, 0.4, D + 0.08, '#a89c86', { noLine: true });
+    const n = 6;
+    for (let k = 0; k < n; k++) b.add(-0.15 + k * (NW / (2 * n)), H + k * 0.22, -0.15, NW + 0.3 - k * (NW / n), 0.22, D + 0.3, k % 2 ? TEJA : TEJA2);
+    // El frontis: la puerta en arco y una ventanita
+    b.add(NW / 2 - 0.45, 0, D, 0.9, 1.5, 0.06, WOOD, { noLine: true });
+    b.add(NW / 2 - 0.35, 1.5, D, 0.7, 0.15, 0.06, WOOD, { noLine: true });
+    b.add(NW / 2 - 0.6, 0, D + 0.01, 0.12, 1.75, 0.06, CAL_D, { noLine: true }); b.add(NW / 2 + 0.48, 0, D + 0.01, 0.12, 1.75, 0.06, CAL_D, { noLine: true });
+    b.add(NW / 2 - 0.15, 2.0, D, 0.3, 0.35, 0.06, '#3a3a4a', { noLine: true });
+    for (let z = 1; z < D - 0.5; z += 1.5) b.add(-0.02, 1.4, z, 0.04, 0.6, 0.35, '#3a3a4a', { noLine: true });
+    // La torre campanario, con su cupulita y la campana
+    const tx = NW + 0.1, tz = D - 1.4;
+    b.add(tx, 0, tz, 1.2, H + 1.4, 1.2, CAL);
+    b.add(tx - 0.05, H + 1.4, tz - 0.05, 1.3, 0.12, 1.3, CAL_D);
+    b.add(tx + 0.1, H + 1.52, tz + 0.1, 1.0, 0.9, 1.0, CAL);
+    b.add(tx + 0.3, H + 1.62, tz + 0.95, 0.4, 0.6, 0.18, '#2a2a30', { noLine: true });
+    b.add(tx + 0.38, H + 1.75, tz + 1.0, 0.24, 0.3, 0.14, '#c8a040', { noLine: true });
+    b.add(tx + 0.05, H + 2.42, tz + 0.05, 1.1, 0.12, 1.1, CAL_D);
+    for (let k = 0; k < 4; k++) b.add(tx + 0.2 + k * 0.1, H + 2.54 + k * 0.15, tz + 0.2 + k * 0.1, 0.8 - k * 0.2, 0.15, 0.8 - k * 0.2, k % 2 ? TEJA : TEJA2);
+    b.add(tx + 0.57, H + 3.14, tz + 0.57, 0.06, 0.4, 0.06, '#3a3028'); b.add(tx + 0.45, H + 3.38, tz + 0.57, 0.3, 0.06, 0.06, '#3a3028');
+    return { blocks: b };
+  },
+
+  /** Un puente de lajas de piedra sobre un río chico, de norte a sur (`d` casillas): estribos de piedra, losas largas
+   *  encima y un murito bajo a cada lado. Va sobre casillas 'b'; se camina por encima. */
+  puente_losas: (s) => {
+    const W = s.w ?? 1, D = s.d ?? 3;
+    const b = new Blocks();
+    const ST = '#a89c86', ST2 = '#8a8070';
+    for (const z of [0, D - 0.6]) b.add(-0.1, -0.4, z, W + 0.2, 0.7, 0.6, ST2);
+    if (D > 2.5) b.add(0.1, -0.5, D / 2 - 0.3, W - 0.2, 0.75, 0.6, ST2);
+    for (let z = 0; z < D; z += 0.5) b.add(0, 0.18, z + 0.02, W, 0.12, 0.46, (z * 2) % 2 ? ST : '#b8ac94');
+    for (const x of [-0.12, W - 0.06]) b.add(x, 0.3, 0, 0.18, 0.28, D, ST2);
+    return { blocks: b };
   },
 
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */

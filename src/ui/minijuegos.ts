@@ -24,6 +24,7 @@ import { answerOf as culAnswer, cadena as culCadena, type CultivoDef } from '../
 import { alturaDe, barrasDe, cuantos as comCuantos, cuenta as comCuenta, esSilencio, figuraQueFalta, largo as comLargo, NOMBRE as FIG_NOMBRE, NOTAS as FIG_NOTAS, sumas as comSumas, tiempos as comTiempos, total as comTotal, VALOR as FIG_VALOR, type CompasDef, type Figura } from '../game/compas';
 import { esquema as versoEsquema, limpio as limpioVerso, medir as versoMedir, rimanCon as versoRimanCon, silabas as versoSilabas, type VersoDef } from '../game/verso';
 import { bonita as notaBonita, esTriada, hz as teclaHz, intervalo as acIntervalo, negra as teclaNegra, nombreTriada, opcionesIntervalo, PASOS, posiciones as acPosiciones, teclasTriada, tipoDe, TIPOS, triada, type AcordeDef } from '../game/acorde';
+import { fmtAnio, opcionesFecha, ordenBien as corteOrdenBien, respuestaRitmo, secuencia as corteSecuencia, type CorteDef } from '../game/corte';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -37,7 +38,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -59,6 +60,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  corte: 'Excava como Tello. La tierra se va juntando en capas: la de abajo llegó primero y es la más antigua. Un hoyo es más nuevo que las capas que corta. Ordena las capas por edad, di entre qué fechas queda una capa o calcula cuánto tiempo pasó según los centímetros de tierra.',
   compas: 'Escribe como Beethoven. Cada figura dura distinto: la redonda 4 tiempos, la blanca 2, la negra 1 y la corchea medio; el puntillo le suma la mitad. En 4/4 caben cuatro tiempos por compás, en 3/4 tres y en 2/4 dos. Pon las barras donde se llena cada compás (toca entre las notas, o las flechas y espacio), elige la figura que le falta al último o cuenta los compases (− +). Escuchar toca el ritmo. Enter comprueba. Dos intentos por pentagrama (uno en plena pelea).',
   cultivo: 'Cuenta como Pasteur. Un microbio no crece: se parte en dos, y cada mitad vuelve a partirse. Cada tanto se duplican: uno, dos, cuatro, ocho… Di cuántos habrá después de un rato o cuántos había antes (con los números o el teclado), o mueve el reloj (− +, o las flechas) hasta el minuto en que llegan a la cuenta. Enter comprueba. Dos intentos por placa (uno en plena pelea).',
   calendario: 'Cuenta como Sosígenes. El año egipcio tiene 365 días, pero el sol tarda 365 y un cuarto: el calendario se atrasa un cuarto de día por año, un día entero cada 4 años, y la salida de Sirio se va corriendo. El calendario juliano lo arregla con un día bisiesto cada 4 años. Halla el atraso, los años o los días: escribe el número (o cambia con ↑ ↓) y Enter comprueba. Dos intentos por cuenta (uno en plena pelea).',
@@ -85,7 +87,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -3334,6 +3336,211 @@ function acordeRound(sh: Shell, c: ChallengeDef, label: string, tries: number): 
       else if (d.modo === 'construir') return;
       else if (kk === ' ') { if (pick < 0) pick = 0; }
       else pick = pick < 0 ? (fwd ? 0 : opciones.length - 1) : (pick + (fwd ? 1 : opciones.length - 1)) % opciones.length;
+      render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El corte (Ciencia, con Tello): las capas de la tierra, de la más antigua a la más nueva ----------
+async function corte(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['corte'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await corteRound(sh, c, `Corte ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cortes bien leídos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+/** Colores de tierra para las capas que no traen el suyo (de arriba hacia abajo). */
+const TIERRAS = ['#7a5a3a', '#a88a5a', '#8a6a4a', '#c8a878', '#6a5040', '#b89868', '#9a7a52'];
+
+function corteRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: CorteDef = c.corte!, capas = d.capas ?? [], n = capas.length, pozo = d.pozo;
+    const NS = 'http://www.w3.org/2000/svg', INK = '#2a2018', BLUE = '#2a5ab8', GOLD = '#d8a030', GREEN = '#3a8a3a', RED = '#b8302a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const sol = d.modo === 'ordenar' ? corteSecuencia(d) : [];
+    const fe = d.modo === 'fechar' ? opcionesFecha(d) : null;
+    const target = d.modo === 'ritmo' ? respuestaRitmo(d) : 0, pideAnios = d.prof !== undefined;
+    const orden: number[] = [];
+    const items = n + (pozo ? 1 : 0);
+    let cur = 0, pick = -1, left = tries, done = false, acerto = false, conTeclas = false, typed = '', guess = 0;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const nombreDe = (i: number) => (i === n ? pozo!.nombre : capas[i].nombre);
+    const tocar = (i: number) => {
+      if (done || d.modo !== 'ordenar') return;
+      const k = orden.indexOf(i);
+      if (k >= 0) orden.splice(k); else orden.push(i);
+      audio.play('click');
+      render();
+    };
+    const render = () => {
+      const W = 580, X0 = 44, X1 = 400, TOP = 44;
+      const LH = d.modo === 'ritmo' ? 44 : Math.min(46, Math.floor(230 / Math.max(n, 1)));
+      const bands = d.modo === 'ritmo' ? 5 : n, H = TOP + bands * LH + 40;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#f4ecd8' }));
+      // El pasto de arriba y el cielo
+      svg.append(el('rect', { x: X0 - 6, y: TOP - 8, width: X1 - X0 + 12, height: 8, fill: '#6a9a4a' }));
+      for (let x = X0 - 4; x < X1 + 6; x += 7) svg.append(el('line', { x1: x, y1: TOP - 8, x2: x + 2, y2: TOP - 14, stroke: '#5a8a3a', 'stroke-width': 1.5 }));
+      // Las capas
+      for (let i = 0; i < bands; i++) {
+        const y = TOP + i * LH, col = capas[i]?.color ?? TIERRAS[i % TIERRAS.length];
+        const isObj = d.modo === 'fechar' && i === d.objetivo, isCur = d.modo === 'ordenar' && !done && conTeclas && cur === i;
+        const r = el('rect', { x: X0, y, width: X1 - X0, height: LH, fill: col, stroke: isObj ? GOLD : isCur ? BLUE : '#3a2a1a', 'stroke-width': isObj || isCur ? 3 : 0.6, style: d.modo === 'ordenar' ? 'cursor:pointer' : '' });
+        r.addEventListener('click', () => { cur = i; tocar(i); });
+        svg.append(r);
+        // Piedritas, siempre en el mismo lugar
+        for (let k = 0; k < 14; k++) {
+          const px = X0 + 8 + ((k * 97 + i * 53) % (X1 - X0 - 16)), py = y + 5 + ((k * 31 + i * 17) % Math.max(LH - 10, 1));
+          svg.append(el('circle', { cx: px, cy: py, r: 1.2 + ((k + i) % 3) * 0.6, fill: '#000', opacity: 0.18, 'pointer-events': 'none' }));
+        }
+        if (d.modo === 'ritmo') continue;
+        const cap = capas[i];
+        svg.append(el('text', { x: X0 + 8, y: y + LH / 2 + (cap.hallazgo && LH >= 36 ? -2 : 4), 'font-size': 12, 'font-weight': 'bold', fill: '#fffaf0', 'pointer-events': 'none', style: 'paint-order:stroke', stroke: '#2a1a10', 'stroke-width': 2.5 }, cap.nombre));
+        if (cap.hallazgo && LH >= 36) svg.append(el('text', { x: X0 + 8, y: y + LH / 2 + 13, 'font-size': 10, 'font-style': 'italic', fill: '#fffaf0', 'pointer-events': 'none', style: 'paint-order:stroke', stroke: '#2a1a10', 'stroke-width': 2 }, cap.hallazgo));
+        // La fecha, si se sabe (y la del objetivo, al final)
+        const f = cap.fecha;
+        if (f !== undefined || isObj) {
+          const txt = f !== undefined ? fmtAnio(f) : '¿?';
+          svg.append(el('rect', { x: X1 + 10, y: y + LH / 2 - 11, width: 92, height: 22, rx: 11, fill: f !== undefined ? '#fffaf0' : GOLD, stroke: INK, 'stroke-width': 1 }));
+          svg.append(el('text', { x: X1 + 56, y: y + LH / 2 + 4, 'font-size': 12, 'font-weight': 'bold', fill: INK, 'text-anchor': 'middle' }, txt));
+          svg.append(el('line', { x1: X1, y1: y + LH / 2, x2: X1 + 10, y2: y + LH / 2, stroke: INK, 'stroke-width': 1 }));
+        }
+        // El número que le puso el jugador (y, al final, el bueno)
+        if (d.modo === 'ordenar') {
+          const k = orden.indexOf(i), good = sol.indexOf(i);
+          if (k >= 0 || done) {
+            const col2 = done ? (k === good ? GREEN : RED) : GOLD;
+            svg.append(el('circle', { cx: X0 - 22, cy: y + LH / 2, r: 11, fill: col2, stroke: INK, 'stroke-width': 1 }));
+            svg.append(el('text', { x: X0 - 22, y: y + LH / 2 + 4, 'font-size': 12, 'font-weight': 'bold', fill: '#fff', 'text-anchor': 'middle' }, String((done ? good : k) + 1)));
+          }
+        }
+      }
+      // El pozo que atraviesa capas
+      if (pozo) {
+        const y0 = TOP + pozo.desde * LH, y1 = TOP + (pozo.hasta + 1) * LH - 6, cx = 300;
+        const isCur = !done && conTeclas && cur === n;
+        const pg = el('path', { d: `M ${cx - 46} ${y0} L ${cx + 46} ${y0} L ${cx + 30} ${y1} Q ${cx} ${y1 + 10} ${cx - 30} ${y1} Z`, fill: '#4a3424', stroke: isCur ? BLUE : '#1a1008', 'stroke-width': isCur ? 3 : 1.5, 'stroke-dasharray': isCur ? '' : '5 3', style: 'cursor:pointer' });
+        pg.addEventListener('click', () => { cur = n; tocar(n); });
+        svg.append(pg);
+        svg.append(el('text', { x: cx, y: (y0 + y1) / 2 + 4, 'font-size': 11, 'font-weight': 'bold', fill: '#fffaf0', 'text-anchor': 'middle', 'pointer-events': 'none' }, pozo.nombre));
+        const k = orden.indexOf(n), good = sol.indexOf(n);
+        if (k >= 0 || done) {
+          const col2 = done ? (k === good ? GREEN : RED) : GOLD;
+          svg.append(el('circle', { cx, cy: y0 + 14, r: 11, fill: col2, stroke: INK, 'stroke-width': 1, 'pointer-events': 'none' }));
+          svg.append(el('text', { x: cx, y: y0 + 18, 'font-size': 12, 'font-weight': 'bold', fill: '#fff', 'text-anchor': 'middle', 'pointer-events': 'none' }, String((done ? good : k) + 1)));
+        }
+      }
+      // 'ritmo': la regla y la vasija enterrada
+      if (d.modo === 'ritmo') {
+        const prof = pideAnios ? d.prof! : target, total = Math.max(10, Math.ceil((prof * 1.3) / 10) * 10), px = (cm: number) => TOP + (cm / total) * bands * LH;
+        const paso = total <= 50 ? 5 : total <= 120 ? 10 : total <= 300 ? 25 : total <= 600 ? 50 : 100;
+        svg.append(el('line', { x1: X0 - 14, y1: TOP, x2: X0 - 14, y2: TOP + bands * LH, stroke: INK, 'stroke-width': 1.5 }));
+        for (let cm = 0; cm <= total; cm += paso) {
+          svg.append(el('line', { x1: X0 - 18, y1: px(cm), x2: X0 - 10, y2: px(cm), stroke: INK, 'stroke-width': 1 }));
+          svg.append(el('text', { x: X0 - 21, y: px(cm) + 4, 'font-size': 9, fill: INK, 'text-anchor': 'end' }, String(cm)));
+        }
+        svg.append(el('text', { x: 6, y: TOP - 14, 'font-size': 10, fill: INK }, 'cm'));
+        if (pideAnios || done) {
+          const vy = px(prof);
+          svg.append(el('line', { x1: X0 - 10, y1: vy, x2: 210, y2: vy, stroke: GOLD, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+          svg.append(el('path', { d: `M 214 ${vy - 12} q -10 6 -8 14 q 4 8 16 8 q 12 0 16 -8 q 2 -8 -8 -14 Z`, fill: '#b8683a', stroke: '#5a2a10', 'stroke-width': 1.2 }));
+          svg.append(el('rect', { x: 216, y: vy - 16, width: 12, height: 5, fill: '#b8683a', stroke: '#5a2a10', 'stroke-width': 1 }));
+          svg.append(el('text', { x: 248, y: vy + 4, 'font-size': 12, 'font-weight': 'bold', fill: '#fffaf0', style: 'paint-order:stroke', stroke: '#2a1a10', 'stroke-width': 2.5 }, `${prof} cm`));
+        }
+        const t = (y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x: X1 + 14, y, 'font-size': 12.5, fill: INK, ...o }, s));
+        t(TOP + 8, 'La tierra se junta:', { 'font-weight': 'bold' });
+        t(TOP + 26, `${d.ritmo} cm cada siglo`);
+        t(TOP + 44, '(un siglo = 100 años)', { 'font-size': 11, fill: '#6a5a4a' });
+        t(TOP + 76, pideAnios ? `¿Hace cuántos años quedó` : `¿A qué profundidad está`, { fill: BLUE, 'font-weight': 'bold' });
+        t(TOP + 92, pideAnios ? `${d.que ?? 'la vasija'}?` : `${d.que ?? 'algo'} de hace ${d.anios!.toLocaleString('es')} años?`, { fill: BLUE, 'font-weight': 'bold' });
+        const shownGuess = typed || String(guess);
+        svg.append(el('text', { x: X1 + 80, y: TOP + 140, 'font-size': 26, 'font-weight': 'bold', fill: done ? (guess === target ? BLUE : RED) : RED, 'text-anchor': 'middle' }, pideAnios ? `${Number(shownGuess).toLocaleString('es')} años` : `${shownGuess} cm`));
+        if (done) {
+          const siglos = pideAnios ? d.prof! / d.ritmo! : d.anios! / 100;
+          t(TOP + 172, pideAnios ? `${d.prof} ÷ ${d.ritmo} = ${siglos} siglos` : `${d.anios!.toLocaleString('es')} años = ${siglos} siglos`, { 'font-size': 12 });
+          t(TOP + 190, pideAnios ? `${siglos} × 100 = ${target.toLocaleString('es')} años` : `${siglos} × ${d.ritmo} = ${target} cm`, { 'font-size': 12, fill: BLUE, 'font-weight': 'bold' });
+        }
+      }
+      const head = d.modo === 'ordenar' ? `Toca las capas${pozo ? ' (y el hoyo)' : ''} de la más antigua a la más nueva` : d.modo === 'fechar' ? '¿De cuándo es la capa marcada?' : 'Un corte en la tierra';
+      svg.append(el('text', { x: 8, y: 18, 'font-size': 13, fill: INK, 'font-weight': 'bold' }, head));
+      if (d.modo === 'ordenar' && !done) svg.append(el('text', { x: W - 8, y: 18, 'font-size': 12, fill: '#8a5a10', 'text-anchor': 'end' }, `${orden.length} de ${items}`));
+      box.replaceChildren(svg);
+      if (d.modo === 'ordenar') {
+        ctl.replaceChildren(h('span', { class: 'ecu-chip' }, orden.length ? `Primero: ${nombreDe(orden[0])}` : 'Empieza por la más antigua'),
+          h('button', { class: 'btn', disabled: done || !orden.length, onclick: () => { orden.length = 0; render(); } }, 'Borrar'),
+          h('button', { class: 'btn primary', disabled: done || orden.length !== items, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else if (d.modo === 'fechar') {
+        ctl.replaceChildren(h('span', { class: 'sek-pad' }, ...fe!.opciones.map((o, j) => h('button', { class: `btn${j === pick ? ' primary' : ''}`, disabled: done, onclick: () => { pick = j; render(); } }, o))),
+          h('button', { class: 'btn primary', disabled: done || pick < 0, onclick: () => void check() }, 'Elegir'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'sek-pad' }, ...pad), h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Medir'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const key = (kk: string) => {
+      if (done) return;
+      if (kk === 'Backspace') typed = typed.slice(0, -1);
+      else if (typed.length < 6) typed = (typed + kk).replace(/^0+/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (d.modo === 'ordenar') {
+        hit = corteOrdenBien(d, orden);
+        why = pozo ? 'Abajo está lo más antiguo. Y un hoyo es más nuevo que todas las capas que corta, pero más antiguo que las que lo tapan.' : 'La tierra se deposita de abajo hacia arriba: la capa de más abajo es la más antigua.';
+      } else if (d.modo === 'fechar') {
+        hit = pick === fe!.bien;
+        why = 'La capa de abajo es más antigua que la marcada; la de arriba, más nueva. Busca la fecha más cercana por debajo y la más cercana por encima.';
+      } else {
+        hit = guess === target;
+        why = pideAnios ? `Cuenta cuántos siglos caben: ${d.prof} cm, a ${d.ritmo} cm por siglo. Después pásalos a años.` : `Pasa los años a siglos (de a 100) y multiplica por los ${d.ritmo} cm de cada siglo.`;
+      }
+      left--;
+      typed = '';
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'La tierra dice otra cosa.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); if (d.modo === 'ordenar') orden.length = 0; render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = d.modo === 'ordenar' ? `De la más antigua a la más nueva: ${sol.map(nombreDe).join(', ')}.`
+        : d.modo === 'fechar' ? `Es «${fe!.opciones[fe!.bien]}».` : pideAnios ? `Eran ${target.toLocaleString('es')} años.` : `Eran ${target} cm.`;
+      msg.replaceChildren(h('b', null, acerto ? '¡Bien leído!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const kk = e.key;
+      if (d.modo === 'ritmo') {
+        if (/^[0-9]$/.test(kk)) key(kk); else if (kk === 'Backspace') key(kk); else if (kk === 'Enter') void check(); else return;
+        e.preventDefault();
+        return;
+      }
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(kk)) return;
+      e.preventDefault();
+      if (kk === 'Enter') { if (d.modo === 'ordenar' ? orden.length === items : pick >= 0) void check(); return; }
+      if (done) return;
+      const fwd = kk === 'ArrowRight' || kk === 'ArrowDown';
+      if (d.modo === 'ordenar') {
+        if (kk === ' ') { if (conTeclas) tocar(cur); conTeclas = true; render(); return; }
+        conTeclas = true;
+        cur = (cur + (fwd ? 1 : items - 1)) % items;
+      } else {
+        const m = fe!.opciones.length;
+        pick = pick < 0 ? (fwd ? 0 : m - 1) : (pick + (fwd ? 1 : m - 1)) % m;
+      }
       render();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

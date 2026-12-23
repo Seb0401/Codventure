@@ -61,6 +61,9 @@
 //    con piernas de armadura vacía) y el Gigante de los molinos (la forma del eco de Cervantes: sus aspas giran).
 //  - Arte, Praga 1787: Máscara del baile (media máscara veneciana sobre una capa de dominó que flota), Peluca empolvada
 //    (con rulos, coleta y medias blancas) y el Comendador de piedra (la forma del eco de Mozart: la estatua que tiende la mano).
+//  - Ciencia, Chavín 1919: Cabeza clava (una de las cabezas de piedra de los muros del templo, con su espiga, que se
+//    soltó y flota), Pututo encantado (una caracola marina tallada que sopla sola) y el Lanzón (la forma del eco de
+//    Tello: el monolito del corazón del templo, arrancado del piso).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2306,7 +2309,107 @@ function comendador(spec: ModelSpec) {
   return { body, height: 2.4 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador };
+/** La cabeza clava: una de las cabezas de piedra que salían de los muros del templo de Chavín, con su espiga atrás para
+ *  encajarla en la pared. Mitad persona y mitad felino, con colmillos y serpientes por pelo. Se soltó y flota. */
+function cabeza_clava(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#a89c88', dk = shadeBrick(st), lt = '#c8bca8', eyes = spec.eyes ?? '#c23cff', hole = '#3a3228';
+  const piedra = (x: number, y: number, z: number) => ((x * 5 + y * 7 + z * 3) % 13 === 0 ? dk : (x * 2 + y + z * 3) % 11 === 0 ? lt : st);
+  // La cabeza: un bloque de piedra con las esquinas gastadas
+  for (let x = -7; x <= 7; x++) for (let y = 0; y <= 14; y++) for (let z = -6; z <= 5; z++) {
+    if ((Math.abs(x) === 7 && (y === 0 || y === 14)) || (Math.abs(x) === 7 && z === 5)) continue;
+    v.set(x, 6 + y, z, piedra(x, y, z));
+  }
+  // La espiga, para meterla en el muro
+  v.box(-3, 9, -14, 7, 7, 8, dk); v.box(-2, 10, -15, 5, 5, 1, '#8a7e6c');
+  // La cara, tallada al frente: cejas, ojos redondos que miran hacia arriba, nariz ancha y la boca con colmillos
+  const F = 6;
+  for (const sx of [-1, 1]) {
+    v.box(sx > 0 ? 2 : -5, 17, F, 4, 1, 1, dk);
+    v.box(sx > 0 ? 2 : -5, 14, F, 4, 3, 1, '#e8e0d0');
+    v.set(sx > 0 ? 3 : -4, 16, F, eyes, true); v.set(sx > 0 ? 4 : -3, 16, F, eyes, true);
+    v.set(sx * 4, 10, F, '#f4eee0'); v.set(sx * 4, 9, F, '#f4eee0'); v.set(sx * 4, 8, F, '#f4eee0');
+  }
+  v.box(-2, 11, F, 5, 3, 2, st); v.set(-1, 11, F + 1, hole); v.set(1, 11, F + 1, hole);
+  v.box(-5, 9, F, 11, 1, 1, hole); v.set(-6, 10, F, hole); v.set(6, 10, F, hole);
+  // Las serpientes del pelo, ondulando hacia atrás
+  for (const x of [-6, -3, 0, 3, 6]) for (let z = 5; z >= -8; z--) v.set(x, 21 + Math.round(Math.sin((z + x) / 2) * 0.8), z, z % 4 === 0 ? dk : st);
+  for (const x of [-6, 6]) v.set(x, 22, -9, eyes, true);
+  // Las piedritas que se le caen al flotar
+  for (const [x, y, z] of [[-4, 2, 1], [3, 0, -2], [0, 3, 3]]) v.set(x, y, z, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** El pututo encantado: una caracola marina de la costa, de las que se tocaban como trompetas en las galerías de
+ *  Chavín, con dibujos grabados. Sopla sola, y su sonido retumba bajo tierra. */
+function pututo(spec: ModelSpec) {
+  const v = new Vox();
+  const sh = spec.body || '#f0e0c8', dk = '#c8a888', lip = spec.accent ?? '#e88a5a', eyes = spec.eyes ?? '#c23cff', line = '#7a5a3a';
+  // La espiral: anillos que se achican hacia la punta (atrás), girando
+  for (let t = 0; t <= 40; t++) {
+    const r = 7 - t * 0.15, cz = 6 - t * 0.5, cy = 9 + Math.sin(t / 3) * 0.6;
+    for (let a = 0; a < 28; a++) {
+      const ang = (a / 28) * Math.PI * 2, x = Math.round(Math.cos(ang) * r), y = Math.round(cy + Math.sin(ang) * r * 0.85);
+      if (r < 1) { v.set(0, Math.round(cy), Math.round(cz), dk); continue; }
+      const band = Math.floor(t + (ang / Math.PI) * 2) % 6 === 0;
+      v.set(x, y, Math.round(cz), band ? dk : (t * 3 + a) % 19 === 0 ? line : sh);
+    }
+  }
+  // La boca, abierta hacia adelante: un óvalo alto, oscuro, con el labio naranja y los ojos adentro
+  for (let x = -7; x <= 7; x++) for (let y = 0; y <= 18; y++) {
+    const e = (x / 6.5) ** 2 + ((y - 9) / 8.5) ** 2;
+    if (e <= 0.62) v.set(x, y, 7, '#3a1a10');
+    else if (e <= 1) v.set(x, y, 7, (x + y) % 5 ? lip : '#f0a070');
+  }
+  v.set(-2, 11, 8, eyes, true); v.set(2, 11, 8, eyes, true); v.set(-2, 10, 8, eyes, true); v.set(2, 10, 8, eyes, true);
+  // Las puntas de la caracola, en espiral hacia atrás
+  for (const [y, z] of [[17, 3], [18, -1], [17, -5], [15, -9]]) v.box(-1, y, z, 2, 2, 1, sh);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.0 };
+}
+
+/** El Lanzón (el eco de Tello transformado): el monolito de granito que está en el corazón del templo antiguo de
+ *  Chavín, en el cruce de dos galerías, alto como dos personas y con forma de cuchillo. Tiene tallado un ser con
+ *  colmillos de felino, serpientes por pelo, la mano derecha arriba y la izquierda abajo. Se arrancó del piso. */
+function lanzon(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#d8d0c0', dk = '#8a8070', lt = '#ece6d8', eyes = spec.eyes ?? '#c23cff', cut = '#5a5248';
+  const piedra = (x: number, y: number, z: number) => ((x * 7 + y * 3 + z * 5) % 19 === 0 ? dk : (x + y * 2 + z) % 13 === 0 ? lt : st);
+  // El piso de lajas del que salió, partido
+  for (let x = -10; x <= 10; x++) for (let z = -8; z <= 8; z++) if ((x * 3 + z * 7) % 9 !== 0) v.set(x, 0, z, (x + z) % 2 ? '#6a6258' : '#7a7266');
+  // El cuerpo: un prisma que se angosta hacia arriba hasta una punta, como un cuchillo clavado al revés
+  for (let y = 1; y <= 54; y++) {
+    const half = y < 40 ? 6 : Math.max(1, Math.round(6 - (y - 40) * 0.38)), depth = y < 44 ? 4 : Math.max(1, Math.round(4 - (y - 44) * 0.3));
+    for (let x = -half; x <= half; x++) for (let z = -depth; z <= depth; z++) v.set(x, y, z, piedra(x, y, z));
+  }
+  const F = 5; // la cara de adelante, donde está el tallado
+  // La cabeza, grande, a media altura: cejas, ojos redondos mirando hacia arriba, nariz y la boca con colmillos
+  for (const sx of [-1, 1]) {
+    const ex = sx > 0 ? 2 : -4;
+    v.box(ex, 37, F, 3, 1, 1, cut);
+    v.box(ex, 34, F, 3, 3, 1, lt); v.set(ex + 1, 36, F, eyes, true); v.set(ex + 1, 35, F, eyes, true);
+    // Los colmillos que salen de la comisura hacia arriba
+    v.set(sx * 5, 30, F, '#f8f4ea'); v.set(sx * 5, 31, F, '#f8f4ea'); v.set(sx * 4, 32, F, '#f8f4ea');
+  }
+  v.box(-1, 32, F, 3, 2, 1, cut);
+  v.box(-5, 29, F, 11, 1, 1, cut); v.set(-6, 30, F, cut); v.set(6, 30, F, cut);
+  for (const x of [-3, -1, 1, 3]) v.set(x, 28, F, '#f8f4ea');
+  // El pelo de serpientes que cae por los costados y la espalda
+  for (const sx of [-1, 1]) for (let y = 39; y >= 20; y--) v.set(sx * 7, y, Math.round(Math.sin(y / 2) * 2), y % 5 === 0 ? eyes : dk, y % 5 === 0);
+  for (let y = 38; y <= 50; y += 2) v.box(-3, y, F - 1 - (y > 44 ? 1 : 0), 7 - (y > 44 ? 2 : 0), 1, 1, cut);
+  // El cuerpo tallado: la mano derecha arriba, la izquierda abajo, el cinturón de cabezas de felino y los pies
+  v.box(-6, 22, F, 2, 5, 1, cut); v.box(-6, 27, F, 4, 1, 1, cut); for (const x of [-6, -4, -2]) v.set(x, 28, F, cut);
+  v.box(4, 16, F, 2, 9, 1, cut); for (const x of [2, 4, 6]) v.set(x, 15, F, cut);
+  v.box(-6, 19, F, 13, 1, 1, cut); for (const x of [-4, 0, 4]) { v.box(x - 1, 17, F, 3, 2, 1, dk); v.set(x, 18, F, eyes, true); }
+  for (const x of [-4, 3]) { v.box(x, 3, F, 2, 12, 1, cut); v.box(x - 1, 2, F, 4, 1, 1, cut); }
+  // Las piedras sueltas alrededor, de la galería que se rompió
+  for (const [x, y, z] of [[-9, 1, 5], [8, 1, -6], [9, 2, 4], [-8, 1, -7]]) v.box(x, y, z, 2, 2, 2, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.8 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

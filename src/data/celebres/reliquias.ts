@@ -74,6 +74,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'pluma_shakespeare', name: 'Pluma de Shakespeare', rarity: 'epico', color: '#b07aff', perks: { energy: 0.08 },
     description: 'Las palabras te sobran: recuperas más energía.',
     lore: 'Shakespeare escribía con pluma de ganso y tinta de agallas de roble, casi sin tachar, según contaban sus compañeros. En unos veinte años escribió unas 37 obras: casi dos por año.' }),
+  R({ id: 'cabeza_clava_tello', name: 'Cabeza clava de Tello', rarity: 'epico', color: '#b8905a', perks: { thorns: 0.1, shield: 1 },
+    description: 'Una cabeza de piedra con colmillos, de las que vigilaban los muros de Chavín: el que te golpea se lastima.',
+    lore: 'Tello encontró cabezas clavas caídas junto al templo y otras encajadas en las paredes de las casas del pueblo. Las dibujó y las midió una por una, y pidió que se guardaran en museos, para que no se perdieran ni se vendieran fuera del país.' }),
   R({ id: 'estandarte_bolivar', name: 'Estandarte de Bolívar', rarity: 'legendario', color: '#ffd23d', perks: { allyPower: 0.15 },
     description: 'Une a los tuyos: tu célebre pelea con más fuerza.',
     lore: 'Bolívar unió a ejércitos de varios países para la independencia de Venezuela, Colombia, Ecuador, Perú y Bolivia, que lleva su nombre.' }),
@@ -83,6 +86,6 @@ export const CELEB_RELICS: ItemDef[] = [
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
   davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl',
-  gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven', shakespeare: 'pluma_shakespeare', cervantes: 'bacia_mambrino',
+  gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven', shakespeare: 'pluma_shakespeare', cervantes: 'bacia_mambrino', tello: 'cabeza_clava_tello',
   bolivar: 'estandarte_bolivar',
 };

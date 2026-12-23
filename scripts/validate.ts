@@ -23,6 +23,7 @@ import { checkCompas } from '../src/game/compas';
 import { checkReparto } from '../src/game/reparto';
 import { checkVerso } from '../src/game/verso';
 import { checkAcorde } from '../src/game/acorde';
+import { checkCorte } from '../src/game/corte';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -388,6 +389,10 @@ for (const f of FIELDS) {
     if (r.kind === 'acorde') {
       if (!r.acorde) err(`${w}: acorde necesita acorde`);
       else for (const e of checkAcorde(r.acorde)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'corte') {
+      if (!r.corte) err(`${w}: corte necesita corte`);
+      else for (const e of checkCorte(r.corte)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);
