@@ -29,6 +29,7 @@ import { checkSimetria } from '../src/game/simetria';
 import { checkNavegacion } from '../src/game/navegacion';
 import { checkAstrolabio } from '../src/game/astrolabio';
 import { checkMaquina } from '../src/game/maquina';
+import { checkAedo } from '../src/game/aedo';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -410,6 +411,10 @@ for (const f of FIELDS) {
     if (r.kind === 'navegacion') {
       if (!r.navegacion) err(`${w}: navegacion necesita navegacion`);
       else for (const e of checkNavegacion(r.navegacion)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'aedo') {
+      if (!r.aedo) err(`${w}: aedo necesita aedo`);
+      else for (const e of checkAedo(r.aedo)) err(`${w}: ${e}`);
     }
     if (r.kind === 'maquina') {
       if (!r.maquina) err(`${w}: maquina necesita maquina`);

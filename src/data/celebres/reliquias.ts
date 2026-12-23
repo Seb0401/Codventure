@@ -53,6 +53,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'tarjeta_lovelace', name: 'Tarjeta de Lovelace', rarity: 'epico', color: '#efe4c8', bonus: { atk: 1, hp: 3 }, perks: { crit: 0.06 },
     description: 'Una tarjeta de operación de la Máquina Analítica, de cartón, con sus agujeros en fila y una nota a lápiz: «V1 × V2».',
     lore: 'Babbage dejó dibujadas las tarjetas: unas para las operaciones, otras para las variables y otras para los números. Ada armó con ellas, en papel, el programa de la Nota G. La máquina nunca se construyó, pero el programa quedó escrito, y se puede seguir a mano tarjeta por tarjeta.' }),
+  R({ id: 'forminx_homero', name: 'La fórminx de Homero', rarity: 'legendario', color: '#c8a060', bonus: { hp: 6 }, perks: { energy: 0.1 },
+    description: 'Una lira de cuatro cuerdas con la caja de caparazón de tortuga: el aedo la tocaba para llevar el ritmo del canto.',
+    lore: 'Los aedos se acompañaban con la fórminx, una lira sencilla. No hacía melodías largas: marcaba el compás del hexámetro, el verso de seis pies, para que el canto no se perdiera. En la Odisea canta con ella Demódoco, un aedo ciego, en el banquete de los feacios.' }),
   R({ id: 'telescopio_galileo', name: 'Telescopio de Galileo', rarity: 'epico', color: '#8a5a32', perks: { bossDmg: 0.15 },
     description: 'Ves al grande de cerca: haces más daño a los jefes.',
     lore: 'En 1609 Galileo mejoró el catalejo y lo apuntó al cielo. Vio montañas en la Luna, las fases de Venus y cuatro lunas alrededor de Júpiter.' }),
@@ -100,7 +103,7 @@ export const CELEB_RELICS: ItemDef[] = [
 /** La reliquia que suelta el eco de cada célebre la primera vez. */
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
-  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl', tupacamaru: 'estribo_tupacamaru', frida: 'collar_jade_frida', grau: 'catalejo_grau', hipatia: 'astrolabio_hipatia', lovelace: 'tarjeta_lovelace',
+  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl', tupacamaru: 'estribo_tupacamaru', frida: 'collar_jade_frida', grau: 'catalejo_grau', hipatia: 'astrolabio_hipatia', lovelace: 'tarjeta_lovelace', homero: 'forminx_homero',
   gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven', shakespeare: 'pluma_shakespeare', cervantes: 'bacia_mambrino', tello: 'cabeza_clava_tello',
   bolivar: 'estandarte_bolivar',
 };

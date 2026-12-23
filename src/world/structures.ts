@@ -4408,6 +4408,114 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** Nave negra, como las de la Ilíada: un barco largo y bajo, de casco embreado, con la proa alta y dos ojos pintados
+   *  para ver el camino, el mástil con la vela cuadrada y los remos. A lo largo, de oeste a este (la proa al este). */
+  nave_negra: (s) => {
+    const L = s.w ?? 4;
+    const b = new Blocks();
+    const HULL = '#1e1a18', RIM = '#8a2a1a', y0 = 0.3;
+    b.add(0.3, y0, 0.15, L - 0.6, 0.4, 0.7, HULL);
+    b.add(0.05, y0 + 0.15, 0.25, 0.3, 0.45, 0.5, HULL);
+    b.add(L - 0.35, y0 + 0.15, 0.25, 0.35, 0.55, 0.5, HULL);
+    b.add(L - 0.15, y0 + 0.55, 0.32, 0.2, 0.5, 0.36, HULL);
+    for (const z of [0.1, 0.84]) b.add(0.3, y0 + 0.3, z, L - 0.6, 0.1, 0.06, RIM, { noLine: true });
+    b.add(0.4, y0 + 0.4, 0.25, L - 0.8, 0.04, 0.5, '#4a3424', { noLine: true });
+    // Los ojos de la proa
+    for (const z of [0.2, 0.74]) { b.add(L - 0.3, y0 + 0.38, z, 0.14, 0.12, 0.06, '#f4f0e8', { noLine: true }); b.add(L - 0.25, y0 + 0.4, z + (z < 0.5 ? -0.01 : 0.01), 0.06, 0.08, 0.06, '#1a1a1a', { noLine: true }); }
+    // Remos a los dos lados
+    for (let x = 0.6; x < L - 0.6; x += 0.35) for (const [z, dz] of [[-0.35, 0.5], [0.85, 0.5]] as const) b.add(x, y0 + 0.15, z, 0.05, 0.04, dz, '#a8885a', { noLine: true });
+    // Mástil y vela
+    b.add(L / 2 - 0.06, y0 + 0.4, 0.44, 0.12, 2.1, 0.12, '#5a3a1a');
+    b.add(L / 2 - 0.02, y0 + 1.1, 0.0, 0.06, 1.3, 1.0, s.color ?? '#e8dcc0', { noLine: true });
+    b.add(L / 2 - 0.05, y0 + 2.4, -0.05, 0.1, 0.08, 1.1, '#5a3a1a');
+    return { blocks: b };
+  },
+
+  /** Mégaron: la casa grande del noble, de piedra abajo y adobe encalado arriba, con un porche de dos columnas de
+   *  madera, techo de tejas y humo del hogar que sale por el centro. Ahí se hace el banquete y canta el aedo. Mira al sur. */
+  megaron: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 4;
+    const b = new Blocks();
+    const STONE = '#a89a84', WALL = '#ece2cc', WOOD = '#6a3a1a', ROOF = '#a8543a';
+    b.add(0, 0, 0, W, 0.4, D, STONE);
+    b.add(0.15, 0.4, 0.15, W - 0.3, 1.7, D - 1.15, WALL);
+    // El porche con dos columnas, la puerta y una franja pintada
+    for (const x of [0.6, W - 0.85]) { b.add(x, 0.4, D - 0.75, 0.25, 1.7, 0.25, WOOD); b.add(x - 0.05, 2.05, D - 0.8, 0.35, 0.1, 0.35, '#4a2a10'); }
+    b.add(W / 2 - 0.4, 0.4, D - 1.0, 0.8, 1.25, 0.05, '#3a2414', { noLine: true });
+    b.add(0.15, 1.75, D - 1.0, W - 0.3, 0.14, 0.05, '#8a2a1a', { noLine: true });
+    for (let x = 0.3; x < W - 0.3; x += 0.5) b.add(x, 1.79, D - 0.99, 0.2, 0.06, 0.05, '#1e140e', { noLine: true });
+    // El techo a dos aguas, bajo, con alero sobre el porche
+    for (let k = 0; k < 4; k++) b.add(-0.1 + k * 0.2, 2.1 + k * 0.18, -0.1, W + 0.2 - k * 0.4, 0.2, D + 0.2, k % 2 ? '#98482e' : ROOF);
+    // El hueco del humo y el humo
+    b.add(W / 2 - 0.3, 2.82, D / 2 - 0.5, 0.6, 0.25, 0.6, '#5a4a3a');
+    for (let k = 0; k < 3; k++) b.add(W / 2 - 0.15 + k * 0.08, 3.15 + k * 0.35, D / 2 - 0.35 - k * 0.1, 0.3 - k * 0.05, 0.28, 0.3 - k * 0.05, '#c8c0b8', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Templo geométrico: un templo chico de los primeros, una sala con su pórtico de columnas de madera sobre bases de
+   *  piedra, el techo de tejas y, adentro, la luz del altar. Mira al sur. */
+  templo_geometrico: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 4;
+    const b = new Blocks();
+    const STONE = '#c8bca4', WALL = '#e0d4b8', WOOD = '#7a4a24';
+    b.add(-0.1, 0, -0.1, W + 0.2, 0.25, D + 0.2, '#a89a84');
+    b.add(0, 0.25, 0, W, 0.2, D, STONE);
+    b.add(0.3, 0.45, 0.3, W - 0.6, 1.6, D - 1.3, WALL);
+    for (let x = 0.25; x < W; x += (W - 0.5) / 3) { b.add(x - 0.08, 0.45, D - 0.45, 0.28, 0.12, 0.28, STONE); b.add(x, 0.57, D - 0.38, 0.14, 1.5, 0.14, WOOD); }
+    b.add(W / 2 - 0.35, 0.45, D - 1.0, 0.7, 1.1, 0.05, '#3a2414', { noLine: true });
+    b.add(W / 2 - 0.12, 0.65, D - 0.98, 0.24, 0.25, 0.05, '#ffd86a', { noLine: true, glow: true });
+    b.add(-0.05, 2.05, -0.05, W + 0.1, 0.15, D + 0.1, WOOD);
+    for (let k = 0; k < 4; k++) b.add(0.1 + k * (W / 9), 2.2 + k * 0.17, -0.05, W - 0.2 - k * (W / 4.5), 0.17, D + 0.1, k % 2 ? '#98482e' : '#a8543a');
+    return { blocks: b };
+  },
+
+  /** Casa jonia: piedra abajo, adobe encalado arriba, techo plano de tierra con un borde, una puerta de madera y un
+   *  patiecito con una tinaja. Mira al sur. */
+  casa_jonia: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 2;
+    const b = new Blocks();
+    const WALL = s.color ?? ['#ece2cc', '#e4d6b8', '#f0e8d4', '#dccaa8'][(s.x * 2 + s.z) % 4];
+    b.add(0, 0, 0, W, 0.45, D, '#9a8c78');
+    b.add(0.05, 0.45, 0.05, W - 0.1, 1.05, D - 0.1, WALL);
+    b.add(0, 1.5, 0, W, 0.14, D, '#8a6a4a');
+    b.add(0, 1.64, 0, W, 0.1, 0.1, WALL); b.add(0, 1.64, D - 0.1, W, 0.1, 0.1, WALL);
+    b.add(0.3, 0, D - 0.04, 0.5, 1.05, 0.06, '#5a3a1a', { noLine: true });
+    b.add(W - 0.7, 0.85, D - 0.04, 0.35, 0.3, 0.06, '#2a2018', { noLine: true });
+    // Las vigas que asoman
+    for (let x = 0.2; x < W; x += 0.45) b.add(x, 1.35, D - 0.05, 0.1, 0.1, 0.15, '#5a3a1a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** El alfar: el horno de barro del alfarero, redondo, con la boca encendida, y al lado las ánforas y las copas
+   *  pintadas con franjas y meandros, secándose al sol. */
+  alfar: () => {
+    const b = new Blocks();
+    const CLAY = '#c8703a', BLK = '#1e140e';
+    b.add(0.15, 0, 0.15, 0.9, 0.9, 0.9, '#a86a42');
+    b.add(0.3, 0.9, 0.3, 0.6, 0.3, 0.6, '#a86a42');
+    b.add(0.45, 1.2, 0.45, 0.3, 0.3, 0.3, '#8a5a3a');
+    b.add(0.45, 0.1, 1.04, 0.3, 0.35, 0.04, '#ff9a3a', { noLine: true, glow: true });
+    for (const [x, z, h] of [[1.3, 0.2, 0.7], [1.6, 0.6, 0.55], [1.3, 0.95, 0.65], [1.7, 1.0, 0.4]] as const) {
+      b.add(x, 0, z, 0.25, h, 0.25, CLAY);
+      b.add(x - 0.01, h * 0.55, z - 0.01, 0.27, 0.06, 0.27, BLK, { noLine: true });
+      b.add(x + 0.07, h, z + 0.07, 0.11, 0.1, 0.11, CLAY);
+    }
+    return { blocks: b };
+  },
+
+  /** La piedra del maestro: una roca grande en lo alto, con un asiento tallado y un escalón. La leyenda de Quíos dice
+   *  que Homero se sentaba ahí a enseñar a cantar a sus alumnos. */
+  piedra_maestro: () => {
+    const b = new Blocks();
+    const R = '#9a9284', R2 = '#8a8274';
+    b.add(0.1, 0, 0.1, 1.8, 0.6, 1.8, R);
+    b.add(0.3, 0.6, 0.2, 1.4, 0.7, 0.9, R2);
+    b.add(0.6, 0.6, 1.1, 0.8, 0.25, 0.5, '#aaa294');
+    b.add(0.45, 1.3, 0.25, 1.1, 0.35, 0.3, R);
+    for (const [x, z] of [[0.2, 1.5], [1.6, 1.4], [1.7, 0.3]]) b.add(x, 0.6, z, 0.2, 0.15, 0.2, '#6a8a3a', { noLine: true });
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

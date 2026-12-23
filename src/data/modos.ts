@@ -1,7 +1,7 @@
 // Los dos modos del juego. Cada uno es casi un juego aparte (y en el futuro podría separarse en dos):
 //  - Universidad: la ULS, sus cursos de programación y las tecnologías. Se invoca en la computadora vieja del
 //    laboratorio, solo a célebres de la computación y las matemáticas.
-//  - Historia: el Archivo, el prólogo (la caverna, Grecia, Bagdad) y las épocas de los campos culturales (Ciencia, Arte, Historia, Computación…).
+//  - Historia: el Archivo, el prólogo (la caverna, Grecia, Bagdad) y las épocas de los campos culturales (Ciencia, Arte, Historia, Computación, Literatura…).
 //    Se invoca en la Sala de los Ecos, a todos los célebres.
 // Cada modo tiene su propia partida guardada; no se comparte nada entre ellos. Para separarlos en dos juegos, basta
 // quedarse con los campos de `fields` y su `start`.
@@ -52,7 +52,7 @@ export const MODOS: ModoDef[] = [
   },
   {
     id: 'historia', name: 'Historia', subtitle: 'El Archivo: viaja a donde nacieron las ideas y libera a los célebres',
-    saveKey: 'codventure.historia.v1', fields: ['comun', 'archivo', 'prologo', 'ciencia', 'arte', 'historia', 'computacion'],
+    saveKey: 'codventure.historia.v1', fields: ['comun', 'archivo', 'prologo', 'ciencia', 'arte', 'historia', 'computacion', 'literatura'],
     start: { field: 'archivo', zone: 'vestibulo', pos: [11, 14] },
     intro: [
       { who: 'narrador', text: 'Es tarde y sigues estudiando. La pantalla de tu computadora parpadea, se llena de una luz dorada… y te traga.' },

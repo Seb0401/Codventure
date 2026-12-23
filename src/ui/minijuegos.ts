@@ -29,6 +29,7 @@ import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, resp
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
 import { alturaDe as astAlturaDe, conicaDe, CONICAS, NOMBRE_CONICA, respuestaAstrolabio, type AstrolabioDef, type Conica } from '../game/astrolabio';
+import { mezcla as aedoMezcla, NOMBRE_PARTE, ordenBien, paresBien, PARTES, partesBien, type AedoDef, type Parte } from '../game/aedo';
 import { conOpcion, correr, opcionCorrecta, secuencia, textoCarta, valorFinal, type Carta, type MaquinaDef } from '../game/maquina';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
@@ -43,7 +44,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -65,6 +66,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  aedo: 'Canta como un aedo. Une cada epíteto con su héroe, pon los episodios en el orden en que pasaron (el poema no siempre los cuenta así) y di de cada uno si es del planteamiento, del nudo o del desenlace.',
   maquina: 'Programa como Ada Lovelace. El Almacén guarda los números en variables (V1, V2…). Cada tarjeta toma dos variables, hace la cuenta en el Molino y guarda el resultado en la variable de la flecha: lo que había ahí se borra. Sigue las tarjetas en orden; si un grupo de tarjetas se repite, es un ciclo: síguelo tantas veces como dice.',
   astrolabio: 'Mide como Hipatia. Con el polo del cielo, la latitud es su altura sobre el horizonte; con el sol del mediodía, latitud = 90 − altura + declinación. Eratóstenes midió la Tierra: si el sol cambia tantos grados entre dos ciudades, su distancia es esa parte de los 360° de la vuelta. Y un plano que corta un cono da un círculo, una elipse, una parábola o una hipérbola según cuánto se incline.',
   navegacion: 'Navega como Grau. Un nudo es una milla por hora: millas = nudos × horas. Estribor es la derecha y babor la izquierda, mirando a la proa; cada 45° es un rumbo de la rosa. Y para saber dónde quedó el buque, sigue los tramos uno por uno.',
@@ -97,7 +99,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -4333,6 +4335,124 @@ function maquinaRound(sh: Shell, c: ChallengeDef, label: string, tries: number):
       if (done) return;
       if (!completar) { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else if (k === 'Enter') void check(); else return; e.preventDefault(); return; }
       if (/^[1-4]$/.test(k)) { elegida = Number(k) - 1; render(); } else if (k === 'Enter' && elegida !== null) void check(); else return;
+      e.preventDefault();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El aedo (Literatura, con Homero): los epítetos, el orden del relato y sus partes ----------
+async function aedo(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['aedo'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await aedoRound(sh, c, `Canto ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} cantos sin perder el hilo`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function aedoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: AedoDef = c.aedo!;
+    const css = (s: string) => Object.fromEntries(s.split(';').filter((x) => x.includes(':')).map((x) => { const k = x.indexOf(':'); return [x.slice(0, k).trim().replace(/-([a-z])/g, (_m, ch: string) => ch.toUpperCase()), x.slice(k + 1).trim()]; }));
+    // Los colores de un vaso griego: fondo de barro, figuras negras, blanco y rojo de los detalles
+    const CLAY = '#c8703a', CLAY_L = '#e0925a', BLACK = '#1e140e', CREAM = '#f4e4c8', GOLD = '#ffd86a', GREEN = '#3ab05a', RED = '#d84a3a';
+    const PAIR = ['#ffd86a', '#6ac8ff', '#ff8ac8', '#8ae86a', '#c8a0ff'];
+    let left = tries, done = false, acerto = false;
+    const box = h('div', { class: 'sek-lienzo', style: css(`background:${BLACK};border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px`) });
+    const msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const card = (txt: string, o: { sel?: boolean; color?: string; badge?: string; dim?: boolean; onclick?: () => void } = {}) =>
+      h('button', {
+        class: 'btn', disabled: done || !o.onclick,
+        style: css(`background:${o.dim ? '#5a3a24' : CLAY};color:${BLACK};border:3px solid ${o.color ?? (o.sel ? GOLD : BLACK)};font-weight:bold;text-align:left;padding:8px 10px;min-height:40px;display:flex;gap:8px;align-items:center;opacity:${o.dim ? 0.7 : 1}`),
+        onclick: () => { if (o.onclick) { audio.play('click'); o.onclick(); } },
+      }, o.badge ? h('span', { style: css(`background:${o.color ?? BLACK};color:${o.color ? BLACK : CREAM};border-radius:50%;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px`) }, o.badge) : null, txt);
+    const meander = () => h('div', { style: css(`height:8px;background:repeating-linear-gradient(90deg, ${CLAY} 0 12px, ${BLACK} 12px 16px);border-radius:2px;opacity:.8`) });
+    const titulo = (s: string) => h('div', { style: css(`color:${CLAY_L};font-weight:bold;font-size:13px;letter-spacing:.05em`) }, s);
+
+    // Estado de cada modo
+    const nE = d.pares?.length ?? 0, orden = aedoMezcla(d.pares ?? []);
+    const union: (number | null)[] = Array(nE).fill(null);
+    let selE: number | null = d.modo === 'epitetos' ? 0 : null;
+    const elegido: number[] = [];
+    const partes: (Parte | null)[] = (d.partes ?? []).map(() => null);
+    const lleno = () => d.modo === 'epitetos' ? union.every((u) => u !== null) : d.modo === 'orden' ? elegido.length === d.episodios!.length : partes.every((p) => p !== null);
+    const bien = () => d.modo === 'epitetos' ? paresBien(d, union as number[]) : d.modo === 'orden' ? ordenBien(d, elegido) : partesBien(d, partes);
+
+    const render = () => {
+      const rows: HTMLElement[] = [meander()];
+      if (d.obra) rows.push(titulo(d.obra.toUpperCase()));
+      if (d.modo === 'epitetos') {
+        const colA = h('div', { style: css('display:flex;flex-direction:column;gap:6px;flex:1') }, titulo('Epítetos'));
+        const colB = h('div', { style: css('display:flex;flex-direction:column;gap:6px;flex:1') }, titulo('Personajes'));
+        d.pares!.forEach(([e], i) => {
+          const u = union[i], col = u !== null ? PAIR[i % PAIR.length] : undefined;
+          const mal = done && u !== null && d.pares![u][1] !== d.pares![i][1];
+          colA.append(card(e, { sel: selE === i, color: done ? (mal ? RED : GREEN) : col, badge: u !== null ? `${i + 1}` : undefined,
+            onclick: done ? undefined : () => { if (union[i] !== null) union[i] = null; selE = selE === i ? null : i; render(); } }));
+        });
+        orden.forEach((j) => {
+          const de = union.indexOf(j), col = de >= 0 ? PAIR[de % PAIR.length] : undefined;
+          colB.append(card(d.pares![j][1], { color: done ? undefined : col, badge: de >= 0 ? `${de + 1}` : undefined, dim: de >= 0 && selE === null && !done,
+            onclick: done || selE === null ? undefined : () => { const k = union.indexOf(j); if (k >= 0) union[k] = null; union[selE!] = j; selE = union.findIndex((u) => u === null); if (selE < 0) selE = null; render(); } }));
+        });
+        rows.push(h('div', { style: css('display:flex;gap:14px') }, colA, colB));
+        if (done && !acerto) rows.push(h('div', { style: css(`color:${GREEN};font-weight:bold`) }, d.pares!.map(([e, n]) => `${n}: ${e}`).join(' · ')));
+      } else if (d.modo === 'orden') {
+        rows.push(titulo(d.enPoema ? 'Así lo canta el poema: toca los episodios en el orden en que pasaron' : 'Desordenados: toca los episodios en el orden en que pasaron'));
+        const wrap = h('div', { style: css('display:flex;flex-direction:column;gap:6px') });
+        d.contado!.forEach((ep, k) => {
+          const pos = elegido.indexOf(ep);
+          const bad = done && pos >= 0 && pos !== ep;
+          wrap.append(card(`${d.episodios![ep]}`, { badge: pos >= 0 ? `${pos + 1}` : '·', color: done ? (bad ? RED : GREEN) : pos >= 0 ? GOLD : undefined, dim: pos >= 0 && !done,
+            onclick: done || pos >= 0 ? undefined : () => { elegido.push(ep); render(); } }));
+          void k;
+        });
+        rows.push(wrap);
+        if (done && !acerto) rows.push(h('div', { style: css(`color:${GREEN};font-weight:bold`) }, 'Lo que pasó, en orden: ' + d.episodios!.map((e, i) => `${i + 1}. ${e}`).join(' · ')));
+      } else {
+        rows.push(titulo('¿Planteamiento, nudo o desenlace?'));
+        d.partes!.forEach(([ep, buena], i) => {
+          const btns = PARTES.map((p) => {
+            const sel = partes[i] === p, col = done ? (p === buena ? GREEN : sel ? RED : undefined) : sel ? GOLD : undefined;
+            return h('button', { class: `btn${sel ? ' primary' : ''}`, disabled: done, style: css(col ? `border:3px solid ${col}` : ''), onclick: () => { partes[i] = p; audio.play('click'); render(); } }, NOMBRE_PARTE[p]);
+          });
+          rows.push(h('div', { style: css(`display:flex;gap:8px;align-items:center;background:${CLAY};color:${BLACK};border-radius:6px;padding:6px 8px;font-weight:bold`) },
+            h('span', { style: css('flex:1') }, ep), ...btns));
+        });
+      }
+      rows.push(meander());
+      box.replaceChildren(...rows);
+      const extra = d.modo === 'orden' ? [h('button', { class: 'btn', disabled: done || !elegido.length, onclick: () => { elegido.pop(); render(); } }, 'Deshacer')] : [];
+      ctl.replaceChildren(...extra, h('button', { class: 'btn primary', disabled: done || !lleno(), onclick: () => void check() }, 'Cantar'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const check = async () => {
+      if (done || left <= 0 || !lleno()) return;
+      const hit = bien();
+      const why = d.modo === 'epitetos' ? 'Cada héroe tiene su epíteto: piensa en lo que lo hace único.'
+        : d.modo === 'orden' ? 'El poema no cuenta las cosas en el orden en que pasaron: busca lo que ocurrió primero.' : 'El planteamiento presenta, el nudo complica y el desenlace resuelve.';
+      left--;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) {
+        msg.replaceChildren(h('b', null, 'El público se queda callado.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        if (d.modo === 'orden') elegido.length = 0;
+        render(); return;
+      }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      msg.replaceChildren(h('b', null, acerto ? '¡El público aplaude!' : why), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      if (done) return;
+      if (e.key === 'Enter') void check();
+      else if (e.key === 'Backspace' && d.modo === 'orden' && elegido.length) { elegido.pop(); render(); }
+      else return;
       e.preventDefault();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

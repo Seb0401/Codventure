@@ -219,6 +219,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Minijuego propio: la máquina analítica** (seguir tarjetas que hacen cuentas con variables del Almacén, completar el programa y seguir un ciclo). Enseña asignación, trazas y bucles: sirve igual para Programación y para Matemáticas.
 - El eco se queda en un ciclo sin la cuenta de vueltas (el bucle infinito) y se transforma en un telar de Jacquard con una cadena de tarjetas que no termina. Se cuenta también la objeción de Lady Lovelace (la máquina no origina nada), que Turing discutió en 1950.
 
+## Literatura (2026-12-23)
+- **Quinto campo cultural del modo Historia.** Shakespeare y Cervantes se quedan en Arte, donde se construyeron; Literatura empieza con otro autor. Color vino (el «mar color de vino» de Homero); la energía se llama Voz.
+- **Primera época: Homero en Quíos, hacia 750 a. C.** Sebastián la eligió entre Vallejo, el Inca Garcilaso, Homero y Murasaki Shikibu. De Homero no se sabe casi nada: se toma la tradición de Quíos (los Homéridas, la piedra del maestro) y se dice que es tradición; la «cuestión homérica» se cuenta. Homero entra al roster como legendario del área Arte, con su invocación (la nave de Ulises), sus vínculos y su reliquia (la fórminx).
+- **Minijuego propio: el aedo** (epítetos, orden del relato e in medias res, planteamiento-nudo-desenlace). Escala a cualquier relato: cuentos, películas, noticias y cronologías de Historia.
+- El eco quiere que nadie recuerde ni cante; se transforma en el caballo de madera (que no está en la Ilíada, y así se dice en los retos) e invoca la nave de Ulises.
+
 ## Dos modos: Universidad e Historia (2026-12-04)
 - El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.
 - Cada modo tiene su propia partida guardada; no se comparte nada (ni cartas, ni nivel, ni célebres). La Universidad conserva la llave de guardado de siempre.

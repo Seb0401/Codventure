@@ -204,6 +204,10 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'invocacion', visual: 'celular', duration: 5.5 },
     { kind: 'ring', at: 0.8, count: 10, power: 4, waves: 3, gap: 0.8 },
     { kind: 'zones', at: 3.2, pattern: 'anillos', power: 4 } ] },
+  homero: { name: 'La nave de Ulises', shout: 'Háblame, musa, del hombre de muchos caminos.', color: '#8a2a5a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'nave_ulises', duration: 6 },
+    { kind: 'zones', at: 0.8, pattern: 'lineas', power: 5 },
+    { kind: 'ring', at: 2.6, count: 12, power: 4, waves: 2, gap: 0.9 } ] },
   hipatia: { name: 'El astrolabio', shout: 'Defiende tu derecho a pensar.', color: '#ffd86a', every: 17, steps: [
     { kind: 'invocacion', visual: 'astrolabio', duration: 5.5 },
     { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4 },

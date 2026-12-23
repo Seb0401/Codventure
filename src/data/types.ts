@@ -29,6 +29,7 @@ import type { SimetriaDef } from '../game/simetria';
 import type { NavegacionDef } from '../game/navegacion';
 import type { AstrolabioDef } from '../game/astrolabio';
 import type { MaquinaDef } from '../game/maquina';
+import type { AedoDef } from '../game/aedo';
 import type { SqlDef } from '../game/sql';
 
 /** Campo del saber (programación, ciencia, arte…). Es el equivalente a un «mundo». */
@@ -84,7 +85,7 @@ export interface GearLook {
 export interface ModelSpec {
   shape?: 'humanoid' | 'blob' | 'beast' | 'drone' | 'giant' | 'serpent' | 'monster';
   /** Monstruo de saber hecho a mano (world/monsters.ts) cuando shape = 'monster'. */
-  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico' | 'pincel' | 'mancha' | 'remolino' | 'vaina' | 'abeja' | 'enredadera' | 'boceto' | 'carro' | 'ornitoptero' | 'enredo' | 'piedra12' | 'puma' | 'putto' | 'prisionero' | 'gigante_marmol' | 'bloque' | 'torbellino' | 'piramidion' | 'tipo' | 'pliego' | 'prensa' | 'rollo' | 'cocodrilo' | 'ureo' | 'salitre' | 'ahuizotl' | 'coatl' | 'germen' | 'vino_picado' | 'bacilo' | 'nota_suelta' | 'metronomo' | 'pianoforte' | 'yorick' | 'utileria' | 'o_madera' | 'libro_caballerias' | 'yelmo' | 'gigante_molino' | 'mascara_baile' | 'peluca' | 'comendador' | 'cabeza_clava' | 'pututo' | 'lanzon' | 'fardo_reparto' | 'vara_corregidor' | 'cerro_rico' | 'judas_carton' | 'calavera_azucar' | 'espejo_dosel' | 'brujula_loca' | 'catalejo_vigia' | 'marejada' | 'esfera_armilar' | 'clepsidra' | 'cono_apolonio' | 'tarjeta_perforada' | 'rueda_cifras' | 'telar_sin_fin';
+  monster?: 'pergamino' | 'bicho' | 'abaco' | 'romano' | 'noria' | 'fantasma_null' | 'ouroboros' | 'revoltijo' | 'polvo' | 'guanaco' | 'entropia' | 'mascara' | 'columna' | 'esfinge' | 'manzana' | 'prisma' | 'atomo' | 'matraz' | 'pinzon' | 'tortuga' | 'quimera' | 'chispa' | 'foco' | 'bobina' | 'reloj' | 'foton' | 'locomotora' | 'lente' | 'lunita' | 'jupiter' | 'gota' | 'piedra' | 'huaico' | 'pincel' | 'mancha' | 'remolino' | 'vaina' | 'abeja' | 'enredadera' | 'boceto' | 'carro' | 'ornitoptero' | 'enredo' | 'piedra12' | 'puma' | 'putto' | 'prisionero' | 'gigante_marmol' | 'bloque' | 'torbellino' | 'piramidion' | 'tipo' | 'pliego' | 'prensa' | 'rollo' | 'cocodrilo' | 'ureo' | 'salitre' | 'ahuizotl' | 'coatl' | 'germen' | 'vino_picado' | 'bacilo' | 'nota_suelta' | 'metronomo' | 'pianoforte' | 'yorick' | 'utileria' | 'o_madera' | 'libro_caballerias' | 'yelmo' | 'gigante_molino' | 'mascara_baile' | 'peluca' | 'comendador' | 'cabeza_clava' | 'pututo' | 'lanzon' | 'fardo_reparto' | 'vara_corregidor' | 'cerro_rico' | 'judas_carton' | 'calavera_azucar' | 'espejo_dosel' | 'brujula_loca' | 'catalejo_vigia' | 'marejada' | 'esfera_armilar' | 'clepsidra' | 'cono_apolonio' | 'tarjeta_perforada' | 'rueda_cifras' | 'telar_sin_fin' | 'anfora_geometrica' | 'casco_bronce' | 'caballo_troya';
   /** Especie cuando shape = 'beast' (world/models.ts buildSpecies). */
   species?: 'trex' | 'raptor' | 'wolf' | 'hound' | 'bear' | 'boar' | 'ape' | 'bat' | 'dragon' | 'ptero' | 'bird' | 'insect' | 'spider' | 'rat' | 'bull' | 'elephant' | 'brute'
     | 'horse' | 'bike' | 'car';
@@ -262,7 +263,7 @@ export type InvocacionVisual = 'agujero_negro' | 'sol' | 'luna' | 'nube_radio' |
   | 'huascar' | 'condor' | 'espada' | 'polilla' | 'red_web' | 'cohete' | 'reloj_juicio' | 'imprenta' | 'rueda_gigante'
   | 'zigurat' | 'trigal' | 'microscopio' | 'canon_medicina' | 'oro' | 'junco' | 'medallas' | 'balon' | 'sombras' | 'invierno' | 'creacion'
   | 'bombilla' | 'maquina_diferencias' | 'pinguino' | 'smartphone' | 'computadora' | 'letra_c' | 'plus_plus' | 'celular' | 'astrolabio' | 'diagrama_feynman' | 'punto_azul' | 'triangulo' | 'colibri_nazca' | 'infinito' | 'bosque' | 'corona_flores' | 'guitarra' | 'molinos' | 'heraldos' | 'quipu' | 'maquina_escribir' | 'faro' | 'illimani' | 'preguntas' | 'bambu' | 'acueducto' | 'avion' | 'polo' | 'derviche' | 'mandala'
-  | 'motor_paulet' | 'turbina' | 'foto51' | 'salto_frecuencia' | 'guisantes' | 'cabezas_clavas' | 'titiras' | 'piramide';
+  | 'motor_paulet' | 'turbina' | 'foto51' | 'salto_frecuencia' | 'guisantes' | 'cabezas_clavas' | 'titiras' | 'piramide' | 'nave_ulises';
 
 /** Ataque especial característico de un jefe: se anuncia en grande y se repite cada `every` segundos. */
 export interface SpecialDef { name: string; shout: string; color: string; every: number; steps: SpecialStep[] }
@@ -497,7 +498,7 @@ export interface ConceptDef {
  * Tipo de reto. Los cuatro primeros son preguntas; 'reparar' y 'pesca' son de los minijuegos (sirven en cualquier
  * campo: arreglar el paso equivocado de un procedimiento, una demostración o una frase; pescar afirmaciones falsas).
  */
-export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso' | 'acorde' | 'corte' | 'recua' | 'simetria' | 'navegacion' | 'astrolabio' | 'maquina';
+export type ChallengeKind = 'opcion' | 'vf' | 'ordenar' | 'imprime' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso' | 'acorde' | 'corte' | 'recua' | 'simetria' | 'navegacion' | 'astrolabio' | 'maquina' | 'aedo';
 
 /** Un reto (pregunta). */
 export interface TerminalTask { goal: string; accept: string[]; out?: string[]; windows?: string; cwd?: string }
@@ -613,6 +614,8 @@ export interface ChallengeDef {
   astrolabio?: AstrolabioDef;
   /** 'maquina' (Computación): tarjetas de operación sobre el Almacén, la que falta y los ciclos; ver game/maquina.ts. */
   maquina?: MaquinaDef;
+  /** 'aedo' (Literatura): epítetos, el orden del relato y sus partes; ver game/aedo.ts. */
+  aedo?: AedoDef;
   /** Por qué es así (se muestra siempre después de responder). */
   explain: string;
 }
@@ -706,7 +709,7 @@ export type Action =
  * - reparar: encontrar la línea equivocada y elegir su arreglo, mezclado con «ordenar los pasos».
  * - pesca: pasan líneas flotando; se atrapan las que tienen error y se dejan ir las buenas.
  */
-export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso' | 'acorde' | 'corte' | 'recua' | 'simetria' | 'navegacion' | 'astrolabio' | 'maquina';
+export type MinigameKind = 'duelo' | 'reparar' | 'pesca' | 'terminal' | 'vista' | 'clase' | 'estructura' | 'automata' | 'planificador' | 'er' | 'sql' | 'capas' | 'trayectoria' | 'ecuacion' | 'pico' | 'circuito' | 'relojes' | 'lunas' | 'agua' | 'color' | 'herencia' | 'perspectiva' | 'quipu' | 'fresco' | 'seked' | 'tipos' | 'calendario' | 'tributo' | 'cultivo' | 'compas' | 'reparto' | 'verso' | 'acorde' | 'corte' | 'recua' | 'simetria' | 'navegacion' | 'astrolabio' | 'maquina' | 'aedo';
 export interface MinigameDef {
   tipo: MinigameKind;
   /** Contra quién (unidad): pone cara y nombre al reto. */

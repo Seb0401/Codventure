@@ -122,6 +122,30 @@ const titiras = (c: string) => inv((core) => {
   return (_k, t) => { syr.rotation.y = Math.sin(t) * 0.4; flies.forEach((f) => { const i = f.userData.i as number, a = t * (1.2 + (i % 4) * 0.3) + i; f.position.set(Math.cos(a) * (2 + (i % 5) * 0.4), 1 + ((i * 0.37 + t * 0.3) % 3), Math.sin(a * 1.3) * (2 + (i % 3) * 0.5)); f.children.forEach((w) => { if (w.userData.s) w.rotation.y = (w.userData.s as number) * Math.sin(t * 40) * 0.8; }); }); };
 });
 
+/** Homero: la nave negra de Ulises, con los ojos pintados en la proa y la vela hinchada, que se mece sobre el mar
+ *  color de vino mientras los remos bogan al compás del canto. */
+const naveUlises = (c: string) => inv((core) => {
+  const ship = new THREE.Group();
+  const hull = box(5, 0.9, 1.4, solid('#1e1a18')); ship.add(hull);
+  const prow = box(0.6, 1.8, 0.8, solid('#1e1a18')); prow.position.set(2.6, 0.6, 0); prow.rotation.z = -0.35; ship.add(prow);
+  const stern = box(0.6, 1.4, 0.8, solid('#1e1a18')); stern.position.set(-2.6, 0.5, 0); stern.rotation.z = 0.4; ship.add(stern);
+  const rim = box(5, 0.12, 1.5, solid('#8a2a1a')); rim.position.y = 0.45; ship.add(rim);
+  for (const z of [-0.72, 0.72]) { const eye = ball(0.16, solid('#f4f0e8'), 10); eye.position.set(2.2, 0.15, z); ship.add(eye); const pupil = ball(0.08, solid('#1a1a1a'), 8); pupil.position.set(2.28, 0.15, z * 1.08); ship.add(pupil); }
+  const mast = cyl(0.08, 0.08, 3.6, solid('#5a3a1a'), 8); mast.position.y = 2.1; ship.add(mast);
+  const sail = box(0.08, 2.2, 2.6, solid('#e8dcc0')); sail.position.y = 2.6; ship.add(sail);
+  const stripe = box(0.1, 0.3, 2.62, solid('#8a2a1a')); stripe.position.y = 3.2; ship.add(stripe);
+  const oars: THREE.Mesh[] = [];
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const o = box(0.08, 0.08, 1.6, solid('#a8885a')); o.position.set(-1.8 + i * 0.7, 0, s * 1.4); o.userData.s = s; o.userData.i = i; oars.push(o); ship.add(o); }
+  ship.position.y = 1; core.add(ship);
+  const sea = flat(4.5, glow(c, 0.35)); core.add(sea);
+  core.add(ringFlat(3.6, 4.6, glow('#4a1a3a', 0.5)));
+  core.add(motes(30, '#ffd86a', 0.12, (i) => new THREE.Vector3(Math.cos(i) * (2 + (i % 4)), 2 + (i % 5) * 0.6, Math.sin(i * 1.7) * (2 + (i % 3)))));
+  return (_k, t) => {
+    ship.rotation.z = Math.sin(t * 1.4) * 0.08; ship.rotation.x = Math.sin(t * 1.1) * 0.05; ship.position.y = 1 + Math.sin(t * 2) * 0.12;
+    oars.forEach((o) => { o.rotation.y = Math.sin(t * 3 + (o.userData.i as number) * 0.2) * 0.35 * (o.userData.s as number); });
+  };
+});
+
 export const BUILDERS4 = {
-  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras,
+  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras, nave_ulises: naveUlises,
 };

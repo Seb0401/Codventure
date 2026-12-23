@@ -75,6 +75,8 @@
 //    reloj de agua rajado) y el Cono de Apolonio (la forma del eco de Hipatia: un cono doble cortado por un plano de luz).
 //  - Computación, Londres 1843: Tarjeta loca (una tarjeta perforada de telar), Rueda de cifras (una columna de la
 //    máquina diferencial) y el Telar sin fin (la forma del eco de Lovelace: un programa que no termina).
+//  - Literatura, Quíos hacia 750 a. C.: Ánfora rota (un ánfora geométrica rajada), Casco vacío (un casco de bronce
+//    sin héroe) y el Caballo de madera (la forma del eco de Homero: el caballo de Troya).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2794,7 +2796,88 @@ function telar_sin_fin(spec: ModelSpec) {
   return { body, height: 2.3 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin };
+/** Ánfora rota: un ánfora de estilo geométrico, de barro con franjas negras y meandros, rajada por la Entropía. Por la
+ *  grieta se le escapan las palabras de los cantos, y salta sobre su base. */
+function anfora_geometrica(spec: ModelSpec) {
+  const v = new Vox();
+  const clay = spec.body || '#c8703a', blk = spec.accent || '#1e140e', eyes = spec.eyes ?? '#c23cff';
+  const prof = [3, 4, 5, 6, 7, 7, 8, 8, 8, 7, 7, 6, 5, 4, 3, 3, 3, 4];
+  prof.forEach((r, y) => {
+    for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) {
+      const d = Math.hypot(x, z);
+      if (d > r + 0.3 || d < r - 1.3) continue;
+      if (x >= 1 && x <= 2 && z > 0 && y >= 6 && y <= 12 && (y + x) % 2 === 0) continue; // la grieta
+      const banda = y === 3 || y === 13 || y === 15;
+      const meandro = (y === 9 || y === 10) && (Math.round(Math.atan2(z, x) * 4) + y) % 3 === 0;
+      v.set(x, y + 1, z, banda || meandro ? blk : clay);
+    }
+  });
+  // Las asas, la base y la boca
+  for (const s of [-1, 1]) for (let y = 13; y <= 17; y++) v.set(s * (y === 13 || y === 17 ? 5 : 6), y, 0, clay);
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) v.set(x, 0, z, blk);
+  // Los ojos y una boca abierta en la panza
+  for (const ex of [-3, 3]) { v.box(ex - 1, 10, 7, 2, 2, 1, '#f4e4c8'); v.set(ex, 10, 8, eyes, true); }
+  for (let x = -2; x <= 2; x++) v.set(x, 7, 8, blk);
+  // Letras que se escapan por la boca del ánfora, hacia arriba
+  for (const [x, y, z] of [[1, 20, 0], [-2, 22, 1], [2, 24, -1], [0, 26, 1]]) v.set(x, y, z, '#ffd86a', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** Casco vacío: un casco de bronce de guerrero, con su cimera de crin, que flota sin nadie adentro. La Entropía se
+ *  llevó al héroe y dejó solo el bronce, que ya no recuerda a quién protegía. */
+function casco_bronce(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#b8863a', dk = spec.accent || '#7a5a2a', crin = '#a82a1a', eyes = spec.eyes ?? '#c23cff';
+  for (let x = -6; x <= 6; x++) for (let y = 4; y <= 15; y++) for (let z = -6; z <= 6; z++) {
+    const r = Math.hypot(x, (y - 9) * 0.85, z);
+    if (r > 6.5 || r < 5.3) continue;
+    if (z > 2 && y < 11 && Math.abs(x) <= 1) { v.set(x, y, z, dk); continue; } // la nariguera
+    if (z > 2 && y >= 7 && y <= 10 && Math.abs(x) >= 2 && Math.abs(x) <= 4) continue; // los ojos del casco
+    if (z > 3 && y < 7 && Math.abs(x) <= 1) continue; // la abertura de la boca
+    v.set(x, y, z, y === 4 ? dk : br);
+  }
+  // Lo de adentro: oscuro, con dos ojos de luz
+  for (const ex of [-3, 3]) v.set(ex, 8, 3, eyes, true);
+  // La cimera de crin roja
+  for (let z = -8; z <= 6; z++) { const top = 17 + Math.round(2 * Math.cos(z / 5)); for (let y = 15; y <= top; y++) v.set(0, y, z, crin); v.set(-1, top, z, crin); v.set(1, top, z, crin); }
+  for (let y = 15; y < 17; y++) v.set(0, y, -2, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.3 };
+}
+
+/** El caballo de madera (la forma del eco de Homero): el caballo de Troya, de tablas y con ruedas, con la puerta del
+ *  vientre entreabierta y luz violeta adentro. El eco quiere que nadie recuerde cómo cayó Troya. */
+function caballo_troya(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#8a5a2a', dk = spec.accent || '#5a3a1a', eyes = spec.eyes ?? '#c23cff';
+  const tabla = (x: number, y: number, z: number) => v.set(x, y, z, (y + Math.floor(x / 2)) % 3 === 0 ? dk : wood);
+  // La plataforma con ruedas
+  for (let x = -12; x <= 12; x++) for (let z = -6; z <= 6; z++) v.set(x, 3, z, dk);
+  for (const x of [-9, 9]) for (const z of [-7, 7]) for (let a = 0; a < 16; a++) { const t = (a / 16) * Math.PI * 2; v.set(x + Math.round(Math.cos(t) * 2.5), 2 + Math.round(Math.sin(t) * 2.5), z, '#3a2a1a'); }
+  // Las patas
+  for (const x of [-8, 8]) for (const z of [-3, 3]) for (let y = 4; y < 14; y++) for (let dx = 0; dx < 2; dx++) tabla(x + dx, y, z);
+  // El cuerpo, un barril de tablas, con la puerta del vientre
+  for (let x = -11; x <= 11; x++) for (let y = 13; y <= 23; y++) for (let z = -6; z <= 6; z++) {
+    const r = Math.hypot((y - 18) / 5.2, z / 6.2);
+    if (r > 1 || r < 0.78) continue;
+    if (Math.abs(x) <= 3 && y <= 14 && Math.abs(z) <= 2) continue;
+    tabla(x, y, z);
+  }
+  for (let x = -3; x <= 3; x++) for (let z = -2; z <= 2; z++) v.set(x, 14, z, eyes, true);
+  // El cuello y la cabeza
+  for (let k = 0; k < 12; k++) for (let dz = -2; dz <= 2; dz++) for (let d = 0; d < 4; d++) tabla(10 + Math.round(k * 0.5) + d - 2, 22 + k, dz);
+  for (let x = 13; x <= 21; x++) for (let y = 31; y <= 37; y++) for (let z = -3; z <= 3; z++) if ((x - 13) + (37 - y) * 0.6 < 11) tabla(x, y, z);
+  for (const z of [-4, 4]) { v.set(17, 35, z, '#f0f0f0'); v.set(18, 35, z, eyes, true); }
+  // La crin y la cola
+  for (let k = 0; k < 14; k++) v.set(9 + Math.round(k * 0.5), 24 + k, 0, '#2a1a0a');
+  for (let k = 0; k < 9; k++) v.set(-12 - Math.round(k * 0.4), 21 - k, 0, '#2a1a0a');
+  for (const [x, y, z] of [[-14, 28, 3], [4, 30, -6], [22, 40, 2], [-4, 8, 8]]) v.set(x, y, z, '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.4 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

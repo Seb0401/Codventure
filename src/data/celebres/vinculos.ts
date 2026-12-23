@@ -89,6 +89,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cuando llego a un pueblo, pregunto en quechua. Los abuelos saben dónde están las ruinas, qué contaban sus padres y qué no hay que tocar. Un arqueólogo que no escucha no encuentra nada.',
     'Muchas piezas se venden y se van del país. Por eso quiero museos: lo que sale de esta tierra tiene que poder verlo la gente de esta tierra.',
   ],
+  homero: [
+    'Dicen que soy ciego. Puede ser. Pero un aedo no necesita ver el mar para cantarlo: lo oye, lo huele, lo recuerda.',
+    'Aprendí de otro aedo, que aprendió de otro. Los cantos de Troya ya eran viejos cuando yo nací. Yo solo los canté mejor.',
+    'No me sé los versos de memoria, palabra por palabra. Me sé las fórmulas, y con ellas armo el canto cada noche, un poco distinto.',
+    '«Aurora, la de rosados dedos»: así empieza cada mañana en mis cantos. El público la espera, como se espera un amigo.',
+    'Siete ciudades dicen que nací en ellas. Me alegra: un poema que tiene tantas patrias no se muere nunca.',
+    'Los mercaderes fenicios traen unas letras que guardan la voz. Algún día alguien escribirá mis cantos. Ojalá no se olviden de cantarlos.',
+  ],
   hipatia: [
     'Mi padre me enseñó geometría antes que a leer bien. Dibujábamos triángulos en la arena del patio, y él los borraba con el pie para que yo los volviera a hacer.',
     'Viajé a Atenas de joven, a escuchar a los filósofos. Volví a Alejandría con más preguntas que respuestas, que es como hay que volver.',

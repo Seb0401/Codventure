@@ -277,4 +277,17 @@ export const CELEBS3: CelebSpec[] = [
     special: { name: 'Cincuenta millones de árboles', shout: '¡Planten!', color: '#3ec84a', every: 11, steps: [
       { kind: 'zones', pattern: 'ajedrez', power: 6, color: '#3ec84a' }, { kind: 'heal', at: 1.3, amount: 0.05 } ] },
   },
+  {
+    id: 'homero', name: 'Homero', title: 'El aedo ciego', years: 'c. siglo VIII a. C.', area: 'arte', role: 'apoyo', rarity: 'legendario',
+    model: { skin: SK.medio, body: '#ece2cc', legs: SK.medio, accent: '#8a2a1a', hair: { style: 'long', color: '#e8e4dc' }, top: 'toga', accessories: ['long_beard', 'headband'], accessoryColor: '#8a2a1a', boots: '#8a6a4a', eyeShape: 'closed', mouth: 'smile', gear: { main: { shape: 'staff', color: '#8a6a3a' } } },
+    bio: 'Poeta griego al que se atribuyen la Ilíada y la Odisea, los poemas más antiguos de Europa. La tradición lo pinta como un aedo ciego de Jonia que cantaba de memoria; siete ciudades decían ser su cuna. Tal vez fue uno solo, tal vez muchos.',
+    quote: 'Canta, oh diosa, la cólera de Aquiles.', corrupt: 'Que nadie recuerde. Que nadie cante.', freed: 'Canta lo que viste. Así no muere.',
+    aura: { energy: 2, hp: 4 },
+    abilities: [
+      atk('arte', { id: 'colera_aquiles', name: 'La cólera de Aquiles', description: 'El canto empieza con furia: golpes en línea.', shape: 'line', range: 6, power: 5, hits: 2, cooldown: 2, fx: 'beam', color: '#d84a3a' }),
+      buff({ id: 'canto_aedo', name: 'El canto del aedo', description: 'Un canto que da valor a los héroes: potenciado.' }, 'potenciado'),
+    ],
+    special: { name: 'El catálogo de las naves', shout: '¡Mil naves negras sobre el mar!', color: '#8a2a5a', every: 10, steps: [
+      { kind: 'beams', count: 3, power: 6, len: 7, turn: 0.9, duration: 2.6, color: '#8a2a5a' }, { kind: 'rain', at: 1.2, count: 8, power: 5, radius: 4, spread: 2, color: '#ffd86a' } ] },
+  },
 ];
