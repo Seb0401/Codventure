@@ -4244,6 +4244,88 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** Auditorio de Alejandría: un aula al aire libre, de piedra clara, con tres gradas en herradura abierta al sur y, al
+   *  fondo, la silla alta del maestro (la cátedra) sobre unos escalones. Ahí enseña Hipatia. */
+  auditorio: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 4;
+    const b = new Blocks();
+    const M = '#ece4d2', M_D = '#cfc4ae', FLOOR = '#d8ccb4';
+    b.add(0, 0, 0, W, 0.125, D, FLOOR, { noLine: true });
+    // Las gradas: al norte y a los dos costados, cada una más alta hacia afuera
+    for (let k = 0; k < 3; k++) {
+      const i = k * 0.45, hgt = 0.3 + (2 - k) * 0.3;
+      b.add(i, 0.125, i, W - i * 2, hgt, 0.45, k % 2 ? M_D : M);
+      b.add(i, 0.125, i + 0.45, 0.45, hgt, D - i - 0.45, k % 2 ? M_D : M);
+      b.add(W - i - 0.45, 0.125, i + 0.45, 0.45, hgt, D - i - 0.45, k % 2 ? M_D : M);
+    }
+    // La cátedra del maestro, adelante de las gradas del fondo, sobre dos escalones
+    const cx = W / 2;
+    b.add(cx - 0.6, 0.125, 1.35, 1.2, 0.2, 0.7, M_D);
+    b.add(cx - 0.45, 0.325, 1.4, 0.9, 0.2, 0.55, M);
+    b.add(cx - 0.3, 0.525, 1.45, 0.6, 0.3, 0.45, '#8a5a3a');
+    b.add(cx - 0.3, 0.825, 1.45, 0.6, 0.6, 0.1, '#8a5a3a');
+    b.add(cx - 0.34, 0.825, 1.5, 0.08, 0.25, 0.4, '#6a4028'); b.add(cx + 0.26, 0.825, 1.5, 0.08, 0.25, 0.4, '#6a4028');
+    // Unos rollos y una tablilla con figuras en el piso, delante de la cátedra
+    b.add(cx - 0.9, 0.125, 2.4, 0.4, 0.12, 0.12, '#e8dcb8'); b.add(cx + 0.5, 0.125, 2.6, 0.12, 0.12, 0.4, '#e8dcb8');
+    b.add(cx - 0.25, 0.125, 2.9, 0.5, 0.04, 0.35, '#5a4a3a', { noLine: true });
+    b.add(cx - 0.15, 0.17, 3.0, 0.3, 0.02, 0.02, '#f0f0f0', { noLine: true }); b.add(cx - 0.02, 0.17, 2.95, 0.02, 0.02, 0.2, '#f0f0f0', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Las ruinas del Serapeo (destruido en 391): el podio con la escalinata rota, tocones de columnas, tambores caídos en
+   *  el pasto y, de pie, la gran columna de granito rojo, la que todavía está en Alejandría. Mira al sur. */
+  ruinas_serapeo: (s) => {
+    const W = s.w ?? 5, D = s.d ?? 5;
+    const b = new Blocks();
+    const M = '#e8e0d0', M_D = '#cfc4ae', RED = '#b8644a', RED_D = '#94503a';
+    b.add(0, 0, 0, W, 0.9, D - 1, M_D);
+    for (let k = 0; k < 3; k++) b.add(1 + k * 0.3, 0, D - 1 + k * 0.3, W - 2 - k * 0.9, 0.9 - k * 0.3, 0.3, k % 2 ? M_D : M);
+    // Tocones de columnas de distintas alturas
+    const tocones: [number, number, number][] = [[0.5, 0.5, 0.8], [1.5, 0.5, 0.4], [3.5, 0.5, 1.1], [0.5, 2.2, 0.3], [W - 0.5, 2.2, 0.6]];
+    for (const [x, z, hh] of tocones) b.add(x - 0.18, 0.9, z - 0.18, 0.36, hh, 0.36, M);
+    // Tambores caídos, de lado
+    b.add(1.2, 0.9, 3.1, 0.9, 0.32, 0.32, M); b.add(2.2, 0.9, 3.25, 0.32, 0.3, 0.32, M_D);
+    // La gran columna roja, de pie, con su capitel
+    const cx = W / 2, cz = 1.6;
+    b.add(cx - 0.45, 0.9, cz - 0.45, 0.9, 0.4, 0.9, RED_D);
+    b.add(cx - 0.3, 1.3, cz - 0.3, 0.6, 5.2, 0.6, RED);
+    b.add(cx - 0.42, 6.5, cz - 0.42, 0.84, 0.35, 0.84, RED_D);
+    b.add(cx - 0.5, 6.85, cz - 0.5, 1.0, 0.15, 1.0, RED);
+    return { blocks: b };
+  },
+
+  /** Reloj de sol: un pedestal de piedra con un cuenco, las líneas de las horas y el gnomon, la varilla que da sombra. */
+  reloj_sol: (s) => {
+    const b = new Blocks();
+    const M = s.color ?? '#ece4d2', M_D = '#cfc4ae';
+    b.add(0.2, 0, 0.2, 0.6, 0.15, 0.6, M_D);
+    b.add(0.32, 0.15, 0.32, 0.36, 0.6, 0.36, M);
+    b.add(0.15, 0.75, 0.15, 0.7, 0.2, 0.7, M);
+    b.add(0.22, 0.95, 0.22, 0.56, 0.02, 0.56, '#bfb29a', { noLine: true });
+    for (let k = 0; k < 5; k++) b.add(0.26 + k * 0.11, 0.97, 0.3, 0.015, 0.01, 0.4, '#5a4a3a', { noLine: true });
+    b.add(0.49, 0.97, 0.3, 0.02, 0.3, 0.02, '#3a3a3a');
+    b.add(0.49, 0.97, 0.3, 0.02, 0.02, 0.4, '#3a3a3a');
+    return { blocks: b };
+  },
+
+  /** Esfera armilar grande, de bronce, sobre un pedestal: los anillos del cielo alrededor de una Tierra chiquita. */
+  armilar: (s) => {
+    const b = new Blocks();
+    const BR = s.color ?? '#d8a848', M = '#ece4d2';
+    b.add(0.15, 0, 0.15, 0.7, 0.3, 0.7, M);
+    b.add(0.4, 0.3, 0.4, 0.2, 0.7, 0.2, BR);
+    const cx = 0.5, cy = 1.55, R = 0.5, n = 28;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), t = 0.06;
+      b.add(cx + ca * R - t / 2, cy - t / 2, cx + sa * R - t / 2, t, t, t, BR, { noLine: true });
+      b.add(cx + ca * R - t / 2, cy + sa * R - t / 2, cx - t / 2, t, t, t, BR, { noLine: true });
+      b.add(cx - t / 2, cy + sa * R - t / 2, cx + ca * R - t / 2, t, t, t, '#b88838', { noLine: true });
+      b.add(cx + ca * R - t / 2, cy + ca * R * 0.42 - t / 2, cx + sa * R - t / 2, t, t, t, '#f0d070', { noLine: true });
+    }
+    b.add(cx - 0.12, cy - 0.12, cx - 0.12, 0.24, 0.24, 0.24, '#3a7ab0');
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

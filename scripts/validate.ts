@@ -27,6 +27,7 @@ import { checkCorte } from '../src/game/corte';
 import { checkRecua } from '../src/game/recua';
 import { checkSimetria } from '../src/game/simetria';
 import { checkNavegacion } from '../src/game/navegacion';
+import { checkAstrolabio } from '../src/game/astrolabio';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -408,6 +409,10 @@ for (const f of FIELDS) {
     if (r.kind === 'navegacion') {
       if (!r.navegacion) err(`${w}: navegacion necesita navegacion`);
       else for (const e of checkNavegacion(r.navegacion)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'astrolabio') {
+      if (!r.astrolabio) err(`${w}: astrolabio necesita astrolabio`);
+      else for (const e of checkAstrolabio(r.astrolabio)) err(`${w}: ${e}`);
     }
     if (r.kind === 'reparto') {
       if (!r.reparto) err(`${w}: reparto necesita reparto`);

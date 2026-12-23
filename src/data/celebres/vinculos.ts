@@ -89,6 +89,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Cuando llego a un pueblo, pregunto en quechua. Los abuelos saben dónde están las ruinas, qué contaban sus padres y qué no hay que tocar. Un arqueólogo que no escucha no encuentra nada.',
     'Muchas piezas se venden y se van del país. Por eso quiero museos: lo que sale de esta tierra tiene que poder verlo la gente de esta tierra.',
   ],
+  hipatia: [
+    'Mi padre me enseñó geometría antes que a leer bien. Dibujábamos triángulos en la arena del patio, y él los borraba con el pie para que yo los volviera a hacer.',
+    'Viajé a Atenas de joven, a escuchar a los filósofos. Volví a Alejandría con más preguntas que respuestas, que es como hay que volver.',
+    'No me casé. Les dije a todos que ya estaba casada con la verdad. Algunos se rieron; yo lo decía en serio.',
+    'Sinesio me escribe desde Cirene: me llama madre, hermana, maestra. Es cristiano y yo no. Nunca nos importó.',
+    'Doy clases en la calle, con el manto de los filósofos. Se acerca quien quiere: un zapatero, un gobernador, un muchacho de Siria.',
+    'Los libros se pierden. Por eso enseño: lo que aprende un alumno no se quema ni se lo lleva el mar.',
+  ],
   grau: [
     'Me fui al mar a los nueve años, en un barco mercante. En el primer viaje naufragamos. Mi padre pensó que se me quitarían las ganas; no se me quitaron.',
     'Navegué años en barcos de comercio, por medio mundo, antes de entrar a la Marina. Ahí aprendí que el mar no tiene bandera.',

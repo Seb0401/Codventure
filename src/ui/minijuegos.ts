@@ -28,6 +28,7 @@ import { fmtAnio, opcionesFecha, ordenBien as corteOrdenBien, respuestaRitmo, se
 import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, respuestaRecua, vecinos as recuaVecinos, type RecuaDef } from '../game/recua';
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
+import { alturaDe as astAlturaDe, conicaDe, CONICAS, NOMBRE_CONICA, respuestaAstrolabio, type AstrolabioDef, type Conica } from '../game/astrolabio';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
 import { answerOf as triAnswer, glifos, valor as triValor, GLIFOS, type TributoDef } from '../game/tributo';
 import { answerOf as calAnswer, DIAS_EGIPCIO, unidadDe as calUnidad, type CalendarioDef } from '../game/calendario';
@@ -41,7 +42,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -63,6 +64,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  astrolabio: 'Mide como Hipatia. Con el polo del cielo, la latitud es su altura sobre el horizonte; con el sol del mediodía, latitud = 90 − altura + declinación. Eratóstenes midió la Tierra: si el sol cambia tantos grados entre dos ciudades, su distancia es esa parte de los 360° de la vuelta. Y un plano que corta un cono da un círculo, una elipse, una parábola o una hipérbola según cuánto se incline.',
   navegacion: 'Navega como Grau. Un nudo es una milla por hora: millas = nudos × horas. Estribor es la derecha y babor la izquierda, mirando a la proa; cada 45° es un rumbo de la rosa. Y para saber dónde quedó el buque, sigue los tramos uno por uno.',
   simetria: 'Recorta como en Coyoacán. Lo que hay de un lado del eje, del otro lado está igual pero al revés, como en un espejo. Al doblar un papel y cortarlo, el corte se repite reflejado del otro lado del doblez.',
   recua: 'Viaja como Túpac Amaru, que era arriero. Si la carga no entra justa, hace falta una mula más. Las mulas caminan unas pocas leguas por día y descansan. Y el camino con menos pueblos no siempre es el más corto: suma las leguas de cada tramo.',
@@ -93,7 +95,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -4040,6 +4042,177 @@ function navegacionRound(sh: Shell, c: ChallengeDef, label: string, tries: numbe
       else if (k === 'ArrowUp') cz = Math.max(0, cz - 1); else if (k === 'ArrowDown') cz = Math.min(d.alto! - 1, cz + 1);
       else if (k === ' ') { if (d.costa?.[cz]?.[cx] !== '#') marca = [cx, cz]; } else if (k === 'Enter' && marca) { e.preventDefault(); void check(); return; } else return;
       e.preventDefault(); render();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El astrolabio (Ciencia, con Hipatia): altura y latitud, la medida de la Tierra y las cónicas ----------
+async function astrolabio(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['astrolabio'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await astrolabioRound(sh, c, `Medida ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} medidas bien hechas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function astrolabioRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: AstrolabioDef = c.astrolabio!;
+    const NS = 'http://www.w3.org/2000/svg', NIGHT = '#141a3a', DAY = '#5a8ac8', BRASS = '#d8a848', PAPER = '#f0e6cc', INK = '#2a2018', GOLD = '#ffd86a', GREEN = '#3ab05a', RED = '#d84a3a', TXT = '#f0f0f0';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const numerico = d.modo !== 'conica';
+    const objetivo = numerico ? respuestaAstrolabio(d) : 0, curva: Conica = d.modo === 'conica' ? conicaDe(d) : 'circulo';
+    const UNIDAD: Record<string, string> = { altura: 'grados', latitud: 'grados', grados: 'grados', distancia: d.unidad ?? 'estadios', vuelta: d.unidad ?? 'estadios' };
+    let typed = '', guess = 0, elegida: Conica | null = null, left = tries, done = false, acerto = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const rad = (g: number) => (g * Math.PI) / 180;
+    const render = () => {
+      const W = 580, H = 320;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      const t = (x: number, y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x, y, 'font-size': 13, fill: TXT, ...o }, s));
+      const dato = (y: number, k: string, v: number | undefined, u: string, pedido: boolean) =>
+        t(330, y, `${k}: ${v !== undefined ? `${v} ${u}` : done ? `${objetivo} ${u}` : '?'}`, { 'font-weight': pedido ? 'bold' : 'normal', fill: pedido ? GOLD : TXT });
+      if (d.modo === 'altura') {
+        const sol = d.astro === 'sol';
+        svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: sol ? DAY : NIGHT }));
+        if (!sol) for (let k = 0; k < 40; k++) svg.append(el('circle', { cx: (k * 137) % 310 + 10, cy: (k * 71) % 240 + 8, r: k % 5 === 0 ? 1.6 : 0.9, fill: '#fff', opacity: 0.7 }));
+        svg.append(el('rect', { x: 0, y: 270, width: W, height: 50, fill: sol ? '#c8a878' : '#2a2a1a' }));
+        // El cuadrante del astrolabio, de 0 a 90 grados
+        const ox = 60, oy = 270, R = 200;
+        svg.append(el('path', { d: `M${ox + R},${oy} A${R},${R} 0 0 0 ${ox},${oy - R}`, fill: 'none', stroke: BRASS, 'stroke-width': 3 }));
+        for (let g = 0; g <= 90; g += 10) {
+          const x1 = ox + Math.cos(rad(g)) * R, y1 = oy - Math.sin(rad(g)) * R, x2 = ox + Math.cos(rad(g)) * (R - 10), y2 = oy - Math.sin(rad(g)) * (R - 10);
+          svg.append(el('line', { x1, y1, x2, y2, stroke: BRASS, 'stroke-width': 2 }));
+          t(ox + Math.cos(rad(g)) * (R + 14), oy - Math.sin(rad(g)) * (R + 14) + 4, `${g}`, { 'font-size': 10, 'text-anchor': 'middle', fill: BRASS });
+        }
+        svg.append(el('circle', { cx: ox, cy: oy, r: 6, fill: BRASS }));
+        const alt = d.altura ?? (done ? alturaFinal() : undefined);
+        if (alt !== undefined) {
+          const sx = ox + Math.cos(rad(alt)) * (R - 30), sy = oy - Math.sin(rad(alt)) * (R - 30);
+          svg.append(el('line', { x1: ox, y1: oy, x2: sx, y2: sy, stroke: GOLD, 'stroke-width': 2.5 }));
+          svg.append(el('path', { d: `M${ox + 50},${oy} A50,50 0 0 0 ${ox + Math.cos(rad(alt)) * 50},${oy - Math.sin(rad(alt)) * 50}`, fill: 'none', stroke: GOLD, 'stroke-width': 2 }));
+          t(ox + 58, oy - 14, `${alt}°`, { 'font-weight': 'bold', fill: GOLD });
+          if (sol) svg.append(el('circle', { cx: sx, cy: sy, r: 13, fill: '#ffe070', stroke: '#ffb030', 'stroke-width': 3 }));
+          else { svg.append(el('circle', { cx: sx, cy: sy, r: 6, fill: '#fff' })); svg.append(el('path', { d: `M${sx - 12},${sy} L${sx + 12},${sy} M${sx},${sy - 12} L${sx},${sy + 12}`, stroke: '#fff', 'stroke-width': 1.5 })); }
+        } else t(ox + 58, oy - 14, '¿?', { 'font-weight': 'bold', fill: GOLD });
+        t(330, 60, sol ? 'El sol al mediodía' : 'El polo del cielo', { 'font-weight': 'bold' });
+        if (sol) t(330, 84, `Declinación del día: ${d.declinacion ?? 0}°`, { 'font-size': 12 });
+        dato(sol ? 112 : 90, 'Altura sobre el horizonte', d.altura, 'grados', d.pide === 'altura');
+        dato(sol ? 136 : 114, 'Latitud', d.latitud, 'grados', d.pide === 'latitud');
+        t(330, sol ? 172 : 150, sol ? 'Latitud = 90 − altura + declinación' : 'Latitud = altura del polo', { 'font-size': 12, fill: '#d8e0f0' });
+        t(10, 20, 'El astrolabio: la altura de los astros', { 'font-weight': 'bold' });
+      } else if (d.modo === 'tierra') {
+        svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: NIGHT }));
+        const cx = 120, cy = 170, R = 95, g = d.grados ?? (done ? objetivo : 20), vis = Math.min(Math.max(g, 14), 60);
+        // Los rayos del sol llegan paralelos, desde la derecha
+        for (let y = 70; y <= 270; y += 25) {
+          svg.append(el('line', { x1: 305, y1: y, x2: 250, y2: y, stroke: '#ffe070', 'stroke-width': 1.5, opacity: 0.7 }));
+          svg.append(el('path', { d: `M250,${y} l7,-4 l0,8 Z`, fill: '#ffe070', opacity: 0.7 }));
+        }
+        t(278, 58, 'Sol', { 'font-size': 11, 'text-anchor': 'middle', fill: '#ffe070' });
+        svg.append(el('circle', { cx, cy, r: R, fill: '#2a6a9a', stroke: '#a8c8e8', 'stroke-width': 2 }));
+        const [sur, norte] = d.ciudades ?? ['Siena', 'Alejandría'];
+        const a0 = -vis / 2, a1 = vis / 2;
+        for (const [a, n] of [[a0, sur], [a1, norte]] as [number, string][]) {
+          const px = cx + Math.cos(rad(a)) * R, py = cy - Math.sin(rad(a)) * R;
+          svg.append(el('line', { x1: cx, y1: cy, x2: cx + Math.cos(rad(a)) * (R + 22), y2: cy - Math.sin(rad(a)) * (R + 22), stroke: '#e8dcb8', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
+          svg.append(el('circle', { cx: px, cy: py, r: 5, fill: '#e8c040' }));
+          t(px - 6, py + (a > 0 ? -12 : 22), n, { 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'end' });
+        }
+        svg.append(el('path', { d: `M${cx + Math.cos(rad(a0)) * R},${cy - Math.sin(rad(a0)) * R} A${R},${R} 0 0 0 ${cx + Math.cos(rad(a1)) * R},${cy - Math.sin(rad(a1)) * R}`, fill: 'none', stroke: GOLD, 'stroke-width': 4 }));
+        svg.append(el('path', { d: `M${cx},${cy} L${cx + Math.cos(rad(a0)) * 40},${cy - Math.sin(rad(a0)) * 40} A40,40 0 0 0 ${cx + Math.cos(rad(a1)) * 40},${cy - Math.sin(rad(a1)) * 40} Z`, fill: GOLD, opacity: 0.4 }));
+        t(cx - 36, cy + 4, d.grados !== undefined || done ? `${g}°` : '¿?', { 'font-weight': 'bold', fill: GOLD });
+        t(330, 60, 'La medida de Eratóstenes', { 'font-weight': 'bold' });
+        dato(90, 'El sol cambia', d.grados, 'grados', d.pide === 'grados');
+        dato(114, `${sur} a ${norte}`.length > 22 ? 'Distancia entre las dos' : `De ${sur} a ${norte}`, d.distancia, UNIDAD.distancia, d.pide === 'distancia');
+        dato(138, 'La vuelta entera', d.vuelta, UNIDAD.vuelta, d.pide === 'vuelta');
+        t(330, 174, 'vuelta = distancia × 360 ÷ grados', { 'font-size': 12, fill: '#d8e0f0' });
+        t(10, 20, 'La medida de la Tierra', { 'font-weight': 'bold' });
+      } else {
+        svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#2a2440' }));
+        const ax = 190, ay = 150, hh = 125, p = d.pendiente!, a = d.inclinacion!, dx = hh / Math.tan(rad(p));
+        // El cono doble, visto de lado
+        svg.append(el('path', { d: `M${ax - dx},${ay + hh} L${ax},${ay} L${ax + dx},${ay + hh} Z`, fill: PAPER, opacity: 0.85, stroke: INK, 'stroke-width': 1.5 }));
+        svg.append(el('path', { d: `M${ax - dx},${ay - hh} L${ax},${ay} L${ax + dx},${ay - hh} Z`, fill: PAPER, opacity: 0.55, stroke: INK, 'stroke-width': 1.5 }));
+        svg.append(el('ellipse', { cx: ax, cy: ay + hh, rx: dx, ry: 10, fill: '#e0d4b0', stroke: INK }));
+        // El plano, que pasa por un punto de la pared derecha
+        const px = ax + dx * 0.45, py = ay + hh * 0.45, L = 170;
+        const clip = el('clipPath', { id: 'ast-clip' });
+        clip.append(el('rect', { x: 20, y: 28, width: 300, height: 285 }));
+        svg.append(clip);
+        svg.append(el('line', { 'clip-path': 'url(#ast-clip)', x1: px - Math.cos(rad(a)) * L, y1: py + Math.sin(rad(a)) * L, x2: px + Math.cos(rad(a)) * L, y2: py - Math.sin(rad(a)) * L, stroke: done ? (acerto ? GREEN : RED) : GOLD, 'stroke-width': 6, opacity: 0.8, 'stroke-linecap': 'round' }));
+        t(330, 60, 'Un plano corta el cono', { 'font-weight': 'bold' });
+        t(330, 88, `Pared del cono: ${p}° desde el piso`);
+        t(330, 112, `Plano: ${a}° desde el piso`, { fill: GOLD, 'font-weight': 'bold' });
+        t(330, 140, a === 0 ? 'El plano está acostado.' : a < p ? 'El plano está menos inclinado que la pared.' : a === p ? 'El plano va justo como la pared.' : 'El plano está más inclinado que la pared.', { 'font-size': 12, fill: '#d8e0f0' });
+        if (done) {
+          const gx = 440, gy = 240;
+          const forma = curva === 'circulo' ? el('circle', { cx: gx, cy: gy, r: 34 }) : curva === 'elipse' ? el('ellipse', { cx: gx, cy: gy, rx: 52, ry: 28 })
+            : curva === 'parabola' ? el('path', { d: `M${gx - 48},${gy - 40} Q${gx},${gy + 76} ${gx + 48},${gy - 40}` }) : el('path', { d: `M${gx - 70},${gy - 44} Q${gx - 18},${gy} ${gx - 70},${gy + 44} M${gx + 70},${gy - 44} Q${gx + 18},${gy} ${gx + 70},${gy + 44}` });
+          for (const [k, v] of Object.entries({ fill: 'none', stroke: GREEN, 'stroke-width': 3 })) forma.setAttribute(k, v as string);
+          svg.append(forma);
+          t(gx, gy + 66, NOMBRE_CONICA[curva], { 'text-anchor': 'middle', 'font-weight': 'bold', fill: GREEN });
+        }
+        t(10, 20, 'Las cónicas de Apolonio', { 'font-weight': 'bold' });
+      }
+      box.replaceChildren(svg);
+      if (numerico) {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'ecu-chip sek-val' }, `${typed || guess} ${UNIDAD[d.pide!]}`), h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      } else {
+        const ops = CONICAS.map((k, i) => h('button', { class: `btn${elegida === k ? ' primary' : ''}`, disabled: done, onclick: () => { elegida = k; audio.play('click'); render(); } }, `${i + 1}. ${NOMBRE_CONICA[k]}`));
+        ctl.replaceChildren(...ops, h('button', { class: 'btn primary', disabled: done || !elegida, onclick: () => void check() }, 'Cortar'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    function alturaFinal() { return d.pide === 'altura' ? objetivo : astAlturaDe(d, d.latitud!); }
+    const key = (k: string) => {
+      if (done) return;
+      if (k === 'Backspace') typed = typed.slice(0, -1); else if (typed.length < 6) typed = (typed + k).replace(/^0+/, '');
+      guess = Number(typed || 0);
+      render();
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      let hit: boolean, why: string;
+      if (d.modo === 'altura') {
+        hit = guess === objetivo;
+        why = d.astro === 'polar' ? 'El polo del cielo, donde giran todas las estrellas, está en la prolongación del eje de la Tierra: su altura es tu latitud.' : 'Al mediodía, latitud = 90 − altura del sol + declinación del día.';
+      } else if (d.modo === 'tierra') {
+        hit = guess === objetivo;
+        why = d.pide === 'vuelta' ? 'Cuántas veces caben los grados en 360: tantas veces la distancia.' : d.pide === 'distancia' ? 'La distancia es la misma parte de la vuelta que los grados son de 360.' : 'Cuántas veces cabe la distancia en la vuelta: entre eso se divide 360.';
+      } else {
+        hit = elegida === curva;
+        why = 'Compara el plano con la pared: acostado, círculo; menos inclinado, elipse; igual, parábola; más, hipérbola.';
+      }
+      left--;
+      typed = '';
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && left > 0) { msg.replaceChildren(h('b', null, 'La medida no cuadra.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries - 1);
+      const right = numerico ? `Eran ${objetivo} ${UNIDAD[d.pide!]}.` : `Sale una ${NOMBRE_CONICA[curva].toLowerCase()}.`.replace('una círculo', 'un círculo');
+      msg.replaceChildren(h('b', null, acerto ? '¡Bien medido!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (done) return;
+      if (numerico) { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else if (k === 'Enter') void check(); else return; e.preventDefault(); return; }
+      if (/^[1-4]$/.test(k)) { elegida = CONICAS[Number(k) - 1]; render(); } else if (k === 'Enter' && elegida) void check(); else return;
+      e.preventDefault();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);

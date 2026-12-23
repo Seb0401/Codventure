@@ -71,6 +71,8 @@
 //    del Día de Muertos) y el Espejo del dosel (la forma del eco de Frida: el espejo sobre su cama, con marco de hojalata).
 //  - Historia, Arica 1879: Brújula loca (la bitácora de un buque que perdió el norte), Catalejo vigía (un anteojo de
 //    larga vista con un ojo en la lente) y la Marejada (la forma del eco de Grau: una ola negra sin piedad).
+//  - Ciencia, Alejandría hacia 400: Esfera desquiciada (una esfera armilar con los anillos torcidos), Clepsidra rota (un
+//    reloj de agua rajado) y el Cono de Apolonio (la forma del eco de Hipatia: un cono doble cortado por un plano de luz).
 //  - Arte, Roma 1508: Putto revoltoso (un angelito pintado que se escapó de la bóveda), Prisionero de mármol (una figura
 //    a medio salir de su bloque) y el Gigante de mármol (la forma del eco de Miguel Ángel: como le decían al David).
 // Todo lo que toca la Entropía lleva cubos de estática violeta. La pieza que gira o flota se llama 'spin' (la vista la anima).
@@ -2632,7 +2634,87 @@ function marejada(spec: ModelSpec) {
   return { body, height: 2.6 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada };
+/** Esfera desquiciada: una esfera armilar de bronce, los anillos del cielo (el ecuador, la eclíptica y los meridianos)
+ *  alrededor de una Tierrita, sobre su pie. La Entropía le torció los anillos y le puso un ojo en el centro. */
+function esfera_armilar(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#d8a848', dk = spec.accent || '#8a6424', eyes = spec.eyes ?? '#c23cff';
+  // El pie: una base redonda y una columna
+  for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (x * x + z * z <= 17) { v.set(x, 0, z, dk); v.set(x, 1, z, br); }
+  for (let y = 2; y < 6; y++) v.box(0, y, 0, 1, 1, 1, dk);
+  // Los anillos: el ecuador (horizontal), un meridiano (vertical) y la eclíptica, inclinada
+  const c = 15, R = 8;
+  for (let k = 0; k < 96; k++) {
+    const a = (k / 96) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    v.set(Math.round(ca * R), c, Math.round(sa * R), br);
+    v.set(Math.round(ca * R), c + Math.round(sa * R), 0, br);
+    v.set(0, c + Math.round(sa * R), Math.round(ca * R), dk);
+    v.set(Math.round(ca * R), c + Math.round(ca * R * 0.42), Math.round(sa * R), '#e8c878');
+  }
+  // La Tierrita del centro, con el ojo
+  for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) if (x * x + y * y + z * z <= 5) v.set(x, c + y, z, (x + z) % 2 ? '#3a7ab0' : '#4a9a5a');
+  v.box(-1, c - 1, 2, 3, 3, 1, '#f0f0f0'); v.set(0, c, 3, eyes, true);
+  // Estática violeta
+  for (const [x, y, z] of [[6, 22, 3], [-7, 9, -2], [3, 6, -6]]) v.set(x, y, z, '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.3 };
+}
+
+/** Clepsidra rota: un reloj de agua de Alejandría, una vasija de barro que gotea a otra con las horas marcadas. La
+ *  Entropía la rajó: el agua sube y baja sin orden y ya nadie sabe qué hora es. */
+function clepsidra(spec: ModelSpec) {
+  const v = new Vox();
+  const clay = spec.body || '#c87a4a', dk = spec.accent || '#8a4a2a', eyes = spec.eyes ?? '#c23cff', water = '#5ab0e0';
+  // La vasija de abajo, con las marcas de las horas
+  for (let y = 0; y < 9; y++) {
+    const r = 4 + Math.round(Math.sin((y / 8) * Math.PI) * 2);
+    for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) {
+      const d = Math.hypot(x, z);
+      if (d > r + 0.4) continue;
+      if (d < r - 1 && y > 0) { if (y < 5) v.set(x, y, z, water); continue; }
+      v.set(x, y, z, z === r && y % 2 === 0 ? '#f0e6cc' : (x + y) % 5 === 0 ? dk : clay);
+    }
+  }
+  // La vasija de arriba, en un trípode, y el chorrito
+  for (const [x, z] of [[-4, -4], [4, -4], [0, 4]]) for (let y = 9; y < 14; y++) v.set(x, y, z, dk);
+  for (let y = 14; y < 20; y++) {
+    const r = 4 - Math.floor((y - 14) / 3);
+    for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) if (Math.hypot(x, z) <= r + 0.4) v.set(x, y, z, (x * 3 + y) % 7 === 0 ? dk : clay);
+  }
+  for (let y = 9; y < 14; y++) v.set(0, y, 0, water, true);
+  // La rajadura y los ojos
+  for (let k = 0; k < 5; k++) v.set(2 - (k >> 1), 3 + k, 5 + (k === 2 ? 1 : 0), '#2a1a12');
+  v.box(-3, 16, 4, 2, 2, 1, '#f0f0f0'); v.box(2, 16, 4, 2, 2, 1, '#f0f0f0'); v.set(-2, 16, 5, eyes, true); v.set(2, 16, 5, eyes, true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.2 };
+}
+
+/** El cono de Apolonio (la forma del eco de Hipatia): un cono doble de piedra oscura, con un plano de luz violeta que
+ *  lo corta y deja ver la elipse brillante. Dos ojos en el cono de arriba. */
+function cono_apolonio(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#2a2a3a', li = spec.accent || '#e8e0ff', eyes = spec.eyes ?? '#c23cff';
+  const mid = 20, H = 18, Rb = 11;
+  for (let y = mid - H; y <= mid + H; y++) {
+    const r = (Math.abs(y - mid) / H) * Rb;
+    for (let x = -Rb; x <= Rb; x++) for (let z = -Rb; z <= Rb; z++) {
+      const d = Math.hypot(x, z);
+      if (d > r + 0.5 || d < r - 1.2) continue;
+      // El corte: un plano inclinado a la mitad del cono de abajo
+      const cut = Math.abs(y - (mid - 10 + x * 0.45)) < 0.8;
+      v.set(x, y, z, cut ? li : (x + y + z) % 6 === 0 ? '#3a3a50' : st, cut);
+    }
+  }
+  // La base del cono de abajo, cerrada
+  for (let x = -Rb; x <= Rb; x++) for (let z = -Rb; z <= Rb; z++) if (Math.hypot(x, z) <= Rb) v.set(x, mid - H, z, '#1a1a28');
+  // Ojos en el cono de arriba y estática violeta alrededor
+  v.box(-4, mid + 9, 5, 2, 2, 1, '#f0f0f0'); v.box(3, mid + 9, 5, 2, 2, 1, '#f0f0f0'); v.set(-3, mid + 9, 6, eyes, true); v.set(3, mid + 9, 6, eyes, true);
+  for (const [x, y, z] of [[12, 30, 2], [-13, 12, -3], [6, 4, 10], [-6, 34, -8], [10, 18, -9]]) v.set(x, y, z, '#c23cff', true);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.2 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
