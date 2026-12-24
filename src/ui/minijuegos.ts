@@ -29,6 +29,7 @@ import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, resp
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
 import { alturaDe as astAlturaDe, conicaDe, CONICAS, NOMBRE_CONICA, respuestaAstrolabio, type AstrolabioDef, type Conica } from '../game/astrolabio';
+import { angulosDibujo, esLargo, incognita, mcd, pasosMcd, PIDE_FIGURA, type ReglaDef } from '../game/regla';
 import { mezcla as aedoMezcla, NOMBRE_PARTE, ordenBien, paresBien, PARTES, partesBien, type AedoDef, type Parte } from '../game/aedo';
 import { conOpcion, correr, opcionCorrecta, secuencia, textoCarta, valorFinal, type Carta, type MaquinaDef } from '../game/maquina';
 import { compatibles as repCompatibles, minimo as repMinimo, papeles as repPapeles, primerChoque, repartoCon, type RepartoDef } from '../game/reparto';
@@ -44,7 +45,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo', regla: 'La regla y el compás' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -66,6 +67,7 @@ const RULES = {
   reparto: 'Reparte como Shakespeare. Una compañía tenía pocos actores y muchos papeles, así que cada actor hacía varios. La regla: dos papeles que están juntos en una escena no los puede hacer el mismo actor. Mira la tabla de escenas y elige qué papel puede doblar un actor, cuenta cuántos actores hacen falta como mínimo (− +) o toca cada papel para darle un actor sin que nadie choque (flechas y espacio). Enter comprueba. Dos intentos por obra (uno en plena pelea).',
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
+  regla: 'Demuestra como Euclides. Los ángulos de un triángulo suman 180°; los de un lado de una recta, también. Los opuestos por el vértice y los alternos entre paralelas son iguales. En el triángulo rectángulo, hipotenusa² = cateto² + cateto². Para la medida común de dos números, quita el menor del mayor todas las veces que se pueda y sigue con lo que sobra, hasta que no sobre nada. Y en una demostración, cada paso se apoya en algo: elige su razón.',
   aedo: 'Canta como un aedo. Une cada epíteto con su héroe, pon los episodios en el orden en que pasaron (el poema no siempre los cuenta así) y di de cada uno si es del planteamiento, del nudo o del desenlace.',
   maquina: 'Programa como Ada Lovelace. El Almacén guarda los números en variables (V1, V2…). Cada tarjeta toma dos variables, hace la cuenta en el Molino y guarda el resultado en la variable de la flecha: lo que había ahí se borra. Sigue las tarjetas en orden; si un grupo de tarjetas se repite, es un ciclo: síguelo tantas veces como dice.',
   astrolabio: 'Mide como Hipatia. Con el polo del cielo, la latitud es su altura sobre el horizonte; con el sol del mediodía, latitud = 90 − altura + declinación. Eratóstenes midió la Tierra: si el sol cambia tantos grados entre dos ciudades, su distancia es esa parte de los 360° de la vuelta. Y un plano que corta un cono da un círculo, una elipse, una parábola o una hipérbola según cuánto se incline.',
@@ -99,7 +101,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : def.tipo === 'regla' ? await regla(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -4453,6 +4455,239 @@ function aedoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Pr
       if (e.key === 'Enter') void check();
       else if (e.key === 'Backspace' && d.modo === 'orden' && elegido.length) { elegido.pop(); render(); }
       else return;
+      e.preventDefault();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
+      h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- La regla y el compás (Matemáticas, con Euclides): figuras, el algoritmo de Euclides y las demostraciones ----------
+async function regla(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['regla'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await reglaRound(sh, c, `Figura ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} figuras demostradas`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function reglaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: ReglaDef = c.regla!;
+    const NS = 'http://www.w3.org/2000/svg';
+    // El tablero de arena de la escuela: arena clara, trazos de vara oscuros, lo que se busca en dorado
+    const SAND = '#e8d4a0', SAND_D = '#c8b080', INK = '#4a3420', GOLD = '#c88a10', GREEN = '#2a8a4a', RED = '#c83a2a', BLUE = '#2a5a9a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const rad = (g: number) => (g * Math.PI) / 180;
+    const numerico = d.modo !== 'pasos';
+    const pasos = d.modo === 'mcd' ? pasosMcd(d.a!, d.b!) : [];
+    // En 'mcd' se escribe el resto de cada paso y, al final, el máximo común divisor
+    const metas = d.modo === 'figura' ? [incognita(d)] : d.modo === 'mcd' ? [...pasos.map((p) => p[2]), mcd(d.a!, d.b!)] : [];
+    let paso = 0, typed = '', left = tries, done = false, acerto = false;
+    const razon: (number | null)[] = (d.pasos ?? []).map(() => null);
+    let cursor = 0;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+
+    const render = () => {
+      const W = 580, H = 300;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: SAND, rx: 8 }));
+      for (let k = 0; k < 60; k++) svg.append(el('circle', { cx: (k * 97) % W, cy: (k * 53) % H, r: 1.2, fill: SAND_D, opacity: 0.6 }));
+      const t = (x: number, y: number, s: string, o: Record<string, string | number> = {}) => svg.append(el('text', { x, y, 'font-size': 13, fill: INK, ...o }, s));
+      const ln = (a: number[], b: number[], o: Record<string, string | number> = {}) => svg.append(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round', ...o }));
+      if (d.titulo) t(14, 22, d.titulo, { 'font-weight': 'bold', 'font-style': 'italic' });
+      if (d.modo === 'figura') {
+        const f = d.figura!, x = d.datos!, meta = metas[0], fin = done ? `${meta}` : typed || 'x';
+        // Un arco del ángulo en V, entre las direcciones hacia P y hacia Q; con la etiqueta en la bisectriz
+        const arco = (V: number[], P: number[], Q: number[], txt: string, pedido: boolean, r = 30) => {
+          const u = [P[0] - V[0], P[1] - V[1]], w = [Q[0] - V[0], Q[1] - V[1]];
+          const nu = Math.hypot(u[0], u[1]), nw = Math.hypot(w[0], w[1]);
+          const a = [u[0] / nu, u[1] / nu], b = [w[0] / nw, w[1] / nw];
+          const sweep = a[0] * b[1] - a[1] * b[0] > 0 ? 1 : 0;
+          const col = pedido ? (done ? (acerto ? GREEN : RED) : GOLD) : BLUE;
+          svg.append(el('path', { d: `M${V[0] + a[0] * r},${V[1] + a[1] * r} A${r},${r} 0 0 ${sweep} ${V[0] + b[0] * r},${V[1] + b[1] * r}`, fill: 'none', stroke: col, 'stroke-width': 2.5 }));
+          // En los ángulos agudos y finos, la etiqueta va más lejos del vértice para que no pise los lados
+          const m = [a[0] + b[0], a[1] + b[1]], nm = Math.hypot(m[0], m[1]) || 1, fino = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) < 0.8;
+          const dl = r + 16 + (fino ? 22 : 0);
+          t(V[0] + (m[0] / nm) * dl, V[1] + (m[1] / nm) * dl + 5, txt, { 'text-anchor': 'middle', 'font-weight': 'bold', fill: col, 'font-size': 15 });
+        };
+        const recto = (V: number[], P: number[], Q: number[]) => {
+          const u = [P[0] - V[0], P[1] - V[1]], w = [Q[0] - V[0], Q[1] - V[1]];
+          const nu = Math.hypot(u[0], u[1]), nw = Math.hypot(w[0], w[1]), s = 16;
+          const a = [V[0] + (u[0] / nu) * s, V[1] + (u[1] / nu) * s], b = [V[0] + (w[0] / nw) * s, V[1] + (w[1] / nw) * s];
+          svg.append(el('path', { d: `M${a[0]},${a[1]} L${a[0] + b[0] - V[0]},${a[1] + b[1] - V[1]} L${b[0]},${b[1]}`, fill: 'none', stroke: BLUE, 'stroke-width': 2 }));
+        };
+        const lado = (P: number[], Q: number[], txt: string, pedido: boolean, fuera: number[]) => {
+          const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+          const col = pedido ? (done ? (acerto ? GREEN : RED) : GOLD) : BLUE;
+          if (pedido) ln(P, Q, { stroke: col, 'stroke-width': 4 });
+          t(m[0] + fuera[0], m[1] + fuera[1] + 5, txt, { 'text-anchor': 'middle', 'font-weight': 'bold', fill: col, 'font-size': 15 });
+        };
+        const enCaja = (pts: number[][]) => {
+          // Ajusta los puntos (y hacia arriba) a la caja de dibujo, a la izquierda
+          const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+          const w = Math.max(...xs) - Math.min(...xs) || 1, hh = Math.max(...ys) - Math.min(...ys) || 1;
+          const s = Math.min(270 / w, 200 / hh), ox = 40 + (270 - w * s) / 2 - Math.min(...xs) * s, oy = 260;
+          return pts.map((p) => [ox + p[0] * s, oy - (p[1] - Math.min(...ys)) * s]);
+        };
+        if (f === 'llano' || f === 'cruce' || f === 'paralelas') {
+          const A = x[0];
+          if (f === 'llano') {
+            const O = [180, 210], R = [320, 210], L = [40, 210], P = [O[0] + Math.cos(rad(A)) * 150, O[1] - Math.sin(rad(A)) * 150];
+            ln(L, R); ln(O, P);
+            arco(O, R, P, `${A}°`, false, 34); arco(O, P, L, `${fin}°`.replace('x°', 'x'), true, 46);
+          } else if (f === 'cruce') {
+            const O = [180, 150], k = 140, a1 = rad(A / 2);
+            const P1 = [O[0] + Math.cos(a1) * k, O[1] - Math.sin(a1) * k], P2 = [O[0] + Math.cos(a1) * k, O[1] + Math.sin(a1) * k];
+            const Q1 = [O[0] - Math.cos(a1) * k, O[1] + Math.sin(a1) * k], Q2 = [O[0] - Math.cos(a1) * k, O[1] - Math.sin(a1) * k];
+            ln(Q1, P1); ln(Q2, P2);
+            arco(O, P2, P1, `${A}°`, false, 40); arco(O, Q2, Q1, `${fin}°`.replace('x°', 'x'), true, 40);
+          } else {
+            const y1 = 100, y2 = 220, dx = (y2 - y1) / 2 / Math.tan(rad(A));
+            const Q1 = [180 + dx, y1], Q2 = [180 - dx, y2];
+            ln([40, y1], [320, y1]); ln([40, y2], [320, y2]);
+            for (const y of [y1, y2]) svg.append(el('path', { d: `M290,${y - 7} L300,${y} L290,${y + 7}`, fill: 'none', stroke: INK, 'stroke-width': 2.5 }));
+            const dir = [Q1[0] - Q2[0], Q1[1] - Q2[1]];
+            ln([Q2[0] - dir[0] * 0.35, Q2[1] - dir[1] * 0.35], [Q1[0] + dir[0] * 0.35, Q1[1] + dir[1] * 0.35]);
+            arco(Q2, [320, y2], Q1, `${A}°`, false, 30); arco(Q1, [40, y1], Q2, `${fin}°`.replace('x°', 'x'), true, 30);
+          }
+        } else if (esLargo(f)) {
+          const [p, q] = x;
+          const base = f === 'hipotenusa' ? p : q, alto = f === 'hipotenusa' ? q : Math.sqrt(p * p - q * q);
+          const [L, R, P] = enCaja([[0, 0], [base, 0], [base, alto]]);
+          ln(L, R); ln(R, P); ln(P, L); recto(R, L, P);
+          lado(L, R, `${base}`, false, [0, 20]);
+          if (f === 'hipotenusa') { lado(R, P, `${alto}`, false, [22, 0]); lado(L, P, fin, true, [-18, -10]); }
+          else { lado(R, P, fin, true, [22, 0]); lado(L, P, `${p}`, false, [-18, -10]); }
+        } else {
+          const [A, B, C] = angulosDibujo(d), b = Math.sin(rad(B)) / Math.sin(rad(C));
+          const ext = f === 'exterior' ? 0.45 : 0;
+          const [L, R, P, E] = enCaja([[0, 0], [1, 0], [Math.cos(rad(A)) * b, Math.sin(rad(A)) * b], [1 + ext, 0]]);
+          ln(L, R); ln(R, P); ln(P, L);
+          if (f === 'triangulo') { arco(L, R, P, `${x[0]}°`, false); arco(R, P, L, `${x[1]}°`, false); arco(P, L, R, `${fin}°`.replace('x°', 'x'), true, 24); }
+          else if (f === 'exterior') { ln(R, E, { 'stroke-dasharray': '6 5' }); arco(L, R, P, `${x[0]}°`, false); arco(P, L, R, `${x[1]}°`, false, 24); arco(R, E, P, `${fin}°`.replace('x°', 'x'), true, 34); }
+          else if (f === 'isosceles') {
+            arco(P, L, R, `${x[0]}°`, false, 24); arco(L, R, P, `${fin}°`.replace('x°', 'x'), true); arco(R, P, L, `${fin}°`.replace('x°', 'x'), true);
+            // Las marcas de los dos lados iguales
+            for (const Q of [L, R]) { const m = [(Q[0] + P[0]) / 2, (Q[1] + P[1]) / 2], u = [P[0] - Q[0], P[1] - Q[1]], n = Math.hypot(u[0], u[1]); ln([m[0] - (u[1] / n) * 8, m[1] + (u[0] / n) * 8], [m[0] + (u[1] / n) * 8, m[1] - (u[0] / n) * 8], { 'stroke-width': 2 }); }
+          } else { recto(R, L, P); arco(L, R, P, `${x[0]}°`, false); arco(P, L, R, `${fin}°`.replace('x°', 'x'), true, 24); }
+        }
+        const REGLA: Record<string, string> = {
+          triangulo: 'Los tres ángulos de un triángulo suman 180°.', exterior: 'El exterior vale lo que los dos interiores de enfrente.',
+          isosceles: 'Dos lados iguales: los ángulos de la base son iguales. Y los tres suman 180°.', rectangulo: 'Uno es recto (90°): los otros dos suman 90°.',
+          llano: 'De un lado de una recta, los ángulos suman 180°.', cruce: 'Dos rectas que se cortan: los ángulos opuestos son iguales.',
+          paralelas: 'Una recta que corta dos paralelas: los ángulos alternos son iguales.', hipotenusa: 'hipotenusa² = cateto² + cateto²', cateto: 'cateto² = hipotenusa² − cateto²',
+        };
+        t(350, 60, `Busca ${PIDE_FIGURA[f]}`, { 'font-weight': 'bold' });
+        t(350, 88, `x = ${done ? meta : typed || '?'}${esLargo(f) ? '' : '°'}`, { 'font-weight': 'bold', fill: done ? (acerto ? GREEN : RED) : GOLD, 'font-size': 20 });
+        const palabras = REGLA[f].split(' ');
+        let linea = '', y = 124;
+        for (const p of palabras) { if ((linea + ' ' + p).length > 30) { t(350, y, linea.trim(), { 'font-size': 12 }); y += 18; linea = ''; } linea += ' ' + p; }
+        t(350, y, linea.trim(), { 'font-size': 12 });
+        if (f === 'hipotenusa' || f === 'cateto') t(350, y + 26, 'Si no sale exacto, revisa la cuenta.', { 'font-size': 11, opacity: 0.7 });
+      } else if (d.modo === 'mcd') {
+        // Las dos varas: la más larga arriba. Cada paso se quita la corta de la larga todas las veces que se pueda.
+        const cur = pasos[Math.min(paso, pasos.length - 1)], [A, B] = cur, s = 520 / d.a!;
+        const vara = (y: number, len: number, col: string, txt: string) => { svg.append(el('rect', { x: 30, y, width: Math.max(len * s, 3), height: 18, fill: col, stroke: INK, 'stroke-width': 1.5, rx: 3 })); t(30 + len * s + 8, y + 14, txt, { 'font-weight': 'bold' }); };
+        if (paso < pasos.length) {
+          vara(46, A, '#b8864a', `${A}`); vara(78, B, '#7a9a4a', `${B}`);
+          t(30, 128, `De ${A} quita ${B} todas las veces que se pueda. ¿Cuánto sobra?`, { 'font-size': 14, 'font-weight': 'bold' });
+        } else {
+          const g = mcd(d.a!, d.b!);
+          vara(46, d.a!, '#b8864a', `${d.a}`); vara(78, d.b!, '#7a9a4a', `${d.b}`);
+          // Las marcas de la medida común en las dos varas (si se ve)
+          if (done && g * s >= 4) for (const [y, n] of [[46, d.a!], [78, d.b!]] as [number, number][]) for (let k = g; k < n; k += g) ln([30 + k * s, y], [30 + k * s, y + 18], { stroke: GREEN, 'stroke-width': 1.5 });
+          t(30, 128, 'El resto dio cero. ¿Cuál es la medida común más grande?', { 'font-size': 14, 'font-weight': 'bold' });
+        }
+        // Lo que va saliendo
+        pasos.slice(0, paso).forEach(([a, b, r], i) => t(30, 160 + i * 22, `${a} = ${Math.floor(a / b)} × ${b} + ${r}`, { fill: r === 0 ? GREEN : INK, 'font-family': 'monospace', 'font-size': 14 }));
+        const y0 = 160 + Math.min(paso, pasos.length) * 22;
+        if (paso < pasos.length) t(30, y0, `${A} = ${Math.floor(A / B)} × ${B} + ${typed || '?'}`, { fill: GOLD, 'font-family': 'monospace', 'font-size': 14, 'font-weight': 'bold' });
+        else t(30, y0 + 4, `MCD(${d.a}, ${d.b}) = ${done ? metas[metas.length - 1] : typed || '?'}`, { fill: done ? (acerto ? GREEN : RED) : GOLD, 'font-family': 'monospace', 'font-size': 16, 'font-weight': 'bold' });
+      }
+      if (d.modo !== 'pasos') box.replaceChildren(svg);
+      else {
+        // Una demostración: las razones arriba, como en un papiro, y cada paso con sus botones
+        box.replaceChildren(h('div', { style: { background: SAND, color: INK, borderRadius: '8px', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '4px' } },
+          d.titulo ? h('i', { style: { fontWeight: 'bold' } }, d.titulo) : null, h('small', null, 'Las razones (elige una para cada paso):'),
+          ...d.razones!.map((r, i) => h('div', { style: { color: BLUE, fontWeight: 'bold', fontSize: '14px' } }, `${i + 1}. ${r}`))));
+
+        const rows = d.pasos!.map(([txt, buena], i) => {
+          const btns = d.razones!.map((_, k) => {
+            const sel = razon[i] === k, col = done ? (k === buena ? GREEN : sel ? RED : undefined) : sel ? GOLD : undefined;
+            return h('button', { class: `btn${sel ? ' primary' : ''}`, disabled: done, style: col ? { border: `3px solid ${col}` } : {}, onclick: () => { razon[i] = k; cursor = Math.min(i + 1, razon.length - 1); audio.play('click'); render(); } }, `${k + 1}`);
+          });
+          return h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', background: cursor === i && !done ? '#f4e4b8' : SAND, color: INK, borderRadius: '6px', padding: '5px 8px', fontWeight: 'bold', border: `2px solid ${cursor === i && !done ? GOLD : SAND_D}` } },
+            h('span', { style: { minWidth: '20px' } }, `${i + 1}.`), h('span', { style: { flex: '1' } }, txt), ...btns);
+        });
+        box.append(h('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '6px' } }, ...rows));
+        ctl.replaceChildren(h('button', { class: 'btn primary', disabled: done || razon.some((r) => r === null), onclick: () => void check() }, 'Demostrar'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+      if (numerico) {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'ecu-chip sek-val' }, typed || '?'), h('span', { class: 'sek-pad' }, ...pad),
+          h('button', { class: 'btn primary', disabled: done || !typed, onclick: () => void check() }, 'Listo'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+      }
+    };
+    const key = (k: string) => {
+      if (done) return;
+      if (k === 'Backspace') typed = typed.slice(0, -1); else if (typed.length < 4) typed = (typed + k).replace(/^0+(?=\d)/, '');
+      render();
+    };
+    const terminar = async (hit: boolean, why: string) => {
+      done = true;
+      acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries);
+      const right = d.modo === 'figura' ? `x = ${metas[0]}${esLargo(d.figura!) ? '' : '°'}.` : d.modo === 'mcd' ? `El máximo común divisor es ${metas[metas.length - 1]}.` : '';
+      msg.replaceChildren(h('b', null, hit ? '¡Queda demostrado!' : `${why} ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    const check = async () => {
+      if (done || left <= 0) return;
+      if (d.modo === 'pasos') {
+        if (razon.some((r) => r === null)) return;
+        const hit = d.pasos!.every(([, k], i) => razon[i] === k);
+        audio.play(hit ? 'good' : 'bad');
+        if (hit) { await terminar(true, ''); return; }
+        left--;
+        const malos = d.pasos!.filter(([, k], i) => razon[i] !== k).length;
+        if (left > 0) { msg.replaceChildren(h('b', null, `Hay ${malos} paso${malos === 1 ? '' : 's'} sin buena razón.`), ` Cada paso tiene que apoyarse en algo que ya se sabe. Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+        await terminar(false, 'La demostración no se sostiene.');
+        return;
+      }
+      if (!typed) return;
+      const n = Number(typed), meta = metas[paso];
+      typed = '';
+      if (n === meta) {
+        audio.play('good');
+        paso++;
+        if (paso >= metas.length) { await terminar(true, ''); return; }
+        msg.replaceChildren(h('b', null, pasos[paso - 1]?.[2] === 0 ? '¡Exacto, no sobra nada!' : 'Bien.'), pasos[paso - 1]?.[2] === 0 ? ' La última vara que usaste mide a las dos.' : ' Ahora sigue con la vara corta y lo que sobró.');
+        render(); return;
+      }
+      audio.play('bad');
+      left--;
+      const why = d.modo === 'figura' ? 'La cuenta no cierra.' : paso < pasos.length ? `Lo que sobra tiene que ser menor que ${pasos[paso][1]}.` : 'Es la última vara que midió exacto, la del resto cero.';
+      if (left > 0) { msg.replaceChildren(h('b', null, 'No cuadra.'), ` ${why} Te queda ${left} intento${left === 1 ? '' : 's'}.`); render(); return; }
+      await terminar(false, why);
+    };
+    sh.setKeys((e) => {
+      const k = e.key;
+      if (done) return;
+      if (numerico) { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else if (k === 'Enter') void check(); else return; e.preventDefault(); return; }
+      const n = Number(k);
+      if (n >= 1 && n <= d.razones!.length) { razon[cursor] = n - 1; cursor = Math.min(cursor + 1, razon.length - 1); render(); }
+      else if (k === 'ArrowUp') { cursor = Math.max(0, cursor - 1); render(); } else if (k === 'ArrowDown') { cursor = Math.min(razon.length - 1, cursor + 1); render(); }
+      else if (k === 'Enter') void check(); else return;
       e.preventDefault();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),

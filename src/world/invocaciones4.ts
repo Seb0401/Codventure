@@ -146,6 +146,32 @@ const naveUlises = (c: string) => inv((core) => {
   };
 });
 
+/** Euclides: los Elementos. Un rollo de papiro se abre en el aire y en él se dibuja, con luz, la primera proposición:
+ *  dos círculos de igual radio, uno con centro en A y otro en B, y el triángulo de lados iguales donde se cortan. */
+const elementosEuclides = (c: string) => inv((core) => {
+  const page = new THREE.Group();
+  const papiro = box(4.2, 2.8, 0.06, solid('#e8dcb8')); page.add(papiro);
+  for (const s of [-1, 1]) { const rod = cyl(0.14, 0.14, 3.1, solid('#8a6a3a'), 10); rod.position.x = s * 2.15; page.add(rod); }
+  const R = 0.8, A = new THREE.Vector3(-R / 2, -0.35, 0.06), B = new THREE.Vector3(R / 2, -0.35, 0.06), C = new THREE.Vector3(0, -0.35 + R * Math.sqrt(3) / 2, 0.06);
+  const rings: THREE.Mesh[] = [];
+  for (const P of [A, B]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.035, 6, 40), glow(c, 0.95)); ring.position.copy(P); ring.scale.setScalar(0.01); rings.push(ring); page.add(ring); }
+  const lados: THREE.Mesh[] = [];
+  for (const [P, Q] of [[A, B], [A, C], [B, C]]) {
+    const len = P.distanceTo(Q), seg = box(len, 0.06, 0.02, glow('#ffd86a', 1));
+    seg.position.copy(P.clone().add(Q).multiplyScalar(0.5)); seg.rotation.z = Math.atan2(Q.y - P.y, Q.x - P.x); seg.scale.x = 0.01; lados.push(seg); page.add(seg);
+  }
+  for (const P of [A, B, C]) { const dot = ball(0.07, solid('#2a2018'), 8); dot.position.copy(P); page.add(dot); }
+  page.position.y = 3; core.add(page);
+  core.add(ringFlat(2.6, 3.4, glow(c, 0.35)));
+  core.add(motes(26, '#d8f0e4', 0.1, (i) => new THREE.Vector3(Math.cos(i * 1.3) * (1.5 + (i % 4) * 0.6), 1 + (i % 6) * 0.7, Math.sin(i * 0.9) * (1.5 + (i % 3) * 0.7))));
+  return (k, t) => {
+    page.rotation.y = Math.sin(t * 0.7) * 0.35; page.position.y = 3 + Math.sin(t * 1.6) * 0.1;
+    const a = Math.min(1, Math.max(0.01, (k - 0.05) / 0.3)), b = Math.min(1, Math.max(0.01, (k - 0.35) / 0.25));
+    rings.forEach((r) => r.scale.setScalar(a));
+    lados.forEach((l) => { l.scale.x = b; });
+  };
+});
+
 export const BUILDERS4 = {
-  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras, nave_ulises: naveUlises,
+  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras, nave_ulises: naveUlises, elementos_euclides: elementosEuclides,
 };

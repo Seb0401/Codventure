@@ -208,6 +208,10 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'invocacion', visual: 'nave_ulises', duration: 6 },
     { kind: 'zones', at: 0.8, pattern: 'lineas', power: 5 },
     { kind: 'ring', at: 2.6, count: 12, power: 4, waves: 2, gap: 0.9 } ] },
+  euclides: { name: 'Los Elementos', shout: 'Lo que había que demostrar.', color: '#2a8a6a', every: 17, steps: [
+    { kind: 'invocacion', visual: 'elementos_euclides', duration: 6 },
+    { kind: 'zones', at: 0.8, pattern: 'anillos', power: 5 },
+    { kind: 'zones', at: 2.6, pattern: 'x', power: 5 } ] },
   hipatia: { name: 'El astrolabio', shout: 'Defiende tu derecho a pensar.', color: '#ffd86a', every: 17, steps: [
     { kind: 'invocacion', visual: 'astrolabio', duration: 5.5 },
     { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4 },

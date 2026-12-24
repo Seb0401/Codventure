@@ -225,6 +225,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Minijuego propio: el aedo** (epítetos, orden del relato e in medias res, planteamiento-nudo-desenlace). Escala a cualquier relato: cuentos, películas, noticias y cronologías de Historia.
 - El eco quiere que nadie recuerde ni cante; se transforma en el caballo de madera (que no está en la Ilíada, y así se dice en los retos) e invoca la nave de Ulises.
 
+## Matemáticas (2026-12-23)
+- **Sexto campo cultural del modo Historia.** Al-Juarismi se queda en el prólogo de Bagdad e Hipatia en Ciencia, donde se construyeron. Color verde malaquita; la energía se llama Razón; letra Cinzel.
+- **Primera época: Euclides en Alejandría, hacia 300 a. C.** Sebastián la eligió entre Pitágoras, Fibonacci, Euclides y Ramanujan. Es la misma ciudad que la de Hipatia, siete siglos antes: aquí es nueva, con el Museo en obra y solares vacíos. De Euclides casi no se sabe nada: lo que se cuenta viene de Proclo y se dice así; las dos anécdotas (el camino real y la moneda) se cuentan como anécdotas. Euclides entra al roster como legendario de Matemáticas, con su invocación (los Elementos), sus vínculos y su reliquia (el compás).
+- **Minijuego propio: la regla y el compás** (ángulos y lados de figuras, el algoritmo de Euclides y las razones de una demostración). Escala a cualquier campo: geometría y divisibilidad en matemáticas, el algoritmo en programación y la estructura de cualquier argumento (cada afirmación con su razón).
+- El eco quiere que nada se demuestre y que todo sea opinión; se transforma en el compás gigante e invoca los Elementos.
+
 ## Dos modos: Universidad e Historia (2026-12-04)
 - El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.
 - Cada modo tiene su propia partida guardada; no se comparte nada (ni cartas, ni nivel, ni célebres). La Universidad conserva la llave de guardado de siempre.

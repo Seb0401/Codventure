@@ -4516,6 +4516,82 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** El Museo en obra (Alejandría, hacia 300 a. C.): la casa de las Musas que manda construir Ptolomeo, sobre un podio
+   *  de piedra. A la izquierda ya hay columnas con su arquitrabe y un muro; a la derecha faltan tambores, hay andamios
+   *  de madera y una grúa de dos patas con un bloque colgando. Mira al sur. */
+  museo_obra: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 4;
+    const b = new Blocks();
+    const M = '#f2ece0', M_D = '#d8ccb4', WOOD = '#8a6a3a', ROPE = '#5a4a3a';
+    b.add(0, 0, 0, W, 0.3, D, M_D);
+    for (let k = 0; k < 3; k++) b.add(1 + k * 0.1, 0, D + k * 0.0, W - 2 - k * 0.2, 0.3 - k * 0.1, 0.01 + 0.25 * (k + 1), k % 2 ? M_D : M);
+    // El muro del fondo: alto a la izquierda, a medio hacer a la derecha
+    b.add(0.2, 0.3, 0.2, W / 2, 2.2, 0.5, M);
+    for (let x = W / 2 + 0.2; x < W - 0.2; x += 0.6) b.add(x, 0.3, 0.2, 0.55, 0.4 + ((x * 7) % 3) * 0.3, 0.5, M);
+    // Las columnas del frente: completas a la izquierda, a medio levantar a la derecha
+    const n = Math.floor(W);
+    for (let i = 0; i < n; i++) {
+      const x = 0.5 + i, alto = i < n / 2 ? 2.2 : [1.3, 0.8, 0.35][(i - Math.ceil(n / 2)) % 3] ?? 0.35;
+      b.add(x - 0.22, 0.3, D - 0.7, 0.44, 0.1, 0.44, M_D);
+      for (let y = 0.4; y < 0.3 + alto; y += 0.45) b.add(x - 0.16, y, D - 0.64, 0.32, Math.min(0.43, 0.3 + alto - y), 0.32, (y * 10) % 2 < 1 ? M : '#ece4d4');
+      if (i < n / 2) b.add(x - 0.25, 2.5, D - 0.73, 0.5, 0.12, 0.5, M_D);
+    }
+    b.add(0.2, 2.62, D - 0.75, n / 2, 0.25, 0.55, M);
+    // Andamios de madera a la derecha
+    for (const x of [W / 2 + 0.4, W - 0.4]) for (const z of [D - 1.3, D - 0.15]) b.add(x, 0.3, z, 0.08, 2.4, 0.08, WOOD);
+    for (const y of [1.1, 1.9]) for (const z of [D - 1.35, D - 0.45]) b.add(W / 2 + 0.35, y, z, W / 2 - 0.65, 0.06, 0.3, '#a8885a');
+    // La grúa: dos patas de madera que se juntan arriba, la cuerda y un bloque colgando
+    const gx = W - 1.2, gz = 0.9;
+    for (let k = 0; k < 8; k++) { b.add(gx - 0.6 + k * 0.075, 0.3 + k * 0.42, gz, 0.1, 0.44, 0.1, WOOD); b.add(gx + 0.6 - k * 0.075, 0.3 + k * 0.42, gz, 0.1, 0.44, 0.1, WOOD); }
+    b.add(gx - 0.05, 3.6, gz - 0.05, 0.2, 0.15, 0.2, '#6a4a2a');
+    b.add(gx + 0.03, 1.5, gz + 0.03, 0.04, 2.1, 0.04, ROPE, { noLine: true });
+    b.add(gx - 0.25, 1.1, gz - 0.2, 0.6, 0.4, 0.45, '#e8dcc0');
+    return { blocks: b };
+  },
+
+  /** El tablero de arena de Euclides: una mesa baja de madera con arena fina, donde se dibuja con una varita. Tiene
+   *  dibujada la primera proposición de los Elementos: dos círculos que se cortan y el triángulo de lados iguales. */
+  tablero_arena: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const WOOD = '#7a5a32', SAND = '#ecd8a8', INK = '#4a3420';
+    for (const [x, z] of [[0.15, 0.15], [W - 0.25, 0.15], [0.15, D - 0.25], [W - 0.25, D - 0.25]]) b.add(x, 0, z, 0.1, 0.55, 0.1, WOOD);
+    b.add(0.05, 0.55, 0.05, W - 0.1, 0.1, D - 0.1, WOOD);
+    b.add(0.12, 0.65, 0.12, W - 0.24, 0.03, D - 0.24, SAND, { noLine: true });
+    // Dos círculos de radio AB, con centro en A y en B, y el triángulo ABC
+    const cy = 0.69, mz = D / 2, A = W / 2 - 0.28, B = W / 2 + 0.28, r = 0.56 * 0.62;
+    for (const c of [A, B]) for (let k = 0; k < 22; k++) { const t = (k / 22) * Math.PI * 2, x = c + Math.cos(t) * r, z = mz + Math.sin(t) * r * 0.9; if (z > 0.14 && z < D - 0.16 && x > 0.14 && x < W - 0.16) b.add(x - 0.02, cy, z - 0.02, 0.04, 0.01, 0.04, INK, { noLine: true }); }
+    const C = [W / 2, mz - 0.3];
+    for (const [p, q] of [[[A, mz], [B, mz]], [[A, mz], C], [[B, mz], C]] as number[][][]) for (let k = 0; k <= 8; k++) b.add(p[0] + ((q[0] - p[0]) * k) / 8 - 0.02, cy, p[1] + ((q[1] - p[1]) * k) / 8 - 0.02, 0.04, 0.012, 0.04, '#c88a10', { noLine: true });
+    // La varita apoyada en el borde
+    b.add(W - 0.5, 0.66, D - 0.18, 0.4, 0.03, 0.03, '#5a3a1a', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Estacas del agrimensor: un solar todavía vacío de la ciudad nueva, marcado con estacas y cuerdas tensas en
+   *  cuadrícula, como las calles derechas que se trazan. */
+  estacas: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 3;
+    const b = new Blocks();
+    const WOOD = '#7a5a32', ROPE = '#d8c8a0';
+    for (let x = 0.2; x <= W - 0.1; x += (W - 0.4) / 2) for (let z = 0.2; z <= D - 0.1; z += (D - 0.4) / 2) { b.add(x - 0.05, 0, z - 0.05, 0.1, 0.45, 0.1, WOOD); b.add(x - 0.06, 0.45, z - 0.06, 0.12, 0.04, 0.12, '#c84a3a', { noLine: true }); }
+    for (let z = 0.2; z <= D - 0.1; z += (D - 0.4) / 2) b.add(0.2, 0.32, z - 0.01, W - 0.4, 0.02, 0.02, ROPE, { noLine: true });
+    for (let x = 0.2; x <= W - 0.1; x += (W - 0.4) / 2) b.add(x - 0.01, 0.32, 0.2, 0.02, 0.02, D - 0.4, ROPE, { noLine: true });
+    // Una pila de ladrillos de adobe esperando
+    b.add(W - 0.9, 0, D - 0.75, 0.6, 0.3, 0.4, '#b88a5a');
+    return { blocks: b };
+  },
+
+  /** Pila de bloques: sillares de caliza recién cortados, apilados para las obras del Museo y el palacio. */
+  pila_bloques: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const L = ['#e8dcc0', '#dcd0b4', '#f0e6cc'];
+    for (let x = 0.1; x < W - 0.5; x += 0.62) b.add(x, 0, 0.15, 0.58, 0.4, D - 0.3, L[Math.round(x * 3) % 3]);
+    for (let x = 0.35; x < W - 0.8; x += 0.62) b.add(x, 0.4, 0.2, 0.58, 0.4, D - 0.4, L[Math.round(x * 5) % 3]);
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

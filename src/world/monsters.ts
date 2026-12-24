@@ -2877,7 +2877,85 @@ function caballo_troya(spec: ModelSpec) {
   return { body, height: 2.4 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya };
+/** Triángulo torcido: un triángulo de varas que camina sobre dos vértices, con un lado doblado. La Entropía le torció
+ *  un ángulo y ahora los tres no suman 180: arcos de colores en cada esquina, y en el medio, dos ojos. */
+function triangulo_torcido(spec: ModelSpec) {
+  const v = new Vox();
+  const vara = spec.body || '#e8d4a0', dk = spec.accent || '#4a3420', eyes = spec.eyes ?? '#c23cff';
+  const seg = (a: number[], b: number[], c: string, e = false) => {
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.5);
+    for (let k = 0; k <= n; k++) { const x = Math.round(a[0] + ((b[0] - a[0]) * k) / n), y = Math.round(a[1] + ((b[1] - a[1]) * k) / n); for (const z of [-1, 0]) v.set(x, y, z, c, e); v.set(x, y, 1, c, e); }
+  };
+  const L = [-9, 3], R = [9, 3], P = [2, 21], K = [-6, 13];
+  seg(L, R, vara); seg(R, P, vara);
+  // El lado torcido: va de P a un codo y del codo a L, con el codo en violeta
+  seg(P, K, vara); seg(K, L, vara);
+  v.box(K[0] - 1, K[1] - 1, -1, 2, 2, 3, eyes, true);
+  // Los arcos de los ángulos, de colores distintos
+  for (const [c, x0, y0, sx, sy] of [['#2a5a9a', -9, 3, 1, 1], ['#2a8a4a', 9, 3, -1, 1], ['#c88a10', 2, 21, 0, -1]] as [string, number, number, number, number][])
+    for (let a = 0; a < 5; a++) { const t = (a / 4) * (Math.PI / 2.4) + (sx === 0 ? -Math.PI / 2 - 0.65 : sx > 0 ? 0.15 : Math.PI / 2 + 0.25); v.set(x0 + Math.round(Math.cos(t) * 4), y0 + Math.round(Math.sin(t) * 4), 2, c, true); void sy; }
+  // Los ojos en el medio, y una boca chueca
+  for (const ex of [-2, 3]) { v.box(ex - 1, 10, 0, 2, 2, 2, '#ffffff'); v.set(ex, 10, 2, '#1a1a1a'); }
+  for (let x = -1; x <= 2; x++) v.set(x, 7 + (x & 1), 1, dk);
+  // Patas en los dos vértices de abajo
+  for (const x of [-9, 9]) v.box(x - 1, 0, -1, 2, 3, 3, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.3 };
+}
+
+/** Regla rota: la regla de Euclides, una vara lisa sin marcas que solo sirve para trazar rectas. La Entropía la partió
+ *  por la mitad y la dejó chueca: ya no hay recta que salga derecha. Camina sobre dos patitas. */
+function regla_rota(spec: ModelSpec) {
+  const v = new Vox();
+  const wood = spec.body || '#b8864a', dk = spec.accent || '#6a4a2a', eyes = spec.eyes ?? '#c23cff';
+  // La mitad de abajo, derecha
+  for (let y = 3; y <= 13; y++) for (let x = -2; x <= 2; x++) for (let z = -1; z <= 0; z++) v.set(x, y, z, x === -2 || x === 2 ? dk : wood);
+  // La mitad de arriba, corrida y chueca
+  for (let y = 14; y <= 26; y++) { const o = Math.round((y - 14) * 0.35) + 2; for (let x = -2; x <= 2; x++) for (let z = -1; z <= 0; z++) v.set(x + o, y, z, x === -2 || x === 2 ? dk : wood); }
+  // La rajadura, con astillas y estática
+  for (const [x, y] of [[-1, 13], [1, 14], [3, 13], [0, 14]]) v.set(x, y, 1, eyes, true);
+  for (const [x, y] of [[-3, 14], [5, 13], [-3, 12]]) v.set(x, y, 0, wood);
+  // Cara enojada en la mitad de abajo
+  for (const ex of [-1, 1]) { v.set(ex, 9, 1, '#ffffff'); v.set(ex, 9, 2, eyes, true); v.set(ex, 10, 1, dk); }
+  for (let x = -1; x <= 1; x++) v.set(x, 6, 1, dk);
+  // Brazos cortos y patitas
+  for (const s of [-1, 1]) { v.box(s * 3 + (s > 0 ? 0 : -1), 8, -1, 2, 1, 2, dk); v.box(s * 4 + (s > 0 ? 0 : -1), 7, -1, 1, 2, 2, dk); }
+  for (const x of [-2, 1]) v.box(x, 0, -1, 2, 3, 2, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.5 };
+}
+
+/** El compás gigante (la forma del eco de Euclides): un compás de bronce del alto de una casa, con una pata clavada en
+ *  la arena y la otra dibujando un círculo de luz que gira. El eco quiere que ninguna figura se pueda construir. */
+function compas_gigante(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#c8963a', dk = spec.accent || '#6a4a1a', eyes = spec.eyes ?? '#c23cff';
+  const pata = (sx: number) => {
+    for (let y = 0; y <= 34; y++) {
+      const x = Math.round(sx * (12 - y * 0.33));
+      const w = y < 4 ? 0 : 1;
+      for (let dx = -w; dx <= w; dx++) for (let z = -1; z <= 1; z++) v.set(x + dx, y + 2, z, y < 4 ? '#e8e0d0' : br);
+    }
+  };
+  pata(-1); pata(1);
+  // La bisagra arriba, redonda, con los ojos
+  for (let x = -4; x <= 4; x++) for (let y = 34; y <= 42; y++) for (let z = -2; z <= 2; z++) if (Math.hypot(x, y - 38) <= 4.3) v.set(x, y, z, Math.hypot(x, y - 38) > 3.3 ? dk : br);
+  for (const ex of [-2, 2]) { v.set(ex, 39, 3, '#ffffff'); v.set(ex, 39, 4, eyes, true); }
+  for (let x = -1; x <= 1; x++) v.set(x, 36, 3, dk);
+  // El mango
+  for (let y = 43; y <= 48; y++) for (let x = -1; x <= 0; x++) for (let z = -1; z <= 0; z++) v.set(x, y, z, dk);
+  // La barra que abre las patas
+  for (let x = -6; x <= 6; x++) v.set(x, 22, 0, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  // El círculo de luz que dibuja la pata derecha, alrededor de la izquierda
+  const g = new Vox();
+  for (let a = 0; a < 72; a++) { const t = (a / 72) * Math.PI * 2; g.set(Math.round(Math.cos(t) * 24), 0, Math.round(Math.sin(t) * 24), a % 9 === 0 ? '#ffd86a' : '#c88a10', true); }
+  const spin = g.mesh(S, [1, 0, 1]);
+  spin.position.set(-12 * S, 1 * S, 0);
+  return { body, spin, height: 2.5 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya, triangulo_torcido, regla_rota, compas_gigante };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

@@ -97,6 +97,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Siete ciudades dicen que nací en ellas. Me alegra: un poema que tiene tantas patrias no se muere nunca.',
     'Los mercaderes fenicios traen unas letras que guardan la voz. Algún día alguien escribirá mis cantos. Ojalá no se olviden de cantarlos.',
   ],
+  euclides: [
+    'No sé bien dónde nací. Sé dónde enseño: en Alejandría, una ciudad tan nueva que todavía huele a cal fresca.',
+    'Casi nada de lo que escribo lo inventé yo. Lo que hice fue ordenarlo: que cada cosa se apoye en otra, y esa en otra, hasta llegar a cinco postulados.',
+    'Mi regla no tiene marcas y mi compás se cierra cuando lo levanto. Con eso me basta. Lo demás lo pone la cabeza.',
+    'El quinto postulado no me gusta: es largo y no lo puedo demostrar. Lo dejé, igual. A veces hay que aceptar algo para poder empezar.',
+    'Un alumno me preguntó qué ganaba aprendiendo esto. Le hice dar una moneda. Todavía no sé si entendió la broma.',
+    'El rey quería un atajo. No hay atajos: hay pasos. Pero si das cada paso con cuidado, llegas a donde nadie había llegado.',
+  ],
   hipatia: [
     'Mi padre me enseñó geometría antes que a leer bien. Dibujábamos triángulos en la arena del patio, y él los borraba con el pie para que yo los volviera a hacer.',
     'Viajé a Atenas de joven, a escuchar a los filósofos. Volví a Alejandría con más preguntas que respuestas, que es como hay que volver.',

@@ -290,4 +290,17 @@ export const CELEBS3: CelebSpec[] = [
     special: { name: 'El catálogo de las naves', shout: '¡Mil naves negras sobre el mar!', color: '#8a2a5a', every: 10, steps: [
       { kind: 'beams', count: 3, power: 6, len: 7, turn: 0.9, duration: 2.6, color: '#8a2a5a' }, { kind: 'rain', at: 1.2, count: 8, power: 5, radius: 4, spread: 2, color: '#ffd86a' } ] },
   },
+  {
+    id: 'euclides', name: 'Euclides', title: 'El de los Elementos', years: 'c. 300 a. C.', area: 'matematicas', role: 'tirador', rarity: 'legendario',
+    model: { skin: SK.medio, body: '#f0ece0', legs: SK.medio, accent: '#2a8a6a', hair: { style: 'receding', color: '#8a8478' }, top: 'toga', accessories: ['full_beard'], accessoryColor: '#8a8478', boots: '#8a6a4a', mouth: 'serious', brow: 'thick', gear: { main: { shape: 'compass', color: '#c8963a' }, off: { shape: 'scroll', color: '#e8dcb8' } } },
+    bio: 'Matemático griego que enseñó en Alejandría en tiempos del primer Ptolomeo. Escribió los Elementos, trece libros que parten de unos pocos postulados y lo demuestran todo paso a paso: se usaron para enseñar geometría durante más de dos mil años. De su vida casi no se sabe nada.',
+    quote: 'No hay camino real a la geometría.', corrupt: 'Que nada se demuestre. Que todo sea opinión.', freed: 'Lo que se demuestra, queda.',
+    aura: { atk: 1, energy: 2 },
+    abilities: [
+      atk('matematicas', { id: 'regla_compas', name: 'Regla y compás', description: 'Una recta exacta entre dos puntos: un rayo que no se desvía.', shape: 'line', range: 7, power: 6, cooldown: 2, fx: 'beam', color: '#2a8a6a' }),
+      buff({ id: 'lo_que_habia', name: 'Lo que había que demostrar', description: 'Cada paso con su razón: protegido.' }, 'protegido'),
+    ],
+    special: { name: 'Los cinco postulados', shout: '¡De cinco verdades, todas las demás!', color: '#2a8a6a', every: 10, steps: [
+      { kind: 'zones', pattern: 'lineas', power: 5, color: '#2a8a6a' }, { kind: 'zones', at: 1.2, pattern: 'anillos', power: 5, color: '#d8f0e4' } ] },
+  },
 ];

@@ -12,9 +12,10 @@ import { ARTE } from './fields/arte';
 import { HISTORIA } from './fields/historia';
 import { COMPUTACION } from './fields/computacion';
 import { LITERATURA } from './fields/literatura';
+import { MATEMATICAS } from './fields/matematicas';
 import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, ShopDef, UnitDef, UpgradeDef } from './types';
 
-export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA, CIENCIA, ARTE, HISTORIA, COMPUTACION, LITERATURA];
+export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA, CIENCIA, ARTE, HISTORIA, COMPUTACION, LITERATURA, MATEMATICAS];
 
 export const fieldById = new Map(FIELDS.map((f) => [f.id, f]));
 export const unitById = new Map<string, UnitDef>();
