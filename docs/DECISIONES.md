@@ -237,6 +237,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Minijuego propio: la historia clínica** (síntomas, signos y entorno; fiebres que vuelven; descarte; prueba de un remedio). Escala a cualquier campo: buscar la falla de un programa o de una planta es el mismo descarte, y comparar con un grupo sirve para probar cualquier cambio. Lo que es medicina posterior a Hipócrates se aclara, los números de los remedios son inventados y se avisa en pantalla, y las reglas recuerdan consultar a un médico.
 - El eco quiere que nadie cuide a nadie y que la enfermedad sea un castigo; se transforma en la serpiente del bastón e invoca el plátano de Cos.
 
+## Filosofía (2026-12-30)
+- **Octavo campo cultural del modo Historia.** Color verde oliva; la energía se llama Asombro; letra Cinzel. Aristóteles y su lógica se quedan en el prólogo.
+- **Primera época: Sócrates en Atenas, hacia 420 a. C.** Sebastián la eligió entre Sócrates, Zheng He, Wangari Maathai y Bach. Sócrates no escribió nada: se dice de quién viene cada cosa (Platón, Jenofonte, Aristófanes) y que «solo sé que no sé nada» es un resumen posterior. El juicio (399 a. C.) no se juega, se cuenta. Se dice quiénes quedaban fuera de la democracia, y que la mala fama de los sofistas la hicieron sus rivales. La Acrópolis se ve al norte del ágora para no tapar la plaza (estaba al sudeste).
+- **Minijuego propio: el diálogo** (contraejemplo, contradicción y falacias). Escala a cualquier campo: el contraejemplo es un caso de prueba en programación o en matemáticas, y las contradicciones y falacias sirven para noticias, debates e informes. A veces la respuesta es que no falla nada, para que no se vean falacias en todas partes.
+- El eco ya lo sabe todo y no quiere preguntas; se transforma en el tábano que duerme a la ciudad en vez de despertarla.
+
 ## Dos modos: Universidad e Historia (2026-12-04)
 - El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.
 - Cada modo tiene su propia partida guardada; no se comparte nada (ni cartas, ni nivel, ni célebres). La Universidad conserva la llave de guardado de siempre.

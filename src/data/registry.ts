@@ -14,9 +14,10 @@ import { COMPUTACION } from './fields/computacion';
 import { LITERATURA } from './fields/literatura';
 import { MATEMATICAS } from './fields/matematicas';
 import { MEDICINA } from './fields/medicina';
+import { FILOSOFIA } from './fields/filosofia';
 import type { AbilityDef, CelebrityDef, ChallengeDef, ConceptDef, FieldDef, ItemDef, LandmarkDef, MapDef, ShopDef, UnitDef, UpgradeDef } from './types';
 
-export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA, CIENCIA, ARTE, HISTORIA, COMPUTACION, LITERATURA, MATEMATICAS, MEDICINA];
+export const FIELDS: FieldDef[] = [COMUN, ARCHIVO, PROLOGO, PROGRAMACION, PYTHON, GIT, WEB, JAVA, CIENCIA, ARTE, HISTORIA, COMPUTACION, LITERATURA, MATEMATICAS, MEDICINA, FILOSOFIA];
 
 export const fieldById = new Map(FIELDS.map((f) => [f.id, f]));
 export const unitById = new Map<string, UnitDef>();

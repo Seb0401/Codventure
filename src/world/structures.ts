@@ -205,6 +205,24 @@ function muroChavin(b: Blocks, x0: number, z0: number, W: number, D: number, H: 
   for (let k = 0; k < Math.floor(W * D / 3); k++) b.add(x0 + 0.2 + ((k * 0.77) % (W - 0.4)), H, z0 + 0.2 + ((k * 1.31) % (D - 0.4)), 0.18, 0.08, 0.18, k % 2 ? '#8aa858' : '#9ab868', { noLine: true });
 }
 
+/** Un templo dórico desde la esquina (x0, y0, z0): lo usan el Hefesteo y el Partenón de la Acrópolis. */
+function temploDorico(b: Blocks, x0: number, y0: number, z0: number, W: number, D: number, H: number) {
+  const M = '#f4eee0', M_D = '#dcd0b8';
+  for (let k = 0; k < 2; k++) b.add(x0 + k * 0.12, y0 + k * 0.13, z0 + k * 0.12, W - k * 0.24, 0.13, D - k * 0.24, k ? M : M_D);
+  const y = y0 + 0.26, h = H - 0.5, nx = Math.max(4, Math.round(W / 0.75)), nz = Math.max(3, Math.round(D / 0.75));
+  const col = (x: number, z: number) => { b.add(x - 0.13, y, z - 0.13, 0.26, h, 0.26, M); b.add(x - 0.18, y + h, z - 0.18, 0.36, 0.1, 0.36, M_D); };
+  for (let i = 0; i < nx; i++) { const x = x0 + 0.35 + (i * (W - 0.7)) / (nx - 1); col(x, z0 + 0.35); col(x, z0 + D - 0.35); }
+  for (let i = 1; i < nz - 1; i++) { const z = z0 + 0.35 + (i * (D - 0.7)) / (nz - 1); col(x0 + 0.35, z); col(x0 + W - 0.35, z); }
+  b.add(x0 + 0.8, y, z0 + 0.8, W - 1.6, h, D - 1.6, '#e8dcc4');
+  b.add(x0 + W / 2 - 0.3, y, z0 + D - 0.83, 0.6, h * 0.75, 0.06, '#4a3018', { noLine: true });
+  // El arquitrabe, el friso con sus triglifos azules y el techo a dos aguas
+  b.add(x0 + 0.12, y + h + 0.1, z0 + 0.12, W - 0.24, 0.16, D - 0.24, M);
+  b.add(x0 + 0.12, y + h + 0.26, z0 + 0.12, W - 0.24, 0.18, D - 0.24, '#b84a38');
+  for (let x = 0.25; x < W - 0.3; x += 0.42) for (const z of [z0 + 0.09, z0 + D - 0.13]) b.add(x0 + x, y + h + 0.26, z, 0.16, 0.18, 0.04, '#3a5a8a', { noLine: true });
+  const n = 5, r = (W + 0.1) / 2 / n;
+  for (let k = 0; k < n; k++) b.add(x0 - 0.05 + k * r, y + h + 0.44 + k * 0.13, z0, W + 0.1 - k * r * 2, 0.14, D, k % 2 ? '#d0a078' : '#dcae86');
+}
+
 const BUILDERS: Record<string, Builder> = {
   /**
    * Pabellón principal (el de las lamas y el logo). Al sur (la avenida), la caja de lamas en todos los pisos altos
@@ -4709,6 +4727,125 @@ const BUILDERS: Record<string, Builder> = {
       b.add(x, 0.12, z, 0.26, h, 0.24, H[k], { noLine: true });
       if (F[k]) for (const d of [0.03, 0.15]) b.add(x + d, 0.12 + h, z + 0.06 + d / 3, 0.07, 0.07, 0.07, F[k], { noLine: true });
     }
+    return { blocks: b };
+  },
+
+  /** Templo dórico: escalones, columnas todo alrededor, la sala adentro, friso de color y frontón a los dos lados
+   *  (el Hefesteo del ágora). Mira al sur. */
+  templo_dorico: (s) => {
+    const b = new Blocks();
+    temploDorico(b, 0, 0, 0, s.w ?? 5, s.d ?? 4, 2.1);
+    return { blocks: b };
+  },
+
+  /** La Acrópolis: la roca, cortada a pico, con la muralla, la subida de los Propíleos al oeste, el Partenón arriba y
+   *  la Atenea de bronce con su lanza. No se sube: se ve desde toda la ciudad. */
+  acropolis: (s) => {
+    const W = s.w ?? 18, D = s.d ?? 7;
+    const b = new Blocks();
+    const R = ['#b0a48c', '#a4967c', '#bcb098'], M = '#f4eee0';
+    // La roca, en escalones desparejos
+    for (let k = 0; k < 5; k++) {
+      const m = k * 0.22;
+      for (let x = 0; x < W - m * 2; x += 1.5) { const w = Math.min(1.5, W - m * 2 - x), j = ((x * 7 + k * 5) % 4) * 0.09; b.add(m + x, k * 0.5, m * 0.6 + j, w, 0.5, D - m * 1.2 - j * 2, R[(Math.floor(x) + k) % 3]); }
+    }
+    const top = 2.5;
+    // La muralla del borde
+    for (const z of [0.7, D - 1]) b.add(1.1, top, z, W - 2.2, 0.35, 0.25, '#d8ccb0');
+    b.add(W - 1.35, top, 0.7, 0.25, 0.35, D - 1.4, '#d8ccb0');
+    // La rampa y los Propíleos, al oeste
+    for (let k = 0; k < 7; k++) b.add(0.15 + k * 0.3, 0, D / 2 - 0.7, 0.32, 0.4 + k * 0.36, 1.4, k % 2 ? '#e0d6c0' : '#d4c8b0');
+    for (let i = 0; i < 4; i++) b.add(2.4, top, D / 2 - 0.95 + i * 0.58, 0.22, 1.2, 0.22, M);
+    b.add(2.2, top + 1.2, D / 2 - 1.15, 1, 0.22, 2.4, '#e4dac4'); b.add(2.3, top + 1.42, D / 2 - 0.85, 0.8, 0.22, 1.8, M);
+    // La Atenea de bronce
+    const ax = 5.2, az = D / 2 - 0.9;
+    b.add(ax - 0.3, top, az - 0.3, 0.6, 0.35, 0.6, '#d8ccb0'); b.add(ax - 0.18, top + 0.35, az - 0.15, 0.36, 0.95, 0.3, '#b88a3a'); b.add(ax - 0.11, top + 1.3, az - 0.11, 0.22, 0.24, 0.22, '#c89a48');
+    b.add(ax - 0.05, top + 1.54, az - 0.13, 0.1, 0.16, 0.28, '#e0b050'); b.add(ax + 0.28, top + 0.35, az, 0.06, 1.65, 0.06, '#8a6428'); b.add(ax - 0.36, top + 0.5, az + 0.05, 0.2, 0.42, 0.34, '#d8a848');
+    // El Partenón
+    temploDorico(b, 7.6, top, 1.7, W - 9.6, D - 3, 1.7);
+    return { blocks: b };
+  },
+
+  /** Estoa: un pórtico largo y techado, abierto al sur, con una fila de columnas y la pared del fondo pintada. Es donde
+   *  la gente se junta a la sombra a conversar. */
+  estoa: (s) => {
+    const W = s.w ?? 10, D = s.d ?? 2;
+    const b = new Blocks();
+    const M = '#efe6d2', M_D = '#d6cab0';
+    b.add(0, 0, 0, W, 0.2, D, M_D);
+    b.add(0.1, 0.2, 0.1, W - 0.2, 1.8, 0.25, M);
+    for (const x of [0.1, W - 0.35]) b.add(x, 0.2, 0.1, 0.25, 1.8, D - 0.5, M);
+    // La pared pintada: escudos y figuras sobre una franja roja
+    b.add(0.35, 0.95, 0.35, W - 0.7, 0.75, 0.04, '#9a3a2a', { noLine: true });
+    for (let x = 0.7; x < W - 0.8; x += 0.8) { const k = Math.round(x / 0.8) % 4; b.add(x, 1.05, 0.38, 0.4, 0.5, 0.04, ['#e8c060', '#f0e4cc', '#3a5a8a', '#d8884a'][k], { noLine: true }); b.add(x + 0.12, 1.2, 0.41, 0.16, 0.2, 0.03, '#2a2018', { noLine: true }); }
+    // El banco del fondo, las columnas y el techo
+    b.add(0.4, 0.2, 0.4, W - 0.8, 0.28, 0.32, '#e0d6be');
+    const n = Math.round(W);
+    for (let i = 0; i < n; i++) { const x = 0.25 + (i * (W - 0.5)) / (n - 1); b.add(x - 0.12, 0.2, D - 0.36, 0.24, 1.7, 0.24, M); b.add(x - 0.17, 1.9, D - 0.41, 0.34, 0.1, 0.34, M_D); }
+    b.add(0, 2.0, 0, W, 0.18, D, M_D);
+    for (let k = 0; k < 3; k++) b.add(-0.1, 2.18 + k * 0.15, -0.1 + k * 0.28, W + 0.2, 0.16, D + 0.2 - k * 0.56, k % 2 ? '#a85436' : '#b8603e');
+    return { blocks: b };
+  },
+
+  /** El Tolo: el edificio redondo del ágora donde comían, por turnos, los cincuenta encargados de la ciudad. */
+  tolo: (s) => {
+    const W = s.w ?? 3, c = W / 2, R = c - 0.1;
+    const b = new Blocks();
+    const disco = (r: number, y: number, h: number, col: string, noLine = false) => { for (let z = -r; z < r - 0.01; z += 0.25) { const u = Math.sqrt(Math.max(0, r * r - (z + 0.125) ** 2)); b.add(c - u, y, c + z, u * 2, h, 0.25, col, { noLine }); } };
+    disco(R, 0, 0.2, '#d6cab0'); disco(R - 0.12, 0.2, 1.5, '#f0e8d6', true); disco(R, 1.7, 0.15, '#c8503e', true);
+    for (let k = 0; k < 6; k++) disco(R + 0.05 - k * 0.22, 1.85 + k * 0.16, 0.17, k % 2 ? '#a85436' : '#b8603e', true);
+    b.add(c - 0.35, 0.2, W - 0.24, 0.7, 1.2, 0.1, '#5a3a1e', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La zapatería de Simón, al borde del ágora: una casita con el frente abierto, un mostrador con sandalias, cueros
+   *  colgados y las copas para los que pasan a conversar. Mira al sur. */
+  zapateria: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    const WALL = '#e8d8b8', WOOD = '#7a4a24';
+    b.add(0, 0, 0, W, 0.35, D - 0.5, '#a89a84'); b.add(0.05, 0.35, 0.05, W - 0.1, 1.35, D - 0.75, WALL);
+    b.add(0.5, 0.35, D - 0.72, W - 1, 1.1, 0.05, '#3a2414', { noLine: true });
+    for (let k = 0; k < 4; k++) b.add(0.6 + k * 0.5, 0.85, D - 0.68, 0.32, 0.5, 0.04, ['#a8683a', '#8a4a2a', '#c8905a', '#6a3a22'][k], { noLine: true });
+    b.add(-0.05, 1.7, -0.05, W + 0.1, 0.16, D - 0.4, '#8a6a4a');
+    for (const x of [0.1, W - 0.2]) b.add(x, 0, D - 0.12, 0.1, 1.45, 0.1, WOOD);
+    for (let x = 0; x < W; x += 0.3) b.add(x, 1.45, D - 0.55, 0.3, 0.07, 0.6, Math.round(x / 0.3) % 2 ? '#f4ecd8' : '#8aa048', { noLine: true });
+    // El mostrador: pares de sandalias y una copa negra
+    b.add(0.3, 0, D - 0.45, W - 0.6, 0.5, 0.35, WOOD);
+    for (let k = 0; k < 4; k++) for (const d of [0, 0.13]) b.add(0.42 + k * 0.45 + d, 0.5, D - 0.4, 0.1, 0.06, 0.24, k % 2 ? '#c8905a' : '#8a4a2a', { noLine: true });
+    b.add(W - 0.55, 0.5, D - 0.34, 0.16, 0.14, 0.16, '#1e1814');
+    return { blocks: b };
+  },
+
+  /** Olivo viejo: tronco retorcido y partido, copa redonda de un verde plateado y aceitunas. */
+  olivo: (s) => {
+    const b = new Blocks();
+    const k = (s.x * 3 + s.z) % 3, L = ['#8a9a68', '#98a878', '#7a8a5a'];
+    b.add(0.32, 0, 0.36, 0.2, 0.7, 0.24, '#7a6a52'); b.add(0.5, 0, 0.42, 0.18, 0.55, 0.2, '#6a5a44'); b.add(0.4, 0.6, 0.38, 0.22, 0.5, 0.22, '#7a6a52');
+    for (const [x, y, z, r] of [[0.5, 1.0, 0.5, 0.46], [0.24, 1.15, 0.4, 0.3], [0.76, 1.2, 0.58, 0.32], [0.5, 1.45, 0.45, 0.34]]) b.add(x - r, y, z - r, r * 2, r * 1.1, r * 2, L[(Math.round(x * 10) + k) % 3], { noLine: true });
+    for (const [x, y, z] of [[0.1, 1.2, 0.9], [0.8, 1.15, 0.95], [0.95, 1.4, 0.7]]) b.add(x, y, z, 0.07, 0.09, 0.07, '#3a3048', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** La tribuna de la Pnyx: el cubo de roca tallado, con sus escalones, desde donde hablaba cualquier ciudadano. */
+  tribuna_pnyx: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    const R = '#cabfa6', R_D = '#b4a88e';
+    b.add(0, 0, 0, W, 0.2, D, R_D); b.add(0.15, 0.2, 0.1, W - 0.3, 0.2, D - 0.45, R);
+    b.add(W / 2 - 0.75, 0.4, 0.15, 1.5, 0.75, D - 0.95, R); b.add(W / 2 - 0.85, 1.15, 0.1, 1.7, 0.1, D - 0.85, R_D);
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) b.add(W / 2 + sx * (0.95 + k * 0.2) - 0.12, 0.4, 0.2, 0.24, 0.6 - k * 0.2, 0.7, k % 2 ? R_D : R);
+    return { blocks: b };
+  },
+
+  /** Los bancos del diálogo: dos bancos de piedra frente a frente y, en el medio, una mesita con trozos de cerámica
+   *  escritos (ostraca), donde se anota lo que cada uno va diciendo. */
+  bancos_dialogo: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    for (const x of [0.05, W - 0.5]) { b.add(x, 0.3, 0.05, 0.45, 0.12, D - 0.1, '#ece2cc'); for (const z of [0.12, D - 0.27]) b.add(x + 0.08, 0, z, 0.29, 0.3, 0.15, '#d0c4aa'); }
+    b.add(W / 2 - 0.1, 0, D / 2 - 0.1, 0.2, 0.4, 0.2, '#7a4a24'); b.add(W / 2 - 0.32, 0.4, D / 2 - 0.32, 0.64, 0.07, 0.64, '#8a5a30');
+    for (const [x, z, c] of [[-0.24, -0.2, '#c8703a'], [0.04, -0.12, '#b8623a'], [-0.16, 0.08, '#1e1814'], [0.1, 0.12, '#c8703a']] as const) { b.add(W / 2 + x, 0.47, D / 2 + z, 0.17, 0.03, 0.14, c, { noLine: true }); b.add(W / 2 + x + 0.03, 0.5, D / 2 + z + 0.05, 0.11, 0.01, 0.02, '#f4e8d0', { noLine: true }); }
     return { blocks: b };
   },
 

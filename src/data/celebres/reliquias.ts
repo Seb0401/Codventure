@@ -62,6 +62,9 @@ export const CELEB_RELICS: ItemDef[] = [
   R({ id: 'ventosa_hipocrates', name: 'La ventosa de Hipócrates', rarity: 'legendario', color: '#c8903a', bonus: { hp: 10 }, perks: { energy: 0.05 },
     description: 'Una campanita de bronce con una argolla. Colgada en la puerta, decía: aquí vive un médico.',
     lore: 'Los médicos griegos calentaban el aire de la ventosa y la pegaban a la piel: al enfriarse, chupaba. Creían que así sacaban lo que sobraba en el cuerpo. Hoy no hay buenas pruebas de que cure enfermedades, pero fue durante siglos el emblema del oficio y aparece en lápidas de médicos. Un buen médico también es el que cambia de idea cuando las pruebas dicen otra cosa.' }),
+  R({ id: 'voto_socrates', name: 'El voto de Sócrates', rarity: 'epico', color: '#b08a4a', bonus: { def: 1 }, perks: { crit: 0.05, energy: 0.05 },
+    description: 'Un disco de bronce con un eje en el medio. Si el eje es hueco, condena; si es macizo, absuelve. Hay que tocarlo para saberlo.',
+    lore: 'Los jueces de Atenas votaban en secreto con discos así: tapaban las puntas del eje con los dedos para que nadie viera cuál entregaban. En el ágora se encontraron varios, del siglo siguiente al juicio de Sócrates. A él lo juzgaron unos quinientos ciudadanos, y ganó la condena por pocos votos.' }),
   R({ id: 'telescopio_galileo', name: 'Telescopio de Galileo', rarity: 'epico', color: '#8a5a32', perks: { bossDmg: 0.15 },
     description: 'Ves al grande de cerca: haces más daño a los jefes.',
     lore: 'En 1609 Galileo mejoró el catalejo y lo apuntó al cielo. Vio montañas en la Luna, las fases de Venus y cuatro lunas alrededor de Júpiter.' }),
@@ -109,7 +112,7 @@ export const CELEB_RELICS: ItemDef[] = [
 /** La reliquia que suelta el eco de cada célebre la primera vez. */
 export const RELIC_OF: Record<string, string> = {
   newton: 'manzana_newton', tesla: 'bobina_tesla', einstein: 'tiza_einstein', edison: 'lampara_edison', curie: 'cuaderno_curie',
-  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl', tupacamaru: 'estribo_tupacamaru', frida: 'collar_jade_frida', grau: 'catalejo_grau', hipatia: 'astrolabio_hipatia', lovelace: 'tarjeta_lovelace', homero: 'forminx_homero', euclides: 'compas_euclides', hipocrates: 'ventosa_hipocrates',
+  davinci: 'cuaderno_davinci', miguelangel: 'cincel_miguelangel', galileo: 'telescopio_galileo', darwin: 'pinzon_darwin', turing: 'bombe_turing', pachacutec: 'quipu', hemiunu: 'codo_hemiunu', gutenberg: 'punzon_gutenberg', cleopatra: 'moneda_cleopatra', nezahualcoyotl: 'huehuetl_nezahualcoyotl', tupacamaru: 'estribo_tupacamaru', frida: 'collar_jade_frida', grau: 'catalejo_grau', hipatia: 'astrolabio_hipatia', lovelace: 'tarjeta_lovelace', homero: 'forminx_homero', euclides: 'compas_euclides', hipocrates: 'ventosa_hipocrates', socrates: 'voto_socrates',
   gandhi: 'rueca_gandhi', mozart: 'partitura_mozart', amundsen: 'brujula_amundsen', paulet: 'motor_paulet', pasteur: 'matraz_pasteur', beethoven: 'trompetilla_beethoven', shakespeare: 'pluma_shakespeare', cervantes: 'bacia_mambrino', tello: 'cabeza_clava_tello',
   bolivar: 'estandarte_bolivar',
 };

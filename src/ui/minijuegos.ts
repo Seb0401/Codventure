@@ -29,6 +29,7 @@ import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, resp
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
 import { alturaDe as astAlturaDe, conicaDe, CONICAS, NOMBRE_CONICA, respuestaAstrolabio, type AstrolabioDef, type Conica } from '../game/astrolabio';
+import { acierta, tarjetas, type DialogoDef } from '../game/dialogo';
 import { DATOS, diaAcceso, NOMBRE_DATO, opcionesClinica, sanaron, senales, type ClinicaDef } from '../game/clinica';
 import { angulosDibujo, esLargo, incognita, mcd, pasosMcd, PIDE_FIGURA, type ReglaDef } from '../game/regla';
 import { mezcla as aedoMezcla, NOMBRE_PARTE, ordenBien, paresBien, PARTES, partesBien, type AedoDef, type Parte } from '../game/aedo';
@@ -46,7 +47,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo', regla: 'La regla y el compás', clinica: 'La historia clínica' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo', regla: 'La regla y el compás', clinica: 'La historia clínica', dialogo: 'El diálogo' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -69,6 +70,7 @@ const RULES = {
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
   regla: 'Demuestra como Euclides. Los ángulos de un triángulo suman 180°; los de un lado de una recta, también. Los opuestos por el vértice y los alternos entre paralelas son iguales. En el triángulo rectángulo, hipotenusa² = cateto² + cateto². Para la medida común de dos números, quita el menor del mayor todas las veces que se pueda y sigue con lo que sobra, hasta que no sobre nada. Y en una demostración, cada paso se apoya en algo: elige su razón.',
+  dialogo: 'Pregunta como Sócrates. Para romper una definición alcanza con un contraejemplo: algo que lo es y ella deja afuera, o algo que no lo es y ella deja entrar. Dos o tres frases se contradicen si no pueden ser todas ciertas a la vez. Y un argumento falla cuando la conclusión no se apoya en lo que dice antes, aunque suene bien. Elige con el ratón o con los números, y responde con Enter.',
   clinica: 'Observa como Hipócrates. Un síntoma lo siente y lo cuenta el enfermo; un signo lo puede ver, tocar u oír otra persona. Una fiebre que vuelve se reconoce contando los días entre un pico y otro. Para diagnosticar, descarta: queda el cuadro que tiene todo lo que tiene el enfermo y nada de lo que no. Y para saber si un remedio sirve, hay que comparar con quienes no lo tomaron. Es un juego: si te sientes mal, consulta a un médico.',
   aedo: 'Canta como un aedo. Une cada epíteto con su héroe, pon los episodios en el orden en que pasaron (el poema no siempre los cuenta así) y di de cada uno si es del planteamiento, del nudo o del desenlace.',
   maquina: 'Programa como Ada Lovelace. El Almacén guarda los números en variables (V1, V2…). Cada tarjeta toma dos variables, hace la cuenta en el Molino y guarda el resultado en la variable de la flecha: lo que había ahí se borra. Sigue las tarjetas en orden; si un grupo de tarjetas se repite, es un ciclo: síguelo tantas veces como dice.',
@@ -103,7 +105,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : def.tipo === 'regla' ? await regla(shell, def, opts) : def.tipo === 'clinica' ? await clinica(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : def.tipo === 'regla' ? await regla(shell, def, opts) : def.tipo === 'clinica' ? await clinica(shell, def, opts) : def.tipo === 'dialogo' ? await dialogo(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -4829,6 +4831,71 @@ function clinicaRound(sh: Shell, c: ChallengeDef, label: string, tries: number):
         if (n >= 1 && n <= 3) poner(cursor, n - 1);
         else if (k === 'ArrowUp') { cursor = Math.max(0, cursor - 1); render(); } else if (k === 'ArrowDown') { cursor = Math.min(clase.length - 1, cursor + 1); render(); } else return;
       } else if (n >= 1 && n <= ops!.textos.length) { elegida = n - 1; render(); } else return;
+      e.preventDefault();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)), h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- El diálogo (Filosofía, con Sócrates): contraejemplos, contradicciones y falacias ----------
+async function dialogo(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['dialogo'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await dialogoRound(sh, c, `Diálogo ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} diálogos resueltos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function dialogoRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: DialogoDef = c.dialogo!;
+    const PAP = '#efe8d6', PAP_D = '#c8bc9c', INK = '#33291e', GOLD = '#b8860b', GREEN = '#2a8a4a', RED = '#c83a2a';
+    const { textos, buenas } = tarjetas(d), cuantas = buenas.length;
+    let elegidas: number[] = [], left = tries, done = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const elegir = (i: number) => {
+      if (done) return;
+      // Con una sola respuesta, elegir otra la cambia; con varias, se marcan y se desmarcan
+      if (elegidas.includes(i)) elegidas = elegidas.filter((x) => x !== i);
+      else elegidas = cuantas === 1 ? [i] : [...elegidas, i].slice(-cuantas);
+      audio.play('click');
+      render();
+    };
+    const render = () => {
+      const pide = d.modo === 'definicion' ? 'Elige el caso que la rompe:' : d.modo === 'contradiccion' ? `Elige las ${cuantas === 2 ? 'dos' : 'tres'} frases que no pueden ser ciertas a la vez:` : '¿Qué falla?';
+      box.replaceChildren(h('div', { style: { background: PAP, color: INK, borderRadius: '8px', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '6px' } },
+        d.quien ? h('i', { style: { fontWeight: 'bold' } }, d.quien) : null,
+        d.tesis ? h('div', { style: { fontSize: '17px', fontWeight: 'bold', borderLeft: `4px solid ${GOLD}`, padding: '2px 10px' } }, d.tesis) : null,
+        h('small', null, pide),
+        ...textos.map((t, i) => {
+          const sel = elegidas.includes(i), col = done ? (buenas.includes(i) ? GREEN : sel ? RED : PAP_D) : sel ? GOLD : PAP_D;
+          const caso = done && d.modo === 'definicion' ? d.casos![i] : null;
+          return h('button', { disabled: done, style: { textAlign: 'left', font: 'inherit', color: INK, background: sel ? '#f8ecc0' : '#fbf7ec', border: `2px solid ${col}`, borderRadius: '6px', padding: '7px 10px', cursor: done ? 'default' : 'pointer' }, onclick: () => elegir(i) },
+            h('b', null, `${i + 1}. `), t, caso ? h('small', { style: { display: 'block', color: caso[1] === caso[2] ? '#6a5a48' : GREEN, fontWeight: 'bold' } }, `La definición dice que ${caso[1] ? 'sí' : 'no'}; en verdad, ${caso[2] ? 'sí' : 'no'}.`) : null);
+        })));
+      ctl.replaceChildren(h('button', { class: 'btn primary', disabled: done || elegidas.length !== cuantas, onclick: () => void check() }, 'Responder'), h('span', { class: 'ecu-chip' }, `Intentos: ${left}`));
+    };
+    const check = async () => {
+      if (done || elegidas.length !== cuantas) return;
+      const hit = acierta(d, elegidas);
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && --left > 0) {
+        const pista = d.modo === 'definicion' ? 'Para cada caso pregunta dos cosas: ¿entra en la definición? ¿Y lo es de verdad?' : d.modo === 'contradiccion' ? 'Imagina que una es cierta y mira cuál deja de poder serlo.' : 'Pregúntate en qué se apoya la conclusión.';
+        msg.replaceChildren(h('b', null, '¿Seguro? '), `${pista} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        elegidas = []; render(); return;
+      }
+      done = true;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries);
+      msg.replaceChildren(h('b', { style: { color: hit ? GREEN : RED } }, hit ? '¡Buena pregunta!' : cuantas === 1 ? 'Todavía no: mira la marcada en verde.' : 'Todavía no: mira las marcadas en verde.'), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const n = Number(e.key);
+      if (e.key === 'Enter') void check(); else if (n >= 1 && n <= textos.length) elegir(n - 1); else return;
       e.preventDefault();
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)), h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);

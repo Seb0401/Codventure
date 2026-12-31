@@ -18,4 +18,4 @@ Se responden antes de empezar cada etapa. Al responder, la decisión pasa a [DEC
 12. ~~Rigor~~: **escolar con chispa** (ver DECISIONES).
 
 ## Más campos culturales (2026-12-23)
-Sebastián pidió crear muchos más campos además de Ciencia, Arte, Historia y Computación. Antes de abrir cada uno, preguntar cuál sigue. Ya hecho: Literatura (2026-12-23, con Homero), Matemáticas (2026-12-23, con Euclides) y Medicina (2026-12-30, con Hipócrates). Candidatos: Filosofía (Sócrates, Confucio…), Exploración (Zheng He, Earhart, Amundsen…), Música (si se separa del Arte) y Ecología (Maathai). Varios célebres de estos ya están en el roster con su invocación.
+Sebastián pidió crear muchos más campos además de Ciencia, Arte, Historia y Computación. Antes de abrir cada uno, preguntar cuál sigue. Ya hecho: Literatura (2026-12-23, con Homero), Matemáticas (2026-12-23, con Euclides), Medicina (2026-12-30, con Hipócrates) y Filosofía (2026-12-30, con Sócrates). Candidatos: Exploración (Zheng He, Earhart, Amundsen…), Música (si se separa del Arte) y Ecología (Maathai). Varios célebres de estos ya están en el roster con su invocación.

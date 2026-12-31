@@ -32,6 +32,7 @@ import { checkMaquina } from '../src/game/maquina';
 import { checkAedo } from '../src/game/aedo';
 import { checkRegla } from '../src/game/regla';
 import { checkClinica } from '../src/game/clinica';
+import { checkDialogo } from '../src/game/dialogo';
 import { MODOS } from '../src/data/modos';
 import { checkSql } from '../src/game/sql';
 import { commandMatches } from '../src/game/terminal';
@@ -421,6 +422,10 @@ for (const f of FIELDS) {
     if (r.kind === 'regla') {
       if (!r.regla) err(`${w}: regla necesita regla`);
       else for (const e of checkRegla(r.regla)) err(`${w}: ${e}`);
+    }
+    if (r.kind === 'dialogo') {
+      if (!r.dialogo) err(`${w}: dialogo necesita dialogo`);
+      else for (const e of checkDialogo(r.dialogo)) err(`${w}: ${e}`);
     }
     if (r.kind === 'clinica') {
       if (!r.clinica) err(`${w}: clinica necesita clinica`);

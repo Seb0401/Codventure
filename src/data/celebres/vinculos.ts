@@ -105,6 +105,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Un alumno me preguntó qué ganaba aprendiendo esto. Le hice dar una moneda. Todavía no sé si entendió la broma.',
     'El rey quería un atajo. No hay atajos: hay pasos. Pero si das cada paso con cuidado, llegas a donde nadie había llegado.',
   ],
+  socrates: [
+    'Mi madre era comadrona. Yo hago lo mismo, pero con ideas: no las pongo yo, solo ayudo a que salgan. Algunas salen llorando.',
+    'Mi padre era cantero, y yo aprendí el oficio. Duré poco: les preguntaba a las piedras y no contestaban.',
+    'Fui soldado tres veces. Una noche de mucho frío me quedé parado pensando hasta el amanecer. Los otros soldados creyeron que me había congelado.',
+    'Un amigo le preguntó al oráculo de Delfos si había alguien más sabio que yo, y le dijo que no. Fui a buscar a uno para demostrar que se equivocaba. Todavía lo busco.',
+    'No escribo nada. Un libro contesta siempre lo mismo, aunque le preguntes de otra manera. ¿Y si se equivoca?',
+    'Jantipa dice que con preguntas no se compra pan. Le pregunté qué entiende por pan. No fue mi mejor idea.',
+  ],
   hipocrates: [
     'Mi padre era médico, y su padre también. En casa se hablaba de fiebres en la cena. Yo creía que en todas las casas era igual.',
     'Lo primero que enseño es a callarse y mirar. El color de la cara, cómo respira, de qué lado se acuesta. El enfermo ya te está contando todo.',

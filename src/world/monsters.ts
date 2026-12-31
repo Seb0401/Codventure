@@ -3038,7 +3038,72 @@ function serpiente_baston(spec: ModelSpec) {
   return { body, height: 2.5 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya, triangulo_torcido, regla_rota, compas_gigante, humor_revuelto, ventosa, serpiente_baston };
+/** Dracma sabihonda: una moneda de plata de Atenas, con su lechuza en relieve, que rueda de canto vendiendo respuestas.
+ *  Tiene una cara de cada lado y las dos dicen cosas distintas. */
+function dracma_sabihonda(spec: ModelSpec) {
+  const v = new Vox();
+  const ag = spec.body || '#c8ccd4', dk = spec.accent || '#7a808c', eyes = spec.eyes ?? '#c23cff';
+  for (let x = -11; x <= 11; x++) for (let y = -11; y <= 11; y++) for (let z = -2; z <= 2; z++) {
+    const r = Math.hypot(x, y); if (r > 11.3 - (Math.abs(z) === 2 ? 0.8 : 0)) continue;
+    v.set(x, y + 14, z, r > 9.6 ? (Math.round(Math.atan2(y, x) * 9) % 2 ? dk : ag) : ag);
+  }
+  // La lechuza en relieve: cabeza, cuerpo con plumas, y los ojos enormes que son los del monstruo
+  for (let x = -5; x <= 5; x++) for (let y = 0; y <= 13; y++) { const w = y > 8 ? 5 : 4.6 - Math.abs(y - 5) * 0.3; if (Math.abs(x) <= w) v.set(x, y + 7, 3, y > 8 ? '#e4e8ee' : (x + y * 2) % 3 ? '#dce0e8' : dk); }
+  for (const s of [-1, 1]) { v.box(s * 3 - 1, 16, 4, 3, 4, 1, '#ffffff'); v.box(s * 3, 17, 5, 1, 2, 1, eyes, true); v.set(s * 5, 21, 3, dk); }
+  v.box(0, 15, 4, 1, 2, 2, '#e0a030');
+  // Una ramita de olivo y patitas
+  for (const [x, y] of [[-8, 20], [-7, 21], [-8, 22], [-6, 22]]) v.set(x, y, 3, '#7a9a48');
+  for (const x of [-4, 3]) v.box(x, 0, -1, 2, 4, 3, '#e0a030');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.4 };
+}
+
+/** Hombre de paja: un muñeco de paja atado a un palo, con una máscara de teatro. Es la falacia del mismo nombre: se pone
+ *  en el lugar de lo que alguien dijo, para que le peguen a él. */
+function hombre_paja(spec: ModelSpec) {
+  const v = new Vox();
+  const st = spec.body || '#dcb850', dk = spec.accent || '#a8802a', eyes = spec.eyes ?? '#c23cff';
+  const paja = (x: number, y: number, z: number) => v.set(x, y, z, (x * 7 + y * 3 + z * 5) % 4 === 0 ? dk : (x + y) % 5 === 0 ? '#f0d478' : st);
+  // El palo y las patas de paja abiertas
+  for (let y = 0; y < 8; y++) for (const s of [-1, 1]) for (let x = 0; x < 3; x++) for (let z = -1; z <= 1; z++) paja(s * (3 + (y < 2 ? 1 : 0)) + x - 1, y, z);
+  // El cuerpo, atado con cuerdas
+  for (let y = 7; y <= 18; y++) for (let x = -6; x <= 6; x++) for (let z = -4; z <= 4; z++) { const w = y === 12 ? 4 : 5.6 - Math.abs(y - 14) * 0.15; if (Math.hypot(x / w, z / (w * 0.7)) <= 1) { if (y === 12 || y === 18) v.set(x, y, z, '#8a4a2a'); else paja(x, y, z); } }
+  // Los brazos en cruz, con las puntas deshilachadas
+  for (const s of [-1, 1]) for (let k = 5; k <= 14; k++) for (let y = 15; y <= 17; y++) for (let z = -1; z <= 1; z++) if (k < 13 || (y + z + k) % 2) paja(s * k, y, z);
+  // La cabeza de paja con la máscara de teatro
+  for (let y = 19; y <= 28; y++) for (let x = -5; x <= 5; x++) for (let z = -5; z <= 4; z++) if (Math.hypot(x, (y - 23.5) * 1.05, z) <= 5.4) paja(x, y, z);
+  for (let y = 19; y <= 28; y++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, (y - 23.5) * 0.95) <= 5.3) v.set(x, y, 5, '#f0e6d4');
+  for (const s of [-1, 1]) { v.box(s * 2 - (s > 0 ? 0 : 1), 24, 6, 2, 2, 1, '#241a14'); v.set(s * 2, 24, 7, eyes, true); for (let k = 0; k < 3; k++) v.set(s * (1 + k), 27 - (k === 0 ? 1 : 0), 6, '#8a4a2a'); }
+  for (let x = -2; x <= 2; x++) v.box(x, 20 + (Math.abs(x) === 2 ? 1 : 0), 6, 1, 2, 1, '#241a14');
+  for (const [x, z] of [[-2, 0], [0, -1], [2, 1], [1, -3]]) for (let y = 28; y <= 31; y++) v.set(x + (y > 30 ? 1 : 0), y, z, st);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.55 };
+}
+
+/** El tábano (la forma del eco de Sócrates): Sócrates decía que era el tábano que despertaba a Atenas, un caballo grande
+ *  y dormilón. Este es del tamaño de un caballo, y su zumbido la duerme. */
+function tabano_gigante(spec: ModelSpec) {
+  const v = new Vox();
+  const bd = spec.body || '#4a4438', dk = spec.accent || '#26221c', eyes = spec.eyes ?? '#c23cff';
+  const elip = (cx: number, cy: number, cz: number, a: number, b: number, c: number, f: (x: number, y: number, z: number) => [string, boolean?]) => { for (let x = -Math.ceil(a); x <= a; x++) for (let y = -Math.ceil(b); y <= b; y++) for (let z = -Math.ceil(c); z <= c; z++) if (Math.hypot(x / a, y / b, z / c) <= 1) { const [col, e] = f(x, y, z); v.set(cx + x, cy + y, cz + z, col, e); } };
+  // El abdomen rayado, el tórax peludo y la cabeza
+  elip(0, 18, -14, 8, 7, 12, (_x, _y, z) => [(z + 40) % 5 < 2 ? '#c8a040' : bd]);
+  elip(0, 22, 1, 8, 8, 8, (x, y, z) => [(x * 3 + y * 5 + z * 7) % 6 === 0 ? '#8a7a58' : bd]);
+  elip(0, 20, 12, 7, 6, 5, () => [dk]);
+  // Los ojos, enormes, de facetas
+  for (const s of [-1, 1]) elip(s * 6, 22, 13, 4.4, 5.4, 4.4, (x, y, z) => ((x + y + z) % 3 === 0 ? [eyes, true] : ['#7a4a9a']));
+  // El aguijón de la boca, las antenas
+  for (let k = 0; k < 11; k++) { const r = k < 5 ? 1 : 0; for (let x = -r; x <= r; x++) v.set(x, 15 - Math.round(k * 0.8), 16 + Math.round(k * 0.5), k > 8 ? '#e8dcc0' : '#8a2a2a'); }
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) v.set(s * (1 + Math.round(k * 0.6)), 26 + k, 15 + Math.round(k * 0.5), dk);
+  // Las alas, translúcidas y con venas, abiertas hacia atrás
+  for (const s of [-1, 1]) for (let k = 0; k <= 24; k++) { const w = Math.round(4.5 * Math.sin((Math.PI * (k + 2)) / 28)); for (let d = -w; d <= w; d++) v.set(s * (5 + Math.round(k * 0.85)), 29 + Math.round(k * 0.28), -3 - Math.round(k * 0.55) + d, Math.abs(d) === w || k % 6 === 0 ? '#8a94a0' : '#d4e0e8'); }
+  // Seis patas dobladas
+  for (const s of [-1, 1]) for (const [z, o] of [[6, 3], [1, 0], [-4, -3]]) for (let k = 0; k <= 16; k++) { const x = k < 7 ? 6 + k : 13 - Math.round((k - 7) * 0.1), y = k < 7 ? 17 + Math.round(k * 0.4) : 20 - Math.round((k - 7) * 2.2); if (y >= 0) { v.box(s * x, y, z + Math.round((k / 16) * o), 1, 2, 2, dk); } }
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.2 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya, triangulo_torcido, regla_rota, compas_gigante, humor_revuelto, ventosa, serpiente_baston, dracma_sabihonda, hombre_paja, tabano_gigante };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {
