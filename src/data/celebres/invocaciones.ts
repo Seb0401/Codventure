@@ -212,6 +212,10 @@ export const INVOCACIONES: Record<string, SpecialDef> = {
     { kind: 'invocacion', visual: 'elementos_euclides', duration: 6 },
     { kind: 'zones', at: 0.8, pattern: 'anillos', power: 5 },
     { kind: 'zones', at: 2.6, pattern: 'x', power: 5 } ] },
+  hipocrates: { name: 'El plátano de Cos', shout: 'Donde hay amor al ser humano, hay amor al arte de curar.', color: '#ff8a70', every: 17, steps: [
+    { kind: 'invocacion', visual: 'platano_cos', duration: 6 },
+    { kind: 'zones', at: 0.8, pattern: 'espiral', power: 5 },
+    { kind: 'heal', at: 2.6, amount: 0.05 } ] },
   hipatia: { name: 'El astrolabio', shout: 'Defiende tu derecho a pensar.', color: '#ffd86a', every: 17, steps: [
     { kind: 'invocacion', visual: 'astrolabio', duration: 5.5 },
     { kind: 'zones', at: 0.8, pattern: 'anillos', power: 4 },

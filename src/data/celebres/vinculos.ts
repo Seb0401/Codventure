@@ -105,6 +105,14 @@ export const BOND_TALKS: Record<string, string[]> = {
     'Un alumno me preguntó qué ganaba aprendiendo esto. Le hice dar una moneda. Todavía no sé si entendió la broma.',
     'El rey quería un atajo. No hay atajos: hay pasos. Pero si das cada paso con cuidado, llegas a donde nadie había llegado.',
   ],
+  hipocrates: [
+    'Mi padre era médico, y su padre también. En casa se hablaba de fiebres en la cena. Yo creía que en todas las casas era igual.',
+    'Lo primero que enseño es a callarse y mirar. El color de la cara, cómo respira, de qué lado se acuesta. El enfermo ya te está contando todo.',
+    'Muchos de los casos que anoté terminaron mal. Los anoté igual. El que solo cuenta sus aciertos no le enseña nada a nadie.',
+    'Dicen que escribí sesenta libros. No fui yo solo: fuimos muchos, y ni siquiera estábamos siempre de acuerdo. Pónganle mi nombre, si ayuda a que los lean.',
+    'Me equivoqué con los humores. ¿Y qué esperabas? No tenía con qué mirar adentro. Me alegra que alguien haya mirado.',
+    'La vida es breve y el arte es largo. Lo dije pensando en la medicina, pero un músico me contestó que él ya lo sabía.',
+  ],
   hipatia: [
     'Mi padre me enseñó geometría antes que a leer bien. Dibujábamos triángulos en la arena del patio, y él los borraba con el pie para que yo los volviera a hacer.',
     'Viajé a Atenas de joven, a escuchar a los filósofos. Volví a Alejandría con más preguntas que respuestas, que es como hay que volver.',

@@ -4592,6 +4592,126 @@ const BUILDERS: Record<string, Builder> = {
     return { blocks: b };
   },
 
+  /** El plátano de Cos: un árbol enorme, de tronco grueso y manchado y copa ancha, con un banco de piedra alrededor.
+   *  La tradición dice que Hipócrates enseñaba bajo un plátano (el que hoy se visita es de muchos siglos después). */
+  platano_cos: (s) => {
+    const W = s.w ?? 4, D = s.d ?? 3, cx = W / 2, cz = D / 2;
+    const b = new Blocks();
+    const BARK = ['#a89878', '#c8bc9c', '#8a7a5c'], LEAF = ['#5a9a3e', '#6aaa48', '#4a8a36'];
+    // El banco de piedra, en cuadro, y la tierra
+    b.add(0.15, 0, 0.15, W - 0.3, 0.12, D - 0.3, '#9a8a62', { noLine: true });
+    for (const z of [0.05, D - 0.4]) b.add(0.05, 0, z, W - 0.1, 0.42, 0.35, '#dcd2bc');
+    for (const x of [0.05, W - 0.4]) b.add(x, 0, 0.4, 0.35, 0.42, D - 0.8, '#d0c6ae');
+    // El tronco, manchado, con raíces y tres ramas
+    for (let k = 0; k < 7; k++) { const r = 0.55 - k * 0.035; b.add(cx - r + Math.sin(k) * 0.05, 0.1 + k * 0.35, cz - r, r * 2, 0.36, r * 2, BARK[k % 3]); }
+    for (const [dx, dz] of [[-0.8, 0], [0.55, 0.1], [0, 0.5]]) b.add(cx + dx, 0.1, cz + dz - 0.12, 0.35, 0.25, 0.3, BARK[0]);
+    for (const [dx, dz] of [[-1, -0.3], [1, 0.2], [0.1, -0.8]]) for (let k = 0; k < 4; k++) b.add(cx + dx * k * 0.3 - 0.14, 2.4 + k * 0.26, cz + dz * k * 0.3 - 0.14, 0.3, 0.3, 0.3, BARK[k % 3]);
+    // La copa: racimos de hojas en tres alturas, con huecos
+    const copa: [number, number, number, number][] = [[0, 3.6, 0, 1.25], [-1.3, 3.2, -0.2, 0.95], [1.3, 3.25, 0.15, 0.95], [0.2, 3.15, -1.1, 0.85], [-0.2, 3.1, 1.05, 0.85], [-0.8, 4.2, 0.2, 0.8], [0.85, 4.25, -0.2, 0.8], [0, 4.75, 0, 0.7]];
+    copa.forEach(([x, y, z, r], i) => { b.add(cx + x - r, y, cz + z - r * 0.85, r * 2, r * 0.75, r * 1.7, LEAF[i % 3]); b.add(cx + x - r * 0.75, y + r * 0.75, cz + z - r * 0.6, r * 1.5, r * 0.35, r * 1.2, LEAF[(i + 1) % 3], { noLine: true }); });
+    return { blocks: b };
+  },
+
+  /** Iatreion: la casa del médico griego, donde atiende. Una sala encalada con un porche ancho de columnas de madera,
+   *  estantes con frascos y vendas a la vista y una puerta grande para que entre la luz. Mira al sur. */
+  iatreion: (s) => {
+    const W = s.w ?? 6, D = s.d ?? 3;
+    const b = new Blocks();
+    const WALL = '#f2ead8', STONE = '#a89a84', WOOD = '#7a4a24', ROOF = '#b8603e';
+    b.add(0, 0, 0, W, 0.3, D, STONE);
+    b.add(0.1, 0.3, 0.1, W - 0.2, 1.75, D - 1.1, WALL);
+    b.add(0.1, 0.3, D - 1.02, W - 0.2, 0.35, 0.05, '#c8503e', { noLine: true });
+    // La puerta ancha con luz adentro, y dos ventanas
+    b.add(W / 2 - 0.55, 0.3, D - 1.02, 1.1, 1.45, 0.06, '#3a2414', { noLine: true });
+    b.add(W / 2 - 0.4, 0.35, D - 0.99, 0.8, 1.25, 0.05, '#ffdc98', { noLine: true, glow: true });
+    // Los estantes con frascos, a los dos lados
+    for (const x0 of [0.4, W - 1.7]) for (const y of [0.85, 1.35]) {
+      b.add(x0, y, D - 1.0, 1.3, 0.06, 0.28, WOOD);
+      for (let k = 0; k < 4; k++) b.add(x0 + 0.08 + k * 0.31, y + 0.06, D - 0.95, 0.16, 0.16 + (k % 3) * 0.05, 0.16, ['#c8703a', '#e8dcc0', '#3a6a4a', '#8a3a2a'][(k + Math.round(y * 2)) % 4]);
+    }
+    // El porche: columnas de madera, viga y techo de tejas
+    for (let x = 0.15; x < W; x += (W - 0.5) / 4) { b.add(x - 0.05, 0.3, D - 0.3, 0.3, 0.12, 0.28, STONE); b.add(x, 0.42, D - 0.26, 0.2, 1.63, 0.2, WOOD); }
+    b.add(0, 2.05, 0, W, 0.14, D, WOOD);
+    for (let k = 0; k < 4; k++) b.add(-0.1, 2.19 + k * 0.17, -0.1 + k * 0.32, W + 0.2, 0.18, D + 0.2 - k * 0.64, k % 2 ? '#a85436' : ROOF);
+    // El cartel: una ventosa de bronce colgada, el emblema del médico
+    b.add(W / 2 - 0.14, 1.72, D - 0.12, 0.28, 0.24, 0.1, '#d8a040', { noLine: true }); b.add(W / 2 - 0.06, 1.94, D - 0.1, 0.12, 0.12, 0.06, '#a87828', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** El banco de Hipócrates: una mesa larga de madera con un torno en cada punta y correas, para estirar un miembro
+   *  y volver a poner en su sitio un hueso roto o salido. */
+  banco_hipocrates: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const WOOD = '#9a6a3a', DK = '#5a3a1e', ROPE = '#e8dcb8';
+    for (const x of [0.3, W - 0.42]) for (const z of [0.22, D - 0.34]) b.add(x, 0, z, 0.12, 0.55, 0.12, DK);
+    b.add(0.2, 0.55, 0.18, W - 0.4, 0.12, D - 0.36, WOOD);
+    // Un torno en cada punta, con sus palancas en cruz
+    for (const x of [0.04, W - 0.2]) {
+      for (const z of [0.12, D - 0.22]) b.add(x, 0.3, z, 0.16, 0.62, 0.1, DK);
+      b.add(x + 0.02, 0.72, 0.05, 0.12, 0.12, D - 0.1, '#7a5230');
+      b.add(x + 0.05, 0.5, D - 0.06, 0.06, 0.56, 0.05, DK); b.add(x - 0.18, 0.75, D - 0.06, 0.52, 0.06, 0.05, DK);
+    }
+    // Las correas y una almohadilla en el medio
+    for (const x of [0.2, W - 0.7]) b.add(x, 0.68, D / 2 - 0.03, 0.5, 0.03, 0.06, ROPE, { noLine: true });
+    b.add(W / 2 - 0.3, 0.67, 0.26, 0.6, 0.1, D - 0.52, '#d8cdb0');
+    return { blocks: b };
+  },
+
+  /** El lecho del enfermo: una cama griega (una klinê) al aire libre, con una manta, un taburete y las tablillas de
+   *  cera donde el médico anota el caso día por día. */
+  lecho_enfermo: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const WOOD = '#8a5a30', C = s.color ?? '#c8503e';
+    for (const x of [0.1, W - 0.62]) for (const z of [0.12, D - 0.24]) b.add(x, 0, z, 0.12, 0.4, 0.12, WOOD);
+    b.add(0.08, 0.4, 0.1, W - 0.58, 0.1, D - 0.2, WOOD);
+    b.add(0.12, 0.5, 0.14, W - 0.66, 0.12, D - 0.28, '#f0e8d8');
+    b.add(0.55, 0.6, 0.12, W - 1.1, 0.08, D - 0.24, C); b.add(0.75, 0.68, 0.12, 0.1, 0.02, D - 0.24, '#f4d8a0', { noLine: true });
+    b.add(0.14, 0.6, 0.22, 0.32, 0.14, D - 0.44, '#fffaf0');
+    // El taburete con las tablillas de cera
+    b.add(W - 0.38, 0, D - 0.5, 0.32, 0.38, 0.32, WOOD);
+    b.add(W - 0.36, 0.38, D - 0.48, 0.28, 0.04, 0.28, '#5a3a1e'); b.add(W - 0.33, 0.42, D - 0.45, 0.22, 0.02, 0.22, '#d8a850', { noLine: true });
+    for (let k = 0; k < 3; k++) b.add(W - 0.31, 0.44, D - 0.42 + k * 0.06, 0.16, 0.01, 0.02, '#5a3a1e', { noLine: true });
+    return { blocks: b };
+  },
+
+  /** Altar de Asclepio: un altar de mármol con el fuego encendido y, detrás, el bastón del dios con una sola serpiente
+   *  enroscada, y placas con partes del cuerpo que dejaban los que se curaban. Mira al sur. */
+  altar_asclepio: (s) => {
+    const W = s.w ?? 2, D = s.d ?? 1;
+    const b = new Blocks();
+    const M = '#f0eadc', M_D = '#d4cab4', SN = '#4a8a4a';
+    b.add(0, 0, 0, W, 0.15, D, M_D); b.add(0.1, 0.15, 0.1, W - 0.2, 0.12, D - 0.2, M);
+    b.add(0.15, 0.27, 0.35, 0.95, 0.6, D - 0.5, M); b.add(0.1, 0.87, 0.3, 1.05, 0.1, D - 0.4, M_D);
+    for (const [x, h] of [[0.4, 0.3], [0.6, 0.45], [0.78, 0.25]]) b.add(x, 0.97, D / 2, 0.16, h, 0.16, h > 0.4 ? '#ffd86a' : '#ff8a3a', { noLine: true, glow: true });
+    // El bastón y la serpiente que lo rodea
+    const px = W - 0.45, pz = 0.4;
+    b.add(px - 0.05, 0.27, pz - 0.05, 0.1, 2.1, 0.1, '#7a5230'); b.add(px - 0.09, 2.3, pz - 0.09, 0.18, 0.16, 0.18, '#7a5230');
+    for (let k = 0; k < 26; k++) { const a = k * 0.62; b.add(px + Math.cos(a) * 0.15 - 0.05, 0.4 + k * 0.065, pz + Math.sin(a) * 0.15 - 0.05, 0.11, 0.09, 0.11, k % 4 ? SN : '#8ac070', { noLine: true }); }
+    b.add(px + 0.05, 2.08, pz + 0.05, 0.2, 0.12, 0.16, SN); b.add(px + 0.2, 2.14, pz + 0.18, 0.04, 0.04, 0.03, '#ffd23d', { noLine: true, glow: true });
+    // Las ofrendas de barro: una mano, un pie, una oreja
+    for (let k = 0; k < 3; k++) { b.add(0.25 + k * 0.28, 0.42, D - 0.16, 0.2, 0.28, 0.03, '#c8885a', { noLine: true }); b.add(0.3 + k * 0.28, 0.48, D - 0.13, 0.1, 0.14, 0.03, '#f0d0a8', { noLine: true }); }
+    return { blocks: b };
+  },
+
+  /** Jardín de hierbas del médico: canteros con piedras alrededor y matas de tomillo, menta, salvia y manzanilla. */
+  jardin_hierbas: (s) => {
+    const W = s.w ?? 3, D = s.d ?? 2;
+    const b = new Blocks();
+    b.add(0.05, 0, 0.05, W - 0.1, 0.12, D - 0.1, '#6a4e34');
+    for (const z of [0, D - 0.14]) b.add(0, 0, z, W, 0.2, 0.14, '#b8ac94');
+    for (const x of [0, W - 0.14]) b.add(x, 0, 0.14, 0.14, 0.2, D - 0.28, '#aca088');
+    const H = ['#7aa05a', '#4a9a4a', '#9aae8a', '#6aaa3a'], F = ['#c89ae0', '', '#7a8ae0', '#fff4c0'];
+    let i = 0;
+    for (let z = 0.3; z < D - 0.35; z += 0.42) for (let x = 0.28; x < W - 0.35; x += 0.4) {
+      const k = Math.floor(z / 0.42) % 4, h = 0.22 + (i++ % 3) * 0.06;
+      b.add(x, 0.12, z, 0.26, h, 0.24, H[k], { noLine: true });
+      if (F[k]) for (const d of [0.03, 0.15]) b.add(x + d, 0.12 + h, z + 0.06 + d / 3, 0.07, 0.07, 0.07, F[k], { noLine: true });
+    }
+    return { blocks: b };
+  },
+
   /** Galería de arcos (los costados del patio): muro bajo de adobe con arcos que miran hacia `rot`. */
   arcada: (s) => {
     const L = s.d ?? 6;

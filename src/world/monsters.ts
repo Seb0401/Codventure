@@ -2955,7 +2955,90 @@ function compas_gigante(spec: ModelSpec) {
   return { body, spin, height: 2.5 };
 }
 
-const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya, triangulo_torcido, regla_rota, compas_gigante };
+/** Humor revuelto: una burbuja hecha de los cuatro humores (sangre, flema, bilis amarilla y bilis negra) que la
+ *  Entropía batió. Los cuatro colores dan vueltas sin mezclarse. La teoría estaba equivocada; el monstruo, también. */
+function humor_revuelto(spec: ModelSpec) {
+  const v = new Vox();
+  const C = [spec.body || '#c83a34', '#e8e4d4', '#e0b030', '#3a2a34'], eyes = spec.eyes ?? '#c23cff';
+  for (let x = -9; x <= 9; x++) for (let y = 0; y <= 16; y++) for (let z = -9; z <= 9; z++) {
+    const e = Math.hypot(x / 9, (y - 7) / (y < 7 ? 7.4 : 8.6), z / 9);
+    if (e > 1 || e < 0.8) continue;
+    // Cuatro franjas que giran en espiral con la altura
+    const a = (Math.atan2(z, x) / (Math.PI * 2) + 1 + y * 0.045) % 1;
+    v.set(x, y, z, C[Math.floor(a * 4) % 4]);
+  }
+  // Burbujas que se escapan
+  for (const [x, y, z, k] of [[-7, 17, 2, 0], [5, 18, -2, 2], [0, 20, 1, 1], [8, 15, 3, 3]]) v.box(x, y, z, 2, 2, 2, C[k]);
+  // Los ojos, grandes y desparejos, y la boca torcida
+  v.box(-5, 8, 8, 3, 4, 2, '#ffffff'); v.box(2, 9, 8, 3, 3, 2, '#ffffff');
+  v.box(-4, 9, 10, 1, 2, 1, eyes, true); v.box(3, 10, 10, 1, 1, 1, eyes, true);
+  for (let x = -3; x <= 3; x++) v.set(x, 5 + (x > 0 ? 1 : 0), 9, '#2a1418');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.15 };
+}
+
+/** Ventosa glotona: una ventosa de bronce, como una campana con argolla, que los médicos griegos calentaban y pegaban
+ *  a la piel. La Entropía le dio dientes y hambre: ahora se pega a cualquiera y no suelta. */
+function ventosa(spec: ModelSpec) {
+  const v = new Vox();
+  const br = spec.body || '#c8903a', dk = spec.accent || '#7a5222', eyes = spec.eyes ?? '#c23cff';
+  const prof = [8, 8, 7, 7, 8, 9, 9, 9, 9, 8, 7, 6, 4, 2];
+  prof.forEach((r, k) => {
+    for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) {
+      const d = Math.hypot(x, z);
+      if (d > r + 0.3 || (d < r - 1.4 && k < 11)) continue;
+      v.set(x, k + 4, z, k === 0 || k === 4 ? dk : (x + z + k) % 11 === 0 ? '#e8c070' : br);
+    }
+  });
+  // La argolla de arriba
+  for (let a = 0; a < 14; a++) { const t = (a / 14) * Math.PI * 2; v.set(Math.round(Math.cos(t) * 2.6), 20 + Math.round(Math.sin(t) * 2.6), 0, dk); }
+  // La boca es el borde: dientes hacia abajo, con fuego adentro
+  for (let a = 0; a < 16; a++) { const t = (a / 16) * Math.PI * 2, x = Math.round(Math.cos(t) * 7.4), z = Math.round(Math.sin(t) * 7.4); v.set(x, 3, z, '#fff4dc'); if (a % 2) v.set(x, 2, z, '#fff4dc'); }
+  for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (Math.hypot(x, z) <= 4.2) v.set(x, 4, z, '#ff7a2a', true);
+  // Ojos enojados
+  for (const s of [-1, 1]) { v.box(s * 4 - 1, 10, 8, 3, 3, 2, '#ffffff'); v.set(s * 4, 11, 10, eyes, true); for (let k = -1; k <= 1; k++) v.set(s * 4 + k, 13 + (s * k > 0 ? 1 : 0), 10, dk); }
+  // Dos patitas para saltar
+  for (const x of [-5, 4]) v.box(x, 0, -1, 2, 4, 3, dk);
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 1.3 };
+}
+
+/** La serpiente del bastón (la forma del eco de Hipócrates): el bastón de Asclepio, alto como un árbol, con su única
+ *  serpiente enroscada. En el mito, cura; la Entropía la dejó enferma, y su veneno apaga las ganas de cuidar. */
+function serpiente_baston(spec: ModelSpec) {
+  const v = new Vox();
+  const sn = spec.body || '#4a8a4a', wood = spec.accent || '#7a5230', eyes = spec.eyes ?? '#c23cff';
+  // El bastón, nudoso, clavado en una base de piedras
+  for (let y = 0; y <= 52; y++) for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) v.set(x, y, z, (y * 3 + x + z) % 7 === 0 ? '#5a3a20' : wood);
+  v.box(-3, 50, -3, 7, 4, 7, wood);
+  for (let x = -7; x <= 7; x++) for (let z = -7; z <= 7; z++) if (Math.hypot(x, z) <= 7.3) for (let y = 0; y <= (Math.hypot(x, z) < 4.5 ? 2 : 0); y++) v.set(x, y, z, (x * 5 + z * 3) % 4 ? '#8a8478' : '#a8a294');
+  // La serpiente: sube dando vueltas, más gruesa en el medio, con la panza clara y manchas enfermas
+  const N = 230;
+  for (let k = 0; k <= N; k++) {
+    const u = k / N, a = u * Math.PI * 2 * 3.4, r = 6.5 - u * 1.2, g = u < 0.12 ? 0.8 + u * 12 : 2.3;
+    const cx = Math.cos(a) * r, cy = 3 + u * 40, cz = Math.sin(a) * r;
+    for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) for (let z = -3; z <= 3; z++) {
+      if (Math.hypot(x, y, z) > g) continue;
+      const px = Math.round(cx + x), py = Math.round(cy + y), pz = Math.round(cz + z);
+      if (Math.abs(px) <= 1 && Math.abs(pz) <= 1) continue;
+      v.set(px, py, pz, y < -1 ? '#d8d8a0' : k % 23 < 3 ? '#6a3a8a' : k % 9 < 3 ? '#3a6e3e' : sn);
+    }
+  }
+  // El cuello sale hacia adelante y la cabeza mira al frente, con la boca abierta
+  for (let k = 0; k < 12; k++) for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (Math.hypot(x, y) <= 2.4) v.set(Math.round(-4 + k * 0.35) + x, 43 + Math.round(Math.sin(k / 4) * 3) + y, 2 + k, y < -1 ? '#d8d8a0' : sn);
+  for (let x = -5; x <= 5; x++) for (let y = 43; y <= 48; y++) for (let z = 12; z <= 22; z++) {
+    const w = 5 - Math.max(0, z - 16) * 0.45;
+    if (Math.abs(x) > w || (z > 15 && y >= 44 && y <= 45)) continue;
+    v.set(x, y, z, y < 44 ? '#d8d8a0' : y === 48 && (x + z) % 3 === 0 ? '#3a6e3e' : sn);
+  }
+  for (const x of [-2, 2]) { v.set(x, 45, 21, '#ffffff'); v.set(x, 44, 21, '#ffffff'); }
+  for (const s of [-1, 1]) { v.box(s * 4 - 1, 47, 17, 2, 2, 2, '#ffe88a', true); v.set(s * 4, 48, 19, eyes, true); }
+  for (let k = 0; k < 6; k++) v.set(0, 45, 20 + k, '#e83a4a'); v.set(-1, 45, 26, '#e83a4a'); v.set(1, 45, 26, '#e83a4a');
+  const body = v.mesh(S, [0, 0, 0]);
+  return { body, height: 2.5 };
+}
+
+const BUILDERS = { pergamino, bicho, abaco, romano, noria, fantasma_null: fantasma, ouroboros, revoltijo, polvo, guanaco, entropia, mascara, columna, esfinge, manzana, prisma, atomo, matraz, pinzon, quimera, tortuga, chispa, foco, bobina, reloj, foton, locomotora, lente, lunita, jupiter, gota, piedra, huaico, pincel, mancha, remolino, vaina, abeja, enredadera, boceto, carro, ornitoptero, enredo, piedra12, puma, putto, prisionero, gigante_marmol, bloque, torbellino, piramidion, tipo, pliego, prensa, rollo, cocodrilo, ureo, salitre, ahuizotl, coatl, germen, vino_picado, bacilo, nota_suelta, metronomo, pianoforte, yorick, utileria, o_madera, libro_caballerias, yelmo, gigante_molino, mascara_baile, peluca, comendador, cabeza_clava, pututo, lanzon, fardo_reparto, vara_corregidor, cerro_rico, judas_carton, calavera_azucar, espejo_dosel, brujula_loca, catalejo_vigia, marejada, esfera_armilar, clepsidra, cono_apolonio, tarjeta_perforada, rueda_cifras, telar_sin_fin, anfora_geometrica, casco_bronce, caballo_troya, triangulo_torcido, regla_rota, compas_gigante, humor_revuelto, ventosa, serpiente_baston };
 
 /** Arma el monstruo dentro de `parts.body`. */
 export function buildMonster(spec: ModelSpec, parts: CharacterParts) {

@@ -231,6 +231,12 @@ Al probar la etapa 1, el combate por turnos se sintió lento, explorar no tenía
 - **Minijuego propio: la regla y el compás** (ángulos y lados de figuras, el algoritmo de Euclides y las razones de una demostración). Escala a cualquier campo: geometría y divisibilidad en matemáticas, el algoritmo en programación y la estructura de cualquier argumento (cada afirmación con su razón).
 - El eco quiere que nada se demuestre y que todo sea opinión; se transforma en el compás gigante e invoca los Elementos.
 
+## Medicina (2026-12-30)
+- **Séptimo campo cultural del modo Historia.** Pasteur se queda en Ciencia, donde se construyó. Color coral; la energía se llama Aliento; letra Cinzel.
+- **Primera época: Hipócrates en Cos, hacia 400 a. C.** Sebastián la eligió entre Sócrates, Hipócrates, Zheng He y Wangari Maathai. De su vida se sabe poco y no se sabe qué libros escribió: se dice así. El plátano se cuenta como tradición, y el santuario grande de Asclepio, posterior a su muerte, no aparece (hay un bosque, un altar y un templo chico). Donde se equivocaba (los cuatro humores, la ventosa), se dice.
+- **Minijuego propio: la historia clínica** (síntomas, signos y entorno; fiebres que vuelven; descarte; prueba de un remedio). Escala a cualquier campo: buscar la falla de un programa o de una planta es el mismo descarte, y comparar con un grupo sirve para probar cualquier cambio. Lo que es medicina posterior a Hipócrates se aclara, los números de los remedios son inventados y se avisa en pantalla, y las reglas recuerdan consultar a un médico.
+- El eco quiere que nadie cuide a nadie y que la enfermedad sea un castigo; se transforma en la serpiente del bastón e invoca el plátano de Cos.
+
 ## Dos modos: Universidad e Historia (2026-12-04)
 - El juego se divide en dos modos que se eligen en el título: **Universidad** (la ULS, los cursos de programación y las tecnologías) e **Historia** (el Archivo, el prólogo y las épocas de los campos culturales, empezando por Ciencia). Por ahora es un solo juego, pero todo se arma para poder separarlo en dos más adelante.
 - Cada modo tiene su propia partida guardada; no se comparte nada (ni cartas, ni nivel, ni célebres). La Universidad conserva la llave de guardado de siempre.

@@ -172,6 +172,30 @@ const elementosEuclides = (c: string) => inv((core) => {
   };
 });
 
+/** Hipócrates: el plátano de Cos. Crece un árbol enorme, y de su copa caen hojas que curan; al pie, el bastón de
+ *  Asclepio con su única serpiente. */
+const platanoCos = (c: string) => inv((core) => {
+  const tree = new THREE.Group();
+  const bark = solid('#b8a888');
+  const trunk = cyl(0.45, 0.8, 3.2, bark, 9); trunk.position.y = 1.6; tree.add(trunk);
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2, r = cyl(0.14, 0.26, 1.9, bark, 7); r.position.set(Math.cos(a) * 0.75, 3.5, Math.sin(a) * 0.75); r.rotation.set(Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8); tree.add(r); }
+  const greens = ['#5a9a3e', '#6aaa48', '#4a8a36'];
+  for (let k = 0; k < 11; k++) { const a = k * 2.4, d = k === 0 ? 0 : 1.1 + (k % 3) * 0.45, m = ball(0.95 + (k % 3) * 0.2, solid(greens[k % 3], greens[k % 3], 0.25), 8); m.position.set(Math.cos(a) * d, 4.6 + (k % 4) * 0.35, Math.sin(a) * d); tree.add(m); }
+  core.add(tree);
+  // El bastón con la serpiente
+  const staff = new THREE.Group();
+  const rod = cyl(0.07, 0.09, 2.6, solid('#7a5230'), 7); rod.position.y = 1.3; staff.add(rod);
+  for (let k = 0; k < 30; k++) { const a = k * 0.6, s = ball(k > 27 ? 0.16 : 0.11, solid(k > 27 ? '#7ac060' : '#4a9a4a', '#4a9a4a', 0.3), 7); s.position.set(Math.cos(a) * 0.2, 0.3 + k * 0.07, Math.sin(a) * 0.2); staff.add(s); }
+  staff.position.set(0, 0, 2); core.add(staff);
+  const leaves: THREE.Mesh[] = [];
+  for (let i = 0; i < 26; i++) { const l = box(0.2, 0.03, 0.2, glow(i % 3 ? '#c8f08a' : c, 0.95)); leaves.push(l); core.add(l); }
+  core.add(ringFlat(2.6, 3.3, glow(c, 0.4)));
+  return (k, t) => {
+    tree.scale.setScalar(Math.min(1, 0.2 + k * 4)); tree.rotation.y = Math.sin(t * 0.5) * 0.08; staff.rotation.y = t * 0.9;
+    leaves.forEach((l, i) => { const u = (t * 0.28 + i * 0.137) % 1, a = i * 2.4 + t * 0.4; l.position.set(Math.cos(a) * (1 + (i % 5) * 0.45), 4.6 * (1 - u), Math.sin(a) * (1 + (i % 5) * 0.45)); l.rotation.set(t * 2 + i, i, t + i); });
+  };
+});
+
 export const BUILDERS4 = {
-  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras, nave_ulises: naveUlises, elementos_euclides: elementosEuclides,
+  motor_paulet: motorPaulet, turbina, foto51, salto_frecuencia: saltoFrecuencia, guisantes, cabezas_clavas: cabezasClavas, titiras, nave_ulises: naveUlises, elementos_euclides: elementosEuclides, platano_cos: platanoCos,
 };

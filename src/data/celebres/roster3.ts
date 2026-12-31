@@ -303,4 +303,17 @@ export const CELEBS3: CelebSpec[] = [
     special: { name: 'Los cinco postulados', shout: '¡De cinco verdades, todas las demás!', color: '#2a8a6a', every: 10, steps: [
       { kind: 'zones', pattern: 'lineas', power: 5, color: '#2a8a6a' }, { kind: 'zones', at: 1.2, pattern: 'anillos', power: 5, color: '#d8f0e4' } ] },
   },
+  {
+    id: 'hipocrates', name: 'Hipócrates', title: 'El médico de Cos', years: 'c. 460-c. 370 a. C.', area: 'medicina', role: 'apoyo', rarity: 'legendario',
+    model: { skin: SK.medio, body: '#f4eee0', legs: SK.medio, accent: '#c8503e', hair: { style: 'horseshoe', color: '#c8c0b0' }, top: 'toga', accessories: ['full_beard'], accessoryColor: '#c8c0b0', boots: '#8a6a4a', mouth: 'smile', brow: 'thick', gear: { main: { shape: 'staff', color: '#7a5230' }, off: { shape: 'scroll', color: '#e8dcb8' } } },
+    bio: 'Médico griego de la isla de Cos. A él y a sus discípulos se les debe la idea de que las enfermedades tienen causas naturales y de que hay que observar al enfermo y anotar cada caso. Unos sesenta libros llevan su nombre, pero los escribieron varios médicos. El juramento que se le atribuye todavía se recuerda, en versiones nuevas, al recibirse de médico.',
+    quote: 'La vida es breve; el arte, largo.', corrupt: 'Que nadie cuide a nadie. Que la enfermedad sea un castigo.', freed: 'Ayudar o, al menos, no hacer daño.',
+    aura: { hp: 10, def: 1 },
+    abilities: [
+      heal({ id: 'tisana_hipocrates', name: 'Tisana de cebada', description: 'Reposo y una bebida tibia: te cura mucho.', power: 15 }),
+      atk('medicina', { id: 'ocasion_fugaz', name: 'La ocasión, fugaz', description: 'El momento justo: un golpe certero que frena.', shape: 'single', range: 5, power: 7, fx: 'bolt', color: '#ff8a70', status: st('ralentizado', 0.4) }),
+    ],
+    special: { name: 'Los días críticos', shout: '¡Al séptimo día se decide!', color: '#ff8a70', every: 10, steps: [
+      { kind: 'zones', pattern: 'cruz', power: 6, color: '#ff8a70' }, { kind: 'heal', at: 1.4, amount: 0.06 } ] },
+  },
 ];

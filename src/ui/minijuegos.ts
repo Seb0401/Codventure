@@ -29,6 +29,7 @@ import { dias as recuaDias, largo as recuaLargo, masCorto as recuaMasCorto, resp
 import { EJES, ejesDe, opcionesDoblar, parse as simParse, visible as simVisible, type Eje, type Grid as SimGrid, type SimetriaDef } from '../game/simetria';
 import { llegada as navLlegada, NOMBRE_RUMBO, recorrido as navRecorrido, respuestaVelocidad, ROSA, rumboFinal, type NavegacionDef, type Rumbo } from '../game/navegacion';
 import { alturaDe as astAlturaDe, conicaDe, CONICAS, NOMBRE_CONICA, respuestaAstrolabio, type AstrolabioDef, type Conica } from '../game/astrolabio';
+import { DATOS, diaAcceso, NOMBRE_DATO, opcionesClinica, sanaron, senales, type ClinicaDef } from '../game/clinica';
 import { angulosDibujo, esLargo, incognita, mcd, pasosMcd, PIDE_FIGURA, type ReglaDef } from '../game/regla';
 import { mezcla as aedoMezcla, NOMBRE_PARTE, ordenBien, paresBien, PARTES, partesBien, type AedoDef, type Parte } from '../game/aedo';
 import { conOpcion, correr, opcionCorrecta, secuencia, textoCarta, valorFinal, type Carta, type MaquinaDef } from '../game/maquina';
@@ -45,7 +46,7 @@ import { COEF, ELEMENTS, balanced, common, parseFormula, pretty, tally } from '.
 
 export interface MinigameOpts { short?: boolean; title?: string; color?: string }
 
-export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo', regla: 'La regla y el compás' } as const;
+export const MINIGAME_NAMES = { duelo: 'Duelo de preguntas', reparar: 'Reparar el código', pesca: 'Pesca de bugs', terminal: 'La terminal', vista: 'Vista previa', clase: 'Armar la clase', estructura: 'Estructuras de datos', automata: 'El autómata', planificador: 'El planificador', er: 'Entidad-relación', sql: 'La consulta', capas: 'Las capas', trayectoria: 'Trayectoria', ecuacion: 'Balancear la ecuación', pico: 'El pico justo', circuito: 'Cerrar el circuito', relojes: 'Relojes y trenes', lunas: 'Las lunas de Júpiter', agua: 'Agua y energía', color: 'La rueda de colores', herencia: 'El cuadro de los cruces', perspectiva: 'La perspectiva', quipu: 'El quipu', fresco: 'El fresco', seked: 'El seked', tipos: 'La caja de tipos', calendario: 'El calendario', tributo: 'El tributo', cultivo: 'El cultivo', compas: 'El compás', reparto: 'El reparto', verso: 'El verso', acorde: 'El acorde', corte: 'El corte', recua: 'La recua', simetria: 'El papel picado', navegacion: 'La carta náutica', astrolabio: 'El astrolabio', maquina: 'La máquina analítica', aedo: 'El aedo', regla: 'La regla y el compás', clinica: 'La historia clínica' } as const;
 const RULES = {
   duelo: 'Responden los dos a la vez. Si aciertas antes que tu rival, pierde un corazón; si te equivocas o te gana de mano, lo pierdes tú.',
   reparar: 'Toca la línea que tiene el error y elige cómo arreglarla. A veces toca ordenar los pasos.',
@@ -68,6 +69,7 @@ const RULES = {
   verso: 'Mide como Cervantes. Para contar las sílabas de un verso, junta la vocal del final de una palabra con la del principio de la siguiente (sinalefa), y mira la última palabra: si es aguda, suma una; si es esdrújula, resta una. La rima consonante repite todo desde la vocal fuerte; la asonante, solo las vocales.',
   acorde: 'Toca como Mozart. En el teclado, de una tecla a la siguiente (blanca o negra) hay un semitono. Un intervalo se nombra por las letras que abarca (de Do a Mi, tercera) y por los semitonos que mide (cuatro: tercera mayor; tres: tercera menor). Una tríada son tres notas de tercera en tercera: mayor con 4 + 3 semitonos, menor con 3 + 4, disminuida con 3 + 3 y aumentada con 4 + 4.',
   regla: 'Demuestra como Euclides. Los ángulos de un triángulo suman 180°; los de un lado de una recta, también. Los opuestos por el vértice y los alternos entre paralelas son iguales. En el triángulo rectángulo, hipotenusa² = cateto² + cateto². Para la medida común de dos números, quita el menor del mayor todas las veces que se pueda y sigue con lo que sobra, hasta que no sobre nada. Y en una demostración, cada paso se apoya en algo: elige su razón.',
+  clinica: 'Observa como Hipócrates. Un síntoma lo siente y lo cuenta el enfermo; un signo lo puede ver, tocar u oír otra persona. Una fiebre que vuelve se reconoce contando los días entre un pico y otro. Para diagnosticar, descarta: queda el cuadro que tiene todo lo que tiene el enfermo y nada de lo que no. Y para saber si un remedio sirve, hay que comparar con quienes no lo tomaron. Es un juego: si te sientes mal, consulta a un médico.',
   aedo: 'Canta como un aedo. Une cada epíteto con su héroe, pon los episodios en el orden en que pasaron (el poema no siempre los cuenta así) y di de cada uno si es del planteamiento, del nudo o del desenlace.',
   maquina: 'Programa como Ada Lovelace. El Almacén guarda los números en variables (V1, V2…). Cada tarjeta toma dos variables, hace la cuenta en el Molino y guarda el resultado en la variable de la flecha: lo que había ahí se borra. Sigue las tarjetas en orden; si un grupo de tarjetas se repite, es un ciclo: síguelo tantas veces como dice.',
   astrolabio: 'Mide como Hipatia. Con el polo del cielo, la latitud es su altura sobre el horizonte; con el sol del mediodía, latitud = 90 − altura + declinación. Eratóstenes midió la Tierra: si el sol cambia tantos grados entre dos ciudades, su distancia es esa parte de los 360° de la vuelta. Y un plano que corta un cono da un círculo, una elipse, una parábola o una hipérbola según cuánto se incline.',
@@ -101,7 +103,7 @@ export async function playMinigame(def: MinigameDef, opts: MinigameOpts = {}): P
     const ok = def.tipo === 'duelo' ? await duel(shell, def, opts) : def.tipo === 'reparar' ? await repair(shell, def, opts)
       : def.tipo === 'terminal' ? await terminal(shell, def, opts) : def.tipo === 'vista' ? await vista(shell, def, opts) : def.tipo === 'clase' ? await armarClase(shell, def, opts)
       : def.tipo === 'estructura' ? await estructuras(shell, def, opts) : def.tipo === 'automata' ? await automata(shell, def, opts)
-      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : def.tipo === 'regla' ? await regla(shell, def, opts) : await fishing(shell, def, opts);
+      : def.tipo === 'planificador' ? await planificador(shell, def, opts) : def.tipo === 'er' ? await entidadRelacion(shell, def, opts) : def.tipo === 'sql' ? await consulta(shell, def, opts) : def.tipo === 'capas' ? await capas(shell, def, opts) : def.tipo === 'trayectoria' ? await trayectoria(shell, def, opts) : def.tipo === 'ecuacion' ? await ecuacion(shell, def, opts) : def.tipo === 'pico' ? await picoJusto(shell, def, opts) : def.tipo === 'circuito' ? await circuito(shell, def, opts) : def.tipo === 'relojes' ? await relojes(shell, def, opts) : def.tipo === 'lunas' ? await lunas(shell, def, opts) : def.tipo === 'agua' ? await aguaEnergia(shell, def, opts) : def.tipo === 'color' ? await ruedaColores(shell, def, opts) : def.tipo === 'herencia' ? await cuadroCruces(shell, def, opts) : def.tipo === 'perspectiva' ? await perspectiva(shell, def, opts) : def.tipo === 'quipu' ? await quipu(shell, def, opts) : def.tipo === 'fresco' ? await fresco(shell, def, opts) : def.tipo === 'seked' ? await seked(shell, def, opts) : def.tipo === 'tipos' ? await tipos(shell, def, opts) : def.tipo === 'calendario' ? await calendario(shell, def, opts) : def.tipo === 'tributo' ? await tributo(shell, def, opts) : def.tipo === 'cultivo' ? await cultivo(shell, def, opts) : def.tipo === 'compas' ? await compas(shell, def, opts) : def.tipo === 'reparto' ? await reparto(shell, def, opts) : def.tipo === 'verso' ? await verso(shell, def, opts) : def.tipo === 'acorde' ? await acorde(shell, def, opts) : def.tipo === 'corte' ? await corte(shell, def, opts) : def.tipo === 'recua' ? await recua(shell, def, opts) : def.tipo === 'simetria' ? await simetria(shell, def, opts) : def.tipo === 'navegacion' ? await navegacion(shell, def, opts) : def.tipo === 'astrolabio' ? await astrolabio(shell, def, opts) : def.tipo === 'maquina' ? await maquina(shell, def, opts) : def.tipo === 'aedo' ? await aedo(shell, def, opts) : def.tipo === 'regla' ? await regla(shell, def, opts) : def.tipo === 'clinica' ? await clinica(shell, def, opts) : await fishing(shell, def, opts);
     await shell.verdict(ok);
     return ok;
   } finally { shell.close(); }
@@ -4692,6 +4694,144 @@ function reglaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): P
     });
     sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)),
       h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
+    render();
+  });
+}
+
+// ---------- La historia clínica (Medicina, con Hipócrates): signos y síntomas, fiebres que vuelven, descarte y pruebas ----------
+async function clinica(sh: Shell, def: MinigameDef, opts: MinigameOpts): Promise<boolean> {
+  const list = pickChallenges({ concepts: def.concepts, topics: def.topics, maxLevel: def.level, kinds: ['clinica'] }, opts.short ? 1 : 3);
+  let ok = 0;
+  for (const [i, c] of list.entries()) if (await clinicaRound(sh, c, `Caso ${i + 1} de ${list.length}`, opts.short ? 1 : 2)) ok++;
+  sh.body.replaceChildren(h('div', { class: 'mg-score' }, `${ok} de ${list.length} casos resueltos`));
+  return list.length > 0 && ok >= Math.ceil(list.length * 0.6);
+}
+
+function clinicaRound(sh: Shell, c: ChallengeDef, label: string, tries: number): Promise<boolean> {
+  return new Promise((res) => {
+    const d: ClinicaDef = c.clinica!;
+    const NS = 'http://www.w3.org/2000/svg';
+    // La tablilla del médico: papiro claro, tinta oscura, lo elegido en dorado
+    const PAP = '#f0e4c8', PAP_D = '#d8c8a0', INK = '#3a2a20', GOLD = '#c88a10', GREEN = '#2a8a4a', RED = '#c83a2a', CORAL = '#c8503e', BLUE = '#2a5a9a';
+    const el = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+      if (text) e.textContent = text;
+      return e;
+    };
+    const ops = opcionesClinica(d), numerico = d.modo === 'fiebre' && !!d.cual, filas = d.modo === 'signos';
+    const meta = numerico ? diaAcceso(d, d.cual!) : 0;
+    const clase: (number | null)[] = (d.datos ?? []).map(() => null);
+    let cursor = 0, typed = '', elegida = -1, left = tries, done = false, acerto = false;
+    const box = h('div', { class: 'sek-lienzo' }), msg = h('div', { class: 'ds-msg' }), ctl = h('div', { class: 'qui-ctl' });
+    const hoja = (...kids: (Node | string | null)[]) => h('div', { style: { background: PAP, color: INK, borderRadius: '8px', padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: '6px' } },
+      d.caso ? h('i', { style: { fontWeight: 'bold' } }, d.caso) : null, ...kids);
+
+    /** La tabla de la fiebre: un pico por cada acceso, día por día. */
+    const tablaFiebre = () => {
+      const W = 580, H = 220, n = 14, x = (dia: number) => 40 + (dia - 0.5) * ((W - 60) / n);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sek-svg' }) as SVGSVGElement;
+      svg.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: PAP, rx: 8 }));
+      const accesos = Array.from({ length: d.vistos! }, (_, i) => diaAcceso(d, i + 1)), hasta = accesos[accesos.length - 1];
+      svg.append(el('text', { x: 14, y: 22, 'font-size': 13, 'font-weight': 'bold', 'font-style': 'italic', fill: INK }, d.caso ?? 'Calor del enfermo, día por día'));
+      for (let k = 1; k <= n; k++) {
+        const visto = k <= hasta, pico = accesos.includes(k);
+        svg.append(el('rect', { x: x(k) - 17, y: 40, width: 34, height: 140, fill: pico ? '#f4b8a0' : visto ? '#e8dab8' : 'none', stroke: PAP_D, ...(visto ? {} : { 'stroke-dasharray': '4 4' }) }));
+        svg.append(el('text', { x: x(k), y: 200, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': pico ? 'bold' : 'normal', fill: pico ? CORAL : INK }, `${k}`));
+        if (!visto) svg.append(el('text', { x: x(k), y: 116, 'text-anchor': 'middle', 'font-size': 16, fill: PAP_D, 'font-weight': 'bold' }, '?'));
+      }
+      let p = `M${x(1) - 17},165`;
+      for (let k = 1; k <= hasta; k++) p += accesos.includes(k) ? ` C${x(k) - 8},165 ${x(k) - 6},58 ${x(k)},58 C${x(k) + 6},58 ${x(k) + 8},165 ${x(k) + 17},165` : ` L${x(k) + 17},165`;
+      svg.append(el('path', { d: p, fill: 'none', stroke: CORAL, 'stroke-width': 3.5, 'stroke-linejoin': 'round' }));
+      svg.append(el('text', { x: W / 2, y: 215, 'text-anchor': 'middle', 'font-size': 11, fill: INK }, 'día de la enfermedad'));
+      return svg;
+    };
+
+    /** Las señales de cada cuadro, y arriba lo que tiene y no tiene el enfermo. */
+    const tablaCuadros = () => {
+      const s = senales(d), cel = { padding: '3px 6px', textAlign: 'center', borderBottom: `1px solid ${PAP_D}` };
+      const estado = (x: string) => d.tiene!.includes(x) ? 'sí' : d.noTiene?.includes(x) ? 'no' : '?';
+      const head = h('tr', null, h('th', { style: { ...cel, textAlign: 'left' } }, 'Señal'), h('th', { style: { ...cel, color: CORAL } }, 'Enfermo'), ...d.cuadros!.map(([n], i) => h('th', { style: { ...cel, color: done && i === ops!.buena ? GREEN : i === elegida ? GOLD : INK } }, n)));
+      const rows = s.map((x) => {
+        const e = estado(x);
+        return h('tr', null, h('td', { style: { ...cel, textAlign: 'left' } }, x), h('td', { style: { ...cel, fontWeight: 'bold', color: e === 'sí' ? CORAL : e === 'no' ? BLUE : '#9a8a70' } }, e === '?' ? 'no se sabe' : e),
+          ...d.cuadros!.map(([, sg]) => {
+            const hay = sg.includes(x), choca = done && ((e === 'sí' && !hay) || (e === 'no' && hay));
+            return h('td', { style: { ...cel, fontWeight: 'bold', background: choca ? '#f4b8a0' : 'transparent' } }, hay ? '●' : '–');
+          }));
+      });
+      return hoja(h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '13px' } }, head, ...rows), h('small', null, '● suele aparecer · – no suele aparecer (cuadros simplificados para el juego)'));
+    };
+
+    /** Los dos grupos: con remedio y sin remedio, con una barra de los que sanaron. */
+    const tablaPrueba = () => {
+      const grupo = (t: string, g: [number, number] | undefined) => h('div', null, h('b', null, t), g
+        ? h('div', null, h('div', null, `Sanaron ${g[0]} de ${g[1]}`, done ? ` (${Math.round(sanaron(g))} de cada 100)` : ''),
+          // La barra delataría la respuesta: solo aparece al terminar
+          done ? h('div', { style: { height: '18px', background: PAP_D, borderRadius: '4px', overflow: 'hidden' } }, h('div', { style: { height: '100%', width: `${sanaron(g)}%`, background: CORAL } })) : null)
+        : h('div', { style: { border: `2px dashed ${PAP_D}`, borderRadius: '4px', padding: '6px' } }, 'Nadie lo anotó.'));
+      return hoja(grupo(`Con ${d.remedio}`, d.con), grupo(`Sin ${d.remedio}`, d.sin), h('small', null, 'Números inventados para practicar.'));
+    };
+
+    const render = () => {
+      const intentos = h('span', { class: 'ecu-chip' }, `Intentos: ${left}`);
+      if (filas) {
+        box.replaceChildren(hoja(h('small', null, 'Síntoma: lo que el enfermo siente y cuenta. Signo: lo que otro puede ver, tocar u oír. Entorno: dónde y cómo vive.'),
+          ...d.datos!.map(([txt, k], i) => {
+            const buena = DATOS.indexOf(k), aqui = cursor === i && !done;
+            return h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', background: aqui ? '#f8ecc0' : 'transparent', borderRadius: '6px', padding: '4px 8px', border: `2px solid ${aqui ? GOLD : PAP_D}` } },
+              h('span', { style: { flex: '1 1 220px', fontWeight: 'bold' } }, txt), ...DATOS.map((n, j) => {
+                const sel = clase[i] === j, col = done ? (j === buena ? GREEN : sel ? RED : undefined) : sel ? GOLD : undefined;
+                return h('button', { class: `btn small${sel ? ' primary' : ''}`, disabled: done, style: { border: col ? `3px solid ${col}` : `1px solid ${INK}` }, onclick: () => poner(i, j) }, NOMBRE_DATO[n]);
+              }));
+          })));
+        ctl.replaceChildren(h('button', { class: 'btn primary', disabled: done || clase.some((x) => x === null), onclick: () => void check() }, 'Anotar el caso'), intentos);
+        return;
+      }
+      box.replaceChildren(d.modo === 'fiebre' ? tablaFiebre() : d.modo === 'descarte' ? tablaCuadros() : tablaPrueba());
+      if (numerico) {
+        const pad = [...'1234567890'].map((k) => h('button', { class: 'btn', disabled: done, onclick: () => key(k) }, k)).concat(h('button', { class: 'btn', disabled: done, onclick: () => key('Backspace') }, '⌫'));
+        ctl.replaceChildren(h('span', { class: 'ecu-chip sek-val' }, `Día ${typed || '?'}`), h('span', { class: 'sek-pad' }, ...pad), h('button', { class: 'btn primary', disabled: done || !typed, onclick: () => void check() }, 'Listo'), intentos);
+      } else {
+        ctl.replaceChildren(...ops!.textos.map((t, i) => {
+          const col = done ? (i === ops!.buena ? GREEN : i === elegida ? RED : undefined) : i === elegida ? GOLD : undefined;
+          return h('button', { class: `btn${i === elegida ? ' primary' : ''}`, disabled: done, style: col ? { border: `3px solid ${col}` } : {}, onclick: () => { elegida = i; audio.play('click'); render(); } }, `${i + 1}. ${t}`);
+        }), h('button', { class: 'btn primary', disabled: done || elegida < 0, onclick: () => void check() }, 'Decidir'), intentos);
+      }
+    };
+    const poner = (i: number, j: number) => { clase[i] = j; cursor = Math.min(i + 1, clase.length - 1); audio.play('click'); render(); };
+    const key = (k: string) => { if (done) return; typed = k === 'Backspace' ? typed.slice(0, -1) : typed.length < 2 ? (typed + k).replace(/^0+/, '') : typed; render(); };
+    const pista = () => d.modo === 'fiebre' ? 'Cuenta los días de un pico al siguiente.' : d.modo === 'descarte' ? 'Tacha los cuadros a los que les falta algo que el enfermo tiene, y los que tienen algo que él no.' : 'No mires cuántos sanaron, sino cuántos de cada cien. Y fíjate si hay con quién comparar.';
+    const check = async () => {
+      if (done || (filas ? clase.some((x) => x === null) : numerico ? !typed : elegida < 0)) return;
+      const malos = filas ? d.datos!.filter(([, k], i) => DATOS[clase[i]!] !== k).length : 0;
+      const hit = filas ? malos === 0 : numerico ? Number(typed) === meta : elegida === ops!.buena;
+      audio.play(hit ? 'good' : 'bad');
+      if (!hit && --left > 0) {
+        msg.replaceChildren(h('b', null, filas ? `Hay ${malos} dato${malos === 1 ? '' : 's'} en otro lugar.` : 'No cuadra.'), ` ${filas ? 'Piensa quién lo sabe: ¿lo siente el enfermo o lo ve el médico?' : pista()} Te queda ${left} intento${left === 1 ? '' : 's'}.`);
+        typed = ''; render(); return;
+      }
+      done = true; acerto = hit;
+      sh.setKeys(null);
+      render();
+      recordChallenge(c, hit && left === tries);
+      const right = filas ? '' : numerico ? `Era el día ${meta}.` : `Era: ${ops!.textos[ops!.buena]}.`;
+      msg.replaceChildren(h('b', { style: { color: acerto ? GREEN : RED } }, hit ? '¡Bien observado!' : `Todavía no. ${right}`), h('div', { class: 'ch-explain' }, c.explain));
+      await sh.button('Seguir');
+      res(hit);
+    };
+    sh.setKeys((e) => {
+      const k = e.key, n = Number(k);
+      if (done) return;
+      if (k === 'Enter') void check();
+      else if (numerico) { if (/^[0-9]$/.test(k) || k === 'Backspace') key(k); else return; }
+      else if (filas) {
+        if (n >= 1 && n <= 3) poner(cursor, n - 1);
+        else if (k === 'ArrowUp') { cursor = Math.max(0, cursor - 1); render(); } else if (k === 'ArrowDown') { cursor = Math.min(clase.length - 1, cursor + 1); render(); } else return;
+      } else if (n >= 1 && n <= ops!.textos.length) { elegida = n - 1; render(); } else return;
+      e.preventDefault();
+    });
+    sh.body.replaceChildren(h('div', { class: 'mg-score' }, label, h('span', { class: 'ch-concept' }, getConcept(c.concept).name)), h('div', { class: 'ch-prompt' }, c.prompt), box, ctl, msg);
     render();
   });
 }
